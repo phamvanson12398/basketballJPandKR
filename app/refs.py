@@ -13,6 +13,20 @@ _lock = threading.Lock()
 
 # 3 kịch bản đã phân tích (phụ đề đã sửa lỗi nhận dạng giọng nói)
 DEFAULTS = [
+    {"id": "tatsumi_money", "title": "毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題", "lang": "ja", "genre": "sports",
+     "sport": "baseball", "views": "", "pin": True,
+     "note": "Video nổ view nhất của kênh. Kể thẳng theo thời gian bằng câu rất ngắn; câu thoại qua lại leo thang; "
+             "sub trên = câu dẫn kết bằng 「、」, sub dưới = câu trả lời; có năm cụ thể, nói rõ nguồn (YouTube của vợ), "
+             "có lời phản bác của phía bố mẹ, kết bằng chính lời cầu thủ.",
+     "text": "親に預けた4000万円が、返ってこなかった男。楽天の辰己涼介。プロ入り後、家族で個人事務所を作った。"
+             "代表は母。収入の管理は両親に任せていた。辰己は4年間、毎年1000万円を払い込んだ。名目は結婚資金の貯金だった。"
+             "ところが2023年、セリーナさんと結婚しても、一銭も戻ってこない。説明を求めると、両親の答えはこうだった。"
+             "「会社のお金は、法的に父と母のお金にしてある」。辰己は思わず言った。「それって、俺の金を取ってるじゃないか」。"
+             "すると返ってきたのは、「離婚したら返す」のひと言。さらに「結婚するなら4500万円くれ」とも言われたという。"
+             "辰己が「欲しいなら最初から言えばよかった」と返すと、両親の答えは、まさかの「じゃあ、くれよ」。"
+             "辰己はここで、両親との連絡を絶った。2024年12月、妻のYouTubeでこの経緯を告白。"
+             "一方、両親側は「使い込みの事実はない」と反論している。最後に辰己はこう呼びかけた。"
+             "「お金も返しましょう。老後の資金も、ためなおしましょう」"},
     {"id": "tabata", "title": "田畑一也と野村克也（野村再生工場）", "lang": "ja", "genre": "sports", "sport": "baseball",
      "views": "", "note": "Hook bằng câu thoại → khổ luyện → đảo chiều → quay lại câu thoại → kết trước–sau",
      "text": "「お前、横から投げてみろよ。」ノムさんの言葉にブチギレた田畑一也は、ダイエー時代、4年間でわずか2勝しかできず、"
@@ -165,6 +179,7 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3) -> list[di
     else:
         items = [x for x in items if x.get("sport") not in FORMAT_SPORTS or x.get("sport") == sport]
     items.sort(key=lambda x: (x.get("genre") != genre, bool(sport) and x.get("sport") != sport,
+                              not (x.get("pin") and x.get("sport") == sport),   # mẫu nổ view của kênh → luôn có
                               x.get("lang") != lang, -int(x.get("added") or 0)))
     return items[:n]
 

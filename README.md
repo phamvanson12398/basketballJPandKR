@@ -251,9 +251,11 @@ Video 「毎年1000万円×4年。辰己涼介が明かした両親とのお金�
 - **💡 Gợi ý ý tưởng** bóng chày: ≥ 4/10 ý tưởng theo kiểu "【số tiền】。【tên】が明かした【ai】との【chuyện gì】"
   (lương, tiền ký hợp đồng, gửi tiền cho bố mẹ, xây nhà, gánh nợ, vợ con, sau giải nghệ…). Preset mới **💴 Bóng chày: tiền & gia đình**.
 - **Tìm chuyện đời** một cầu thủ: luôn tìm ≥ 2 chuyện tiền & gia đình do chính người đó kể (TV, YouTube, phỏng vấn, sách).
-- **Viết content** chuyện tiền & gia đình: con số ở cảnh 1 → "đây là chuyện 〇〇 kể trên 〈chương trình〉" → hoàn cảnh →
-  câu nói thật → giằng co, gia đình phản ứng → bây giờ ra sao → nói lại con số đầu với ý nghĩa mới. Chỉ dùng điều chính
-  cầu thủ đã kể công khai, không đoán thêm số tiền, không trách móc gia đình.
+- **Viết content** chuyện tiền & gia đình **kể y như video thật** (kịch bản đã có trong 📚 thư viện mẫu, luôn được dùng cho bóng chày):
+  2 cụm đầu = con số + kết cục ("親に預けた4000万円が、" → "返ってこなかった男。") → tên cầu thủ → kể thẳng theo thời gian bằng
+  câu rất ngắn, có năm → đỉnh điểm là **lời qua lại** giữa cầu thủ và người kia, mỗi lượt căng hơn; **sub trên là câu dẫn**
+  kết bằng "、" ("すると返ってきたのは、"), **sub dưới là câu trả lời** → nói rõ cầu thủ kể ở đâu + lời phản bác của phía kia →
+  kết bằng chính lời cầu thủ. Không dùng kiểu "なぜ？/しかし実は", không kể thành tích, không đoán thêm, không đổ lỗi một phía.
 
 ### ⚾ Bóng chày: giữ người xem tới cuối (từ số liệu video 沢村賞投手 48本: đúng nhóm 35+ nhưng xem TB 18,75 giây, xem hết 9,2%)
 Chỉ áp dụng cho video **bóng chày**:
