@@ -174,17 +174,15 @@ STORY_TYPES_BY_SPORT = {
                  "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"},
     # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
     "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
-             "sumo_ritual": "⛩ Ý nghĩa nghi lễ (1 câu hỏi)", "sumo_chanko": "🍲 Chanko nabe nấu tại nhà",
-             "sumo_travel": "🗾 Du lịch theo giải đấu"},
+             "sumo_ritual": "⛩ Ý nghĩa nghi lễ (1 câu hỏi)", "sumo_chanko": "🍲 Chanko nabe nấu tại nhà"},
 }
 STORY_TYPES = {k: v for d in STORY_TYPES_BY_SPORT.values() for k, v in d.items()}
 SUMO_TYPE_JA = {"sumo_money": "お金と舞台裏", "sumo_showa": "昭和の名勝負", "sumo_life": "力士の人生ドラマ", "sumo_ritual": "しきたりの意味",
-                "sumo_chanko": "ちゃんこ鍋レシピ", "sumo_travel": "本場所と旅"}
+                "sumo_chanko": "ちゃんこ鍋レシピ"}
 DEFAULT_TYPE = {"baseball": "zatsugaku", "sumo": "sumo_life"}
 _SUMO_WORDS = [("sumo_money", ("懸賞", "万円", "億円", "給料", "月給", "賞金", "年寄株", "お金", "収入", "値段", "いくら",
                                "tiền", "lương", "giải thưởng")),
                ("sumo_chanko", ("ちゃんこ", "鍋", "レシピ", "作り方", "chanko", "nấu")),
-               ("sumo_travel", ("名物", "観光", "温泉", "旅", "グルメ", "du lịch", "đặc sản")),
                ("sumo_ritual", ("なぜ", "意味", "塩", "土俵入り", "行司", "吊り屋根", "四股", "しきたり", "懸賞", "nghi lễ", "ý nghĩa")),
                ("sumo_showa", ("昭和", "栃若", "柏鵬", "千代の富士", "若貴", "名勝負", "黄金時代", "hoài niệm", "shōwa", "showa")),
                ("sumo_life", ("引退", "親方", "横綱になるまで", "少年", "その後", "chuyện đời"))]
@@ -293,14 +291,6 @@ TYPE_RULES.update({
 - 野菜が多く、たんぱく質もとれて食べやすい家庭料理として紹介する。健康効果を言い過ぎない（「長生きできる」「病気が治る」
   「やせる」などは書かない）。塩分が気になる人への一言（だしを薄めに等）はよい。
 - 画像は鍋・材料・調理の手順・相撲部屋の食卓。who は空でよい。""",
-    "sumo_travel": """## 構成（最重要）: 本場所と一緒に楽しむ旅（例:「名古屋場所と一緒に楽しむ、名古屋の名物と温泉」）
-- 本場所と開催地: 1月・5月・9月 東京（両国国技館）/ 3月 大阪（エディオンアリーナ大阪）/ 7月 名古屋（IGアリーナ）/
-  11月 福岡（福岡国際センター）。会場名・時期は最新の情報を WebSearch で確認する。
-- 1シーン目: 場所と季節を一言で（「7月の名古屋場所。相撲のあとは、名古屋の夏を味わいませんか」）。
-- 会場の雰囲気・見どころ（相撲の楽しみ方を1つ）→ 会場近くの名物料理2〜3品 → 観光地・温泉1〜2か所（会場からの移動の目安）→
-  ゆったり回れるモデルの一日 → 締め。
-- 店名・料金・営業時間など変わりやすい情報は断定しない（「〜が人気です」程度）。
-- 画像は会場・名物料理・観光地・温泉。who は空でよい。""",
 })
 FIRST_SECONDS = """
 ## 最初の9秒（前回の視聴維持グラフでは0:06〜0:09で約7割が離脱）
