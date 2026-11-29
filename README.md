@@ -244,11 +244,12 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
   (bóng chày: `#昭和プロ野球 #平成プロ野球 #懐かしの名選手 #プロ野球OB`).
 - **Khán giả mặc định = 35+** (⚙️ Cài đặt → Khán giả mặc định): form tạo video và gợi ý ý tưởng chọn sẵn 35+.
 
-### 🤼 Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK) – 5 kiểu video
+### 🤼 Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK) – 6 kiểu video
 Chọn Lĩnh vực **Sumo** → ô **Kiểu video** (hoặc để 🤖 Tự động: tool đoán theo title). Giọng kể điềm đạm kiểu NHK, câu
 「です・ます」, thuật ngữ sumo có giải thích ngắn, tôn trọng đô vật, không tin đồn bê bối.
 | Kiểu | Ví dụ | Cách kể |
 |---|---|---|
+| 💴 **Tiền & hậu trường** (video đã chạy tốt) | 懸賞1本7万円。だが勝ち力士が土俵で受け取る現金は1万円だけ | cảnh quen thuộc trên TV → con số bề ngoài vs con số thật → kỷ lục → "その中身が実は変わっていた" → chia từng khoản → thay đổi gần đây + lý do theo báo → 1 ý nghĩa nghi lễ nhỏ → kỷ lục hiện tại → thay đổi sắp tới → nói lại cảnh quen thuộc với nghĩa mới. Câu ngắn thể thường (だ). Gợi ý ý tưởng: ≥ 3/10 kiểu này (懸賞金, lương đô vật, tiền thưởng vô địch, 三賞, 年寄株, giá 化粧まわし / dây 綱…) |
 | 📺 Hoài niệm trận hay thời Shōwa | 昭和の大相撲、日本中が熱狂した名勝負5選 | 1 thời kỳ (栃若・柏鵬・千代の富士・若貴) hoặc 3–5 trận: năm, giải, 2 đô vật, kỹ thuật thắng, tiếng vang lúc đó; 1–2 câu gợi ký ức; ảnh đen trắng thời đó |
 | 🎞 Chuyện đời đô vật (kiểu 朝ドラ) | 貧しい少年が横綱になるまで / 引退した力士はその後どうなったのか | xuất thân → khổ luyện → thăng hạng → chấn thương → khoảnh khắc đẹp nhất → sau giải nghệ (親方, quán ちゃんこ) |
 | ⛩ Ý nghĩa nghi lễ | なぜ力士は塩をまくのでしょうか？ | mỗi video 1 câu hỏi → trả lời ngắn ngay cảnh 2 → nguồn gốc → cách làm → 1 điều thú vị → nhắc lại câu trả lời |

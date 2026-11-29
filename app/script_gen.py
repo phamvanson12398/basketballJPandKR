@@ -173,15 +173,17 @@ STORY_TYPES_BY_SPORT = {
     "baseball": {"zatsugaku": "🔎 Chuyện ít ai biết (雑学・裏話)", "money": "💴 Tiền & gia đình",
                  "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"},
     # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
-    "sumo": {"sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
+    "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
              "sumo_ritual": "⛩ Ý nghĩa nghi lễ (1 câu hỏi)", "sumo_chanko": "🍲 Chanko nabe nấu tại nhà",
              "sumo_travel": "🗾 Du lịch theo giải đấu"},
 }
 STORY_TYPES = {k: v for d in STORY_TYPES_BY_SPORT.values() for k, v in d.items()}
-SUMO_TYPE_JA = {"sumo_showa": "昭和の名勝負", "sumo_life": "力士の人生ドラマ", "sumo_ritual": "しきたりの意味",
+SUMO_TYPE_JA = {"sumo_money": "お金と舞台裏", "sumo_showa": "昭和の名勝負", "sumo_life": "力士の人生ドラマ", "sumo_ritual": "しきたりの意味",
                 "sumo_chanko": "ちゃんこ鍋レシピ", "sumo_travel": "本場所と旅"}
 DEFAULT_TYPE = {"baseball": "zatsugaku", "sumo": "sumo_life"}
-_SUMO_WORDS = [("sumo_chanko", ("ちゃんこ", "鍋", "レシピ", "作り方", "chanko", "nấu")),
+_SUMO_WORDS = [("sumo_money", ("懸賞", "万円", "億円", "給料", "月給", "賞金", "年寄株", "お金", "収入", "値段", "いくら",
+                               "tiền", "lương", "giải thưởng")),
+               ("sumo_chanko", ("ちゃんこ", "鍋", "レシピ", "作り方", "chanko", "nấu")),
                ("sumo_travel", ("名物", "観光", "温泉", "旅", "グルメ", "du lịch", "đặc sản")),
                ("sumo_ritual", ("なぜ", "意味", "塩", "土俵入り", "行司", "吊り屋根", "四股", "しきたり", "懸賞", "nghi lễ", "ý nghĩa")),
                ("sumo_showa", ("昭和", "栃若", "柏鵬", "千代の富士", "若貴", "名勝負", "黄金時代", "hoài niệm", "shōwa", "showa")),
@@ -250,6 +252,20 @@ SUMO_TONE = """
 - 力士・親方・行司を敬意をもって扱う。不祥事・八百長のうわさ・体型をからかう表現は書かない。
 """
 TYPE_RULES.update({
+    "sumo_money": """## 構成（最重要）: 相撲のお金と舞台裏（参考台本「懸賞1本7万円。だが勝ち力士が土俵で受け取る現金は1万円だけ」と同じ語り方）
+- 題材は、テレビの相撲中継で誰もが見てきた光景の裏にある「お金の仕組み」1つ（懸賞金・力士の給料・優勝賞金・三賞・
+  力士褒賞金・引退後のお金・年寄株・化粧まわしや綱の値段・部屋の運営費 など）。
+1. 冒頭2チャンク = 表向きの数字と、意外な本当の数字（例:「懸賞1本7万円。」→「だが勝ち力士が土俵で受け取る現金は1万円だけだ。」）。
+2. 規模・記録を数字で2つ（「九州場所は過去最多の2550本」「秋場所は1場所で史上最多の3688本」）。
+3. 昔から見てきた光景で視聴者の記憶につなぐ（「昭和の頃から〜してきた」「テレビで見てきたあの〜」）→「その中身が実は変わっていた。」
+4. 内訳を一つずつ（何がいくら引かれ、どこへ行くか）。
+5. 最近の変更（年・場所）と、その理由（報道・協会の発表で確認できたもの。「報道によると〜という」）。
+6. 所作やしきたりの意味を一言だけ（「左、右、中央と切る手刀は、三柱の神への礼とされる」）。
+7. 今の記録（最多の力士・本数）→ これからの変更（「来年1月からは〜」）。
+8. 締め: 冒頭の光景を別の意味で言い直す一文（「テレビで見たあの分厚い束も、懸賞7万円のほんの一部にすぎなかった。」）。
+- この型だけは短い常体（「〜だ」「〜だった」）で、1文10〜20文字。です・ます調にしない。
+- 金額・本数・日付は日本相撲協会や大手報道で必ず確認する（最新の場所の数字を WebSearch）。推測の金額は書かない。
+- 画像は懸賞旗・懸賞袋・手刀を切る場面・土俵・番付表・国技館など、その光景そのもの。""",
     "sumo_showa": """## 構成（最重要）: 昭和の名勝負・黄金時代の思い出（例:「昭和の大相撲、日本中が熱狂した名勝負5選」）
 - 1つの時代（栃若時代・柏鵬時代・千代の富士の時代・若貴ブーム など）か、名勝負3〜5番を選ぶ。
 - 1シーン目: 時代と熱狂を一言で（例:「昭和34年、日本中がテレビの前で息をのんだ一番があります」）。
@@ -870,7 +886,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"), kind=btype),
-        lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") else "")
+        lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype != "sumo_money" else "")
         + (BASEBALL_PACING if btype == "zatsugaku" else FIRST_SECONDS if btype else ""), line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
@@ -1021,8 +1037,10 @@ def retention_edit(pid: str, log) -> dict:
     if p.get("sport") == "horse":
         genre += "（競馬のエピソード集。各馬の話のテンポとオチを重視）"
     if p.get("sport") == "sumo" and (p.get("genre") or "sports") in ("sports", "biography"):
-        genre += (f"（大相撲・{SUMO_TYPE_JA[story_type(p)]}。NHK風の落ち着いた「です・ます」調と、この型の構成を崩さない。"
-                  "煽り言葉・若者言葉を足さない）")
+        genre += (f"（大相撲・{SUMO_TYPE_JA[story_type(p)]}。"
+                  + ("短い常体の語りと、表向きの数字→本当の数字→内訳→最近の変更→冒頭の光景の言い直し、の流れを崩さない。"
+                     if story_type(p) == "sumo_money" else "NHK風の落ち着いた「です・ます」調と、この型の構成を崩さない。")
+                  + "煽り言葉・若者言葉を足さない）")
     elif p.get("sport") == "baseball" and story_type(p) != "zatsugaku":
         genre += {"money": "（野球・お金と家族の話。時系列の短文とセリフの応酬、上段=前振り/下段=答えの字幕の組、相手側の言い分、"
                            "本人の言葉で締める形を崩さない。なぜ型・しかし実は型に書き換えない）",

@@ -13,6 +13,18 @@ _lock = threading.Lock()
 
 # 3 kịch bản đã phân tích (phụ đề đã sửa lỗi nhận dạng giọng nói)
 DEFAULTS = [
+    {"id": "sumo_kensho", "title": "懸賞1本7万円。だが勝ち力士が土俵で受け取る現金は1万円だけ（大相撲）", "lang": "ja",
+     "genre": "sports", "sport": "sumo", "kind": "sumo_money", "views": "",
+     "note": "Sumo – TIỀN & HẬU TRƯỜNG: cảnh quen thuộc trên TV (xấp phong bì 懸賞) → con số thật → kỷ lục (số) → "
+             "'その中身が実は変わっていた' → chia ra từng khoản → thay đổi gần đây (năm) + lý do theo báo → 1 ý nghĩa nghi lễ nhỏ → "
+             "kỷ lục hiện tại → thay đổi sắp tới → kết bằng cảnh quen thuộc với ý nghĩa mới. Câu ngắn, thể thường (だ).",
+     "text": "懸賞1本7万円。だが勝ち力士が土俵で受け取る現金は1万円だけだ。九州場所は過去最多の2550本。前年超えは20場所連続だ。"
+             "さらに今年の秋場所は1場所で史上最多の3688本だった。昭和の頃から勝った力士は手刀を切って袋を受け取ってきた。"
+             "テレビで見てきたあの分厚い束。その中身が実は変わっていた。1本7万円の懸賞。その理由は袋に入る前の差し引きにある。"
+             "協会の手数料1万円を引き、3万円は税金用に積み立てられる。それでも袋の中身は長く3万円とされてきた。"
+             "ところが2025年夏場所から、現金は1万円に減り、残りは振り込みになった。報道によると、現金を持ち歩く危険を"
+             "力士会が心配していたという。左、右、中央と切る手刀は、三柱の神への礼とされる。今場所の申し込み最多は大の里の224本だった。"
+             "来年1月からは幕内優勝賞金も2000万円へ倍増する。テレビで見たあの分厚い束も、懸賞7万円のほんの一部にすぎなかった。"},
     {"id": "arenado_comeback", "title": "ノーラン・アレナドがフェニックスでよみがえった（復活）", "lang": "ja", "genre": "sports",
      "sport": "baseball", "kind": "comeback", "views": "",
      "note": "Kiểu HỒI SINH: kết luận ngay câu đầu → thời đỉnh cao (con số) → sa sút từng năm (con số) → 'chưa hết đâu' → "
