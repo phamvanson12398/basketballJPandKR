@@ -223,6 +223,8 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str 
         same = [x for x in items if x.get("kind") == kind]
         if same:
             return same[:n]
+        if kind != "zatsugaku":
+            return []      # kiểu này chưa có kịch bản mẫu (VD sumo: chanko, du lịch) → không gửi mẫu lạc đề (đỡ tốn chữ)
         items = [x for x in items if not x.get("kind") or x.get("kind") == "zatsugaku"]
     items.sort(key=lambda x: (x.get("genre") != genre, bool(sport) and x.get("sport") != sport,
                               not (x.get("pin") and x.get("sport") == sport and not kind),   # mẫu nổ view của kênh

@@ -210,8 +210,8 @@ function renderScript() {
   if ($('#pSport').options.length) $('#pSport').value = P.sport || 'other';
   $('#pAudience').value = P.audience || 'all';
   $('#pSport').classList.toggle('hidden', ['news', 'brand', 'history'].includes(P.genre));
-  $('#pStoryBox').classList.toggle('hidden', P.sport !== 'baseball' || !['sports', 'biography'].includes(P.genre || 'sports'));
-  $('#pStory').value = P.story_type || 'auto';
+  $('#pStoryBox').classList.toggle('hidden', !STORY_OPTS[P.sport] || !['sports', 'biography'].includes(P.genre || 'sports'));
+  fillStory($('#pStory'), P.sport, P.story_type || 'auto');
   $('#btnRebalance').textContent = `⚖️ Tự chia lại ${100 - tv}% ảnh / ${tv}% video`;
   ratioBar($('#ratio'));
   $('#btnGen').textContent = P.scenes.length ? '✍️ Viết lại từ đầu' : '✍️ Viết content';
@@ -339,9 +339,24 @@ $('#pStory').onchange = async () => {
   P.story_type = $('#pStory').value;
   await api(`/api/projects/${P.id}`, {method: 'PUT', json: {story_type: P.story_type}});
 };
+// kiểu video theo môn (mỗi kiểu 1 cách kể riêng)
+const STORY_OPTS = {
+  baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Tiền & gia đình'],
+             ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ']],
+  sumo: [['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ)'],
+         ['sumo_ritual', '⛩ Ý nghĩa nghi lễ (1 câu hỏi)'], ['sumo_chanko', '🍲 Chanko nabe nấu tại nhà'],
+         ['sumo_travel', '🗾 Du lịch theo giải đấu']],
+};
+function fillStory(sel, sport, val) {
+  const list = STORY_OPTS[sport] || [];
+  sel.innerHTML = ['<option value="auto">🤖 Tự động (đoán theo title / chủ đề)</option>',
+    ...list.map(([v, t]) => `<option value="${v}">${t}</option>`)].join('');
+  sel.value = list.some(x => x[0] === val) ? val : 'auto';
+}
 function storyBoxToggle() {
-  $('#storyBox').classList.toggle('hidden', $('#newSport').value !== 'baseball'
-    || !['sports', 'biography'].includes($('#newGenre').value));
+  const sp = $('#newSport').value, on = !!STORY_OPTS[sp] && ['sports', 'biography'].includes($('#newGenre').value);
+  if (on && $('#newStory').dataset.sport !== sp) { fillStory($('#newStory'), sp, $('#newStory').value); $('#newStory').dataset.sport = sp; }
+  $('#storyBox').classList.toggle('hidden', !on);
 }
 $('#pSport').onchange = async () => {
   P.sport = $('#pSport').value;
@@ -1001,7 +1016,7 @@ $('#btnCreate').onclick = async () => {
   const sport = ['news', 'brand', 'history'].includes(genre) ? 'other' : $('#newSport').value;
   try { const d0 = JSON.parse(localStorage.getItem('shorts_defaults') || '{}'); d0.sport = $('#newSport').value; localStorage.setItem('shorts_defaults', JSON.stringify(d0)); } catch {}
   const p = await api('/api/projects', {method: 'POST', json: {title: $('#newTitle').value, topic: $('#newTopic').value, duration: dur, genre, video_pct, news, lang, ranking_n, sport, audience: $('#newAudience').value,
-    story_type: sport === 'baseball' ? $('#newStory').value : 'auto'}});
+    story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto'}});
   $('#newsList').innerHTML = '';
   $('#newTitle').value = ''; $('#newTopic').value = '';
   await openProject(p.id);
@@ -1064,8 +1079,8 @@ function renderIdeas(list) {
       : /m-1|hài|お笑い|芸人|漫才|コント/.test(niche) ? 'owarai' : /k-pop|kpop|케이팝|bts|blackpink/.test(niche) ? 'kpop' : /idol|アイドル|akb|乃木坂|nogizaka/.test(niche) ? 'idol' : /sumo|相撲/.test(niche) ? 'sumo' : /bóng chày|野球|npb|kbo|mlb/.test(niche) ? 'baseball'
       : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null;
     if (sp) $('#newSport').value = sp;
-    $('#newStory').value = ['zatsugaku', 'money', 'comeback', 'farewell'].includes(x.story_type) ? x.story_type : 'auto';
     storyBoxToggle();
+    fillStory($('#newStory'), $('#newSport').value, x.story_type || 'auto');
     openCreate();
     $('#newTitle').focus();
   });

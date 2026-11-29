@@ -290,6 +290,19 @@ BASEBALL_HIT = """
 - farewell（引退・お別れ）: 今季・最近引退した名選手の、キャリアと最後の試合（家族・ファンとの場面）。
   タイトル例:「バーランダーは最後までバーランダーだった」「〇〇、最後の打席」。シーズン終盤〜オフは特に旬。
 - 各企画に "story_type" を付ける: zatsugaku（雑学・裏話）/ money（お金と家族）/ comeback（復活）/ farewell（引退）。"""
+SUMO_IDEAS = """
+## 大相撲の企画（視聴者は35歳以上の伝統的な相撲ファン。NHKの中継に親しみ、昭和の思い出・歴史・伝統文化・健康・
+## 食・旅・人生の物語が好き）。次の5つの型にばらけさせ、各企画に "story_type" を付ける:
+- sumo_showa（昭和の名勝負・黄金時代: 栃若・柏鵬・千代の富士・若貴ブーム。例:「昭和の大相撲、日本中が熱狂した名勝負5選」）
+- sumo_life（力士の人生ドラマ、朝ドラのように: 貧しい生い立ち・出世・けが・引退後の親方やちゃんこ店。
+  例:「貧しい少年が横綱になるまで」「引退した力士はその後どうなったのか」）
+- sumo_ritual（しきたりの意味を1つの問いで: 塩・土俵入り・行司・吊り屋根・四股・懸賞金。例:「なぜ力士は塩をまくのでしょうか？」）
+- sumo_chanko（相撲部屋のちゃんこ鍋を家庭で: 野菜たっぷり・たんぱく質・食べやすい。健康効果を言い過ぎない。
+  例:「相撲部屋のちゃんこ鍋、家で作れる簡単レシピ」）
+- sumo_travel（本場所と開催地の旅: 3月大阪・7月名古屋・11月福岡・1/5/9月東京両国の名物と観光・温泉。
+  例:「名古屋場所と一緒に楽しむ、名古屋の名物と温泉」。次に開かれる場所を優先）
+- タイトルは落ち着いた「です・ます」調や体言止め。煽り・スキャンダル・八百長のうわさは扱わない。"""
+SUMO_WORDS = ("相撲", "sumo", "力士", "横綱", "씨름", "스모")
 BASEBALL_WORDS = ("野球", "プロ野球", "npb", "mlb", "kbo", "bóng chày", "야구", "baseball", "甲子園")
 
 
@@ -307,6 +320,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                                 variety=variety, avoid=_avoid_block(titles, subjects))
     if any(w in (niche or "").lower() for w in BASEBALL_WORDS) and genre in ("any", "sports", "biography"):
         prompt += BASEBALL_HIT
+    if any(w in (niche or "").lower() for w in SUMO_WORDS) and genre in ("any", "sports", "biography"):
+        prompt += SUMO_IDEAS
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []

@@ -169,8 +169,23 @@ HOOK_DEFAULT = """## 冒頭と視聴維持（最重要。視聴者の多くは�
 HOOK_RULES = {"sports": HOOK_STORY, "biography": HOOK_STORY}
 
 # Bóng chày: KIỂU VIDEO (mỗi kiểu 1 cách kể + kịch bản mẫu riêng; chỉ gửi khối của đúng kiểu → đỡ tốn lượt Claude)
-STORY_TYPES = {"zatsugaku": "🔎 Chuyện ít ai biết (雑学・裏話)", "money": "💴 Tiền & gia đình",
-               "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"}
+STORY_TYPES_BY_SPORT = {
+    "baseball": {"zatsugaku": "🔎 Chuyện ít ai biết (雑学・裏話)", "money": "💴 Tiền & gia đình",
+                 "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"},
+    # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
+    "sumo": {"sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
+             "sumo_ritual": "⛩ Ý nghĩa nghi lễ (1 câu hỏi)", "sumo_chanko": "🍲 Chanko nabe nấu tại nhà",
+             "sumo_travel": "🗾 Du lịch theo giải đấu"},
+}
+STORY_TYPES = {k: v for d in STORY_TYPES_BY_SPORT.values() for k, v in d.items()}
+SUMO_TYPE_JA = {"sumo_showa": "昭和の名勝負", "sumo_life": "力士の人生ドラマ", "sumo_ritual": "しきたりの意味",
+                "sumo_chanko": "ちゃんこ鍋レシピ", "sumo_travel": "本場所と旅"}
+DEFAULT_TYPE = {"baseball": "zatsugaku", "sumo": "sumo_life"}
+_SUMO_WORDS = [("sumo_chanko", ("ちゃんこ", "鍋", "レシピ", "作り方", "chanko", "nấu")),
+               ("sumo_travel", ("名物", "観光", "温泉", "旅", "グルメ", "du lịch", "đặc sản")),
+               ("sumo_ritual", ("なぜ", "意味", "塩", "土俵入り", "行司", "吊り屋根", "四股", "しきたり", "懸賞", "nghi lễ", "ý nghĩa")),
+               ("sumo_showa", ("昭和", "栃若", "柏鵬", "千代の富士", "若貴", "名勝負", "黄金時代", "hoài niệm", "shōwa", "showa")),
+               ("sumo_life", ("引退", "親方", "横綱になるまで", "少年", "その後", "chuyện đời"))]
 _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマウンド", "最後の打席", "ラストイヤー", "現役最後", "お別れ",
                              "giải nghệ", "chia tay", "은퇴")),
                ("comeback", ("よみがえ", "蘇", "復活", "復調", "再起", "カムバック", "完全復活", "hồi sinh", "trở lại", "부활")),
@@ -178,15 +193,17 @@ _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマ
 
 
 def story_type(p: dict) -> str:
-    """Kiểu video bóng chày: bạn chọn ở ô "Kiểu video"; để Tự động thì đoán theo title + chủ đề (không tốn Claude)."""
+    """Kiểu video (bóng chày / sumo): bạn chọn ở ô "Kiểu video"; để Tự động thì đoán theo title + chủ đề (không tốn Claude)."""
+    sport = p.get("sport") or ""
+    types = STORY_TYPES_BY_SPORT.get(sport, {})
     t = p.get("story_type") or "auto"
-    if t in STORY_TYPES:
+    if t in types:
         return t
     text = f"{p.get('title') or ''} {p.get('topic') or ''}".lower()
-    for k, words in _TYPE_WORDS:
+    for k, words in (_SUMO_WORDS if sport == "sumo" else _TYPE_WORDS):
         if any(w.lower() in text for w in words):
             return k
-    return "zatsugaku"
+    return DEFAULT_TYPE.get(sport, "zatsugaku")
 
 
 TYPE_RULES = {
@@ -226,6 +243,49 @@ TYPE_RULES = {
 8. 「〜し続けた男、〈フルネーム〉。」→ 最後の試合を象徴する数字1つ（例:「最後のマウンドで記録した最速は95マイル」）→ 1文目と同じ言葉で締める。
 - 語り口は落ち着いたスポーツドキュメンタリーの常体。引退発表・最後の試合の日付と数字は必ず WebSearch で確認する。""",
 }
+SUMO_TONE = """
+## 語り口（大相撲・35歳以上の伝統的な相撲ファン向け）
+- NHKの相撲中継・紀行番組のような、落ち着いた丁寧な「です・ます」調。煽り・若者言葉・ネットスラングは使わない。
+- 相撲用語は正しく使い、初めて出る言葉には一言で意味を添える（例:「番付、つまり力士の順位表」）。
+- 力士・親方・行司を敬意をもって扱う。不祥事・八百長のうわさ・体型をからかう表現は書かない。
+"""
+TYPE_RULES.update({
+    "sumo_showa": """## 構成（最重要）: 昭和の名勝負・黄金時代の思い出（例:「昭和の大相撲、日本中が熱狂した名勝負5選」）
+- 1つの時代（栃若時代・柏鵬時代・千代の富士の時代・若貴ブーム など）か、名勝負3〜5番を選ぶ。
+- 1シーン目: 時代と熱狂を一言で（例:「昭和34年、日本中がテレビの前で息をのんだ一番があります」）。
+- 各勝負: 年・場所・日目 → 対戦する2人（番付・当時の状況）→ 取組の決め手（決まり手）→ 当時の反響（視聴率・観客・新聞）。
+- 視聴者の記憶に呼びかける一言を1〜2回（「あの頃、家族そろって中継を見ていた方も多いのではないでしょうか」）。
+- 締め: その時代が残したものを一文で。数字・日付は必ず確認し、確認できない逸話は「〜と伝えられています」。
+- 画像は当時の写真（古写真・白黒写真・土俵入り・優勝パレード）。image_query に年と四股名を入れる。""",
+    "sumo_life": """## 構成（最重要）: 力士の人生ドラマ（朝ドラのように。例:「貧しい少年が横綱になるまで」「引退した力士はその後どうなったのか」）
+- 1人の力士の人生を、章のように時系列で: 生い立ち（家庭・故郷・入門のきっかけ）→ 下積み（新弟子時代・稽古・挫折）→
+  番付を上がる転機（初土俵・新入幕・昇進の日付）→ けが・苦難 → 最高の瞬間 → 引退後（親方・ちゃんこ店・解説者・故郷への恩返し）。
+- 家族・師匠・おかみさんなど、支えた人との場面と、本人や関係者が実際に語った言葉を「」で（確認できたものだけ）。
+- 1シーン目: 人生を一文で（例:「中学を出てすぐ、15歳で北の町から上京した少年がいました」）。名前は2〜3シーン目で明かしてもよい。
+- 締め: 今の姿と冒頭を結ぶ一文（「あの日の少年は今、親方として弟子たちに同じ言葉をかけています」）。""",
+    "sumo_ritual": """## 構成（最重要）: しきたりの意味を1つの問いで（例:「なぜ力士は塩をまくのでしょうか？」）
+- 1本で答える問いは1つだけ（塩・土俵入り・行司の役割・吊り屋根・四股・懸賞金・弓取り式・番付表 など）。
+- 1シーン目: 問いをそのまま（「なぜ力士は、取組の前に塩をまくのでしょうか？」）。
+- 2シーン目ですぐに短い答え（「土俵を清め、けがのないよう祈るためです」）→ 由来・歴史（神事としての相撲、年代）→
+  具体的な所作や決まり（量・回数・誰がするか）→ 意外な豆知識1つ → 締めで答えを言い直す。
+- 諸説ある話は「〜という説があります」。日本相撲協会・博物館など確かな資料で確認する。
+- 画像は実際の所作の写真・土俵・国技館・相撲博物館。""",
+    "sumo_chanko": """## 構成（最重要）: 相撲部屋のちゃんこ鍋を家庭で（例:「相撲部屋のちゃんこ鍋、家で作れる簡単レシピ」）
+- 1シーン目: どんな鍋かを一言で（「相撲部屋の味を、ご家庭の鍋で作ってみませんか」）。
+- ちゃんこの由来・部屋での食べ方（稽古のあとに皆で囲む、など確認できること）を短く → 材料（2〜3人分、スーパーで買える物）→
+  作り方を3〜4手順（だしの取り方・入れる順番・火加減）→ おいしく食べるコツ・〆（うどん・雑炊）→ 締めの一言。
+- 野菜が多く、たんぱく質もとれて食べやすい家庭料理として紹介する。健康効果を言い過ぎない（「長生きできる」「病気が治る」
+  「やせる」などは書かない）。塩分が気になる人への一言（だしを薄めに等）はよい。
+- 画像は鍋・材料・調理の手順・相撲部屋の食卓。who は空でよい。""",
+    "sumo_travel": """## 構成（最重要）: 本場所と一緒に楽しむ旅（例:「名古屋場所と一緒に楽しむ、名古屋の名物と温泉」）
+- 本場所と開催地: 1月・5月・9月 東京（両国国技館）/ 3月 大阪（エディオンアリーナ大阪）/ 7月 名古屋（IGアリーナ）/
+  11月 福岡（福岡国際センター）。会場名・時期は最新の情報を WebSearch で確認する。
+- 1シーン目: 場所と季節を一言で（「7月の名古屋場所。相撲のあとは、名古屋の夏を味わいませんか」）。
+- 会場の雰囲気・見どころ（相撲の楽しみ方を1つ）→ 会場近くの名物料理2〜3品 → 観光地・温泉1〜2か所（会場からの移動の目安）→
+  ゆったり回れるモデルの一日 → 締め。
+- 店名・料金・営業時間など変わりやすい情報は断定しない（「〜が人気です」程度）。
+- 画像は会場・名物料理・観光地・温泉。who は空でよい。""",
+})
 FIRST_SECONDS = """
 ## 最初の9秒（前回の視聴維持グラフでは0:06〜0:09で約7割が離脱）
 - 1シーン目は結論の1文だけ（2チャンク以内・約3秒）。2シーン目もすぐに一番強い数字・場面を出し、前置きで時間を使わない。
@@ -788,10 +848,10 @@ def generate(pid: str, log, feedback: str = "") -> None:
     korea_layout = resolve_layout(p) == "korea"
     # bố cục toàn màn hình (Shorts Nhật): cấu trúc riêng cho câu chuyện (không dùng cho tin tức / top)
     fullscreen = resolve_layout(p) == "fullscreen" and p.get("genre") in ("sports", "biography", "general", None)
-    baseball = p.get("sport") == "baseball" and (p.get("genre") or "sports") in ("sports", "biography")
-    btype = story_type(p) if baseball and not fullscreen and resolve_layout(p) != "korea" else None
+    typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
+    btype = story_type(p) if typed and not fullscreen and resolve_layout(p) != "korea" else None
     if btype:
-        log(f"Kiểu video bóng chày: {STORY_TYPES[btype]}")
+        log(f"Kiểu video: {STORY_TYPES[btype]}")
     if p.get("genre") == "news":
         style = news_context(p.get("news") or {}, p.get("lang"))
     elif p.get("genre") == "ranking":
@@ -810,7 +870,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"), kind=btype),
-        lang_rules=L["rules"] + audience_rule(p) + (BASEBALL_PACING if btype == "zatsugaku" else FIRST_SECONDS if btype else ""), line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") else "")
+        + (BASEBALL_PACING if btype == "zatsugaku" else FIRST_SECONDS if btype else ""), line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
                      SCREEN_RULES.get(p.get("genre"), "") or
@@ -959,7 +1020,10 @@ def retention_edit(pid: str, log) -> dict:
     genre = GENRE_NAMES_JA.get(p.get("genre") or "sports", "スポーツ")
     if p.get("sport") == "horse":
         genre += "（競馬のエピソード集。各馬の話のテンポとオチを重視）"
-    if p.get("sport") == "baseball" and story_type(p) != "zatsugaku":
+    if p.get("sport") == "sumo" and (p.get("genre") or "sports") in ("sports", "biography"):
+        genre += (f"（大相撲・{SUMO_TYPE_JA[story_type(p)]}。NHK風の落ち着いた「です・ます」調と、この型の構成を崩さない。"
+                  "煽り言葉・若者言葉を足さない）")
+    elif p.get("sport") == "baseball" and story_type(p) != "zatsugaku":
         genre += {"money": "（野球・お金と家族の話。時系列の短文とセリフの応酬、上段=前振り/下段=答えの字幕の組、相手側の言い分、"
                            "本人の言葉で締める形を崩さない。なぜ型・しかし実は型に書き換えない）",
                   "comeback": "（野球・復活の話。結論の1文→全盛期→衰え→転機→復活の成績→次の話題→冒頭の場所で締める流れを崩さない）",
