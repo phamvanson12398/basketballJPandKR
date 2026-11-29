@@ -269,6 +269,20 @@ def dedupe(items: list[dict], titles: list[str], subjects: list[str], key_title=
     return out
 
 
+# Kiểu video bóng chày đã NỔ VIEW trên kênh của bạn → gợi ý ý tưởng / tìm chuyện đời ưu tiên kiểu này
+BASEBALL_HIT = """
+## このチャンネルで実際に一番伸びた野球動画の型（野球の企画は4割以上をこの型にする）
+- 実例:「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」
+- 型:【具体的な金額・数字】。【選手名】が明かした【親・妻・家族・恩人】との【お金・生活・人生】の問題 / 約束 / 決断
+- 伸びた理由: ①冒頭の「金額×年数」で一瞬で規模が分かる ②「本人が明かした」告白なので信頼でき、続きが気になる
+  ③親・家族・お金は35歳以上が自分の人生と重ねやすく、プレーや成績を知らない人でも最後まで見られる。
+- 題材の例: 年俸・契約金の使い道、親への仕送り・家を建てた・借金を肩代わり、ドラフト前の家計・親の苦労、
+  家族の反対や支え、妻・子どものための決断（移籍・引退）、引退後のお金・第二の人生、寄付、意外な金銭感覚、親との確執と和解。
+- 出典は本人のテレビ出演・YouTube・インタビュー・著書で「本人が語った」話だけ。週刊誌のうわさ・推測・家族を責める書き方は避ける。
+- topic には、本人がどこで語ったか（番組名・日付・媒体）、具体的な金額・年数、本人の言葉を書く。"""
+BASEBALL_WORDS = ("野球", "プロ野球", "npb", "mlb", "kbo", "bóng chày", "야구", "baseball", "甲子園")
+
+
 def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all") -> list[dict]:
     import random as _random
     L = LG.get(lang)
@@ -281,6 +295,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                                 lang_name=L["name"], niche=niche or "スポーツ（特にバスケットボール）",
                                 genre_rule=GENRE_RULE.get(genre, GENRE_RULE["any"]), count=count + 4,
                                 variety=variety, avoid=_avoid_block(titles, subjects))
+    if any(w in (niche or "").lower() for w in BASEBALL_WORDS) and genre in ("any", "sports", "biography"):
+        prompt += BASEBALL_HIT
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
@@ -306,6 +322,9 @@ STORY_PROMPT = """今日は{date}です。あなたは{country}の人気ショ�
   当時の新聞記事、番組で語ったエピソード、などを複数調べる。記憶だけで書かない。
 - 有名すぎて誰でも知っている話より、「えっ、そうだったの？」と言われる話を優先する
   （無名時代・意外な前職・家族や恩人・偶然・失敗・名言の裏側・引退後・意外な趣味や癖・知られざる記録）。
+- スポーツ選手なら特に「本人が明かした、お金と家族の話」を必ず2個以上探す（実際に一番伸びた型。例:
+  「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」）: 年俸・契約金の使い道、親への仕送り・家・借金、
+  家族の支えや反対、妻・子どものための決断、引退後のお金。タイトルは「【金額・数字】。【名前】が明かした【誰】との【何】」の形。
 
 ## 条件
 - 事実として確認できたものだけ。出典（URL）を必ず付ける。噂・ゴシップ・不祥事・私生活の暴露・誹謗中傷は入れない。

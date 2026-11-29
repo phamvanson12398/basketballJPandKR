@@ -244,6 +244,17 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
   (bóng chày: `#昭和プロ野球 #平成プロ野球 #懐かしの名選手 #プロ野球OB`).
 - **Khán giả mặc định = 35+** (⚙️ Cài đặt → Khán giả mặc định): form tạo video và gợi ý ý tưởng chọn sẵn 35+.
 
+### 💴 Bóng chày: kiểu video "tiền & gia đình" (video nổ view nhất của kênh)
+Video 「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」 nổ view vì: con số tiền × số năm ở ngay đầu,
+"chính cầu thủ kể" nên tin được và tò mò, chuyện bố mẹ / gia đình / tiền bạc thì người 35+ thấy giống đời mình
+(không cần biết thành tích cũng xem được hết). Tool làm thêm nhiều video kiểu này:
+- **💡 Gợi ý ý tưởng** bóng chày: ≥ 4/10 ý tưởng theo kiểu "【số tiền】。【tên】が明かした【ai】との【chuyện gì】"
+  (lương, tiền ký hợp đồng, gửi tiền cho bố mẹ, xây nhà, gánh nợ, vợ con, sau giải nghệ…). Preset mới **💴 Bóng chày: tiền & gia đình**.
+- **Tìm chuyện đời** một cầu thủ: luôn tìm ≥ 2 chuyện tiền & gia đình do chính người đó kể (TV, YouTube, phỏng vấn, sách).
+- **Viết content** chuyện tiền & gia đình: con số ở cảnh 1 → "đây là chuyện 〇〇 kể trên 〈chương trình〉" → hoàn cảnh →
+  câu nói thật → giằng co, gia đình phản ứng → bây giờ ra sao → nói lại con số đầu với ý nghĩa mới. Chỉ dùng điều chính
+  cầu thủ đã kể công khai, không đoán thêm số tiền, không trách móc gia đình.
+
 ### ⚾ Bóng chày: giữ người xem tới cuối (từ số liệu video 沢村賞投手 48本: đúng nhóm 35+ nhưng xem TB 18,75 giây, xem hết 9,2%)
 Chỉ áp dụng cho video **bóng chày**:
 - Biểu đồ giữ chân video đó: **~70% người xem bỏ trong 9 giây đầu** (mạnh nhất giây 6–9), sau đó gần như đi ngang.
