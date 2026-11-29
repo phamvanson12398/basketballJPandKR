@@ -79,6 +79,10 @@
       <div id="sportBox">
         <label>Lĩnh vực <span class="opt">(môn thể thao, idol…)</span></label>
         <select id="newSport"></select>
+        <div id="storyBox" class="hidden">
+          <label>Kiểu video <span class="opt">(bóng chày – mỗi kiểu 1 cách kể + kịch bản mẫu riêng)</span></label>
+          <select id="newStory"><option value="auto">🤖 Tự động (đoán theo title / chủ đề)</option><option value="zatsugaku">🔎 Chuyện ít ai biết (雑学・裏話)</option><option value="money">💴 Tiền &amp; gia đình</option><option value="comeback">🔥 Hồi sinh / trở lại</option><option value="farewell">👋 Chia tay giải nghệ</option></select>
+        </div>
       </div>
       <div id="rankBox" class="hidden">
         <label>Bao nhiêu hạng?</label>
@@ -179,6 +183,7 @@
               <option value="sports">⚾ Thể thao</option><option value="biography">👤 Tiểu sử</option><option value="brand">🏢 Thương hiệu</option><option value="history">🏯 Lịch sử</option><option value="news">📰 Tin tức</option><option value="ranking">🏆 Top</option><option value="general">💡 Chủ đề chung</option>
             </select></div>
           <div><label>Lĩnh vực</label><select id="pSport" title="Áp dụng khi viết lại content"></select></div>
+          <div id="pStoryBox"><label>Kiểu video</label><select id="pStory" title="Áp dụng khi viết lại content"><option value="auto">🤖 Tự động (đoán theo title / chủ đề)</option><option value="zatsugaku">🔎 Chuyện ít ai biết (雑学・裏話)</option><option value="money">💴 Tiền &amp; gia đình</option><option value="comeback">🔥 Hồi sinh / trở lại</option><option value="farewell">👋 Chia tay giải nghệ</option></select></div>
           <div><label>Khán giả</label><select id="pAudience" title="Áp dụng khi viết lại content"><option value="all">👥 Mọi lứa tuổi</option><option value="35plus">🧑‍💼 35+</option></select></div>
           <div><label>Bố cục</label>
             <select id="pLayout">
@@ -331,6 +336,8 @@
       <div class="presets">
         <a data-n="Bóng rổ Nhật Bản và Hàn Quốc (B.League, KBL, cầu thủ Nhật/Hàn ở NBA)">🏀 Bóng rổ</a>
         <a data-n="Bóng chày Nhật Bản và Hàn Quốc (NPB, KBO, cầu thủ Nhật/Hàn ở MLB)">⚾ Bóng chày</a>
+        <a data-g="sports" data-l="ja" data-n="Bóng chày Nhật Bản, MLB và thế giới (プロ野球・MLB・KBO): cầu thủ HỒI SINH mùa này sau khi sa sút (chuyển đội, phẫu thuật, đổi lối đánh) – so sánh số liệu trước/sau">🔥 Bóng chày: hồi sinh</a>
+        <a data-g="sports" data-l="ja" data-n="Bóng chày Nhật Bản, MLB và thế giới (プロ野球・MLB・KBO): huyền thoại vừa GIẢI NGHỆ – sự nghiệp, trận đấu cuối cùng, khoảnh khắc với gia đình / người hâm mộ, thành tích cả sự nghiệp">👋 Bóng chày: chia tay giải nghệ</a>
         <a data-g="sports" data-l="ja" data-n="Bóng chày Nhật (プロ野球・NPB・MLB): chuyện TIỀN & GIA ĐÌNH do chính cầu thủ kể trên TV / YouTube / phỏng vấn – lương, tiền ký hợp đồng, gửi tiền cho bố mẹ, nợ, xây nhà cho gia đình, vợ con, cuộc sống sau giải nghệ">💴 Bóng chày: tiền & gia đình</a>
         <a data-n="Sumo chuyên nghiệp (大相撲): các giải đấu, yokozuna, ozeki, võ sĩ nổi bật, võ sĩ người nước ngoài">🤼 Sumo</a>
         <a data-n="Boxing Nhật Bản và Hàn Quốc (Inoue Naoya, Nakatani Junto, các nhà vô địch thế giới, huyền thoại Tatsuyoshi, Gushiken, Hong Soo-hwan): trận đấu kinh điển, hậu trường, ép cân, gia đình võ sĩ">🥊 Boxing</a>

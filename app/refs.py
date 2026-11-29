@@ -13,8 +13,41 @@ _lock = threading.Lock()
 
 # 3 kịch bản đã phân tích (phụ đề đã sửa lỗi nhận dạng giọng nói)
 DEFAULTS = [
+    {"id": "arenado_comeback", "title": "ノーラン・アレナドがフェニックスでよみがえった（復活）", "lang": "ja", "genre": "sports",
+     "sport": "baseball", "kind": "comeback", "views": "",
+     "note": "Kiểu HỒI SINH: kết luận ngay câu đầu → thời đỉnh cao (con số) → sa sút từng năm (con số) → 'chưa hết đâu' → "
+             "chuyển đội → mùa trở lại (con số, 'lần đầu sau X năm') → chuyện mới đáng chú ý + lý do → kết lại địa danh câu đầu.",
+     "text": "ノーラン・アレナドがフェニックスでよみがえった。かつて10年連続ゴールドグラブ賞をつかみ、打撃でも40本塁打を"
+             "複数回記録するなど、メジャーの歴史に残る活躍を続けてきた男、ノーラン・アレナド。そんなアレナドも30代に入り、"
+             "2024年にはOPS.719、2025年には12本塁打、OPS.666にまで成績が低下していた。しかしアレナドはまだ終わっていなかった。"
+             "2025年シーズン終了後にダイヤモンドバックスへ移籍し、フェニックスの地でアレナドはその実力を再び証明する。"
+             "2026年シーズン、アレナドは152試合に出場し、打率2割5分5厘、30本塁打、86打点、OPS.806を記録。"
+             "30本塁打以上を記録したのは2022年以来、実に4年ぶり。かつての強打者が再びその長打力を取り戻した。"
+             "そして興味深いのは、ダイヤモンドバックスが2027年シーズンに向けて、アレナドのファーストでの起用も検討しているということ。"
+             "その理由としては、アレナドの守備の負担を減らすため、そしてチームの打線強化のために、獲得候補に幅を生み出すためといった"
+             "理由が挙げられる。アレナド本人もこの構想には前向きで、あくまでサードを離れるわけではなく、ファーストとの兼任が想定されている。"
+             "35歳になってもまだ終わらない。それどころか、初のファースト挑戦に意欲的なアレナド。"
+             "フェニックスの地で復活を遂げたノーラン・アレナドは、今もなお存在感を示している。"},
+    {"id": "verlander_farewell", "title": "バーランダーは最後までバーランダーだった（引退）", "lang": "ja", "genre": "sports",
+     "sport": "baseball", "kind": "farewell", "views": "",
+     "note": "Kiểu CHIA TAY GIẢI NGHỆ: câu đầu = câu cuối ('XはXだった') → ngày giải nghệ → tầm vóc → sự nghiệp theo năm (con số) → "
+             "'そして驚くべきことに' kỷ lục tuổi già → mùa cuối: chấn thương, thông báo → trận cuối: ngày, thông số, khoảnh khắc xúc động, "
+             "kết quả → thành tích cả sự nghiệp → 1 con số biểu tượng của trận cuối → lặp lại câu đầu.",
+     "text": "バーランダーは最後までバーランダーだった。2026年9月、一時代を築いた男がユニフォームを脱いだ。"
+             "メジャーの歴史にその名前を刻み、殿堂入りが確実視される男、ジャスティン・バーランダー。"
+             "2005年、彼はタイガースでメジャーデビュー。翌2006年には新人王を獲得。そして2011年には24勝、防御率2.40、250奪三振で"
+             "サイ・ヤング賞とMVPを同時受賞。さらに2019年には300奪三振を記録し、2度目のサイ・ヤング賞。そして驚くべきことに、"
+             "39歳を迎えた2022年にも18勝、防御率1.75で3度目のサイ・ヤング賞。まさしく彼は現代のMLBにおいて生きる伝説だった。"
+             "そして2026年、バーランダーはその伝説が始まった地、デトロイトへ戻り、タイガースのユニフォームに再び袖を通した。"
+             "しかし43歳となっていた彼は股関節やハムストリングの故障に苦しみ、長期離脱を余儀なくされていた。"
+             "そして2026年7月、バーランダーの今季限りでの引退が発表された。そうして迎えた9月26日、ジャスティン・バーランダーは"
+             "メジャー最後のマウンドに上がった。実に半年ぶりとなるメジャーのマウンドで、バーランダーは5回3分の1を投げ、6奪三振、2失点。"
+             "降板の際には7歳の娘がマウンドに駆け寄り、父親のジャスティン・バーランダーを抱きしめた。そして最後はチームもサヨナラで"
+             "勝利を収め、バーランダーは21年間のメジャー生活に幕を下ろした。通算266勝、3560奪三振、防御率3.33。"
+             "年齢を重ねても進化を続け、最後まで勝負にこだわり続けた男、ジャスティン・バーランダー。彼が最後のマウンドで記録した"
+             "最速は95マイル。最後の最後まで、バーランダーはバーランダーだった。"},
     {"id": "tatsumi_money", "title": "毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題", "lang": "ja", "genre": "sports",
-     "sport": "baseball", "views": "", "pin": True,
+     "sport": "baseball", "kind": "money", "views": "", "pin": True,
      "note": "Video nổ view nhất của kênh. Kể thẳng theo thời gian bằng câu rất ngắn; câu thoại qua lại leo thang; "
              "sub trên = câu dẫn kết bằng 「、」, sub dưới = câu trả lời; có năm cụ thể, nói rõ nguồn (YouTube của vợ), "
              "có lời phản bác của phía bố mẹ, kết bằng chính lời cầu thủ.",
@@ -127,7 +160,15 @@ def load() -> list[dict]:
         deleted = set(json.loads(DELETED.read_text(encoding="utf-8"))) if DELETED.exists() else set()
         have = {x.get("id") for x in items}
         new = [d for d in DEFAULTS if d["id"] not in have and d["id"] not in deleted]
-        if new:
+        # mẫu có sẵn trong thư viện từ bản cũ → bổ sung nhãn mới (kiểu video, ghim) mà không đụng tới chữ bạn đã sửa
+        defs, touched = {d["id"]: d for d in DEFAULTS}, False
+        for x in items:
+            d = defs.get(x.get("id"))
+            for k in ("kind", "pin"):
+                if d and k in d and x.get(k) != d[k]:
+                    x[k] = d[k]
+                    touched = True
+        if new or touched:
             items += new
             FILE.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
         return items
@@ -164,7 +205,7 @@ FORMAT_SPORTS = ("horse", "boxing")
 FORMAT_GENRES = ("history",)   # thể loại có giọng văn riêng (lịch sử = タメ口 kể chuyện): chỉ học mẫu cùng thể loại
 
 
-def pick(lang: str, genre: str, sport: str | None = None, n: int = 3) -> list[dict]:
+def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str | None = None) -> list[dict]:
     """Chọn kịch bản mẫu gần nhất: cùng thể loại (thể thao ≈ tiểu sử) → cùng môn → cùng ngôn ngữ → mới thêm trước."""
     def close(g):
         return g == genre or (g in STORY_GENRES and genre in STORY_GENRES)
@@ -178,14 +219,19 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3) -> list[di
         items = [x for x in items if x.get("sport") == sport]
     else:
         items = [x for x in items if x.get("sport") not in FORMAT_SPORTS or x.get("sport") == sport]
+    if kind:   # bóng chày: kiểu video (hồi sinh / chia tay / tiền & gia đình) → chỉ học từ mẫu cùng kiểu nếu có
+        same = [x for x in items if x.get("kind") == kind]
+        if same:
+            return same[:n]
+        items = [x for x in items if not x.get("kind") or x.get("kind") == "zatsugaku"]
     items.sort(key=lambda x: (x.get("genre") != genre, bool(sport) and x.get("sport") != sport,
-                              not (x.get("pin") and x.get("sport") == sport),   # mẫu nổ view của kênh → luôn có
+                              not (x.get("pin") and x.get("sport") == sport and not kind),   # mẫu nổ view của kênh
                               x.get("lang") != lang, -int(x.get("added") or 0)))
     return items[:n]
 
 
-def prompt_block(lang: str, genre: str, sport: str | None = None) -> str:
-    refs = pick(lang, genre, sport)
+def prompt_block(lang: str, genre: str, sport: str | None = None, kind: str | None = None) -> str:
+    refs = pick(lang, genre, sport, kind=kind)
     if not refs:
         return ""
     parts = ["## 参考台本（再生数の多い人気チャンネルの実例）",

@@ -244,6 +244,18 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
   (bóng chày: `#昭和プロ野球 #平成プロ野球 #懐かしの名選手 #プロ野球OB`).
 - **Khán giả mặc định = 35+** (⚙️ Cài đặt → Khán giả mặc định): form tạo video và gợi ý ý tưởng chọn sẵn 35+.
 
+### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)
+Mỗi kiểu có cách kể + kịch bản mẫu riêng (trong 📚 thư viện); chỉ gửi cho Claude quy tắc của đúng kiểu đó (đỡ tốn lượt).
+Để **🤖 Tự động** thì tool đoán theo title / chủ đề (引退・最後 → chia tay; よみがえ・復活 → hồi sinh; 万円・親・年俸 → tiền & gia đình).
+| Kiểu | Mẫu | Cách kể |
+|---|---|---|
+| 🔎 Chuyện ít ai biết | 田畑 / リベラ / 落合 | hook → "しかし実は" → なぜ → kết định nghĩa lại hook |
+| 💴 Tiền & gia đình | 辰己涼介 (video nổ view) | con số + kết cục → kể theo thời gian → lời qua lại leo thang → phản bác → lời cầu thủ |
+| 🔥 Hồi sinh | ノーラン・アレナド | "〇〇が〇〇でよみがえった" → đỉnh cao (số) → sa sút từng năm (số) → "まだ終わっていなかった" → chuyển đội / thay đổi → mùa trở lại (số, "〇年ぶり") → chuyện mới đáng chú ý → kết lại địa danh |
+| 👋 Chia tay giải nghệ | ジャスティン・バーランダー | "〇〇は最後まで〇〇だった" → ngày giải nghệ → sự nghiệp theo năm (số) → "そして驚くべきことに" → mùa cuối → trận cuối (số + khoảnh khắc với gia đình / fan) → thành tích cả sự nghiệp → 1 con số biểu tượng → lặp lại câu đầu |
+Áp dụng cho cả cầu thủ **MLB / thế giới**; số liệu mùa giải luôn tra web bản mới nhất. Gợi ý ý tưởng có preset
+**🔥 Bóng chày: hồi sinh** và **👋 Bóng chày: chia tay giải nghệ**; bấm "Làm video này" là tự chọn đúng kiểu.
+
 ### 💴 Bóng chày: kiểu video "tiền & gia đình" (video nổ view nhất của kênh)
 Video 「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」 nổ view vì: con số tiền × số năm ở ngay đầu,
 "chính cầu thủ kể" nên tin được và tò mò, chuyện bố mẹ / gia đình / tiền bạc thì người 35+ thấy giống đời mình

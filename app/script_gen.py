@@ -168,6 +168,69 @@ HOOK_DEFAULT = """## 冒頭と視聴維持（最重要。視聴者の多くは�
 
 HOOK_RULES = {"sports": HOOK_STORY, "biography": HOOK_STORY}
 
+# Bóng chày: KIỂU VIDEO (mỗi kiểu 1 cách kể + kịch bản mẫu riêng; chỉ gửi khối của đúng kiểu → đỡ tốn lượt Claude)
+STORY_TYPES = {"zatsugaku": "🔎 Chuyện ít ai biết (雑学・裏話)", "money": "💴 Tiền & gia đình",
+               "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"}
+_TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマウンド", "最後の打席", "ラストイヤー", "現役最後", "お別れ",
+                             "giải nghệ", "chia tay", "은퇴")),
+               ("comeback", ("よみがえ", "蘇", "復活", "復調", "再起", "カムバック", "完全復活", "hồi sinh", "trở lại", "부활")),
+               ("money", ("万円", "億円", "年俸", "契約金", "仕送り", "借金", "両親", "親に", "お金", "tiền", "gia đình", "억", "연봉"))]
+
+
+def story_type(p: dict) -> str:
+    """Kiểu video bóng chày: bạn chọn ở ô "Kiểu video"; để Tự động thì đoán theo title + chủ đề (không tốn Claude)."""
+    t = p.get("story_type") or "auto"
+    if t in STORY_TYPES:
+        return t
+    text = f"{p.get('title') or ''} {p.get('topic') or ''}".lower()
+    for k, words in _TYPE_WORDS:
+        if any(w.lower() in text for w in words):
+            return k
+    return "zatsugaku"
+
+
+TYPE_RULES = {
+    "money": """## 構成（最重要）: お金・家族・人間関係の話
+このチャンネルで一番伸びた動画（参考台本「毎年1000万円×4年。辰己涼介が明かした
+  両親とのお金の問題」）と同じ語り方にする。雑学型の「なぜ？」「しかし実は」構成や成績の説明は使わない:
+  1. 冒頭2チャンク = 金額と結末で1文（例:「親に預けた4000万円が、」→「返ってこなかった男。」）。
+  2. 「楽天の辰己涼介。」のように名前だけの体言止め → 経緯を時系列で、1文10〜15文字の短い断定文で淡々と
+     （「代表は母。」「収入の管理は両親に任せていた。」）。年を入れる（「ところが2023年、」「2024年12月、」）。
+  3. 山場は本人と相手の実際のやりとりを「」で交互に、1往復ごとにエスカレートさせる。
+     字幕は上下で1組: 上段 = 前振り（「説明を求めると、」「すると返ってきたのは、」「両親の答えは、まさかの」）、
+     下段 = 答えのセリフ。前振りは「、」で終えて、答えを次のチャンクに置く（これが見続けさせる仕掛け）。
+  4. 本人がどこで明かしたか（「妻のYouTubeでこの経緯を告白」「〇〇の番組で明かした」）と、相手側の言い分
+     （「一方、両親側は〜と反論している」）を必ず入れる。
+  5. 締めは本人の実際の言葉（「最後に辰己はこう呼びかけた。」→「」）。視聴者への問いかけ・ナレーターの感想は付けない。
+  本人や当事者が公に語った内容・報道だけを使い、金額や事情を推測で盛らない。どちらか一方を悪者と決めつけない。
+""",
+    "comeback": """## 構成（最重要）: 復活・カムバック（参考台本「ノーラン・アレナドがフェニックスでよみがえった」と同じ語り方）
+1. 1文目で結論:「〈選手名〉が〈場所・チーム〉でよみがえった。」
+2. 全盛期を数字2〜3個で（タイトル・連続記録・本塁打数など）→「〜を続けてきた男、〈フルネーム〉。」で名前を締める。
+3. 衰え: 年ごとの成績低下を数字で（例:「2024年にはOPS.719、2025年には12本塁打、OPS.666にまで成績が低下していた」）。
+4. 転機:「しかし〈名前〉はまだ終わっていなかった。」→ 移籍・手術・フォーム改造など何が変わったかを具体的に。
+5. 復活シーズンの成績を数字でまとめる（試合数・打率・本塁打・打点・OPS / 勝利数・防御率・奪三振）＋「〜は〇年以来、実に〇年ぶり」。
+6. 「そして興味深いのは、」→ 次の話題（新ポジション・契約・記録への挑戦など。報道で確認できたもの）とその理由、本人の反応。
+7. 締め: 年齢 +「まだ終わらない」＋ 冒頭の場所・チームをもう一度入れた一文（例:「フェニックスの地で復活を遂げた〇〇は、今もなお存在感を示している」）。
+- 語り口はスポーツニュース解説の常体。成績は必ず最新のシーズンまで WebSearch で確認する（記憶の数字を使わない）。
+- 数字の読み（tts）: 打率「2割5分5厘」、OPS「オーピーエス はちまるろく」など、ナレーターが読める形にする。""",
+    "farewell": """## 構成（最重要）: 引退・お別れ（参考台本「バーランダーは最後までバーランダーだった」と同じ語り方）
+1. 1文目:「〈名前〉は最後まで〈名前〉だった。」（最後の文で同じ言葉をもう一度言って締める）
+2. 「〈年月〉、一時代を築いた男がユニフォームを脱いだ。」
+3. 格を一文で:「〜の歴史にその名を刻み、殿堂入りが確実視される男、〈フルネーム〉。」（言えることだけ）
+4. キャリアを年ごとに数字で: デビュー → 新人王など → 全盛期（勝利数・防御率・タイトル）→「そして驚くべきことに、」晩年の偉業。
+   「まさしく彼は〜だった。」で一区切り。
+5. 最後のシーズン: 古巣への復帰・故障・引退発表（月日）。
+6. 最後の試合: 日付、成績（数字）、心を打つ場面（家族・ファン・チームメイト・相手チーム。報道で確認できたものだけ）、試合結果。
+7. 通算成績（勝利・奪三振・防御率 / 安打・本塁打・打率など）。
+8. 「〜し続けた男、〈フルネーム〉。」→ 最後の試合を象徴する数字1つ（例:「最後のマウンドで記録した最速は95マイル」）→ 1文目と同じ言葉で締める。
+- 語り口は落ち着いたスポーツドキュメンタリーの常体。引退発表・最後の試合の日付と数字は必ず WebSearch で確認する。""",
+}
+FIRST_SECONDS = """
+## 最初の9秒（前回の視聴維持グラフでは0:06〜0:09で約7割が離脱）
+- 1シーン目は結論の1文だけ（2チャンク以内・約3秒）。2シーン目もすぐに一番強い数字・場面を出し、前置きで時間を使わない。
+"""
+
 # Bóng chày: số liệu TikTok (video 沢村賞投手 48本: đúng nhóm 35+ nhưng xem TB 18,75 giây, xem hết 9,2%)
 # → khán giả bỏ ở đoạn giữa: phần "ai cũng biết" quá dài, câu hỏi "なぜ" bị kéo tới cuối, 10–15 giây mới có gì mới.
 BASEBALL_PACING = """
@@ -411,18 +474,6 @@ score は話題性（1〜10）。新しい順ではなく、話題性の高い�
 # ---------------------------------------------------------------- MÔN THỂ THAO
 SPORTS = {
     "baseball": {"vi": "⚾ Bóng chày", "ja": "野球", "rule": """## 競技: 野球（NPB / MLB / 高校野球 / KBO）
-- 【お金・家族・人間関係の話の時】このチャンネルで一番伸びた動画（参考台本「毎年1000万円×4年。辰己涼介が明かした
-  両親とのお金の問題」）と同じ語り方にする。雑学型の「なぜ？」「しかし実は」構成や成績の説明は使わない:
-  1. 冒頭2チャンク = 金額と結末で1文（例:「親に預けた4000万円が、」→「返ってこなかった男。」）。
-  2. 「楽天の辰己涼介。」のように名前だけの体言止め → 経緯を時系列で、1文10〜15文字の短い断定文で淡々と
-     （「代表は母。」「収入の管理は両親に任せていた。」）。年を入れる（「ところが2023年、」「2024年12月、」）。
-  3. 山場は本人と相手の実際のやりとりを「」で交互に、1往復ごとにエスカレートさせる。
-     字幕は上下で1組: 上段 = 前振り（「説明を求めると、」「すると返ってきたのは、」「両親の答えは、まさかの」）、
-     下段 = 答えのセリフ。前振りは「、」で終えて、答えを次のチャンクに置く（これが見続けさせる仕掛け）。
-  4. 本人がどこで明かしたか（「妻のYouTubeでこの経緯を告白」「〇〇の番組で明かした」）と、相手側の言い分
-     （「一方、両親側は〜と反論している」）を必ず入れる。
-  5. 締めは本人の実際の言葉（「最後に辰己はこう呼びかけた。」→「」）。視聴者への問いかけ・ナレーターの感想は付けない。
-  本人や当事者が公に語った内容・報道だけを使い、金額や事情を推測で盛らない。どちらか一方を悪者と決めつけない。
 - 用語は正確に（防御率・打率・本塁打・先発・救援・ドラフト・FA など）。成績の数字は公式記録や報道で確認。
 - 選手名は tts で読みをかな/ハングルにする（例: 上沢→うわさわ）。
 - image_query / video_query は「選手名 + 球団名 + 場面（投球/本塁打/試合後）」で具体的に。
@@ -735,9 +786,12 @@ def generate(pid: str, log, feedback: str = "") -> None:
         from .layouts import sport_variant
         return sport_variant(pp, resolve_layout(pp))
     korea_layout = resolve_layout(p) == "korea"
-    baseball = p.get("sport") == "baseball" and (p.get("genre") or "sports") in ("sports", "biography")
     # bố cục toàn màn hình (Shorts Nhật): cấu trúc riêng cho câu chuyện (không dùng cho tin tức / top)
     fullscreen = resolve_layout(p) == "fullscreen" and p.get("genre") in ("sports", "biography", "general", None)
+    baseball = p.get("sport") == "baseball" and (p.get("genre") or "sports") in ("sports", "biography")
+    btype = story_type(p) if baseball and not fullscreen and resolve_layout(p) != "korea" else None
+    if btype:
+        log(f"Kiểu video bóng chày: {STORY_TYPES[btype]}")
     if p.get("genre") == "news":
         style = news_context(p.get("news") or {}, p.get("lang"))
     elif p.get("genre") == "ranking":
@@ -752,11 +806,11 @@ def generate(pid: str, log, feedback: str = "") -> None:
     hist = GENRES["history"] if p.get("sport") == "history" and p.get("genre") != "history" else gen
     prompt = PROMPT.format(
         role=gen["role"].format(country=L["country"]), style=style, extra=extra, action_rule=hist["action"],
-        hook_rule=(HOOK_FULLSCREEN if fullscreen else
+        hook_rule=(TYPE_RULES[btype] if btype in TYPE_RULES else HOOK_FULLSCREEN if fullscreen else
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
-        refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport")),
-        lang_rules=L["rules"] + audience_rule(p) + (BASEBALL_PACING if baseball else ""), line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"), kind=btype),
+        lang_rules=L["rules"] + audience_rule(p) + (BASEBALL_PACING if btype == "zatsugaku" else FIRST_SECONDS if btype else ""), line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
                      SCREEN_RULES.get(p.get("genre"), "") or
@@ -905,7 +959,13 @@ def retention_edit(pid: str, log) -> dict:
     genre = GENRE_NAMES_JA.get(p.get("genre") or "sports", "スポーツ")
     if p.get("sport") == "horse":
         genre += "（競馬のエピソード集。各馬の話のテンポとオチを重視）"
-    if p.get("sport") == "baseball":
+    if p.get("sport") == "baseball" and story_type(p) != "zatsugaku":
+        genre += {"money": "（野球・お金と家族の話。時系列の短文とセリフの応酬、上段=前振り/下段=答えの字幕の組、相手側の言い分、"
+                           "本人の言葉で締める形を崩さない。なぜ型・しかし実は型に書き換えない）",
+                  "comeback": "（野球・復活の話。結論の1文→全盛期→衰え→転機→復活の成績→次の話題→冒頭の場所で締める流れを崩さない）",
+                  "farewell": "（野球・引退の話。1文目と最後の文が同じ「〇〇は最後まで〇〇だった」、年ごとのキャリア→最後の試合→"
+                              "通算成績の流れを崩さない。問いかけを足さない）"}[story_type(p)]
+    elif p.get("sport") == "baseball":
         genre += ("（野球。視聴維持の最優先: 前置き・成績説明は1文まで、7〜8秒ごとに新しい数字・反転・セリフ、"
                   "20〜30秒に2つ目のフック、「なぜ」の答えの入口は15秒までに出す、終盤は短く切る。"
                   "pacing は「7〜8秒ごと」で採点する）")
