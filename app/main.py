@@ -595,6 +595,20 @@ def version():
     return {"version": VERSION, "app": "shorts-maker"}
 
 
+@app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+def index_page():
+    """Trang chính: gắn số phiên bản vào đường dẫn app.js / style.css → mỗi lần cập nhật tool, trình duyệt BẮT BUỘC
+    tải file mới (không dùng bản cũ đã lưu, khỏi phải Ctrl+F5 / xóa cache)."""
+    from fastapi.responses import HTMLResponse
+    import hashlib
+    # mã theo NỘI DUNG file giao diện → file đổi là mã đổi (kể cả khi tải ZIP, không có git)
+    tag = hashlib.md5((STATIC / "app.js").read_bytes() + (STATIC / "style.css").read_bytes()).hexdigest()[:8]
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    html = html.replace('src="app.js"', f'src="app.js?v={tag}"').replace('href="style.css"', f'href="style.css?v={tag}"')
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
+
+
 app.mount("/files", NoCacheFiles(directory=PROJECTS), name="files")
 # giao diện cũng không cache: cập nhật tool xong là trình duyệt lấy ngay bản mới (không cần Ctrl+F5)
 app.mount("/", NoCacheFiles(directory=STATIC, html=True), name="static")
