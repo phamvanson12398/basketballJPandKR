@@ -263,7 +263,7 @@ Mỗi kiểu có cách kể + kịch bản mẫu riêng (trong 📚 thư viện)
 | Kiểu | Mẫu | Cách kể |
 |---|---|---|
 | 🔎 Chuyện ít ai biết | 田畑 / リベラ / 落合 | hook → "しかし実は" → なぜ → kết định nghĩa lại hook |
-| 💴 Tiền & gia đình | 辰己涼介 (video nổ view) | con số + kết cục → kể theo thời gian → lời qua lại leo thang → phản bác → lời cầu thủ |
+| 💴 Lương, gia đình & chuyện đời | 辰己涼介 (video nổ view) — **chỉ** lương / tuổi thơ / bố mẹ dạy ra sao / người xung quanh (bố mẹ, vợ con, ân sư, đồng đội) / chuyện đời; không kể thành tích thi đấu | con số + kết cục → kể theo thời gian → lời qua lại leo thang → phản bác → lời cầu thủ |
 | 🔥 Hồi sinh | ノーラン・アレナド | "〇〇が〇〇でよみがえった" → đỉnh cao (số) → sa sút từng năm (số) → "まだ終わっていなかった" → chuyển đội / thay đổi → mùa trở lại (số, "〇年ぶり") → chuyện mới đáng chú ý → kết lại địa danh |
 | 👋 Chia tay giải nghệ | ジャスティン・バーランダー | "〇〇は最後まで〇〇だった" → ngày giải nghệ → sự nghiệp theo năm (số) → "そして驚くべきことに" → mùa cuối → trận cuối (số + khoảnh khắc với gia đình / fan) → thành tích cả sự nghiệp → 1 con số biểu tượng → lặp lại câu đầu |
 Áp dụng cho cả cầu thủ **MLB / thế giới**; số liệu mùa giải luôn tra web bản mới nhất. Gợi ý ý tưởng có preset
