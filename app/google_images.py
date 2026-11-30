@@ -57,6 +57,9 @@ IDLE_CLOSE_SEC = 20 * 60          # không tìm gì 20 phút → đóng Chrome (
 COOKIES = PROFILE.parent / "google_cookies.json"
 
 
+MODE = {"headless": False}
+
+
 def _launch(p):
     """Ưu tiên Chrome / Edge THẬT trên máy, chạy cửa sổ bình thường nhưng đặt ngoài màn hình
     (Google ít nghi "robot" hơn nhiều so với headless). Máy không có màn hình (server) → headless."""
@@ -73,6 +76,7 @@ def _launch(p):
                     ignore_default_args=["--enable-automation"],
                     **({"user_agent": UA} if headless else {}), **opt)
                 _load_cookies(ctx)
+                MODE["headless"] = headless
                 return ctx
             except Exception as e:  # noqa: BLE001
                 errors.append(str(e).splitlines()[0][:100])
@@ -299,8 +303,78 @@ def _alive(ctx) -> bool:
 BROWSER = _Browser()
 
 
+# ---- Google trả 403 / 429 (chặn lượt tìm): thường do cookie theo dõi bị đánh dấu, tìm quá dồn dập, VPN / IP lạ
+_KEEP_COOKIES = {"SID", "HSID", "SSID", "APISID", "SAPISID", "__Secure-1PSID", "__Secure-3PSID", "__Secure-1PAPISID",
+                 "__Secure-3PAPISID", "__Secure-1PSIDTS", "__Secure-3PSIDTS", "__Secure-1PSIDCC", "__Secure-3PSIDCC",
+                 "SIDCC", "LSID", "__Host-GAPS", "ACCOUNT_CHOOSER"}   # cookie đăng nhập → giữ lại
+_blocks = {"n": 0}        # số lần bị chặn liên tiếp → giãn cách các lượt tìm sau
+
+
+def _is_blocked(page, resp) -> bool:
+    if resp is not None and resp.status in (403, 429):
+        return True
+    try:
+        html = page.content()
+    except Exception:  # noqa: BLE001
+        return False
+    return ("Error 403" in html or "403. That" in html or "does not have permission" in html
+            or "アクセスする権限がありません" in html or "Error 429" in html)
+
+
+def _reset_tracking_cookies(ctx) -> None:
+    """Bỏ cookie theo dõi của Google (NID, AEC…) – hay là thứ bị đánh dấu "robot" – nhưng GIỮ cookie đăng nhập."""
+    try:
+        keep = [c for c in ctx.cookies() if "google" not in c.get("domain", "") or c.get("name") in _KEEP_COOKIES]
+        ctx.clear_cookies()
+        if keep:
+            ctx.add_cookies(keep)
+        _save_cookies(ctx)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def gap_seconds() -> float:
+    """Giãn cách giữa 2 lượt tìm Google: bình thường 4–8 giây ngẫu nhiên; vừa bị chặn thì giãn thêm."""
+    import random
+    return random.uniform(4, 8) * (1 + min(_blocks["n"], 3))
+
+
 def _search_on(page, url: str, n: int, log, retry: bool = True):
-    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    if _is_blocked(page, resp):
+        _blocks["n"] += 1
+        code = resp.status if resp is not None else 403
+        if log:
+            log(f"    ⛔ Google chặn lượt tìm ({code}) → xóa cookie theo dõi (giữ đăng nhập), nghỉ một chút rồi thử lại"
+                + (" · Chrome đang chạy ẩn hoàn toàn (không mở được cửa sổ thật) – Google hay chặn kiểu này;"
+                   " chạy lại install.bat / cài Chrome hoặc Edge" if MODE["headless"] else ""))
+        _reset_tracking_cookies(page.context)
+        page.wait_for_timeout(int(gap_seconds() * 1000) + 6000)
+        page.goto("https://www.google.co.jp/", wait_until="domcontentloaded", timeout=30000)   # vào trang chủ như người thật
+        page.wait_for_timeout(1500)
+        resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        if _is_blocked(page, resp) or _is_captcha(page):
+            # vẫn bị chặn → hiện cửa sổ cho bạn xác minh / đăng nhập (giống khi Google hỏi "robot")
+            if log:
+                log("    ⛔ Vẫn bị chặn → cửa sổ Chrome hiện lên: tích xác minh hoặc đăng nhập Google giúp "
+                    f"(tool chờ tối đa {CAPTCHA_WAIT_SEC // 60} phút). Đang bật VPN thì nên tắt.")
+            _show(page, True)
+            waited = 0
+            while waited < CAPTCHA_WAIT_SEC:
+                page.wait_for_timeout(3000)
+                waited += 3
+                try:
+                    if "/search" in page.url and not _is_captcha(page) and not _is_blocked(page, None):
+                        break
+                except Exception:  # noqa: BLE001
+                    pass
+            _show(page, False)
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            if _is_blocked(page, resp):
+                raise RuntimeError(f"Google chặn lượt tìm ({code}). Tool nghỉ Google một lúc, các nguồn khác vẫn tìm. "
+                                   "Cách gỡ: tắt VPN, bấm 🔑 Đăng nhập Google hoặc 🤖 Xác minh trong Cài đặt")
+    else:
+        _blocks["n"] = max(0, _blocks["n"] - 1)
     if _is_login(page) and not _wait_login(page, log, url):   # Google bắt đăng nhập mới cho tìm
         raise RuntimeError("Google yêu cầu đăng nhập (chưa đăng nhập) – bấm 🔑 Đăng nhập Google trong Cài đặt")
     if _is_captcha(page) and not _wait_human(page, log, "Google hỏi “Tôi không phải robot”"):

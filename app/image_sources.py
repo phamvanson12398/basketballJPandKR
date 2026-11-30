@@ -394,7 +394,11 @@ def search_all(query: str, sources: list[str], log=None, recent: str | None = No
         with _lock:
             if time.time() < _paused_until.get(name, 0):
                 continue   # đang tạm nghỉ
-            wait = _last_call.get(name, 0) + MIN_GAP_SEC.get(name, 0) - time.time()
+            gap = MIN_GAP_SEC.get(name, 0)
+            if name == "google":
+                from .google_images import gap_seconds
+                gap = gap_seconds()      # Google: 4–8 giây ngẫu nhiên, giãn thêm nếu vừa bị chặn (403)
+            wait = _last_call.get(name, 0) + gap - time.time()
         if wait > 0:
             time.sleep(wait)
         try:

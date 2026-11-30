@@ -361,6 +361,10 @@ Chỉ áp dụng cho video **bóng chày**:
 - **Google Images**: tool mở Chrome/Edge chạy ẩn (không hiện cửa sổ), tìm giống người dùng thật, lấy ảnh gốc
   (lọc sẵn ảnh ngang). Không cần khóa API. Từ khóa tiếng Nhật → google.co.jp, tiếng Hàn → google.co.kr.
   Nếu Google hỏi "Tôi không phải robot" thì tool nghỉ Google 15 phút, các nguồn khác vẫn chạy.
+- **Google báo 403 / 429 (chặn lượt tìm)**: tool tự xóa cookie theo dõi của Google (NID…, hay bị đánh dấu "robot") nhưng
+  **giữ đăng nhập**, nghỉ vài giây, vào trang chủ Google rồi tìm lại. Vẫn bị chặn → cửa sổ Chrome hiện lên cho bạn xác minh /
+  đăng nhập (chờ tối đa 3 phút); không được thì nghỉ Google 15 phút, các nguồn khác vẫn tìm. Các lượt tìm Google giãn cách
+  4–8 giây ngẫu nhiên (vừa bị chặn thì giãn thêm). Hay bị 403 thì: tắt VPN, đăng nhập Google, đừng mở nhiều video tìm ảnh cùng lúc.
 - **🔑 Đăng nhập Google** (⚙️ Cài đặt, cạnh ô Google Images): mở trang đăng nhập Google ngay trên cửa sổ Chrome mà tool
   dùng để tìm ảnh → bạn đăng nhập như bình thường, xong cửa sổ tự ẩn, tool nhớ đăng nhập cho các lần sau
   (nút đổi thành ✅ Đã đăng nhập Google). Đang tìm ảnh mà Google bắt đăng nhập → cửa sổ tự hiện lên, chờ bạn
