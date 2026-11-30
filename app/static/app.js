@@ -1226,3 +1226,6 @@ $('#btnCloseSettings').onclick = () => showOnly(P ? '#proj' : '#empty');
 
 loadList();
 api('/api/check').then(c => $('#checkBadge').textContent = (c.ffmpeg && c.claude && c.omnivoice && c.cuda) ? '✅ sẵn sàng' : '⚠️ xem cài đặt');
+
+// số phiên bản ở góc trái trên → biết đang chạy bản nào (cập nhật xong mà vẫn số cũ = đang mở tool cũ)
+api('/api/version').then(v => { $('#appVersion').textContent = 'bản ' + v.version; }).catch(() => {});

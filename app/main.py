@@ -571,8 +571,56 @@ class NoCacheFiles(StaticFiles):
         return resp
 
 
+def _version() -> str:
+    """Bản tool đang chạy: mã commit git (nếu tải bằng git clone) + ngày sửa file mới nhất của tool."""
+    import subprocess
+    import time
+    from .config import ROOT
+    newest = max((f.stat().st_mtime for f in (ROOT / "app").rglob("*") if f.is_file() and "__pycache__" not in f.parts),
+                 default=0)
+    day = time.strftime("%d/%m/%Y", time.localtime(newest)) if newest else ""
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+                             timeout=5).stdout.strip()
+    except Exception:  # noqa: BLE001
+        sha = ""
+    return " · ".join(x for x in (sha, day) if x)
+
+
+VERSION = _version()
+
+
+@app.get("/api/version")
+def version():
+    return {"version": VERSION, "app": "shorts-maker"}
+
+
 app.mount("/files", NoCacheFiles(directory=PROJECTS), name="files")
-app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
+# giao diện cũng không cache: cập nhật tool xong là trình duyệt lấy ngay bản mới (không cần Ctrl+F5)
+app.mount("/", NoCacheFiles(directory=STATIC, html=True), name="static")
+
+
+def _free_port(port: int) -> int:
+    """Cổng đang bị chiếm (thường là tool BẢN CŨ vẫn chạy ở cửa sổ khác) → báo rõ và mở bản mới ở cổng kế tiếp,
+    để trình duyệt không mở nhầm giao diện cũ."""
+    import json
+    import socket
+    import urllib.request
+    for p in range(port, port + 20):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            if s.connect_ex(("127.0.0.1", p)) != 0:
+                if p != port:
+                    print("\n  " + "!" * 70)
+                    print(f"  ⚠️  Cổng {port} đang bị chiếm – rất có thể TOOL BẢN CŨ vẫn đang chạy ở một cửa sổ khác.")
+                    try:
+                        old = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/version", timeout=2).read())
+                        print(f"     Bản đang chạy ở cổng {port}: {old.get('version', '?')}  ·  bản mới: {VERSION}")
+                    except Exception:  # noqa: BLE001
+                        print(f"     (bản ở cổng {port} quá cũ, chưa có số phiên bản)")
+                    print(f"     → Bản mới mở ở cổng {p}. Nên đóng cửa sổ tool cũ (cửa sổ đen run.bat) để khỏi nhầm.")
+                    print("  " + "!" * 70 + "\n")
+                return p
+    return port
 
 
 def main():
@@ -583,8 +631,9 @@ def main():
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
-    url = f"http://127.0.0.1:{a.port}"
-    print(f"\n  Mở trình duyệt: {url}\n")
+    port = _free_port(a.port)
+    url = f"http://127.0.0.1:{port}"
+    print(f"\n  Shorts Maker – bản {VERSION}\n  Mở trình duyệt: {url}\n")
     def make_bgm():
         try:
             from .bgm_gen import ensure_all
@@ -596,7 +645,7 @@ def main():
     threading.Thread(target=make_bgm, daemon=True).start()   # lần đầu mất ~2 phút, chạy nền
     if not a.no_browser:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
-    uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
 
 
 if __name__ == "__main__":
