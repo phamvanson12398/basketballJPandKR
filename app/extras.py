@@ -307,6 +307,32 @@ SUMO_IDEAS = """
   例:「相撲部屋のちゃんこ鍋、家で作れる簡単レシピ」）
 - タイトルは落ち着いた「です・ます」調や体言止め。煽り・スキャンダル・八百長のうわさは扱わない。"""
 SUMO_WORDS = ("相撲", "sumo", "力士", "横綱", "씨름", "스모")
+
+MONEY_ONLY = """
+## 今回の指定（最優先。上の条件と食い違う時はこちらに従う）
+- 企画はすべて「お金」が中心の話にする（story_type: money）。試合のプレー・名場面・逆転劇・記録・戦術・
+  「〇〇の瞬間」のような試合の状況の企画は1本も入れない。
+- 少なくとも7割は、タイトルに具体的な金額を入れる（円・万円・億円・ドル・ユーロ・ウォン）。
+  例:「年俸〇億円を蹴って〇〇に残った男」「移籍金〇億円。その半分を親に渡した」「ファイトマネー〇億円の使い道」
+  「月給〇万円の下積み時代」「親に建てた〇千万円の家」「〇百万円の借金を返し終えた日」。
+- 残りは、お金と結びついた家族・生い立ち・親の教え（例:「貧しかった家で父が言った一言」「仕送りを続けた母」）。
+- 金額・話の出どころは、本人が番組・YouTube・インタビュー・著書で語ったもの、または大手報道で確認できたものだけ。
+  topic には金額の出典（媒体・日付）と本人の言葉を書く。推測の金額は書かない。
+- 競技ごとの題材のヒント: サッカー（移籍金・年俸・欧州移籍・代表の手当）/ バスケ（NBA契約・Bリーグの年俸・
+  2ウェイ契約）/ ボクシング（ファイトマネー・世界戦の報酬・ジム経営・引退後の生活）/ eスポーツ（大会賞金・年俸・
+  チーム契約）/ 野球（年俸・契約金・FA・ポスティング）。
+- genre は sports か biography。"""
+MONEY_ONLY_SUMO = """
+## 今回の指定（最優先）
+- 企画はすべて「お金と舞台裏」型（story_type: sumo_money）: 懸賞金の内訳・力士の給料・優勝賞金・三賞・褒賞金・
+  引退金・年寄株・化粧まわしや綱の値段・部屋の運営費。タイトルは「【表向きの数字】。だが【意外な本当の数字】」の形で、
+  必ず具体的な金額を入れる。試合の名場面の企画は入れない。"""
+
+
+def _strip_between(text: str, start: str, end: str) -> str:
+    i = text.find(start)
+    j = text.find(end, i + 1) if i >= 0 else -1
+    return text[:i] + text[j:] if i >= 0 and j > i else text
 # các môn khác (trừ sumo): cũng làm kiểu "lương, gia đình & chuyện đời" như bóng chày
 LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "bóng đá", "サッカー", "j리그", "jリーグ", "k league",
               "축구", "boxing", "ボクシング", "복싱", "권투", "esports", "eスポーツ", "e스포츠", "faker", "lck", "valorant")
@@ -326,7 +352,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     import random as _random
     L = LG.get(lang)
     titles, subjects = used_material()
-    variety = "- 今回は特に: " + " / ".join(_random.sample(VARIETY, 3))
+    variety = "- 今回は特に: " + " / ".join(_random.sample(VARIETY, 3)) if story != "money" else ""
     if audience == "35plus":
         niche = (niche or "") + ("（視聴者は35歳以上の大人。1980〜2000年代の名選手・名場面・商品・出来事など、"
                                  "この世代が懐かしく感じ、自分の人生と重ねられる企画を中心に。旬の話題も、昔の名選手・出来事と比べる切り口で）")
@@ -342,11 +368,13 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += LIFE_IDEAS
     if story == "money":   # bạn chọn "💴 Chỉ lương, gia đình & chuyện đời"
         sumo = any(w in (niche or "").lower() for w in SUMO_WORDS)
+        # bỏ các quy tắc chung (雑学・裏話 / ばらけさせる切り口) – chúng kéo ý tưởng về "tình huống trận đấu"
+        prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
+        prompt = prompt.replace("時代（昔〜最近）・分野・切り口の型（意外な過去 / 誕生秘話 / 逆転劇 / 名言の裏側 / 引き際 / ライバル / 素顔）もばらけさせる。",
+                                "題材（年俸・契約金・移籍金・ファイトマネー・賞金・仕送り・家・借金・親の教え・生い立ち）をばらけさせる。")
         if not sumo and LIFE_IDEAS not in prompt and BASEBALL_HIT not in prompt:
             prompt += LIFE_IDEAS
-        prompt += ("\n## 今回の指定（最優先）\n- 企画はすべて" + ("「お金と舞台裏」型（story_type: sumo_money）"
-                   if sumo else "「お金・家族・生い立ち・人間関係・人生」の型（story_type: money）") +
-                   "にする。試合のプレー・成績の企画は入れない。genre は sports か biography。\n")
+        prompt += MONEY_ONLY_SUMO if sumo else MONEY_ONLY
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []

@@ -264,7 +264,9 @@ bố mẹ dạy ra sao, người xung quanh, chuyện đời; không kể thành
 Tự chọn kiểu này khi title có 年俸・父・母・教え・生い立ち・ファイトマネー・使い道… (tiếng Hàn: 연봉・아버지・어머니・가르침…).
 Boxing (bố cục toàn màn hình) vẫn có thẻ tiêu đề 3 dòng + chữ vàng/đỏ. Gợi ý ý tưởng các môn này: 3–4/10 ý tưởng theo kiểu
 này; muốn **toàn bộ** ý tưởng theo kiểu này thì bấm nút **💴 Bóng đá / 💴 Bóng rổ / 💴 Boxing: lương, gia đình & chuyện đời**
-hoặc chọn ô **Kiểu ý tưởng = 💴 Chỉ lương, gia đình & chuyện đời** ở màn Gợi ý ý tưởng (dùng được cho mọi môn; sumo → kiểu
+hoặc chọn ô **Kiểu ý tưởng = 💴 Chỉ lương, gia đình & chuyện đời** ở màn Gợi ý ý tưởng (chế độ này bỏ hẳn các quy tắc
+"chuyện ít ai biết / tình huống trận đấu"; **≥ 7/10 tiêu đề có số tiền cụ thể** – lương, tiền chuyển nhượng, tiền đấu,
+tiền thưởng, gửi bố mẹ, xây nhà, trả nợ; phần còn lại là gia đình / tuổi thơ gắn với tiền) (dùng được cho mọi môn; sumo → kiểu
 Tiền & hậu trường). Bấm "Làm video này" là ô Kiểu video của video mới tự chọn đúng. **Sumo giữ nguyên 5 kiểu riêng**; đua ngựa, idol, K-pop, hài không đổi.
 
 ### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)
