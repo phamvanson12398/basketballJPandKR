@@ -343,6 +343,8 @@ $('#pStory').onchange = async () => {
 const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
              ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ']],
+  ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other'].map(sp =>
+    [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời']]])),
   sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ)'],
          ['sumo_ritual', '⛩ Ý nghĩa nghi lễ (1 câu hỏi)'], ['sumo_chanko', '🍲 Chanko nabe nấu tại nhà']],
 };

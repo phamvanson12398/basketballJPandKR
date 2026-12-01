@@ -307,6 +307,17 @@ SUMO_IDEAS = """
   例:「相撲部屋のちゃんこ鍋、家で作れる簡単レシピ」）
 - タイトルは落ち着いた「です・ます」調や体言止め。煽り・スキャンダル・八百長のうわさは扱わない。"""
 SUMO_WORDS = ("相撲", "sumo", "力士", "横綱", "씨름", "스모")
+# các môn khác (trừ sumo): cũng làm kiểu "lương, gia đình & chuyện đời" như bóng chày
+LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "bóng đá", "サッカー", "j리그", "jリーグ", "k league",
+              "축구", "boxing", "ボクシング", "복싱", "권투", "esports", "eスポーツ", "e스포츠", "faker", "lck", "valorant")
+LIFE_IDEAS = """
+## この競技でも伸びる型: 選手本人が明かした「お金・家族・生い立ち・人間関係・人生」の話（企画の3〜4割をこの型に）
+- 実例（野球）:「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」。同じ型をこの競技の選手で作る。
+- 題材はこの5つだけ: 年俸・契約金・賞金・ファイトマネー・お金の使い道 / どんな家庭で育ったか / 親の育て方・教え /
+  周りの人との関係（親・兄弟・妻・子ども・恩師・監督・チームメイト）/ 人生の出来事（挫折・決断・恩返し・別れ）。試合の成績の話にはしない。
+- タイトルの型:「【金額・数字】。【名前】が明かした【誰】との【何】」「【金額】を断った男」「父の〇〇という教え」など。
+- 出典は本人のテレビ出演・YouTube・インタビュー・著書で「本人が語った」話だけ。うわさ・推測・家族を責める書き方は避ける。
+- この型の企画には "story_type": "money" を付ける（それ以外は "zatsugaku"）。"""
 BASEBALL_WORDS = ("野球", "プロ野球", "npb", "mlb", "kbo", "bóng chày", "야구", "baseball", "甲子園")
 
 
@@ -326,6 +337,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += BASEBALL_HIT
     if any(w in (niche or "").lower() for w in SUMO_WORDS) and genre in ("any", "sports", "biography"):
         prompt += SUMO_IDEAS
+    elif any(w in (niche or "").lower() for w in LIFE_WORDS) and genre in ("any", "sports", "biography"):
+        prompt += LIFE_IDEAS
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []

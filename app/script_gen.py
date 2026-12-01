@@ -172,6 +172,9 @@ HOOK_RULES = {"sports": HOOK_STORY, "biography": HOOK_STORY}
 STORY_TYPES_BY_SPORT = {
     "baseball": {"zatsugaku": "🔎 Chuyện ít ai biết (雑学・裏話)", "money": "💴 Lương, gia đình & chuyện đời",
                  "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"},
+    # Các môn khác: thêm kiểu "Lương, gia đình & chuyện đời" giống bóng chày (mặc định vẫn là cách viết cũ)
+    **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời"}
+       for sp in ("basketball", "soccer", "boxing", "esports", "other")},
     # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
     "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
              "sumo_ritual": "⛩ Ý nghĩa nghi lễ (1 câu hỏi)", "sumo_chanko": "🍲 Chanko nabe nấu tại nhà"},
@@ -190,8 +193,9 @@ _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマ
                              "giải nghệ", "chia tay", "은퇴")),
                ("comeback", ("よみがえ", "蘇", "復活", "復調", "再起", "カムバック", "完全復活", "hồi sinh", "trở lại", "부활")),
                ("money", ("万円", "億円", "年俸", "契約金", "仕送り", "借金", "両親", "親に", "お金", "父", "母", "生い立ち",
-                          "育て", "教え", "恩師", "家族", "妻", "少年時代", "tiền", "lương", "gia đình", "bố mẹ", "chuyện đời",
-                          "억", "연봉", "부모"))]
+                          "育て", "教え", "恩師", "家族", "妻", "少年時代", "ファイトマネー", "賞金", "使い道", "年収", "給料",
+                          "tiền", "lương", "gia đình", "bố mẹ", "chuyện đời",
+                          "억", "연봉", "부모", "아버지", "어머니", "가족", "가르침", "아내", "어린 시절", "상금"))]
 
 
 def story_type(p: dict) -> str:
@@ -203,14 +207,14 @@ def story_type(p: dict) -> str:
         return t
     text = f"{p.get('title') or ''} {p.get('topic') or ''}".lower()
     for k, words in (_SUMO_WORDS if sport == "sumo" else _TYPE_WORDS):
-        if any(w.lower() in text for w in words):
+        if k in types and any(w.lower() in text for w in words):
             return k
     return DEFAULT_TYPE.get(sport, "zatsugaku")
 
 
 TYPE_RULES = {
     "money": """## 題材の範囲（最重要。この型は次の5つの話だけ）
-- 年俸・契約金・お金の使い道 / どんな家庭で育ったか（生い立ち・家計・故郷）/ 親の育て方・親から教わったこと /
+- 年俸・契約金・賞金・ファイトマネー・お金の使い道 / どんな家庭で育ったか（生い立ち・家計・故郷）/ 親の育て方・親から教わったこと /
   周りの人との関係（親・兄弟・妻・子ども・恩師・監督・チームメイト・友人）/ その人の人生の出来事（挫折・決断・恩返し・別れ）。
 - 試合のプレー・成績・記録・タイトルの説明はしない（必要なら「プロ入り後」「一軍に定着した頃」程度の一言だけ）。
 
@@ -218,7 +222,7 @@ TYPE_RULES = {
 このチャンネルで一番伸びた動画（参考台本「毎年1000万円×4年。辰己涼介が明かした
   両親とのお金の問題」）と同じ語り方にする。雑学型の「なぜ？」「しかし実は」構成や成績の説明は使わない:
   1. 冒頭2チャンク = 一番強い事実と結末で1文（お金の話なら金額:「親に預けた4000万円が、」→「返ってこなかった男。」、
-     育ちや親の話なら:「毎朝5時、父と2人で走った少年が、」→「プロ野球選手になった。」）。
+     育ちや親の話なら:「毎朝5時、父と2人で走った少年が、」→「プロ野球選手になった。」のように、その競技に合わせる）。
   2. 「楽天の辰己涼介。」のように名前だけの体言止め → 経緯を時系列で、1文10〜15文字の短い断定文で淡々と
      （「代表は母。」「収入の管理は両親に任せていた。」）。年を入れる（「ところが2023年、」「2024年12月、」）。
   3. 山場は本人と相手（親・妻・恩師など）の実際のやりとり・言葉を「」で。対立の話なら1往復ごとにエスカレートさせ、
@@ -301,6 +305,12 @@ TYPE_RULES.update({
   「やせる」などは書かない）。塩分が気になる人への一言（だしを薄めに等）はよい。
 - 画像は鍋・材料・調理の手順・相撲部屋の食卓。who は空でよい。""",
 })
+FULLSCREEN_MONEY = """
+## 全画面ショートの決まり（この動画は全画面レイアウト）
+- 1シーン目 = 画面に大きく出す3行タイトル: screen.title1（名前）/ title2（何を・誰と）/ title3（結末）、各8文字以内。
+  1シーン目の chunks は3行を "\\n" でつないだ1チャンク、tts はその読み。
+- 字幕は1チャンク1〜2行（1行最大11文字）。強調: 〈〉= 黄色（人名・金額・年）、〔〕= 赤（結末・強い言葉）。tts には記号を入れない。
+"""
 FIRST_SECONDS = """
 ## 最初の9秒（前回の視聴維持グラフでは0:06〜0:09で約7割が離脱）
 - 1シーン目は結論の1文だけ（2チャンク以内・約3秒）。2シーン目もすぐに一番強い数字・場面を出し、前置きで時間を使わない。
@@ -864,7 +874,10 @@ def generate(pid: str, log, feedback: str = "") -> None:
     # bố cục toàn màn hình (Shorts Nhật): cấu trúc riêng cho câu chuyện (không dùng cho tin tức / top)
     fullscreen = resolve_layout(p) == "fullscreen" and p.get("genre") in ("sports", "biography", "general", None)
     typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
-    btype = story_type(p) if typed and not fullscreen and resolve_layout(p) != "korea" else None
+    btype = story_type(p) if typed else None
+    if btype and (fullscreen or korea_layout) and btype != "money":
+        btype = None          # bố cục toàn màn hình / Hàn: giữ cách viết riêng của bố cục, trừ kiểu "lương, gia đình & chuyện đời"
+    baseball = p.get("sport") == "baseball"
     if btype:
         log(f"Kiểu video: {STORY_TYPES[btype]}")
     if p.get("genre") == "news":
@@ -881,12 +894,15 @@ def generate(pid: str, log, feedback: str = "") -> None:
     hist = GENRES["history"] if p.get("sport") == "history" and p.get("genre") != "history" else gen
     prompt = PROMPT.format(
         role=gen["role"].format(country=L["country"]), style=style, extra=extra, action_rule=hist["action"],
-        hook_rule=(TYPE_RULES[btype] if btype in TYPE_RULES else HOOK_FULLSCREEN if fullscreen else
+        hook_rule=(TYPE_RULES[btype] + (FULLSCREEN_MONEY if fullscreen else "") if btype in TYPE_RULES
+                   else HOOK_FULLSCREEN if fullscreen else
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
-        refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"), kind=btype),
+        refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
+                               kind=btype if (baseball or (btype and btype != "zatsugaku")) else None),
         lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype != "sumo_money" else "")
-        + (BASEBALL_PACING if btype == "zatsugaku" else FIRST_SECONDS if btype else ""), line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        + (BASEBALL_PACING if baseball and btype == "zatsugaku" else FIRST_SECONDS if btype and btype != "zatsugaku" else ""),
+        line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
                      SCREEN_RULES.get(p.get("genre"), "") or
@@ -1040,6 +1056,9 @@ def retention_edit(pid: str, log) -> dict:
                   + ("短い常体の語りと、表向きの数字→本当の数字→内訳→最近の変更→冒頭の光景の言い直し、の流れを崩さない。"
                      if story_type(p) == "sumo_money" else "NHK風の落ち着いた「です・ます」調と、この型の構成を崩さない。")
                   + "煽り言葉・若者言葉を足さない）")
+    elif p.get("sport") in STORY_TYPES_BY_SPORT and p.get("sport") != "baseball" and story_type(p) == "money":
+        genre += ("（お金・家族・生い立ち・人間関係・人生の話。時系列の短文と本人や家族の実際の言葉、"
+                  "本人がどこで語ったか、本人の言葉で締める形を崩さない。試合の成績の説明に書き換えない）")
     elif p.get("sport") == "baseball" and story_type(p) != "zatsugaku":
         genre += {"money": "（野球・お金と家族の話。時系列の短文とセリフの応酬、上段=前振り/下段=答えの字幕の組、相手側の言い分、"
                            "本人の言葉で締める形を崩さない。なぜ型・しかし実は型に書き換えない）",

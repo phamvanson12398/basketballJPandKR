@@ -226,6 +226,12 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str 
         return sorted([x for x in items if x.get("genre") == genre],
                       key=lambda x: (x.get("lang") != lang, -int(x.get("added") or 0)))[:n]
     items = [x for x in items if x.get("genre") not in FORMAT_GENRES or x.get("genre") == genre]
+    if kind and kind != "zatsugaku":
+        # kiểu video (tiền & gia đình, hồi sinh…): học từ mẫu cùng kiểu – ưu tiên cùng môn, môn khác cũng được
+        # (VD bóng đá / boxing kiểu "lương, gia đình & chuyện đời" học từ mẫu 辰己 của bóng chày)
+        same = sorted([x for x in items if x.get("kind") == kind],
+                      key=lambda x: (x.get("sport") != sport, x.get("lang") != lang))
+        return same[:n]
     # môn có kiểu viết riêng (đua ngựa = tuyển tập chuyện vui): chỉ dùng mẫu cùng môn, môn khác không dùng mẫu này
     if sport in FORMAT_SPORTS and any(x.get("sport") == sport for x in items):
         items = [x for x in items if x.get("sport") == sport]

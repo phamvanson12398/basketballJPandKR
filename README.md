@@ -257,6 +257,14 @@ Chọn Lĩnh vực **Sumo** → ô **Kiểu video** (hoặc để 🤖 Tự đ�
 Gợi ý ý tưởng có preset **🤼 Sumo 35+**: ý tưởng chia theo các kiểu, bấm "Làm video này" là tự chọn đúng kiểu.
 Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc đề (đỡ tốn lượt); bạn có video sumo nào nổ view thì gửi để thêm vào.
 
+### 💴 "Lương, gia đình & chuyện đời" cho mọi môn thể thao (trừ sumo)
+**Bóng rổ, bóng đá, boxing, eSports, Khác** cũng có ô **Kiểu video**: 🔎 Như cũ (mặc định, cách viết trước giờ) hoặc
+💴 **Lương, gia đình & chuyện đời** – y như bóng chày: chỉ nói lương / tiền thưởng / tiền đấu (ファイトマネー), lớn lên thế nào,
+bố mẹ dạy ra sao, người xung quanh, chuyện đời; không kể thành tích thi đấu; học theo kịch bản mẫu 辰己 nổ view.
+Tự chọn kiểu này khi title có 年俸・父・母・教え・生い立ち・ファイトマネー・使い道… (tiếng Hàn: 연봉・아버지・어머니・가르침…).
+Boxing (bố cục toàn màn hình) vẫn có thẻ tiêu đề 3 dòng + chữ vàng/đỏ. Gợi ý ý tưởng các môn này: 3–4/10 ý tưởng theo kiểu
+này. **Sumo giữ nguyên 5 kiểu riêng**; đua ngựa, idol, K-pop, hài không đổi.
+
 ### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)
 Mỗi kiểu có cách kể + kịch bản mẫu riêng (trong 📚 thư viện); chỉ gửi cho Claude quy tắc của đúng kiểu đó (đỡ tốn lượt).
 Để **🤖 Tự động** thì tool đoán theo title / chủ đề (引退・最後 → chia tay; よみがえ・復活 → hồi sinh; 万円・親・年俸 → tiền & gia đình).
