@@ -33,10 +33,53 @@ async function loadList() {
   PROJECTS = await api('/api/projects');
   drawList();
 }
+// nhãn chủ đề ở danh sách bên trái: môn / thể loại · kiểu video · ngôn ngữ
+const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketball: ['🏀 Bóng rổ', '#ffedd5', '#9a3412'],
+  soccer: ['⚽ Bóng đá', '#dcfce7', '#166534'], sumo: ['🤼 Sumo', '#fef3c7', '#92400e'], boxing: ['🥊 Boxing', '#fee2e2', '#991b1b'],
+  horse: ['🏇 Đua ngựa', '#ecfccb', '#3f6212'], esports: ['🎮 eSports', '#ede9fe', '#5b21b6'], idol: ['🎤 Idol', '#fce7f3', '#9d174d'],
+  kpop: ['🎶 K-pop', '#fae8ff', '#86198f'], owarai: ['😂 Hài', '#fef9c3', '#854d0e'], history: ['🏯 Lịch sử', '#f5f5f4', '#44403c']};
+const TAG_GENRE = {biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức',
+  ranking: '🏆 Top', general: '💡 Chung'};
+const TAG_KIND = {money: '💴 Lương & gia đình', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ',
+  sumo_money: '💴 Tiền & hậu trường', sumo_showa: '📺 Shōwa', sumo_life: '🎞 Chuyện đời', sumo_ritual: '⛩ Nghi lễ',
+  sumo_chanko: '🍲 Chanko'};
+function projTopic(p) {     // nhóm để lọc: môn thể thao, hoặc thể loại (tin tức, lịch sử…)
+  if (['news', 'brand', 'history', 'general'].includes(p.genre)) return 'g:' + p.genre;
+  return p.sport && p.sport !== 'other' ? p.sport : 'g:' + (p.genre || 'sports');
+}
+function topicLabel(t) {
+  return t.startsWith('g:') ? (TAG_GENRE[t.slice(2)] || '🏅 Khác') : (TAG_SPORT[t] || ['🏅 Khác'])[0];
+}
+function projTags(p) {
+  const tags = [];
+  const sp = TAG_SPORT[p.sport];
+  if (['news', 'brand', 'history', 'general'].includes(p.genre)) tags.push(`<span class="ptag">${TAG_GENRE[p.genre]}</span>`);
+  else if (sp) tags.push(`<span class="ptag" style="background:${sp[1]};color:${sp[2]}">${sp[0]}</span>`);
+  if (p.genre === 'biography' || p.genre === 'ranking') tags.push(`<span class="ptag">${TAG_GENRE[p.genre]}</span>`);
+  if (TAG_KIND[p.kind]) tags.push(`<span class="ptag kind">${TAG_KIND[p.kind]}</span>`);
+  tags.push(`<span class="ptag lang">${p.lang === 'ko' ? '🇰🇷' : '🇯🇵'}</span>`);
+  return tags.join('');
+}
+let LIST_FILTER = '';
+try { LIST_FILTER = localStorage.getItem('shorts_list_filter') || ''; } catch {}
 function drawList() {
   const q = ($('#projSearch').value || '').trim().toLowerCase();
-  const list = PROJECTS.filter(p => !q || (p.title || '').toLowerCase().includes(q));
+  // hàng lọc theo chủ đề (chỉ hiện chủ đề đang có video)
+  const counts = {};
+  PROJECTS.forEach(p => { const t = projTopic(p); counts[t] = (counts[t] || 0) + 1; });
+  if (LIST_FILTER && !counts[LIST_FILTER]) LIST_FILTER = '';
+  const topics = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  $('#projFilter').innerHTML = topics.length > 1 ? [`<button data-t="" class="${LIST_FILTER ? '' : 'on'}">Tất cả ${PROJECTS.length}</button>`,
+    ...topics.map(t => `<button data-t="${t}" class="${LIST_FILTER === t ? 'on' : ''}">${topicLabel(t)} ${counts[t]}</button>`)].join('') : '';
+  $$('#projFilter button').forEach(b => b.onclick = () => {
+    LIST_FILTER = b.dataset.t;
+    try { localStorage.setItem('shorts_list_filter', LIST_FILTER); } catch {}
+    drawList();
+  });
+  const list = PROJECTS.filter(p => (!LIST_FILTER || projTopic(p) === LIST_FILTER)
+    && (!q || `${p.title || ''} ${topicLabel(projTopic(p))} ${TAG_KIND[p.kind] || ''}`.toLowerCase().includes(q)));
   const item = p => `<li data-id="${p.id}" class="${P && P.id === p.id ? 'active' : ''}">${esc(p.title || '(chưa có title)')}
+      <div class="ptags">${projTags(p)}</div>
       <small>${p.duration}s${p.output ? ' · ✅ đã xuất' : ''}</small></li>`;
   const doing = list.filter(p => !p.output), done = list.filter(p => p.output);
   $('#projList').innerHTML =

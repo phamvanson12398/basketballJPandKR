@@ -28,7 +28,13 @@ def _err(e: Exception):
 # ---------------------------------------------------------------- dự án
 @app.get("/api/projects")
 def projects():
-    return P.list_all()
+    from .script_gen import STORY_TYPES_BY_SPORT, story_type
+    out = P.list_all()
+    for x in out:      # kiểu video thực tế (kể cả khi để Tự động) → nhãn ở danh sách bên trái
+        typed = x["sport"] in STORY_TYPES_BY_SPORT and x["genre"] in ("sports", "biography")
+        x["kind"] = story_type(x) if typed else ""
+        del x["topic"]
+    return out
 
 
 @app.post("/api/projects")

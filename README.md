@@ -464,3 +464,9 @@ library/voices   giọng mẫu đã upload
 library/bgm      nhạc nền đã upload
 projects/        mỗi video một thư mục
 ```
+
+### 🏷️ Nhãn chủ đề ở danh sách video (cột bên trái)
+Mỗi video có nhãn **môn / thể loại** (⚾ Bóng chày, 🤼 Sumo, ⚽ Bóng đá, 🥊 Boxing, 🏯 Lịch sử, 📰 Tin tức…, mỗi môn một màu),
+nhãn **kiểu video** (💴 Lương & gia đình, 🔥 Hồi sinh, 👋 Giải nghệ, 💴 Tiền & hậu trường, ⛩ Nghi lễ… – kể cả khi để Tự động)
+và cờ **🇯🇵 / 🇰🇷**. Trên danh sách có hàng nút lọc **Tất cả / ⚾ Bóng chày 12 / 🤼 Sumo 20…** (tool nhớ lựa chọn);
+ô Tìm video cũng tìm theo nhãn (gõ "sumo", "lương"…).

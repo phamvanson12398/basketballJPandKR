@@ -318,3 +318,12 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
   background:repeating-linear-gradient(45deg,rgba(255,230,0,.18) 0 6px,transparent 6px 14px)}
 #cropGuide.title{top:41%;height:30%}
 #cropGuide span{position:absolute;right:4px;top:2px;font:600 11px/1 sans-serif;color:#ffe600;text-shadow:0 0 3px #000}
+
+/* nhãn chủ đề ở danh sách video bên trái + hàng lọc */
+.ptags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ptag{font-size:11px;font-weight:600;line-height:1;padding:3px 7px;border-radius:999px;background:#eef0f4;color:#475569;white-space:nowrap}
+.ptag.kind{background:#fff7ed;color:#9a3412}
+.ptag.lang{background:transparent;padding:3px 2px}
+.pfilter{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 6px}
+.pfilter button{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid #e2e5ec;background:#fff;color:#475569;cursor:pointer;font-weight:600}
+.pfilter button.on{background:var(--pri);border-color:var(--pri);color:#fff}

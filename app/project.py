@@ -81,7 +81,11 @@ def list_all() -> list[dict]:
         try:
             p = json.loads(f.read_text(encoding="utf-8"))
             out.append({"id": p["id"], "title": p.get("title") or p.get("topic", ""),
-                        "duration": p.get("duration"), "output": p.get("output", "")})
+                        "duration": p.get("duration"), "output": p.get("output", ""),
+                        # để hiện nhãn chủ đề ở danh sách bên trái
+                        "genre": p.get("genre") or "sports", "sport": p.get("sport") or "other",
+                        "lang": p.get("lang") or "ja", "topic": p.get("topic") or "",
+                        "story_type": p.get("story_type") or "auto"})
         except Exception:
             continue
     return out
