@@ -217,7 +217,7 @@ def ideas(data: dict = Body(...)):
     from .extras import suggest_ideas
     try:
         return suggest_ideas(data.get("lang") or "ja", data.get("niche") or "", data.get("genre") or "any",
-                             int(data.get("count") or 10), data.get("audience") or "all")
+                             int(data.get("count") or 10), data.get("audience") or "all", data.get("story") or "any")
     except Exception as e:  # noqa: BLE001
         _err(e)
 

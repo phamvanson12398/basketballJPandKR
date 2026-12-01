@@ -1055,6 +1055,8 @@ $$('.presets a').forEach(a => a.onclick = () => {
   $('#ideaNiche').value = a.dataset.n;
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;     // VD 🏯 Lịch sử → thể loại Lịch sử
   if (a.dataset.l) $('#ideaLang').value = a.dataset.l;      // Lịch sử Hàn → tiếng Hàn
+  $('#ideaStory').value = a.dataset.story || 'any';           // 💴 … lương, gia đình & chuyện đời → chỉ kiểu đó
+  refreshChips();
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 });
 function renderIdeas(list) {
@@ -1081,7 +1083,8 @@ function renderIdeas(list) {
       : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null;
     if (sp) $('#newSport').value = sp;
     storyBoxToggle();
-    fillStory($('#newStory'), $('#newSport').value, x.story_type || 'auto');
+    fillStory($('#newStory'), $('#newSport').value, x.story_type
+      || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money') : 'auto'));
     openCreate();
     $('#newTitle').focus();
   });
@@ -1130,7 +1133,8 @@ $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (1–2 phút)...';
   try {
     const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: $('#ideaNiche').value,
-      genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value}});
+      genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value,
+      story: $('#ideaStory').value}});
     try { localStorage.setItem('shorts_ideas', JSON.stringify(list)); } catch {}
     notify('💡', `Đã có ${list.length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
     renderIdeas(list);

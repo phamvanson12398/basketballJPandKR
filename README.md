@@ -263,7 +263,9 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
 bố mẹ dạy ra sao, người xung quanh, chuyện đời; không kể thành tích thi đấu; học theo kịch bản mẫu 辰己 nổ view.
 Tự chọn kiểu này khi title có 年俸・父・母・教え・生い立ち・ファイトマネー・使い道… (tiếng Hàn: 연봉・아버지・어머니・가르침…).
 Boxing (bố cục toàn màn hình) vẫn có thẻ tiêu đề 3 dòng + chữ vàng/đỏ. Gợi ý ý tưởng các môn này: 3–4/10 ý tưởng theo kiểu
-này. **Sumo giữ nguyên 5 kiểu riêng**; đua ngựa, idol, K-pop, hài không đổi.
+này; muốn **toàn bộ** ý tưởng theo kiểu này thì bấm nút **💴 Bóng đá / 💴 Bóng rổ / 💴 Boxing: lương, gia đình & chuyện đời**
+hoặc chọn ô **Kiểu ý tưởng = 💴 Chỉ lương, gia đình & chuyện đời** ở màn Gợi ý ý tưởng (dùng được cho mọi môn; sumo → kiểu
+Tiền & hậu trường). Bấm "Làm video này" là ô Kiểu video của video mới tự chọn đúng. **Sumo giữ nguyên 5 kiểu riêng**; đua ngựa, idol, K-pop, hài không đổi.
 
 ### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)
 Mỗi kiểu có cách kể + kịch bản mẫu riêng (trong 📚 thư viện); chỉ gửi cho Claude quy tắc của đúng kiểu đó (đỡ tốn lượt).

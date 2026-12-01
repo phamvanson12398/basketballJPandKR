@@ -321,7 +321,8 @@ LIFE_IDEAS = """
 BASEBALL_WORDS = ("野球", "プロ野球", "npb", "mlb", "kbo", "bóng chày", "야구", "baseball", "甲子園")
 
 
-def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all") -> list[dict]:
+def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all",
+                  story: str = "any") -> list[dict]:
     import random as _random
     L = LG.get(lang)
     titles, subjects = used_material()
@@ -339,6 +340,13 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += SUMO_IDEAS
     elif any(w in (niche or "").lower() for w in LIFE_WORDS) and genre in ("any", "sports", "biography"):
         prompt += LIFE_IDEAS
+    if story == "money":   # bạn chọn "💴 Chỉ lương, gia đình & chuyện đời"
+        sumo = any(w in (niche or "").lower() for w in SUMO_WORDS)
+        if not sumo and LIFE_IDEAS not in prompt and BASEBALL_HIT not in prompt:
+            prompt += LIFE_IDEAS
+        prompt += ("\n## 今回の指定（最優先）\n- 企画はすべて" + ("「お金と舞台裏」型（story_type: sumo_money）"
+                   if sumo else "「お金・家族・生い立ち・人間関係・人生」の型（story_type: money）") +
+                   "にする。試合のプレー・成績の企画は入れない。genre は sports か biography。\n")
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
