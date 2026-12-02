@@ -487,6 +487,32 @@ def google_verify():
     return {"ok": True}
 
 
+@app.post("/api/projects/{pid}/reveal")
+def reveal_output(pid: str, dry: int = 0):
+    """Mở thư mục chứa video đã xuất trong File Explorer (chọn sẵn file video). dry=1: chỉ trả đường dẫn."""
+    import os
+    import subprocess
+    import sys
+    p = P.load(pid)
+    if not p.get("output"):
+        _err(ValueError("Video chưa được xuất"))
+    path = (P.pdir(pid) / p["output"]).resolve()
+    if not path.exists():
+        _err(ValueError("Không thấy file video (có thể đã bị xóa / di chuyển)"))
+    if dry:
+        return {"ok": True, "path": str(path)}
+    try:
+        if os.name == "nt":
+            subprocess.Popen(["explorer", "/select,", str(path)])
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", "-R", str(path)])
+        else:
+            subprocess.Popen(["xdg-open", str(path.parent)])
+    except Exception as e:  # noqa: BLE001
+        _err(RuntimeError(f"Không mở được thư mục: {e}"))
+    return {"ok": True, "path": str(path)}
+
+
 @app.post("/api/google/login")
 def google_login():
     """Mở trang đăng nhập Google trong CHÍNH cửa sổ Chrome tool dùng để tìm ảnh (chạy nền, chờ bạn đăng nhập)."""

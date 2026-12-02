@@ -218,6 +218,9 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
 - Bạn vẫn có thể chọn bài khác hoặc upload nhạc của bạn (được lưu lại để dùng cho video sau), chỉnh âm lượng,
   rồi bấm **🎬 Xuất video**.
 - Video nằm ở `projects\<mã video>\render\<title>.mp4`, hoặc tải trực tiếp trên trang.
+- Trình duyệt báo **"Tổ chức của bạn đã chặn tệp này vì tệp này không đáp ứng một chính sách về bảo mật"** = trình duyệt do
+  công ty / trường quản lý đang chặn tải file (không phải lỗi tool). Bấm **📂 Mở thư mục chứa video** (mở File Explorer, chọn sẵn
+  file video) rồi kéo thả lên TikTok; hoặc **📋 Copy đường dẫn**. Hoặc dùng trình duyệt cá nhân không bị quản lý.
 
 ### Bước 5 – Đăng TikTok
 - Bấm **✨ Tạo title & hashtag**. Claude đọc content của video rồi đưa ra **5 title** (mỗi cái một kiểu: câu hỏi, con số,

@@ -770,8 +770,23 @@ function renderRender() {
   $('#bgmVol').value = vol; $('#bgmVolVal').textContent = vol;
   $('#output').innerHTML = P.output ? `<div class="card"><h3>Video đã xuất</h3>
     <video controls src="${f(P.output)}"></video>
-    <a href="/files/${P.id}/${P.output}" download><button class="primary">⬇ Tải video</button></a>
-    <span class="muted">File nằm ở: projects/${P.id}/${esc(P.output)}</span></div>` : '';
+    <button class="primary" id="btnReveal">📂 Mở thư mục chứa video</button>
+    <a href="/files/${P.id}/${P.output}" download><button>⬇ Tải video</button></a>
+    <button class="ghost" id="btnCopyPath">📋 Copy đường dẫn</button>
+    <p class="hint">Video đã nằm sẵn trên máy: <code id="outPath">projects/${P.id}/${esc(P.output)}</code><br>
+      Trình duyệt báo “Tổ chức của bạn đã chặn tệp này” (máy / trình duyệt do công ty quản lý) → bấm <b>📂 Mở thư mục chứa video</b>
+      rồi kéo file video lên TikTok, không cần tải qua trình duyệt.</p></div>` : '';
+  if (P.output) {
+    $('#btnReveal').onclick = async () => {
+      try { const r = await api(`/api/projects/${P.id}/reveal`, {method: 'POST'}); $('#outPath').textContent = r.path; }
+      catch (e) { alert(e.message || e); }
+    };
+    $('#btnCopyPath').onclick = async () => {
+      let path = $('#outPath').textContent;
+      try { path = (await api(`/api/projects/${P.id}/reveal?dry=1`, {method: 'POST'})).path || path; } catch {}
+      try { await navigator.clipboard.writeText(path); $('#btnCopyPath').textContent = '✅ Đã copy'; } catch { prompt('Đường dẫn video:', path); }
+    };
+  }
 }
 async function saveBgm() {
   P.bgm = {file: $('#bgmSel').value, volume: +$('#bgmVol').value / 100};
