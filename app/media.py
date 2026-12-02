@@ -612,6 +612,34 @@ NAVER_BROKEN = {"why": ""}
 BROWSER_SITES = ("tv.naver.com", "naver.me", "sports.naver.com", "m.sports.naver.com", "chzzk.naver.com")
 
 
+def _naver_vod_sources(vid: str, key: str, referer: str) -> list[dict]:
+    """Bước 2 của yt-dlp cho Naver: play.rmcnmv.naver.com/vod/play/v2.0/{videoId}?key={inKey} → link mp4 / HLS."""
+    import urllib.parse
+    r = requests.get(f"https://play.rmcnmv.naver.com/vod/play/v2.0/{vid}", params={"key": key},
+                     headers={"User-Agent": UA, "Referer": referer}, timeout=20)
+    r.raise_for_status()
+    data = r.json()
+
+    def h(s):
+        try:
+            return int((s.get("encodingOption") or {}).get("height") or 0)
+        except (TypeError, ValueError):
+            return 0
+    out = []
+    vids = [s for s in ((data.get("videos") or {}).get("list") or []) if s.get("source")]
+    vids.sort(key=lambda s: (h(s) <= 1080, h(s)), reverse=True)        # nét nhất nhưng ≤1080p
+    out += [{"url": s["source"], "kind": "mp4"} for s in vids]
+    for st in data.get("streams") or []:
+        q = urllib.parse.urlencode({k["name"]: k["value"] for k in st.get("keys") or [] if k.get("name")})
+        add = (lambda u: u + ("&" if "?" in u else "?") + q) if q else (lambda u: u)
+        sv = [s for s in st.get("videos") or [] if s.get("source")]
+        sv.sort(key=lambda s: (h(s) <= 1080, h(s)), reverse=True)
+        out += [{"url": add(s["source"]), "kind": "hls" if st.get("type") == "HLS" else "mp4"} for s in sv]
+        if not sv and st.get("source"):
+            out.append({"url": add(st["source"]), "kind": "hls" if st.get("type") == "HLS" else "mp4"})
+    return out
+
+
 def _browser_download(url: str, out: Path, log) -> Path:
     """Cách riêng: mở trang trong Chrome của tool, bắt link video trình phát tải về (HLS / DASH / mp4), tải bằng FFmpeg."""
     import subprocess
@@ -622,7 +650,18 @@ def _browser_download(url: str, out: Path, log) -> Path:
     if not media:
         raise RuntimeError("không bắt được link video trên trang (video cần đăng nhập / đã bị xóa?)")
     last = ""
-    for m in media[:4]:
+    expanded = []
+    for m in media:
+        if m["kind"] == "naver_vod":      # có videoId + inKey → tự gọi API phát của Naver lấy link mp4 / HLS
+            try:
+                expanded += _naver_vod_sources(m["vid"], m["key"], url)
+            except Exception as e:  # noqa: BLE001
+                last = f"API phát của Naver lỗi: {e}"
+        else:
+            expanded.append(m)
+    if not expanded:
+        raise RuntimeError(f"không lấy được link video ({last or 'không có video'})")
+    for m in expanded[:4]:
         tmp = out.with_suffix(".part.mp4")
         cmd = [ffmpeg_bin(), "-v", "error", "-y", "-user_agent", UA, "-headers", f"Referer: {url}\r\n",
                "-i", m["url"], "-t", "900", "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy"]

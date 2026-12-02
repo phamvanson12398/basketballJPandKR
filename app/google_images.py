@@ -260,13 +260,59 @@ _MEDIA_RE = re.compile(r"\.(m3u8|mpd|mp4)(\?|$)", re.I)
 _AD_RE = re.compile(r"(^|[./_-])(ad|ads|adv|veta|doubleclick|imasdk|preroll|advert)([./_-]|$)", re.I)
 
 
+def _find_vid_key(obj, depth: int = 0):
+    """Tìm cặp (videoId, inKey) trong dữ liệu JSON của Naver (không phụ thuộc cấu trúc cụ thể)."""
+    if depth > 8:
+        return None, None
+    if isinstance(obj, dict):
+        vid, key = obj.get("videoId"), obj.get("inKey")
+        if isinstance(vid, str) and isinstance(key, str) and vid and key:
+            return vid, key
+        vid_only = vid if isinstance(vid, str) and len(vid or "") > 10 else None
+        key_only = key if isinstance(key, str) and key else None
+        for v in obj.values():
+            a, b = _find_vid_key(v, depth + 1)
+            vid_only, key_only = vid_only or a, key_only or b
+            if vid_only and key_only:
+                return vid_only, key_only
+        return vid_only, key_only
+    if isinstance(obj, list):
+        vid_only = key_only = None
+        for v in obj:
+            a, b = _find_vid_key(v, depth + 1)
+            vid_only, key_only = vid_only or a, key_only or b
+        return vid_only, key_only
+    return None, None
+
+
+def _find_sources(obj, depth: int = 0) -> list[str]:
+    """Mọi link video (mp4 / m3u8) nằm trong dữ liệu JSON."""
+    out = []
+    if depth > 8:
+        return out
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(v, str) and v.startswith("http") and re.search(r"\.(mp4|m3u8)(\?|$)", v):
+                out.append(v)
+            else:
+                out += _find_sources(v, depth + 1)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _find_sources(v, depth + 1)
+    return out
+
+
 def _sniff_on(page, url: str, wait_sec: int = 25) -> list[dict]:
     found: list[dict] = []
+    json_resps = []      # dữ liệu JSON của Naver (play-info, vod/play…) – đọc sau, không đọc trong lúc trang đang chạy
 
     def on_resp(r):
         try:
             u = r.url
             ct = (r.headers.get("content-type") or "").lower()
+            if "json" in ct and "naver" in u.split("?")[0]:
+                json_resps.append(r)
+                return
             if u.startswith("blob:") or _AD_RE.search(u.split("?")[0]):
                 return
             kind = ("hls" if ("mpegurl" in ct or ".m3u8" in u.lower()) else
@@ -295,7 +341,20 @@ def _sniff_on(page, url: str, wait_sec: int = 25) -> list[dict]:
                 pass
             if any(f["kind"] in ("hls", "dash") for f in found) and i >= 3:
                 break
+            if i >= 4 and any("play-info" in r.url or "vod/play" in r.url for r in json_resps):
+                break     # đã có dữ liệu để tự lấy link video – khỏi chờ video phát
             page.wait_for_timeout(1000)
+        for r in json_resps:      # trang đã tự gọi API (đúng chữ ký) → lấy videoId + inKey / link video từ kết quả
+            try:
+                data = r.json()
+            except Exception:  # noqa: BLE001
+                continue
+            vid, key = _find_vid_key(data)
+            if vid and key and not any(f.get("vid") == vid for f in found):
+                found.append({"url": "", "kind": "naver_vod", "vid": vid, "key": key, "size": 0})
+            for src in _find_sources(data):
+                if src not in {f["url"] for f in found} and not _AD_RE.search(src.split("?")[0]):
+                    found.append({"url": src, "kind": "hls" if ".m3u8" in src else "mp4", "size": 0})
         try:       # video phát thẳng bằng link http (không phải blob:)
             src = page.evaluate("() => { const v = document.querySelector('video'); return v ? v.currentSrc : '' }")
             if src and src.startswith("http") and src not in {f["url"] for f in found}:
@@ -309,7 +368,7 @@ def _sniff_on(page, url: str, wait_sec: int = 25) -> list[dict]:
         except Exception:  # noqa: BLE001
             pass
     # HLS / DASH (danh sách chính) trước, rồi mp4 lớn nhất (mp4 nhỏ thường là quảng cáo / ảnh động)
-    order = {"hls": 0, "dash": 1, "mp4": 2}
+    order = {"naver_vod": -1, "hls": 0, "dash": 1, "mp4": 2}
     found.sort(key=lambda f: (order[f["kind"]], "master" not in f["url"].lower() and "playlist" not in f["url"].lower(),
                               -f["size"]))
     return found

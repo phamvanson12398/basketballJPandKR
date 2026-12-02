@@ -492,7 +492,10 @@ YouTube bắt đăng nhập mới cho tải video. Tool tự xử lý:
 Naver TV có rất nhiều clip KBO / KBL / K리그. Khi yt-dlp không đọc được Naver (VD lỗi `KeyError('result')` – Naver đổi cách
 trả dữ liệu), tool **tự chuyển sang cách riêng**: mở trang Naver TV trong cửa sổ Chrome của tool như người xem thật, cho video
 phát (tắt tiếng), **bắt link file video** mà trình phát tải về (HLS / DASH / mp4, bỏ qua quảng cáo) rồi tải bằng FFmpeg.
-Naver đổi API thì cách này vẫn chạy. Sau lần đầu yt-dlp lỗi, các video Naver tiếp theo đi thẳng cách riêng (đỡ thời gian).
+Ngoài ra (chắc chắn hơn, không cần video tự phát): **chính trang Naver tự gọi API `play-info`** (có chữ ký HMAC – bước
+yt-dlp đang hỏng), tool chỉ đọc `videoId` + `inKey` trong kết quả (không phụ thuộc cấu trúc), rồi tự gọi API phát
+`play.rmcnmv.naver.com/vod/play/v2.0` lấy link **mp4 nét nhất ≤ 1080p** (hoặc HLS) và tải bằng FFmpeg.
+Sau lần đầu yt-dlp lỗi, các video Naver tiếp theo đi thẳng cách riêng (đỡ thời gian).
 Video tải lỗi không còn "ăn" lượt thử: tool thử tới 8 link để lấy đủ video, nên Naver lỗi thì vẫn tới lượt YouTube.
 
 ### 📦 Thư viện tải video theo từng nền tảng
