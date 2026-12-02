@@ -483,5 +483,7 @@ YouTube bắt đăng nhập mới cho tải video. Tool tự xử lý:
   gặp lỗi "not a bot" thì tool lấy lại cookie và thử tải lại 1 lần.
 - Hoặc chọn **Firefox** (đang đăng nhập YouTube trên Firefox), **Chrome / Edge** (hay lỗi khi trình duyệt đang mở),
   hoặc dán đường dẫn **file cookies.txt** (xuất bằng tiện ích "Get cookies.txt LOCALLY").
-- `run.bat` tự cập nhật **yt-dlp** mỗi lần mở tool (bản cũ hay bị YouTube chặn).
+- `run.bat` tự cập nhật **yt-dlp** và cài **Deno** mỗi lần mở tool (yt-dlp bản mới cần Deno – chương trình chạy JavaScript –
+  để giải mã link video YouTube; thiếu thì YouTube báo **"Requested format is not available"**). Gặp lỗi này tool còn tự thử
+  kiểu trình phát khác (tv / web_safari / mweb), rồi thử không dùng cookie, trước khi chuyển sang ảnh.
 - Nên dùng **tài khoản Google phụ**; file cookie nằm trong `library/` và không bao giờ bị đưa lên git.

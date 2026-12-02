@@ -619,6 +619,35 @@ def naver_tv_search(query: str, n: int = 5) -> list[dict]:
              "url": f"https://tv.naver.com/v/{v}"} for v in ids[:n]]
 
 
+_DENO_WARNED = {"done": False}
+
+
+def _retry_formats(url: str, opts: dict, log, first_err: Exception) -> None:
+    """YouTube chỉ trả ảnh xem trước, không có file video ("Requested format is not available"):
+    - yt-dlp bản mới cần Deno (chương trình chạy JavaScript) để giải mã link video → thiếu thì báo cách cài
+    - thử kiểu trình phát khác (tv / web_safari / mweb) và nhận mọi định dạng; rồi thử không dùng cookie."""
+    import shutil
+    import yt_dlp
+    if not shutil.which("deno") and not _DENO_WARNED["done"]:
+        _DENO_WARNED["done"] = True
+        log("    ⚠️ Máy chưa có Deno – yt-dlp bản mới cần nó để lấy video YouTube. Tắt tool, chạy lại run.bat "
+            "(tự cài) hoặc chạy:  .venv\\Scripts\\pip install -U \"yt-dlp[default]\" deno")
+    loose = dict(opts, format="bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b")
+    tries = [_yt(dict(loose, extractor_args={"youtube": {"player_client": ["tv", "web_safari", "mweb"]}})),
+             _yt(loose),
+             dict(loose, extractor_args={"youtube": {"player_client": ["default", "tv", "web_safari"]}})]   # không cookie
+    last = first_err
+    for o in tries:
+        try:
+            with yt_dlp.YoutubeDL(o) as ydl:
+                ydl.download([url])
+            log("    ✅ lấy được video sau khi đổi kiểu trình phát")
+            return
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise last
+
+
 def download_video(url: str, sources: Path, log) -> Path:
     import yt_dlp
     key = hashlib.md5(url.encode()).hexdigest()[:12]
@@ -631,7 +660,12 @@ def download_video(url: str, sources: Path, log) -> Path:
         "merge_output_format": "mp4", "max_filesize": 800 * 1024 * 1024,
     }
     log(f"  tải video: {url}")
-    _ydl_run(opts, lambda ydl: ydl.download([url]), log)
+    try:
+        _ydl_run(opts, lambda ydl: ydl.download([url]), log)
+    except Exception as e:  # noqa: BLE001
+        if "format is not available" not in str(e).lower():
+            raise
+        _retry_formats(url, opts, log, e)
     files = list(sources.glob(f"{key}.mp4")) or list(sources.glob(f"{key}.*"))
     files = [f for f in files if f.suffix not in (".json", ".part")]
     if not files:
