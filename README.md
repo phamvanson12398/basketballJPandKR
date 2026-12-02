@@ -494,3 +494,13 @@ trả dữ liệu), tool **tự chuyển sang cách riêng**: mở trang Naver T
 phát (tắt tiếng), **bắt link file video** mà trình phát tải về (HLS / DASH / mp4, bỏ qua quảng cáo) rồi tải bằng FFmpeg.
 Naver đổi API thì cách này vẫn chạy. Sau lần đầu yt-dlp lỗi, các video Naver tiếp theo đi thẳng cách riêng (đỡ thời gian).
 Video tải lỗi không còn "ăn" lượt thử: tool thử tới 8 link để lấy đủ video, nên Naver lỗi thì vẫn tới lượt YouTube.
+
+### 📦 Thư viện tải video theo từng nền tảng
+| Nền tảng | Thứ tự thử |
+|---|---|
+| YouTube | **yt-dlp** (có cookie đăng nhập, đổi kiểu trình phát) → **pytubefix** (thư viện riêng cho YouTube) → ảnh thay thế |
+| Naver TV | **yt-dlp bản nightly** → mở trang trong Chrome của tool, bắt link video của trình phát → ảnh thay thế |
+| Facebook / TikTok / X / Instagram (link bạn dán) | yt-dlp |
+`run.bat` tự cập nhật mỗi lần mở tool: `yt-dlp[default]`, `deno`, `pytubefix` (bản ổn định) rồi **riêng yt-dlp lên bản nightly**
+(các lỗi kiểu Naver `KeyError('result')` thường được sửa ở nightly trước nhiều ngày; các thư viện khác vẫn giữ bản ổn định).
+Naver TV hiện **không có thư viện Python riêng** để tải – yt-dlp là thư viện mọi người dùng cho Naver.

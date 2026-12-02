@@ -652,6 +652,39 @@ def naver_tv_search(query: str, n: int = 5) -> list[dict]:
 _DENO_WARNED = {"done": False}
 
 
+def _pytubefix_download(url: str, out: Path, log) -> Path:
+    """Thư viện riêng cho YouTube (pytubefix) – dùng khi yt-dlp không tải được.
+    Lấy luồng hình ≤1080p + luồng tiếng tốt nhất rồi ghép bằng FFmpeg; không có thì lấy luồng có sẵn cả hình lẫn tiếng."""
+    import subprocess
+    from pytubefix import YouTube
+    from .config import ffmpeg_bin
+    last = None
+    for client in ("WEB", "MWEB", "TV", "ANDROID_VR"):
+        try:
+            yt = YouTube(url, client=client)
+            vids = [s for s in yt.streams.filter(adaptive=True, only_video=True)
+                    if s.resolution and int(s.resolution.rstrip("p")) <= 1080]
+            vids.sort(key=lambda s: (int(s.resolution.rstrip("p")), s.mime_type == "video/mp4"), reverse=True)
+            aud = yt.streams.get_audio_only()
+            if vids and aud:
+                vf = vids[0].download(output_path=str(out.parent), filename=out.stem + ".v")
+                af = aud.download(output_path=str(out.parent), filename=out.stem + ".a")
+                r = subprocess.run([ffmpeg_bin(), "-v", "error", "-y", "-i", vf, "-i", af, "-map", "0:v:0", "-map", "1:a:0",
+                                    "-c:v", "copy", "-c:a", "aac", str(out)], capture_output=True, text=True)
+                for f in (vf, af):
+                    Path(f).unlink(missing_ok=True)
+                if r.returncode == 0 and out.exists():
+                    return out
+            prog = yt.streams.get_highest_resolution()
+            if prog:
+                prog.download(output_path=str(out.parent), filename=out.name)
+                if out.exists():
+                    return out
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise RuntimeError(f"pytubefix cũng không tải được ({str(last)[:120] if last else 'không có luồng video'})")
+
+
 def _retry_formats(url: str, opts: dict, log, first_err: Exception) -> None:
     """YouTube chỉ trả ảnh xem trước, không có file video ("Requested format is not available"):
     - yt-dlp bản mới cần Deno (chương trình chạy JavaScript) để giải mã link video → thiếu thì báo cách cài
@@ -693,16 +726,27 @@ def download_video(url: str, sources: Path, log) -> Path:
     browser_site = any(d in url for d in BROWSER_SITES)
     if browser_site and NAVER_BROKEN["why"]:   # yt-dlp đã hỏng với Naver trong lần chạy này → đi thẳng cách riêng
         return _browser_download(url, sources / f"{key}.mp4", log)
+    youtube = bool(re.search(r"youtube\.com|youtu\.be", url))
     try:
-        _ydl_run(opts, lambda ydl: ydl.download([url]), log)
+        try:
+            _ydl_run(opts, lambda ydl: ydl.download([url]), log)
+        except Exception as e:  # noqa: BLE001
+            if browser_site:
+                NAVER_BROKEN["why"] = str(e)[:120]
+                log(f"    yt-dlp không đọc được Naver ({str(e)[:80]}) → dùng cách riêng")
+                return _browser_download(url, sources / f"{key}.mp4", log)
+            if "format is not available" not in str(e).lower():
+                raise
+            _retry_formats(url, opts, log, e)
     except Exception as e:  # noqa: BLE001
-        if browser_site:
-            NAVER_BROKEN["why"] = str(e)[:120]
-            log(f"    yt-dlp không đọc được Naver ({str(e)[:80]}) → dùng cách riêng")
-            return _browser_download(url, sources / f"{key}.mp4", log)
-        if "format is not available" not in str(e).lower():
+        if not youtube:
             raise
-        _retry_formats(url, opts, log, e)
+        # YouTube: yt-dlp hết cách → thử thư viện riêng của YouTube (pytubefix)
+        log(f"    yt-dlp không tải được ({str(e)[:80]}) → thử pytubefix (thư viện riêng cho YouTube)")
+        try:
+            return _pytubefix_download(url, sources / f"{key}.mp4", log)
+        except Exception as e2:  # noqa: BLE001
+            raise RuntimeError(f"{str(e)[:150]} · {e2}") from e
     files = list(sources.glob(f"{key}.mp4")) or list(sources.glob(f"{key}.*"))
     files = [f for f in files if f.suffix not in (".json", ".part")]
     if not files:
