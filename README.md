@@ -487,3 +487,10 @@ YouTube bắt đăng nhập mới cho tải video. Tool tự xử lý:
   để giải mã link video YouTube; thiếu thì YouTube báo **"Requested format is not available"**). Gặp lỗi này tool còn tự thử
   kiểu trình phát khác (tv / web_safari / mweb), rồi thử không dùng cookie, trước khi chuyển sang ảnh.
 - Nên dùng **tài khoản Google phụ**; file cookie nằm trong `library/` và không bao giờ bị đưa lên git.
+
+### 🇰🇷 Naver TV: cách tải riêng
+Naver TV có rất nhiều clip KBO / KBL / K리그. Khi yt-dlp không đọc được Naver (VD lỗi `KeyError('result')` – Naver đổi cách
+trả dữ liệu), tool **tự chuyển sang cách riêng**: mở trang Naver TV trong cửa sổ Chrome của tool như người xem thật, cho video
+phát (tắt tiếng), **bắt link file video** mà trình phát tải về (HLS / DASH / mp4, bỏ qua quảng cáo) rồi tải bằng FFmpeg.
+Naver đổi API thì cách này vẫn chạy. Sau lần đầu yt-dlp lỗi, các video Naver tiếp theo đi thẳng cách riêng (đỡ thời gian).
+Video tải lỗi không còn "ăn" lượt thử: tool thử tới 8 link để lấy đủ video, nên Naver lỗi thì vẫn tới lượt YouTube.

@@ -607,6 +607,36 @@ def is_official(channel: str) -> bool:
     return any(h.lower() in c for h in OFFICIAL_HINTS)
 
 
+# yt-dlp không đọc được Naver TV (Naver đổi cách trả dữ liệu → "KeyError('result')") → tải bằng Chrome của tool
+NAVER_BROKEN = {"why": ""}
+BROWSER_SITES = ("tv.naver.com", "naver.me", "sports.naver.com", "m.sports.naver.com", "chzzk.naver.com")
+
+
+def _browser_download(url: str, out: Path, log) -> Path:
+    """Cách riêng: mở trang trong Chrome của tool, bắt link video trình phát tải về (HLS / DASH / mp4), tải bằng FFmpeg."""
+    import subprocess
+    from .config import ffmpeg_bin
+    from .google_images import UA, sniff_media
+    log("    🌐 tải bằng cửa sổ Chrome của tool (bắt link video của trình phát)...")
+    media = sniff_media(url)
+    if not media:
+        raise RuntimeError("không bắt được link video trên trang (video cần đăng nhập / đã bị xóa?)")
+    last = ""
+    for m in media[:4]:
+        tmp = out.with_suffix(".part.mp4")
+        cmd = [ffmpeg_bin(), "-v", "error", "-y", "-user_agent", UA, "-headers", f"Referer: {url}\r\n",
+               "-i", m["url"], "-t", "900", "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy"]
+        if m["kind"] == "hls":
+            cmd += ["-bsf:a", "aac_adtstoasc"]
+        r = subprocess.run(cmd + [str(tmp)], capture_output=True, text=True, timeout=900)
+        if r.returncode == 0 and tmp.exists() and tmp.stat().st_size > 200_000 and HL.probe_duration(tmp) >= 5:
+            tmp.replace(out)
+            return out
+        tmp.unlink(missing_ok=True)
+        last = (r.stderr or "").strip()[-200:]
+    raise RuntimeError(f"tải video từ trang thất bại ({last or 'không có video'})")
+
+
 def naver_tv_search(query: str, n: int = 5) -> list[dict]:
     """Tìm clip trên Naver TV (네이버 동영상). yt-dlp tải được link dạng tv.naver.com/v/…"""
     r = requests.get("https://search.naver.com/search.naver", timeout=20,
@@ -660,9 +690,16 @@ def download_video(url: str, sources: Path, log) -> Path:
         "merge_output_format": "mp4", "max_filesize": 800 * 1024 * 1024,
     }
     log(f"  tải video: {url}")
+    browser_site = any(d in url for d in BROWSER_SITES)
+    if browser_site and NAVER_BROKEN["why"]:   # yt-dlp đã hỏng với Naver trong lần chạy này → đi thẳng cách riêng
+        return _browser_download(url, sources / f"{key}.mp4", log)
     try:
         _ydl_run(opts, lambda ydl: ydl.download([url]), log)
     except Exception as e:  # noqa: BLE001
+        if browser_site:
+            NAVER_BROKEN["why"] = str(e)[:120]
+            log(f"    yt-dlp không đọc được Naver ({str(e)[:80]}) → dùng cách riêng")
+            return _browser_download(url, sources / f"{key}.mp4", log)
         if "format is not available" not in str(e).lower():
             raise
         _retry_formats(url, opts, log, e)
@@ -857,9 +894,15 @@ def fill_video(pid: str, scene: dict, used_urls: set, used_windows: dict, log,
         scene["video_results"] = results
     last_err = None
     _, field_check = video_mode(P.load(pid))
-    for r in results[:5 if field_check else 3]:
+    budget = 5 if field_check else 3      # số video TẢI ĐƯỢC tối đa để thử (video tải lỗi không tính vào đây)
+    tried = 0
+    for r in results[:12]:
+        if budget <= 0 or tried >= 8:
+            break
+        tried += 1
         try:
             v = download_video(r["url"], sources, log)
+            budget -= 1
             if HL.probe_duration(v) < P.scene_est_sec(scene) + 1:
                 continue
             if field_check and not url:

@@ -255,6 +255,71 @@ def youtube_cookie_file(refresh: bool = False) -> str:
         return str(YT_COOKIES) if YT_COOKIES.exists() else ""
 
 
+# ---- bắt link video của trang (Naver TV…): mở trang như người xem, cho video phát, ghi lại file video trình phát tải
+_MEDIA_RE = re.compile(r"\.(m3u8|mpd|mp4)(\?|$)", re.I)
+_AD_RE = re.compile(r"(^|[./_-])(ad|ads|adv|veta|doubleclick|imasdk|preroll|advert)([./_-]|$)", re.I)
+
+
+def _sniff_on(page, url: str, wait_sec: int = 25) -> list[dict]:
+    found: list[dict] = []
+
+    def on_resp(r):
+        try:
+            u = r.url
+            ct = (r.headers.get("content-type") or "").lower()
+            if u.startswith("blob:") or _AD_RE.search(u.split("?")[0]):
+                return
+            kind = ("hls" if ("mpegurl" in ct or ".m3u8" in u.lower()) else
+                    "dash" if ("dash+xml" in ct or ".mpd" in u.lower()) else
+                    "mp4" if ("video/mp4" in ct or _MEDIA_RE.search(u) and ".mp4" in u.lower()) else "")
+            if kind and r.status < 400 and u not in {f["url"] for f in found}:
+                found.append({"url": u, "kind": kind, "size": int(r.headers.get("content-length") or 0)})
+        except Exception:  # noqa: BLE001
+            pass
+
+    page.on("response", on_resp)
+    try:
+        page.goto(url, wait_until="domcontentloaded", timeout=40000)
+        for i in range(wait_sec):
+            try:   # bấm phát (tắt tiếng) – trình phát chỉ tải video khi đang phát
+                page.evaluate("() => { for (const v of document.querySelectorAll('video')) { v.muted = true;"
+                              " const p = v.play(); if (p) p.catch(() => {}); } }")
+                if i in (2, 6):
+                    for sel in ("button[class*='play']", "[aria-label*='재생']", "[aria-label*='Play']",
+                                ".pzp-playback-switch", ".u_rmc_play"):
+                        loc = page.locator(sel)
+                        if loc.count():
+                            loc.first.click(timeout=800)
+                            break
+            except Exception:  # noqa: BLE001
+                pass
+            if any(f["kind"] in ("hls", "dash") for f in found) and i >= 3:
+                break
+            page.wait_for_timeout(1000)
+        try:       # video phát thẳng bằng link http (không phải blob:)
+            src = page.evaluate("() => { const v = document.querySelector('video'); return v ? v.currentSrc : '' }")
+            if src and src.startswith("http") and src not in {f["url"] for f in found}:
+                found.append({"url": src, "kind": "hls" if ".m3u8" in src else "mp4", "size": 0})
+        except Exception:  # noqa: BLE001
+            pass
+    finally:
+        page.remove_listener("response", on_resp)
+        try:
+            page.goto("about:blank")
+        except Exception:  # noqa: BLE001
+            pass
+    # HLS / DASH (danh sách chính) trước, rồi mp4 lớn nhất (mp4 nhỏ thường là quảng cáo / ảnh động)
+    order = {"hls": 0, "dash": 1, "mp4": 2}
+    found.sort(key=lambda f: (order[f["kind"]], "master" not in f["url"].lower() and "playlist" not in f["url"].lower(),
+                              -f["size"]))
+    return found
+
+
+def sniff_media(url: str) -> list[dict]:
+    """Link file video thật của 1 trang video (Naver TV…), lấy bằng cửa sổ Chrome của tool."""
+    return BROWSER.call(_sniff_on, url, timeout=120)
+
+
 def _collect(page, n: int) -> list[dict]:
     if "consent.google" in page.url:      # trang đồng ý cookie (hiếm khi gặp ở châu Á)
         for label in ("すべて受け入れる", "Accept all", "모두 수락"):
