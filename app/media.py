@@ -453,6 +453,54 @@ def stills_from_video(pid: str, scene: dict, count: int, log, recent: str | None
 
 
 # ---------------------------------------------------------------- VIDEO
+BOT_MSG = ("Sign in to confirm", "not a bot", "confirm you're not a bot", "cookies-from-browser")
+
+
+def _yt(opts: dict, refresh: bool = False) -> dict:
+    """Thêm cookie đăng nhập YouTube cho yt-dlp theo Cài đặt → Cookie YouTube:
+    auto = lấy từ cửa sổ Chrome của tool (cần 🔑 Đăng nhập Google) · firefox / chrome / edge = đọc từ trình duyệt đó ·
+    off = không dùng. Có file cookies.txt riêng (youtube_cookies_file) thì dùng file đó."""
+    st = load_settings()
+    mode = st.get("youtube_cookies") or "auto"
+    path = (st.get("youtube_cookies_file") or "").strip().strip('"')
+    out = dict(opts)
+    if path and Path(path).exists():
+        out["cookiefile"] = path
+    elif mode in ("firefox", "chrome", "edge"):
+        out["cookiesfrombrowser"] = (mode,)
+    elif mode == "auto":
+        from .google_images import youtube_cookie_file
+        f = youtube_cookie_file(refresh)
+        if f:
+            out["cookiefile"] = f
+    return out
+
+
+def _is_bot_check(e: Exception) -> bool:
+    return any(m.lower() in str(e).lower() for m in BOT_MSG)
+
+
+def _ydl_run(opts: dict, fn, log=None):
+    """Chạy yt-dlp; YouTube hỏi "not a bot" → làm mới cookie đăng nhập rồi thử lại 1 lần."""
+    import yt_dlp
+    try:
+        with yt_dlp.YoutubeDL(_yt(opts)) as ydl:
+            return fn(ydl)
+    except Exception as e:  # noqa: BLE001
+        if not _is_bot_check(e):
+            raise
+        if log:
+            log("    🔐 YouTube hỏi “xác nhận không phải bot” → lấy lại cookie đăng nhập YouTube rồi thử lại")
+        try:
+            with yt_dlp.YoutubeDL(_yt(opts, refresh=True)) as ydl:
+                return fn(ydl)
+        except Exception as e2:  # noqa: BLE001
+            if _is_bot_check(e2):
+                raise RuntimeError("YouTube bắt đăng nhập (“not a bot”). Cách gỡ: ⚙️ Cài đặt → 🔑 Đăng nhập Google "
+                                   "(dùng chung cho YouTube), hoặc chọn Cookie YouTube = Firefox / file cookies.txt") from e2
+            raise
+
+
 def search_videos(query: str, n: int = 8, recent: str | None = None) -> list[dict]:
     """recent != None (tin tức) → tìm theo video MỚI NHẤT."""
     import urllib.parse
@@ -463,8 +511,7 @@ def search_videos(query: str, n: int = 8, recent: str | None = None) -> list[dic
     sp = {"day": "EgQIAhAB", "week": "EgQIAxAB", "month": "EgQIBBAB"}.get(recent or "")
     target = (f"https://www.youtube.com/results?search_query={urllib.parse.quote(query)}&sp={sp}"
               if sp else f"ytsearch{n}:{query}")
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(target, download=False)
+    info = _ydl_run(opts, lambda ydl: ydl.extract_info(target, download=False))
     if sp and not (info or {}).get("entries"):
         return search_videos(query, n)   # lọc thời gian quá chặt → tìm bình thường
     out = []
@@ -584,8 +631,7 @@ def download_video(url: str, sources: Path, log) -> Path:
         "merge_output_format": "mp4", "max_filesize": 800 * 1024 * 1024,
     }
     log(f"  tải video: {url}")
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        ydl.download([url])
+    _ydl_run(opts, lambda ydl: ydl.download([url]), log)
     files = list(sources.glob(f"{key}.mp4")) or list(sources.glob(f"{key}.*"))
     files = [f for f in files if f.suffix not in (".json", ".part")]
     if not files:
@@ -627,8 +673,7 @@ def fetch_subs(url: str, sources: Path, log=None) -> list[tuple[float, float, st
                 "subtitleslangs": ["ja", "ko", "ja-orig", "ko-orig"], "subtitlesformat": "vtt",
                 "outtmpl": str(sources / f"{key}.%(ext)s"), "noplaylist": True}
         try:
-            with yt_dlp.YoutubeDL(opts) as ydl:
-                ydl.download([url])
+            _ydl_run(opts, lambda ydl: ydl.download([url]))
         except Exception:  # noqa: BLE001
             pass
         found = list(sources.glob(f"{key}*.vtt"))

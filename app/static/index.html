@@ -440,6 +440,15 @@
         <div><label>Font sub</label><input id="sFont"></div>
       </div>
       <label class="check"><input type="checkbox" id="sZoom"> Zoom / lia nhẹ ảnh cho sinh động</label>
+      <label>Cookie YouTube <span class="opt">(khi YouTube báo “Sign in to confirm you’re not a bot”)</span></label>
+      <select id="sYtCk">
+        <option value="auto">🤖 Tự động – lấy từ cửa sổ Chrome của tool (bấm 🔑 Đăng nhập Google một lần)</option>
+        <option value="firefox">Firefox (đang đăng nhập YouTube trên Firefox)</option>
+        <option value="chrome">Chrome (có thể lỗi khi Chrome đang mở)</option>
+        <option value="edge">Edge (có thể lỗi khi Edge đang mở)</option>
+        <option value="off">Tắt</option>
+      </select>
+      <input id="sYtCkFile" placeholder="Hoặc đường dẫn file cookies.txt (VD: D:\cookies.txt) – để trống nếu không dùng">
     </div>
     <div class="panel">
       <h3>Giọng đọc &amp; xuất video</h3>

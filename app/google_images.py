@@ -210,6 +210,51 @@ def open_for_login() -> str:
         return "lỗi"
 
 
+# ---- cookie YouTube cho yt-dlp (YouTube hay bắt "Sign in to confirm you're not a bot" khi tải video)
+YT_COOKIES = PROFILE.parent / "youtube_cookies.txt"
+YT_SIGNIN = ("https://accounts.google.com/ServiceLogin?service=youtube&passive=true&continue="
+             + urllib.parse.quote("https://www.youtube.com/signin?action_handle_signin=true&app=desktop&next=%2F", safe=""))
+
+
+def _netscape(cookies: list[dict]) -> str:
+    lines = ["# Netscape HTTP Cookie File", "# tạo bởi Shorts Maker từ cửa sổ Chrome của tool", ""]
+    for c in cookies:
+        dom = c.get("domain", "")
+        exp = int(c.get("expires") or 0)
+        lines.append("\t".join([dom, "TRUE" if dom.startswith(".") else "FALSE", c.get("path", "/"),
+                                "TRUE" if c.get("secure") else "FALSE", str(max(exp, 0)), c["name"], c.get("value", "")]))
+    return "\n".join(lines) + "\n"
+
+
+def _export_yt_on(page):
+    # tài khoản Google đã đăng nhập → đi qua trang đăng nhập YouTube (không cần gõ mật khẩu) để có cookie của youtube.com
+    page.goto(YT_SIGNIN, wait_until="domcontentloaded", timeout=40000)
+    page.wait_for_timeout(2500)
+    if "youtube.com" not in page.url:
+        page.goto("https://www.youtube.com/", wait_until="domcontentloaded", timeout=40000)
+        page.wait_for_timeout(2000)
+    ck = [c for c in page.context.cookies() if any(d in c.get("domain", "") for d in ("youtube.com", "google.com"))]
+    if not any(c.get("name") in ("SID", "__Secure-1PSID", "__Secure-3PSID") and "youtube" in c.get("domain", "")
+               for c in ck):
+        return ""
+    YT_COOKIES.write_text(_netscape(ck), encoding="utf-8")
+    return str(YT_COOKIES)
+
+
+def youtube_cookie_file(refresh: bool = False) -> str:
+    """Đường dẫn file cookie YouTube cho yt-dlp ("" nếu chưa đăng nhập Google trong tool).
+    File được làm mới khi cũ hơn 12 giờ hoặc khi yt-dlp vừa bị YouTube hỏi "not a bot"."""
+    import time
+    if YT_COOKIES.exists() and not refresh and time.time() - YT_COOKIES.stat().st_mtime < 12 * 3600:
+        return str(YT_COOKIES)
+    if not logged_in():
+        return str(YT_COOKIES) if YT_COOKIES.exists() else ""
+    try:
+        return BROWSER.call(_export_yt_on, timeout=120) or ""
+    except Exception:  # noqa: BLE001
+        return str(YT_COOKIES) if YT_COOKIES.exists() else ""
+
+
 def _collect(page, n: int) -> list[dict]:
     if "consent.google" in page.url:      # trang đồng ý cookie (hiếm khi gặp ở châu Á)
         for label in ("すべて受け入れる", "Accept all", "모두 수락"):

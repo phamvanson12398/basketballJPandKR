@@ -7,5 +7,7 @@ if not exist .venv (
   pause & exit /b 1
 )
 call .venv\Scripts\activate.bat
+rem yt-dlp cu hay bi YouTube chan -> cap nhat nhanh moi lan mo tool (loi mang thi bo qua)
+python -m pip install -q -U yt-dlp >nul 2>&1
 python -m app.main %*
 pause

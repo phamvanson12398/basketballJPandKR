@@ -475,3 +475,13 @@ Mỗi video có nhãn **môn / thể loại** (⚾ Bóng chày, 🤼 Sumo, ⚽ B
 nhãn **kiểu video** (💴 Lương & gia đình, 🔥 Hồi sinh, 👋 Giải nghệ, 💴 Tiền & hậu trường, ⛩ Nghi lễ… – kể cả khi để Tự động)
 và cờ **🇯🇵 / 🇰🇷**. Trên danh sách có hàng nút lọc **Tất cả / ⚾ Bóng chày 12 / 🤼 Sumo 20…** (tool nhớ lựa chọn);
 ô Tìm video cũng tìm theo nhãn (gõ "sumo", "lương"…).
+
+### 🔐 YouTube báo "Sign in to confirm you're not a bot"
+YouTube bắt đăng nhập mới cho tải video. Tool tự xử lý:
+- **Cookie YouTube = 🤖 Tự động** (mặc định, ⚙️ Cài đặt): tool lấy cookie đăng nhập YouTube từ **chính cửa sổ Chrome của tool**
+  → chỉ cần bấm **🔑 Đăng nhập Google** một lần (tài khoản Google cũng là tài khoản YouTube). Cookie tự làm mới sau 12 giờ;
+  gặp lỗi "not a bot" thì tool lấy lại cookie và thử tải lại 1 lần.
+- Hoặc chọn **Firefox** (đang đăng nhập YouTube trên Firefox), **Chrome / Edge** (hay lỗi khi trình duyệt đang mở),
+  hoặc dán đường dẫn **file cookies.txt** (xuất bằng tiện ích "Get cookies.txt LOCALLY").
+- `run.bat` tự cập nhật **yt-dlp** mỗi lần mở tool (bản cũ hay bị YouTube chặn).
+- Nên dùng **tài khoản Google phụ**; file cookie nằm trong `library/` và không bao giờ bị đưa lên git.
