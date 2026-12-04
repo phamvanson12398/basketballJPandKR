@@ -1315,27 +1315,27 @@ def discover_tags(p: dict, L: dict) -> str:
 
 TAG_GROUPS = ("category", "topic", "person", "angle", "community", "sport", "pro")
 
-# Hashtag cố định theo môn: tag 1 = tên môn, tag 2 = giải/làng chuyên nghiệp của môn đó (VD sumo: #相撲 #大相撲).
-# Tag 2 có nhiều lựa chọn (VD bóng rổ Nhật: B.League hay NBA) → AI chọn cái đúng với video, mặc định cái đầu tiên.
+# Hashtag cố định theo môn: tag 1 = tên môn, tag 2 = MÔN ĐÓ BẢN CHUYÊN NGHIỆP (không phải tên giải đấu)
+# VD bóng chày: #野球 #プロ野球 · bóng đá: #サッカー #プロサッカー · sumo: #相撲 #大相撲 (大相撲 = sumo chuyên nghiệp).
 # 3 tag còn lại AI tự chọn cho hợp video.
 FIXED_TAGS = {
     "ja": {
-        "baseball":   ("#野球", ("#プロ野球", "#MLB", "#メジャーリーグ", "#高校野球")),
-        "basketball": ("#バスケ", ("#Bリーグ", "#NBA")),
-        "soccer":     ("#サッカー", ("#Jリーグ", "#プレミアリーグ", "#海外サッカー")),
+        "baseball":   ("#野球", ("#プロ野球",)),
+        "basketball": ("#バスケ", ("#プロバスケ",)),
+        "soccer":     ("#サッカー", ("#プロサッカー",)),
         "sumo":       ("#相撲", ("#大相撲",)),
         "boxing":     ("#ボクシング", ("#プロボクシング",)),
-        "horse":      ("#競馬", ("#中央競馬", "#地方競馬")),
-        "esports":    ("#eスポーツ", ("#プロゲーマー", "#LJL", "#LCK")),
+        "horse":      ("#競馬", ("#中央競馬",)),
+        "esports":    ("#eスポーツ", ("#プロゲーマー",)),
     },
     "ko": {
-        "baseball":   ("#야구", ("#프로야구", "#KBO", "#MLB")),
-        "basketball": ("#농구", ("#KBL", "#NBA", "#프로농구")),
-        "soccer":     ("#축구", ("#K리그", "#프리미어리그", "#해외축구")),
-        "sumo":       ("#스모", ("#일본스모",)),
+        "baseball":   ("#야구", ("#프로야구",)),
+        "basketball": ("#농구", ("#프로농구",)),
+        "soccer":     ("#축구", ("#프로축구",)),
+        "sumo":       ("#스모", ("#프로스모",)),
         "boxing":     ("#복싱", ("#프로복싱",)),
-        "horse":      ("#경마", ("#한국마사회", "#일본경마")),
-        "esports":    ("#e스포츠", ("#LCK", "#프로게이머")),
+        "horse":      ("#경마", ("#프로경마",)),
+        "esports":    ("#e스포츠", ("#프로게이머",)),
     },
 }
 
@@ -1352,7 +1352,8 @@ def fixed_rule(p: dict) -> str:
     first, pros = f
     second = (f"必ず {pros[0]}" if len(pros) == 1 else
               f"次から動画の舞台に合う1つ: {' / '.join(pros)}（迷ったら {pros[0]}）")
-    return (f"\n【この動画は1個目と2個目が固定】1個目は必ず {first}（group: sport）、2個目は{second}（group: pro）。"
+    return (f"\n【この動画は1個目と2個目が固定】1個目は必ず {first}（group: sport）、2個目は{second}（group: pro。その競技のプロ全体を表すタグで、リーグ名・大会名ではない）。"
+            "リーグ・大会名（例: Jリーグ・NBA・MLB）を入れたい場合は残りの3個に入れる。"
             "残りの3個は、下の役割（topic / person / angle / community）から、この動画が一番届くべき人に"
             "伝わる組み合わせを自由に選ぶ（例: 主役の名前 + 切り口 + チーム or ファン層）。"
             "1個目・2個目と同じ意味のタグは入れない。\n")
@@ -1395,8 +1396,8 @@ def gen_tiktok(pid: str, log) -> None:
         second = next((x for x in pros if x.lower() in low), pros[0])
         vi1 = next((x["vi"] for x in tags if x["tag"].lower() == first.lower()), "")
         vi2 = next((x["vi"] for x in tags if x["tag"].lower() == second.lower()), "")
-        rest = [x for x in tags if x["tag"].lower() not in (first.lower(), second.lower())
-                and x["tag"].lower() not in [y.lower() for y in pros] and x.get("group") not in ("sport", "pro")]
+        rest = [dict(x, group=x["group"] if x.get("group") not in ("sport", "pro") else "topic")
+                for x in tags if x["tag"].lower() not in (first.lower(), second.lower())]
         tags = ([{"tag": first, "group": "sport", "vi": vi1, "on": True},
                  {"tag": second, "group": "pro", "vi": vi2, "on": True}] + rest)
     tags = tags[:MAX_TAGS]

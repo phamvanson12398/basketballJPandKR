@@ -227,11 +227,11 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
   sự thật bất ngờ…, có dịch tiếng Việt) và **đúng 5 hashtag** (TikTok giới hạn 5), mỗi tag một vai trò để TikTok biết đưa video tới ai:
   ① môn / thể loại (#プロ野球) · ② giải / đội / chủ đề (#読売ジャイアンツ) · ③ nhân vật chính (#増田陸) ·
   ④ kiểu video (#野球雑学, #プロ野球の年俸) · ⑤ nhóm fan (#野球好きと繋がりたい; khán giả 35+ thì tag hoài niệm #昭和プロ野球).
-  **Môn thể thao thì 2 tag đầu cố định**: ① tên môn, ② giải / làng chuyên nghiệp của môn đó, 3 tag còn lại AI tự chọn cho hợp video
-  (VD sumo: `#相撲 #大相撲` + 3 tag; bóng chày `#野球 #プロ野球` (MLB thì `#MLB`); bóng rổ `#バスケ #Bリーグ`/`#NBA`;
-  bóng đá `#サッカー #Jリーグ`/`#プレミアリーグ`/`#海外サッカー`; boxing `#ボクシング #プロボクシング`; đua ngựa `#競馬 #中央競馬`;
-  eSports `#eスポーツ #プロゲーマー`. Tiếng Hàn: `#스모 #일본스모`, `#야구 #프로야구`/`#KBO`, `#농구 #KBL`/`#NBA`, `#축구 #K리그`,
-  `#복싱 #프로복싱`…). Danh sách nằm ở `FIXED_TAGS` trong `app/script_gen.py`.
+  **Môn thể thao thì 2 tag đầu cố định**: ① tên môn, ② môn đó bản chuyên nghiệp (không phải tên giải), 3 tag còn lại AI tự chọn
+  cho hợp video (tên giải như Jリーグ / NBA / MLB nếu cần thì nằm trong 3 tag này). VD: `#野球 #プロ野球`, `#サッカー #プロサッカー`,
+  `#バスケ #プロバスケ`, `#相撲 #大相撲` (大相撲 = sumo chuyên nghiệp), `#ボクシング #プロボクシング`, `#競馬 #中央競馬`,
+  `#eスポーツ #プロゲーマー`; tiếng Hàn `#야구 #프로야구`, `#축구 #프로축구`, `#농구 #프로농구`, `#복싱 #프로복싱`, `#스모 #프로스모`…
+  Danh sách nằm ở `FIXED_TAGS` trong `app/script_gen.py`.
   Chỉ dùng tag có thật, người ta hay tìm, đúng nội dung video; không dùng tag đại trà #おすすめ #fyp (không cho TikTok biết
   video nói về gì nên phân phối lung tung). Title cũng tự chứa tên nhân vật + từ khóa để người tìm trên TikTok thấy video.
 - Bấm chọn title, bấm hashtag để bật/tắt, thêm hashtag của bạn (quá 5 cái tool sẽ nhắc), rồi bấm **📋 Copy tất cả** để dán vào TikTok.
