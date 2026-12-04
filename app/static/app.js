@@ -726,7 +726,7 @@ function renderTiktok() {
       <div><div class="ja">${esc(c.ja)}</div><div class="vi">${esc(c.vi || '')}</div></div></div>`).join('');
   $$('#tkCaps .cap').forEach(el => el.onclick = () => { t.caption = t.captions[+el.dataset.i].ja; saveTiktok(); renderTiktok(); });
   const groupVi = {big: 'rộng', mid: 'chủ đề', niche: 'cụ thể', discover: 'đề xuất',
-    category: '① môn / thể loại', topic: '② giải / đội / chủ đề', person: '③ nhân vật chính', angle: '④ kiểu video', community: '⑤ nhóm fan'};
+    sport: '① tên môn', pro: '② giải chuyên nghiệp', category: '① môn / thể loại', topic: '② giải / đội / chủ đề', person: '③ nhân vật chính', angle: '④ kiểu video', community: '⑤ nhóm fan'};
   $('#tkTags').innerHTML = (t.hashtags || []).map((h, i) => `<span class="chip ${h.on ? 'on' : 'off'} ${h.group || ''}" data-i="${i}"
       title="${esc((groupVi[h.group] || '') + (h.vi ? ' · ' + h.vi : ''))}">${esc(h.tag)}<small>${esc(h.vi || '')}</small></span>`).join('');
   $$('#tkTags .chip').forEach(el => el.onclick = () => { const h = t.hashtags[+el.dataset.i]; h.on = !h.on; saveTiktok(); renderTiktok(); });

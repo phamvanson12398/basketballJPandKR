@@ -1250,7 +1250,7 @@ TIKTOK_PROMPT = """あなたは{country}のTikTok運用のプロです。次の�
 
 ## ハッシュタグのルール（ちょうど5個。TikTokに「この動画を見たい人は誰か」を正しく伝えるためのもの）
 TikTokは映像・音声・キャプション・ハッシュタグから動画の内容を判定し、その興味を持つ人に配信する。
-ハッシュタグは「おすすめに載るおまじない」ではなく「内容の分類ラベル」。次の5つの役割を1個ずつ、この順で出す:
+ハッシュタグは「おすすめに載るおまじない」ではなく「内容の分類ラベル」。{fixed}次の5つの役割を1個ずつ、この順で出す（上に固定タグの指定がある場合は、1・2をその固定タグにする）:
 1. category: 競技・ジャンルそのもの。その分野のファンがフォロー・検索する定番タグ（例: #プロ野球 #ボクシング #NBA #大相撲 / #야구 #복싱）。
 2. topic: リーグ・チーム・大会・団体など、動画の舞台（例: #読売ジャイアンツ #WBC #Bリーグ / #KBO #한화이글스）。
    特定の舞台がなければ、動画の主題（例: #年俸 #引退）。
@@ -1313,7 +1313,49 @@ def discover_tags(p: dict, L: dict) -> str:
             + ERA_TAGS.get((lang, p.get("sport") or ""), ERA_TAGS.get((lang, ""), "")) + "）。")
 
 
-TAG_GROUPS = ("category", "topic", "person", "angle", "community")
+TAG_GROUPS = ("category", "topic", "person", "angle", "community", "sport", "pro")
+
+# Hashtag cố định theo môn: tag 1 = tên môn, tag 2 = giải/làng chuyên nghiệp của môn đó (VD sumo: #相撲 #大相撲).
+# Tag 2 có nhiều lựa chọn (VD bóng rổ Nhật: B.League hay NBA) → AI chọn cái đúng với video, mặc định cái đầu tiên.
+# 3 tag còn lại AI tự chọn cho hợp video.
+FIXED_TAGS = {
+    "ja": {
+        "baseball":   ("#野球", ("#プロ野球", "#MLB", "#メジャーリーグ", "#高校野球")),
+        "basketball": ("#バスケ", ("#Bリーグ", "#NBA")),
+        "soccer":     ("#サッカー", ("#Jリーグ", "#プレミアリーグ", "#海外サッカー")),
+        "sumo":       ("#相撲", ("#大相撲",)),
+        "boxing":     ("#ボクシング", ("#プロボクシング",)),
+        "horse":      ("#競馬", ("#中央競馬", "#地方競馬")),
+        "esports":    ("#eスポーツ", ("#プロゲーマー", "#LJL", "#LCK")),
+    },
+    "ko": {
+        "baseball":   ("#야구", ("#프로야구", "#KBO", "#MLB")),
+        "basketball": ("#농구", ("#KBL", "#NBA", "#프로농구")),
+        "soccer":     ("#축구", ("#K리그", "#프리미어리그", "#해외축구")),
+        "sumo":       ("#스모", ("#일본스모",)),
+        "boxing":     ("#복싱", ("#프로복싱",)),
+        "horse":      ("#경마", ("#한국마사회", "#일본경마")),
+        "esports":    ("#e스포츠", ("#LCK", "#프로게이머")),
+    },
+}
+
+
+def fixed_tags(p: dict):
+    """(tag 1, các lựa chọn cho tag 2) của môn này, hoặc None nếu môn không có tag cố định."""
+    return FIXED_TAGS.get(p.get("lang") or "ja", {}).get(p.get("sport") or "")
+
+
+def fixed_rule(p: dict) -> str:
+    f = fixed_tags(p)
+    if not f:
+        return ""
+    first, pros = f
+    second = (f"必ず {pros[0]}" if len(pros) == 1 else
+              f"次から動画の舞台に合う1つ: {' / '.join(pros)}（迷ったら {pros[0]}）")
+    return (f"\n【この動画は1個目と2個目が固定】1個目は必ず {first}（group: sport）、2個目は{second}（group: pro）。"
+            "残りの3個は、下の役割（topic / person / angle / community）から、この動画が一番届くべき人に"
+            "伝わる組み合わせを自由に選ぶ（例: 主役の名前 + 切り口 + チーム or ファン層）。"
+            "1個目・2個目と同じ意味のタグは入れない。\n")
 MAX_TAGS = 5     # TikTok giới hạn 5 hashtag mỗi bài; ít mà đúng nội dung → phân phối đúng nhóm người xem
 
 
@@ -1331,7 +1373,8 @@ def gen_tiktok(pid: str, log) -> None:
            if p.get("audience") == "35plus" else "")
     text = ask(TIKTOK_PROMPT.format(genre=GENRE_NAMES_JA.get(p.get("genre"), "スポーツ") + (f"（{sport_ja}）" if sport_ja else "") + aud,
                                     title=p.get("title", ""), script=script, country=L["country"],
-                                    people=L["people"], lang_name=L["name"], discover=discover_tags(p, L)),
+                                    people=L["people"], lang_name=L["name"], discover=discover_tags(p, L),
+                                    fixed=fixed_rule(p)),
                timeout=300)
     data = extract_json(text)
     caps = [c for c in data.get("captions", []) if isinstance(c, dict) and c.get("ja")]
@@ -1344,6 +1387,18 @@ def gen_tiktok(pid: str, log) -> None:
             if tag != "#" and tag.lower() not in [x["tag"].lower() for x in tags]:
                 g = str(t.get("group", "")).strip().lower()
                 tags.append({"tag": tag, "group": g if g in TAG_GROUPS else "", "vi": t.get("vi", ""), "on": True})
+    f = fixed_tags(p)
+    if f:
+        # tag 1 = tên môn, tag 2 = giải chuyên nghiệp (AI chọn trong danh sách, sai thì lấy mặc định); 3 tag còn lại của AI
+        first, pros = f
+        low = [x["tag"].lower() for x in tags]
+        second = next((x for x in pros if x.lower() in low), pros[0])
+        vi1 = next((x["vi"] for x in tags if x["tag"].lower() == first.lower()), "")
+        vi2 = next((x["vi"] for x in tags if x["tag"].lower() == second.lower()), "")
+        rest = [x for x in tags if x["tag"].lower() not in (first.lower(), second.lower())
+                and x["tag"].lower() not in [y.lower() for y in pros] and x.get("group") not in ("sport", "pro")]
+        tags = ([{"tag": first, "group": "sport", "vi": vi1, "on": True},
+                 {"tag": second, "group": "pro", "vi": vi2, "on": True}] + rest)
     tags = tags[:MAX_TAGS]
     if not caps:
         raise RuntimeError("Claude không trả về title, thử lại nhé.")
