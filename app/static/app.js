@@ -199,7 +199,8 @@ function renderScreenBox() {
   } else if (lay === 'ranking' || lay === 'general') {
     html += `<div class="two">${inp('title1', 'Tiêu đề dòng trên (nhỏ)')}${inp('title2', lay === 'ranking' ? 'Tiêu đề dòng dưới (to, vàng)' : 'Dòng dưới (đỏ, có vệt bút dạ vàng)')}</div>`;
   } else if (lay === 'biography') {
-    html += inp('title', 'Tiêu đề cố định (VD: 大谷翔平の人生)');
+    html += inp('title', 'Tiêu đề cố định (VD: 大谷翔平の人生)', P.title || '') +
+      '<p class="hint">Nên ngắn (≤ 10 chữ). Để trống thì dùng title video – dài quá tool tự ngắt 2 dòng, chữ nhỏ hơn. Sửa xong chỉ cần xuất lại video.</p>';
   }
   box.innerHTML = html;
   box.querySelectorAll('[data-s]').forEach(el => el.oninput = el.onchange = () => {

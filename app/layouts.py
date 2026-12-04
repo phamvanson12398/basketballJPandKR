@@ -338,12 +338,35 @@ def ranking(e: Ev, p, scenes, starts, total, g):
 
 
 # ------------------------------------------------------------------ 👤 TIỂU SỬ
+def _bio_title(s: str) -> list[tuple[str, int]]:
+    """Tiêu đề trên cùng của bố cục tiểu sử: vừa 1 dòng thì để 1 dòng to; dài quá (VD dùng nguyên title video
+    「…｜増田陸、堤に…」) thì ngắt 2 dòng ở dấu ｜ / 、 / khoảng trắng gần giữa và thu nhỏ chữ cho không tràn màn hình."""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    if not s or text_width(s, 92) <= 860:
+        return [(s, 92)] if s else []
+    mid, best = len(s) / 2, None
+    for i, ch in enumerate(s):
+        if ch in "｜|/／、，,。！？!? ・":
+            if best is None or abs(i - mid) < abs(best - mid):
+                best = i
+    if best is None or not (len(s) * 0.25 <= best <= len(s) * 0.75):
+        best = int(mid)
+        a, b = s[:best], s[best:]
+    else:
+        keep = s[best] in "、，,。！？!?"
+        a, b = s[:best + 1] if keep else s[:best], s[best + 1:]
+    a, b = a.strip(" ｜|/／"), b.strip(" ｜|/／")
+    px = max(44, min(76, int(76 * 860 / max(text_width(a, 76), text_width(b, 76), 1))))
+    return [(a, px), (b, px)]
+
+
 def biography(e: Ev, p, scenes, starts, total, g):
     scr = p.get("screen") or {}
     my = g["y"] - 20
     mb = g["y"] + g["h"] + 20
-    e.text(0, total, 540, my - 295, scr.get("title", p.get("title", "")), 92, BROWN, layer=2,
-           extra="\\fad(300,0)")
+    for k, (ln, px) in enumerate(lines := _bio_title(scr.get("title") or p.get("title", ""))):
+        e.text(0, total, 540, my - 295 + k * (px + 6) - (len(lines) - 1) * 12, ln, px, BROWN, layer=2,
+               extra="\\fad(300,0)")
     e.shape(0, total, 540, my - 160, rect(480, 4), TAN, layer=1, an=8, extra="\\fscx0\\t(0,400,\\fscx100)")
     # chương: hiện từng chữ như đang gõ
     for cv, a, b, _ in segments(scenes, starts, total, "chapter"):
