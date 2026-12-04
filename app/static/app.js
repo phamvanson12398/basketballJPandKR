@@ -159,7 +159,6 @@ const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'kore
 function effLayout() {
   if (P.layout && P.layout !== 'auto') return P.layout;
   const g = P.genre || 'sports';
-  if (P.sport === 'boxing' && ['sports', 'biography', 'general'].includes(g)) return 'fullscreen';
   if (g === 'sports' && P.lang === 'ko' && !['idol', 'kpop'].includes(P.sport)) return 'korea';
   return LAYOUT_NAMES.includes(g) ? g : 'sports';
 }
@@ -979,8 +978,7 @@ let RATIO_BEFORE_HISTORY = null;
 function historyRatio() {
   const g = $('#newGenre').value;
   const hist = g === 'history' || (!['news', 'brand'].includes(g) && $('#newSport').value === 'history');
-  const boxing = ['sports', 'biography', 'general'].includes(g) && $('#newSport').value === 'boxing';
-  const want = hist ? 0 : boxing ? 80 : null;   // lịch sử: 100% ảnh · boxing (Shorts Nhật toàn màn hình): ~80% video như video mẫu
+  const want = hist ? 0 : null;   // lịch sử: 100% ảnh
   if (want !== null) { if (RATIO_BEFORE_HISTORY === null) RATIO_BEFORE_HISTORY = $('#newRatio').value; $('#newRatio').value = want; }
   else if (RATIO_BEFORE_HISTORY !== null) { $('#newRatio').value = RATIO_BEFORE_HISTORY; RATIO_BEFORE_HISTORY = null; }
   if (typeof newRatioLabel === 'function') newRatioLabel();

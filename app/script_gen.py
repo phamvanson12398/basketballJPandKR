@@ -899,7 +899,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
-                               kind=btype if (baseball or (btype and btype != "zatsugaku")) else None),
+                               kind=btype if (baseball or (btype and btype != "zatsugaku")) else None,
+                               layout=resolve_layout(p)),
         lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype != "sumo_money" else "")
         + (BASEBALL_PACING if baseball and btype == "zatsugaku" else FIRST_SECONDS if btype and btype != "zatsugaku" else ""),
         line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],

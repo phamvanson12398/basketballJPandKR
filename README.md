@@ -99,11 +99,11 @@ tên cầu thủ/CLB nước ngoài có cách đọc, ưu tiên góc cầu thủ
 (vỗ tay cổ động, tiếng khán đài, kèn đồng).
 
 ### 📱 Bố cục toàn màn hình – kiểu Shorts Nhật (theo video mẫu 「井上尚弥 オリンピックを一晩で諦めた」)
-Tự dùng cho **🥊 Boxing**; video khác chọn ở ô 🎨 Bố cục → "Toàn màn hình – Shorts Nhật".
+Chọn tay ở ô 🎨 Bố cục → "Toàn màn hình – Shorts Nhật" (Boxing giờ mặc định dùng bố cục bóng chày, xem mục 🥊 Boxing).
 - **Cảnh 1 = thẻ tiêu đề**: 1 ảnh đứng yên kín màn hình + 3 dòng chữ rất to giữa màn hình — tên (vàng cam) /
   chuyện gì (trắng) / kết cục sốc (đỏ), viền đen dày; giọng đọc đọc đúng tiêu đề. Sửa ở 🖥️ Chữ trên màn hình.
   Chữ tiêu đề dùng font Minh triều đậm (Noto Serif CJK JP Black, install.bat tự tải; không có thì dùng chữ thường).
-- **Ảnh / video phủ kín màn hình dọc**, ~80% video (thanh tỉ lệ tự đặt 80% khi chọn Boxing), cắt cảnh thẳng không chớp.
+- **Ảnh / video phủ kín màn hình dọc**, cắt cảnh thẳng không chớp.
   **✂️ Cắt khung** (ảnh và video) ở bố cục này dùng **đúng tỉ lệ video xuất ra 9:16**: kéo khung dọc tới chỗ có nhân vật
   để không bị che/cắt mất người. Khung có **vùng gạch chéo vàng** = chỗ hiện phụ đề (cảnh 1: chỗ hiện tiêu đề 3 dòng),
   tránh để mặt nhân vật nằm dưới chữ.
@@ -112,10 +112,10 @@ Tự dùng cho **🥊 Boxing**; video khác chọn ở ô 🎨 Bố cục → "T
 - **Kịch bản theo đúng mạch video mẫu**: câu nói thật của nhân vật → "これは〜の言葉だ" → bối cảnh (năm, giải, đối thủ) →
   đảo chiều "しかし本人が明かした〜は〜ではなかった" → quyết định → dồn dập thành tích bằng con số → phản ứng SNS →
   câu đối lập trước/sau → **kết bằng câu hỏi giả định + 「〜と思う人はいいねで教えて」**. Kịch bản mẫu đã có trong thư viện
-  (video boxing chỉ học từ mẫu boxing).
+  (mẫu này chỉ dùng khi video đang ở bố cục toàn màn hình).
 
 ### 🥊 Boxing
-Chọn **Lĩnh vực = 🥊 Boxing** (hoặc bấm preset 🥊 Boxing ở Gợi ý ý tưởng). AI dùng đúng thuật ngữ (hạng cân, WBA/WBC/IBF/WBO,
+Chọn **Lĩnh vực = 🥊 Boxing** (hoặc bấm preset 🥊 Boxing ở Gợi ý ý tưởng). **Bố cục giống video bóng chày** (nền trắng, ảnh/video 16:9 giữa, sub đen trên/dưới khung; video tiếng Hàn dùng bố cục Hàn Quốc như bóng chày tiếng Hàn), tỉ lệ ảnh/video mặc định như các môn khác. Muốn kiểu toàn màn hình thì chọn ở ô 🎨 Bố cục. AI dùng đúng thuật ngữ (hạng cân, WBA/WBC/IBF/WBO,
 bảo vệ đai, KO/TKO/thắng điểm, thành tích 〇戦〇勝〇KO), tra số liệu ở BoxRec / JBC / báo lớn, tên võ sĩ có cách đọc,
 không thổi phồng chuyện chảy máu / chấn thương, không đồn thổi bán độ. Video chỉ lấy **cảnh thi đấu** (bỏ họp báo, cân ký,
 face-off, talkshow); AI xem hình nhận võ sĩ theo **màu quần** (uniform) và tên bình luận viên gọi. Khán giả 35+: nối với các
@@ -265,7 +265,7 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
 💴 **Lương, gia đình & chuyện đời** – y như bóng chày: chỉ nói lương / tiền thưởng / tiền đấu (ファイトマネー), lớn lên thế nào,
 bố mẹ dạy ra sao, người xung quanh, chuyện đời; không kể thành tích thi đấu; học theo kịch bản mẫu 辰己 nổ view.
 Tự chọn kiểu này khi title có 年俸・父・母・教え・生い立ち・ファイトマネー・使い道… (tiếng Hàn: 연봉・아버지・어머니・가르침…).
-Boxing (bố cục toàn màn hình) vẫn có thẻ tiêu đề 3 dòng + chữ vàng/đỏ. Gợi ý ý tưởng các môn này: 3–4/10 ý tưởng theo kiểu
+Nếu chọn tay bố cục toàn màn hình thì vẫn có thẻ tiêu đề 3 dòng + chữ vàng/đỏ. Gợi ý ý tưởng các môn này: 3–4/10 ý tưởng theo kiểu
 này; muốn **toàn bộ** ý tưởng theo kiểu này thì bấm nút **💴 Bóng đá / 💴 Bóng rổ / 💴 Boxing: lương, gia đình & chuyện đời**
 hoặc chọn ô **Kiểu ý tưởng = 💴 Chỉ lương, gia đình & chuyện đời** ở màn Gợi ý ý tưởng (chế độ này bỏ hẳn các quy tắc
 "chuyện ít ai biết / tình huống trận đấu"; **≥ 7/10 tiêu đề có số tiền cụ thể** – lương, tiền chuyển nhượng, tiền đấu,

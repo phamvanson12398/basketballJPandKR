@@ -32,9 +32,7 @@ def resolve(p: dict) -> str:
     if lay in LAYOUTS:
         return lay
     g = p.get("genre") or "sports"
-    # boxing → kiểu Shorts Nhật toàn màn hình (theo video mẫu 井上尚弥)
-    if p.get("sport") == "boxing" and g in ("sports", "biography", "general"):
-        return "fullscreen"
+    # boxing dùng bố cục bóng chày như các môn khác; bố cục toàn màn hình chỉ khi chọn tay ở ô 🎨 Bố cục
     # video thể thao tiếng Hàn → bố cục kiểu Shorts Hàn (idol / K-pop vẫn giữ nền trắng)
     if g == "sports" and p.get("lang") == "ko" and p.get("sport") not in ("idol", "kpop"):
         return "korea"
