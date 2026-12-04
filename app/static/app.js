@@ -714,7 +714,8 @@ function tkCompose() {
 }
 function tkCount() {
   const n = [...$('#tkFinal').value].length, tags = (P.tiktok?.hashtags || []).filter(t => t.on).length;
-  $('#tkCount').textContent = `${n} ký tự · ${tags} hashtag (TikTok cho tối đa 4000 ký tự)`;
+  $('#tkCount').textContent = `${n} ký tự · ${tags}/5 hashtag (TikTok cho tối đa 4000 ký tự, tối đa 5 hashtag)`
+    + (tags > 5 ? ' ⚠️ Quá 5 hashtag: TikTok chỉ nhận 5, hãy tắt bớt' : '');
 }
 function renderTiktok() {
   const t = P.tiktok;
@@ -724,7 +725,8 @@ function renderTiktok() {
   $('#tkCaps').innerHTML = (t.captions || []).map((c, i) => `<div class="cap ${c.ja === t.caption ? 'sel' : ''}" data-i="${i}">
       <div><div class="ja">${esc(c.ja)}</div><div class="vi">${esc(c.vi || '')}</div></div></div>`).join('');
   $$('#tkCaps .cap').forEach(el => el.onclick = () => { t.caption = t.captions[+el.dataset.i].ja; saveTiktok(); renderTiktok(); });
-  const groupVi = {big: 'rộng', mid: 'chủ đề', niche: 'cụ thể', discover: 'đề xuất'};
+  const groupVi = {big: 'rộng', mid: 'chủ đề', niche: 'cụ thể', discover: 'đề xuất',
+    category: '① môn / thể loại', topic: '② giải / đội / chủ đề', person: '③ nhân vật chính', angle: '④ kiểu video', community: '⑤ nhóm fan'};
   $('#tkTags').innerHTML = (t.hashtags || []).map((h, i) => `<span class="chip ${h.on ? 'on' : 'off'} ${h.group || ''}" data-i="${i}"
       title="${esc((groupVi[h.group] || '') + (h.vi ? ' · ' + h.vi : ''))}">${esc(h.tag)}<small>${esc(h.vi || '')}</small></span>`).join('');
   $$('#tkTags .chip').forEach(el => el.onclick = () => { const h = t.hashtags[+el.dataset.i]; h.on = !h.on; saveTiktok(); renderTiktok(); });

@@ -224,8 +224,12 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
 
 ### Bước 5 – Đăng TikTok
 - Bấm **✨ Tạo title & hashtag**. Claude đọc content của video rồi đưa ra **5 title** (mỗi cái một kiểu: câu hỏi, con số,
-  sự thật bất ngờ…, có dịch tiếng Việt) và **10–12 hashtag** chia nhóm: rộng / chủ đề / cụ thể / đề xuất (#おすすめ #fyp).
-- Bấm chọn title, bấm hashtag để bật/tắt, thêm hashtag của bạn, rồi bấm **📋 Copy tất cả** để dán vào TikTok.
+  sự thật bất ngờ…, có dịch tiếng Việt) và **đúng 5 hashtag** (TikTok giới hạn 5), mỗi tag một vai trò để TikTok biết đưa video tới ai:
+  ① môn / thể loại (#プロ野球) · ② giải / đội / chủ đề (#読売ジャイアンツ) · ③ nhân vật chính (#増田陸) ·
+  ④ kiểu video (#野球雑学, #プロ野球の年俸) · ⑤ nhóm fan (#野球好きと繋がりたい; khán giả 35+ thì tag hoài niệm #昭和プロ野球).
+  Chỉ dùng tag có thật, người ta hay tìm, đúng nội dung video; không dùng tag đại trà #おすすめ #fyp (không cho TikTok biết
+  video nói về gì nên phân phối lung tung). Title cũng tự chứa tên nhân vật + từ khóa để người tìm trên TikTok thấy video.
+- Bấm chọn title, bấm hashtag để bật/tắt, thêm hashtag của bạn (quá 5 cái tool sẽ nhắc), rồi bấm **📋 Copy tất cả** để dán vào TikTok.
 
 ### 👥 Khán giả 35+ (chọn khi tạo video, hoặc đổi ở phần thông tin video)
 - **Đề tài & góc nhìn**: ưu tiên nhân vật / sự kiện / sản phẩm thời 1980–2000 (Showa cuối – Heisei; Hàn 80–2000),

@@ -1245,15 +1245,27 @@ TIKTOK_PROMPT = """あなたは{country}のTikTok運用のプロです。次の�
 - 必ず{lang_name}の標準語。誇張しすぎ・嘘・誤解を招く表現・誹謗中傷はNG。
   ニュースの場合は事実に忠実に、落ち着いたトーンで。
 - 絵文字は0〜2個まで。
+- TikTok内検索にも使われるので、主役の名前と、視聴者が検索しそうな言葉（例: 年俸・引退・KO・裏話）を自然に入れる。
 - 各案にベトナム語訳（vi）を付ける。
 
-## ハッシュタグのルール
-- 合計10〜12個。# を付けた形で出力。重複なし、スペースなし。
-- big: ジャンル全体の大きなタグ（例: #バスケ #NBA #ニュース #偉人）3〜4個
-- mid: テーマ・チーム・出来事のタグ 3〜4個
-- niche: 人物名・固有名詞などの具体的なタグ 2〜3個
-- discover: {country}のTikTokでおすすめに載りやすい定番タグ 1〜2個（例: {discover}）
-- 各タグにベトナム語の意味（vi）を付ける。
+## ハッシュタグのルール（ちょうど5個。TikTokに「この動画を見たい人は誰か」を正しく伝えるためのもの）
+TikTokは映像・音声・キャプション・ハッシュタグから動画の内容を判定し、その興味を持つ人に配信する。
+ハッシュタグは「おすすめに載るおまじない」ではなく「内容の分類ラベル」。次の5つの役割を1個ずつ、この順で出す:
+1. category: 競技・ジャンルそのもの。その分野のファンがフォロー・検索する定番タグ（例: #プロ野球 #ボクシング #NBA #大相撲 / #야구 #복싱）。
+2. topic: リーグ・チーム・大会・団体など、動画の舞台（例: #読売ジャイアンツ #WBC #Bリーグ / #KBO #한화이글스）。
+   特定の舞台がなければ、動画の主題（例: #年俸 #引退）。
+3. person: 動画の主役の名前（本人の一般的な表記。例: #井上尚弥 #大谷翔平 / #오타니）。主役が複数なら一番の主役1人。
+   人物でない動画は主役の固有名詞（チーム名・事件名・商品名など）。
+4. angle: この動画の「切り口・形式」で、同じ種類の動画を好む人が見るタグ（例: #野球雑学 #スポーツの裏話 #感動する話 #プロ野球の年俸
+   / #야구썰 #스포츠비하인드）。
+5. community: 視聴者が属する・つながりたいファン層のタグ（例: #野球好きと繋がりたい #ボクシング好き #ジャイアンツファン / #야구팬 #복싱팬）。{discover}
+共通ルール:
+- 実際に{country}のTikTokでよく使われ、検索・フォローされている既存のタグだけ。自作の長い造語タグ（例: #増田陸の感動年俸物語）は誰も検索しないので使わない。
+- 全部が動画の内容と一致すること。内容と関係ない人気タグ（他の選手名・流行りのタグ）は配信先がずれて逆効果なので入れない。
+- #おすすめ #fyp #foryou #バズれ #viral #추천 などの大衆タグは内容の情報がなく、配信先がぼやけるので使わない。
+- 5個が同じ意味にならないように（#野球 と #プロ野球 を両方入れない）。広い→具体的の幅を持たせる。
+- # を付けた形で、スペースなし、{lang_name}（固有名詞は{country}で一般的な表記）。
+- "group" には category / topic / person / angle / community のどれかを入れる。各タグにベトナム語の意味（vi）を付ける。
 
 ## 固定コメント（投稿者が自分で書いてピン留めするコメント）
 - 3案。視聴者がつい返信したくなる、答えやすい問いかけ（答えが一言で書ける）。動画の内容と直結させる。
@@ -1268,7 +1280,7 @@ TIKTOK_PROMPT = """あなたは{country}のTikTok運用のプロです。次の�
 ```json
 {{
   "captions": [{{"ja": "キャプション（{lang_name}）", "vi": "Bản dịch"}}],
-  "hashtags": [{{"tag": "#タグ", "group": "big", "vi": "nghĩa"}}],
+  "hashtags": [{{"tag": "#タグ", "group": "category", "vi": "nghĩa"}}, "…ちょうど5個（category, topic, person, angle, community の順）"],
   "pinned_comments": [{{"text": "固定コメント（{lang_name}）", "vi": "Bản dịch"}}],
   "cover_texts": [{{"text": "表紙の文字", "vi": "Bản dịch"}}]
 }}
@@ -1293,11 +1305,16 @@ ERA_TAGS = {
 
 
 def discover_tags(p: dict, L: dict) -> str:
+    """Gợi ý cho tag thứ 5 (community). Khán giả 35+: tag thời đại / hoài niệm mà người lớn tuổi theo dõi."""
     if p.get("audience") != "35plus":
-        return L["discover"]
+        return ""
     lang = p.get("lang") or "ja"
-    return ERA_TAGS.get((lang, p.get("sport") or ""), ERA_TAGS.get((lang, ""), "")) + \
-        "（#おすすめ #fyp などの大衆向けタグは使わない。35歳以上の人がフォロー・検索する昔の時代のタグにする）"
+    return ("\n   視聴者は35歳以上なので、community は昔の時代・懐かしさのタグから1つ選ぶ（例: "
+            + ERA_TAGS.get((lang, p.get("sport") or ""), ERA_TAGS.get((lang, ""), "")) + "）。")
+
+
+TAG_GROUPS = ("category", "topic", "person", "angle", "community")
+MAX_TAGS = 5     # TikTok giới hạn 5 hashtag mỗi bài; ít mà đúng nội dung → phân phối đúng nhóm người xem
 
 
 def gen_tiktok(pid: str, log) -> None:
@@ -1308,8 +1325,7 @@ def gen_tiktok(pid: str, log) -> None:
     log("Đang nhờ Claude viết title và hashtag TikTok...", 0.2)
     L = LG.get(p.get("lang"))
     sport_ja = SPORTS.get(p.get("sport") or "other", SPORTS["other"])["ja"]
-    aud = ("／視聴者は35歳以上: キャプションは落ち着いた大人向けに、ハッシュタグに懐かしさ・時代の言葉"
-           "（日本: #昭和 #平成 #懐かしい #あの頃 #レジェンド、韓国: #그시절 #추억 #레전드 #옛날 など）を必ず含める。"
+    aud = ("／視聴者は35歳以上: キャプションは落ち着いた大人向けに。"
            "固定コメントは当時の記憶を聞く問いかけ（例:「当時どこで見てましたか？」「この頃、何歳でしたか？」）。"
            "カバー文字は大きく読みやすく、年号や「あの頃」など世代に刺さる言葉を入れる"
            if p.get("audience") == "35plus" else "")
@@ -1323,10 +1339,12 @@ def gen_tiktok(pid: str, log) -> None:
     for t in data.get("hashtags", []):
         if isinstance(t, dict) and t.get("tag"):
             tag = "#" + str(t["tag"]).strip().lstrip("#").replace(" ", "")
-            if p.get("audience") == "35plus" and tag.lower() in [m.lower() for m in MASS_TAGS]:
-                continue    # 35+: bỏ tag đại trà dù AI có thêm vào
-            if tag != "#" and tag not in [x["tag"] for x in tags]:
-                tags.append({"tag": tag, "group": t.get("group", ""), "vi": t.get("vi", ""), "on": True})
+            if tag.lower() in [m.lower() for m in MASS_TAGS]:
+                continue    # tag đại trà (#おすすめ #fyp…) không cho TikTok biết video nói về gì → bỏ dù AI có thêm vào
+            if tag != "#" and tag.lower() not in [x["tag"].lower() for x in tags]:
+                g = str(t.get("group", "")).strip().lower()
+                tags.append({"tag": tag, "group": g if g in TAG_GROUPS else "", "vi": t.get("vi", ""), "on": True})
+    tags = tags[:MAX_TAGS]
     if not caps:
         raise RuntimeError("Claude không trả về title, thử lại nhé.")
 
