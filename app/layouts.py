@@ -609,12 +609,7 @@ def sumo_overlay(e: Ev, p, scenes, starts, total, g):
 def soccer_overlay(e: Ev, p, scenes, starts, total, g):
     scr = p.get("screen") or {}
     my, mb = g["y"], g["y"] + g["h"]
-    # nền sọc cỏ rất nhạt (chỉ ở phần nền, không đè lên ảnh)
-    for y0 in range(0, H, 240):
-        y1 = y0 + 120
-        for a, b in ((y0, min(y1, my)), (max(y0, mb), y1)):
-            if b > a:
-                e.shape(0, total, 0, a, rect(W, b - a), PITCH2, layer=0)
+    # nền trắng tinh như bóng chày (đã bỏ nền sọc cỏ)
     if scr.get("league"):
         wpx = text_width(scr["league"], 38) + 50
         for a, b in _label_spans(scenes, starts, total, ("score",)):
