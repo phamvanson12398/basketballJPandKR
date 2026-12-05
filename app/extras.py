@@ -8,6 +8,7 @@ import os
 import shutil
 
 from . import languages as LG
+from . import fields as FIELDS
 from . import project as P
 from .claude_cli import ask, extract_json
 from .script_gen import GENRES, today_ja
@@ -320,7 +321,7 @@ MONEY_ONLY = """
   topic には金額の出典（媒体・日付）と本人の言葉を書く。推測の金額は書かない。
 - 競技ごとの題材のヒント: サッカー（移籍金・年俸・欧州移籍・代表の手当）/ バスケ（NBA契約・Bリーグの年俸・
   2ウェイ契約）/ ボクシング（ファイトマネー・世界戦の報酬・ジム経営・引退後の生活）/ eスポーツ（大会賞金・年俸・
-  チーム契約）/ 野球（年俸・契約金・FA・ポスティング）。
+  チーム契約）/ 野球（年俸・契約金・FA・ポスティング）/ """ + FIELDS.MONEY_HINTS + """。
 - genre は sports か biography。"""
 MONEY_ONLY_SUMO = """
 ## 今回の指定（最優先）
@@ -335,7 +336,10 @@ def _strip_between(text: str, start: str, end: str) -> str:
     return text[:i] + text[j:] if i >= 0 and j > i else text
 # các môn khác (trừ sumo): cũng làm kiểu "lương, gia đình & chuyện đời" như bóng chày
 LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "bóng đá", "サッカー", "j리그", "jリーグ", "k league",
-              "축구", "boxing", "ボクシング", "복싱", "권투", "esports", "eスポーツ", "e스포츠", "faker", "lck", "valorant")
+              "축구", "boxing", "ボクシング", "복싱", "권투", "esports", "eスポーツ", "e스포츠", "faker", "lck", "valorant",
+              "golf", "ゴルフ", "골프", "bóng chuyền", "バレー", "배구", "trượt băng", "フィギュア", "피겨", "bóng bàn", "卓球", "탁구",
+              "tennis", "テニス", "테니스", "rugby", "ラグビー", "럭비", "marathon", "ekiden", "駅伝", "マラソン", "마라톤",
+              "f1", "đua xe", "モータースポーツ", "레이싱")
 LIFE_IDEAS = """
 ## この競技でも伸びる型: 選手本人が明かした「お金・家族・生い立ち・人間関係・人生」の話（企画の3〜4割をこの型に）
 - 実例（野球）:「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」。同じ型をこの競技の選手で作る。
@@ -366,6 +370,10 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += SUMO_IDEAS
     elif any(w in (niche or "").lower() for w in LIFE_WORDS) and genre in ("any", "sports", "biography"):
         prompt += LIFE_IDEAS
+    for _f, (_words, _hint) in FIELDS.IDEA_HINTS.items():   # lĩnh vực mở rộng: vì sao nước X, công nghệ Nhật, tàu & xe, Showa…
+        if any(w in (niche or "").lower() for w in _words):
+            prompt += _hint.replace("{country}", L["country"])
+            break
     if story == "money":   # bạn chọn "💴 Chỉ lương, gia đình & chuyện đời"
         sumo = any(w in (niche or "").lower() for w in SUMO_WORDS)
         # bỏ các quy tắc chung (雑学・裏話 / ばらけさせる切り口) – chúng kéo ý tưởng về "tình huống trận đấu"
@@ -415,7 +423,7 @@ STORY_PROMPT = """今日は{date}です。あなたは{country}の人気ショ�
    "summary_vi": "Câu chuyện tóm tắt 2–3 câu tiếng Việt (có năm, con số, chi tiết cụ thể)",
    "era": "年代（例: 1995年 / 高校時代）",
    "genre": "sports / biography / history / brand のどれか",
-   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / idol / kpop / owarai / history（歴史上の人物） / other）",
+   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / golf / volleyball / figure（フィギュア） / tabletennis（卓球） / tennis / rugby / ekiden（マラソン・駅伝） / motorsport（F1など） / tycoon（経営者） / showa_star（昭和・平成のスター） / idol / kpop / owarai / history（歴史上の人物） / other）",
    "topic": "台本作成AIへのメモ（{lang_name}。切り口・重要な事実・年・数字・確認できた発言とその出典）",
    "sources": [{{"title": "資料名", "url": "https://..."}}],
    "known": "あまり知られていない / ファンなら知っている / 有名",

@@ -98,6 +98,19 @@ Riêng **Bóng đá**: thuật ngữ chuẩn (ハットトリック・VAR・移�
 tên cầu thủ/CLB nước ngoài có cách đọc, ưu tiên góc cầu thủ Nhật/Hàn ở châu Âu, và nhạc nền riêng **Sân vận động / Hào hùng**
 (vỗ tay cổ động, tiếng khán đài, kèn đồng).
 
+### 🆕 14 lĩnh vực mở rộng (khi một chủ đề bị cạn)
+Chọn ở ô **Lĩnh vực** khi tạo video, hoặc bấm nút cùng tên ở màn **💡 Gợi ý ý tưởng** (bấm 🎬 Làm video này là tool chọn sẵn lĩnh vực).
+- **Thể thao** (bố cục bóng chày, video thi đấu, kiểu 💴 Lương, gia đình & chuyện đời):
+  ⛳ Golf · 🏐 Bóng chuyền · ⛸️ Trượt băng nghệ thuật · 🏓 Bóng bàn · 🎾 Tennis · 🏉 Rugby · 🏃 Marathon / Ekiden · 🏎️ F1 / Đua xe.
+- **Tiền & cuộc đời** (thể loại Tiểu sử): 💼 Tỷ phú / CEO (tuổi thơ, vốn đầu tiên, lời bố mẹ dạy – số tiền phải có năm + nguồn) ·
+  🎤 Ngôi sao Showa/Heisei (thời vô danh, cát-xê, hậu trường bài hát; không tin đồn, không trích lời bài hát).
+- **Kiến thức** (thể loại Chủ đề chung): 🌏 Vì sao nước X… (câu đầu là câu hỏi có tên nước, số liệu World Bank / OECD / thống kê,
+  ảnh/video quay đúng nước đó) · 🚄 Công nghệ Nhật ra nước ngoài (Nhật làm phần nào, thử thách thật, kết quả bằng số;
+  không "世界が驚愕", không chê nước khác; bản tiếng Hàn dùng dự án của Hàn) · 🚂 Tàu hỏa & xe cổ (đúng tên đời tàu / mẫu xe).
+- **Hoài niệm**: 📺 Đời sống thời Showa (giá cả có năm, đồ dùng đã biến mất; bản tiếng Hàn = Hàn Quốc thập niên 70–90).
+Mỗi lĩnh vực có luật viết riêng cho AI, từ khóa tìm ảnh/video, 2 hashtag đầu cố định (VD `#ゴルフ #プロゴルファー`, `#経営者 #社長`,
+`#昭和 #昭和レトロ`) và nhạc nền hợp không khí (dùng lại bài có sẵn). Luật nằm trong `app/fields.py`.
+
 ### 📱 Bố cục toàn màn hình – kiểu Shorts Nhật (theo video mẫu 「井上尚弥 オリンピックを一晩で諦めた」)
 Chọn tay ở ô 🎨 Bố cục → "Toàn màn hình – Shorts Nhật" (Boxing giờ mặc định dùng bố cục bóng chày, xem mục 🥊 Boxing).
 - **Cảnh 1 = thẻ tiêu đề**: 1 ảnh đứng yên kín màn hình + 3 dòng chữ rất to giữa màn hình — tên (vàng cam) /

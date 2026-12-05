@@ -191,7 +191,12 @@ GAME_WORDS = ("ハイライト", "試合", "vs", "対", "投球", "奪三振", "
               "スーパープレー", "슈퍼플레이", "명장면", "매드무비", "決勝", "優勝", "우승", "Worlds", "월즈", "LCK", "EVO",
               "play", "VS", "vs", "KO", "TKO", "ノックアウト", "ダウン", "世界戦", "タイトルマッチ", "넉아웃", "KO승",
               "fight", "knockout")
-TITLE_FILTER_SPORTS = ("baseball", "soccer", "basketball", "sumo", "horse", "esports", "boxing")
+from . import fields as FIELDS  # noqa: E402
+SPORT_WORDS.update(FIELDS.WORDS)   # golf, bóng chuyền, trượt băng… (lọc ảnh lạc đề sang môn khác)
+GAME_WORDS += ("ショット", "バーディー", "イーグル", "パット", "演技", "フリー", "ショートプログラム", "スパイク", "ラリー",
+               "トライ", "区間", "襷", "オーバーテイク", "オンボード", "決勝", "샷", "버디", "연기", "스파이크", "랠리", "트라이",
+               "구간", "추월", "birdie", "spike", "rally", "try", "overtake", "onboard", "free skate")
+TITLE_FILTER_SPORTS = ("baseball", "soccer", "basketball", "sumo", "horse", "esports", "boxing", *FIELDS.SPORT_FIELDS)
 FIELD_SPORTS = ("baseball", "soccer")      # sân cỏ → kiểm tra bằng màu sân trong hình
 
 

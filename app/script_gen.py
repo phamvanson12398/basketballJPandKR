@@ -2,6 +2,7 @@
 import datetime
 
 from . import languages as LG
+from . import fields as FIELDS
 from . import project as P
 from . import refs as REFS
 from .claude_cli import ask, extract_json
@@ -174,7 +175,7 @@ STORY_TYPES_BY_SPORT = {
                  "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"},
     # Các môn khác: thêm kiểu "Lương, gia đình & chuyện đời" giống bóng chày (mặc định vẫn là cách viết cũ)
     **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời"}
-       for sp in ("basketball", "soccer", "boxing", "esports", "other")},
+       for sp in ("basketball", "soccer", "boxing", "esports", "other", *FIELDS.SPORT_FIELDS, *FIELDS.LIFE_FIELDS)},
     # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
     "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
              "sumo_ritual": "⛩ Ý nghĩa nghi lễ (1 câu hỏi)", "sumo_chanko": "🍲 Chanko nabe nấu tại nhà"},
@@ -693,6 +694,9 @@ SPORTS = {
   時代劇・大河ドラマ・사극の画像を使う場面では、役者を本人として紹介しない。"""},
     "other": {"vi": "🏅 Khác", "ja": "", "rule": ""},
 }
+# lĩnh vực mở rộng (golf, bóng chuyền… tỷ phú, vì sao nước X… đời sống Showa): luật ở app/fields.py, xếp trước Lịch sử / Khác
+SPORTS = {**{k: v for k, v in SPORTS.items() if k not in ("history", "other")}, **FIELDS.NEW_FIELDS,
+          "history": SPORTS["history"], "other": SPORTS["other"]}
 
 
 # ---------------------------------------------------------------- CHỮ TRÊN MÀN HÌNH (bố cục)
@@ -1340,6 +1344,10 @@ FIXED_TAGS = {
 }
 
 
+for _lg, _tags in FIELDS.TAGS.items():      # lĩnh vực mở rộng (golf, tỷ phú, đời sống Showa…)
+    FIXED_TAGS.setdefault(_lg, {}).update(_tags)
+
+
 def fixed_tags(p: dict):
     """(tag 1, các lựa chọn cho tag 2) của môn này, hoặc None nếu môn không có tag cố định."""
     return FIXED_TAGS.get(p.get("lang") or "ja", {}).get(p.get("sport") or "")
@@ -1352,8 +1360,10 @@ def fixed_rule(p: dict) -> str:
     first, pros = f
     second = (f"必ず {pros[0]}" if len(pros) == 1 else
               f"次から動画の舞台に合う1つ: {' / '.join(pros)}（迷ったら {pros[0]}）")
-    return (f"\n【この動画は1個目と2個目が固定】1個目は必ず {first}（group: sport）、2個目は{second}（group: pro。その競技のプロ全体を表すタグで、リーグ名・大会名ではない）。"
-            "リーグ・大会名（例: Jリーグ・NBA・MLB）を入れたい場合は残りの3個に入れる。"
+    sport = (p.get("sport") or "") not in FIELDS.KNOWLEDGE_FIELDS + FIELDS.LIFE_FIELDS
+    why = ("その競技のプロ全体を表すタグで、リーグ名・大会名ではない）。リーグ・大会名（例: Jリーグ・NBA・MLB）を入れたい場合は残りの3個に入れる。"
+           if sport else "分野をもう一段しぼったタグ）。")
+    return (f"\n【この動画は1個目と2個目が固定】1個目は必ず {first}（group: sport）、2個目は{second}（group: pro。{why}"
             "残りの3個は、下の役割（topic / person / angle / community）から、この動画が一番届くべき人に"
             "伝わる組み合わせを自由に選ぶ（例: 主役の名前 + 切り口 + チーム or ファン層）。"
             "1個目・2個目と同じ意味のタグは入れない。\n")

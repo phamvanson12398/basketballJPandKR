@@ -37,7 +37,13 @@ async function loadList() {
 const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketball: ['🏀 Bóng rổ', '#ffedd5', '#9a3412'],
   soccer: ['⚽ Bóng đá', '#dcfce7', '#166534'], sumo: ['🤼 Sumo', '#fef3c7', '#92400e'], boxing: ['🥊 Boxing', '#fee2e2', '#991b1b'],
   horse: ['🏇 Đua ngựa', '#ecfccb', '#3f6212'], esports: ['🎮 eSports', '#ede9fe', '#5b21b6'], idol: ['🎤 Idol', '#fce7f3', '#9d174d'],
-  kpop: ['🎶 K-pop', '#fae8ff', '#86198f'], owarai: ['😂 Hài', '#fef9c3', '#854d0e'], history: ['🏯 Lịch sử', '#f5f5f4', '#44403c']};
+  kpop: ['🎶 K-pop', '#fae8ff', '#86198f'], owarai: ['😂 Hài', '#fef9c3', '#854d0e'], history: ['🏯 Lịch sử', '#f5f5f4', '#44403c'],
+  golf: ['⛳ Golf', '#dcfce7', '#14532d'], volleyball: ['🏐 Bóng chuyền', '#fef3c7', '#78350f'], figure: ['⛸️ Trượt băng', '#e0f2fe', '#0c4a6e'],
+  tabletennis: ['🏓 Bóng bàn', '#ffe4e6', '#9f1239'], tennis: ['🎾 Tennis', '#ecfccb', '#365314'], rugby: ['🏉 Rugby', '#fee2e2', '#7f1d1d'],
+  ekiden: ['🏃 Ekiden', '#e0e7ff', '#3730a3'], motorsport: ['🏎️ F1', '#fee2e2', '#991b1b'], tycoon: ['💼 Tỷ phú', '#f1f5f9', '#0f172a'],
+  showa_star: ['🎤 Sao Showa', '#fdf4ff', '#701a75'], country: ['🌏 Vì sao nước X', '#ecfeff', '#155e75'],
+  jp_tech: ['🚄 Công nghệ Nhật', '#eff6ff', '#1e3a8a'], train_car: ['🚂 Tàu & xe cổ', '#f5f5f4', '#292524'],
+  showa_life: ['📺 Đời sống Showa', '#fff7ed', '#7c2d12']};
 const TAG_GENRE = {biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức',
   ranking: '🏆 Top', general: '💡 Chung'};
 const TAG_KIND = {money: '💴 Lương & gia đình', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ',
@@ -386,7 +392,8 @@ $('#pStory').onchange = async () => {
 const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
              ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ']],
-  ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other'].map(sp =>
+  ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other', 'golf', 'volleyball', 'figure', 'tabletennis',
+                         'tennis', 'rugby', 'ekiden', 'motorsport', 'tycoon', 'showa_star'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời']]])),
   sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ)'],
          ['sumo_ritual', '⛩ Ý nghĩa nghi lễ (1 câu hỏi)'], ['sumo_chanko', '🍲 Chanko nabe nấu tại nhà']],
@@ -1118,6 +1125,17 @@ $$('.presets a').forEach(a => a.onclick = () => {
   refreshChips();
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 });
+// lĩnh vực mở rộng: đoán từ ô "ngách kênh" (preset) → nút "Làm video này" chọn sẵn lĩnh vực
+function fieldFromNiche(n) {
+  const R = [['showa_life', /đời sống showa|昭和の暮らし|응답하라|1970〜90年代の韓国/], ['showa_star', /ngôi sao showa|スター|昭和歌謡|추억의 스타/],
+    ['tycoon', /tỷ phú|ceo|経営者|大富豪|기업가|재벌/], ['country', /vì sao nước|世界の国|국가의 비밀/],
+    ['jp_tech', /công nghệ nhật|日本の技術|일본 기술/], ['train_car', /tàu hỏa|xe cổ|鉄道|旧車|철도|클래식카/],
+    ['golf', /golf|ゴルフ|골프/], ['volleyball', /bóng chuyền|バレー|배구/], ['figure', /trượt băng|フィギュア|피겨/],
+    ['tabletennis', /bóng bàn|卓球|탁구/], ['tennis', /tennis|テニス|테니스/], ['rugby', /rugby|ラグビー|럭비/],
+    ['ekiden', /ekiden|marathon|駅伝|マラソン|마라톤/], ['motorsport', /\bf1\b|đua xe|モータースポーツ|레이싱/]];
+  const hit = R.find(([, re]) => re.test(n));
+  return hit ? hit[0] : null;
+}
 function renderIdeas(list) {
   $('#ideaList').innerHTML = list.map((x, i) => `<div class="idea">
     <div class="body">
@@ -1137,9 +1155,9 @@ function renderIdeas(list) {
     }
     $('#newTitle').value = x.title; $('#newTopic').value = x.topic || '';
     const niche = $('#ideaNiche').value.toLowerCase();
-    const sp = /boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
+    const sp = fieldFromNiche(niche) || (/boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
       : /m-1|hài|お笑い|芸人|漫才|コント/.test(niche) ? 'owarai' : /k-pop|kpop|케이팝|bts|blackpink/.test(niche) ? 'kpop' : /idol|アイドル|akb|乃木坂|nogizaka/.test(niche) ? 'idol' : /sumo|相撲/.test(niche) ? 'sumo' : /bóng chày|野球|npb|kbo|mlb/.test(niche) ? 'baseball'
-      : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null;
+      : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null);
     if (sp) $('#newSport').value = sp;
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
@@ -1149,7 +1167,9 @@ function renderIdeas(list) {
   });
 }
 // ---- tìm chuyện đời nhân vật
-const SPORT_IDS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'idol', 'kpop', 'owarai', 'history', 'other'];
+const SPORT_IDS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'idol', 'kpop', 'owarai', 'history', 'other',
+  'golf', 'volleyball', 'figure', 'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'tycoon', 'showa_star',
+  'country', 'jp_tech', 'train_car', 'showa_life'];
 function renderStories(list) {
   $('#storyList').innerHTML = list.map((x, i) => `<div class="idea">
     <div class="body">
@@ -1167,7 +1187,7 @@ function renderStories(list) {
     const x = list[+b.dataset.s];
     $('#newLang').value = $('#ideaLang').value;
     $('#newGenre').value = x.genre; toggleNewsBox();
-    if (SPORT_IDS.includes(x.sport) && (x.genre === 'sports' || x.sport === 'history')) $('#newSport').value = x.sport;
+    if (SPORT_IDS.includes(x.sport) && (x.genre === 'sports' || ['history', 'tycoon', 'showa_star'].includes(x.sport))) $('#newSport').value = x.sport;
     if ($('#newAudience')) $('#newAudience').value = $('#ideaAudience').value;
     $('#newTitle').value = x.title;
     $('#newTopic').value = [x.topic || '', x.hook ? `冒頭の一文の案: ${x.hook}` : '',

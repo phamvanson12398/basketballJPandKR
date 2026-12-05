@@ -70,6 +70,11 @@ def resolve(p: dict) -> str:
         lay = "history_ko" if p.get("lang") == "ko" else "history_ja"   # nhạc cổ truyền theo nước
     elif p.get("sport") in ("sumo", "soccer", "idol", "kpop", "owarai", "horse", "esports", "boxing") and tracks_for(p["sport"]):
         lay = p["sport"]   # sumo: taiko / shamisen · bóng đá: sân vận động · idol: J-pop
+    elif p.get("genre") not in ("news", "ranking") and p.get("audience") != "35plus":
+        from .fields import BGM as FIELD_BGM   # lĩnh vực mở rộng (golf, tỷ phú, Showa…): dùng lại bài có sẵn hợp không khí
+        have = [f for f in FIELD_BGM.get(p.get("sport") or "", ()) if (BGM / f).exists()]
+        if have:
+            return have[sum(p.get("id", "").encode()) % len(have)]
     if p.get("audience") == "35plus" and lay in ("sports", "general", "ranking", "brand", "esports", "kpop", "idol", "soccer",
                                                 "boxing"):
         calm = [f for f in ("Tiểu sử - Truyền cảm hứng (tool).m4a", "Thương hiệu - Hoài niệm (tool).m4a",
