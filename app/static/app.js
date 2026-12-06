@@ -1014,6 +1014,7 @@ async function initNews() {
   try { const ds = JSON.parse(localStorage.getItem('shorts_defaults') || '{}').sport; $('#newSport').value = ds || 'basketball'; } catch { $('#newSport').value = 'basketball'; }
   if (P) $('#pSport').value = P.sport || 'other';
   chipify('newSport');
+  buildHotChips(d.sports.filter(s => s.id !== 'other'));
   $('#newSport').addEventListener('change', historyRatio);
   $('#newSport').addEventListener('change', storyBoxToggle);
   const langOpts = d.langs.map(l => `<option value="${l.id}">${l.vi}</option>`).join('');
@@ -1143,6 +1144,7 @@ function renderIdeas(list) {
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
       <div class="meta"><span class="badge">${GENRE_VI[x.genre] || x.genre}${x.genre === 'ranking' && x.ranking_n ? ' ' + x.ranking_n : ''}</span>
         ${x.timely ? '<span class="badge hot">🔥 đang hot</span>' : '<span class="badge">♻️ không lỗi thời</span>'}
+        ${x.hot ? `<span class="badge">📌 ${esc(x.hot)}</span>` : ''}${x.deadline_vi ? `<span class="badge">⏰ ${esc(x.deadline_vi)}</span>` : ''}
         điểm ${x.score ?? '-'}/10</div>
     </div>
     <button class="primary" data-i="${i}">🎬 Làm video này</button></div>`).join('') || '<p class="muted">Không có gợi ý nào.</p>';
@@ -1155,7 +1157,7 @@ function renderIdeas(list) {
     }
     $('#newTitle').value = x.title; $('#newTopic').value = x.topic || '';
     const niche = $('#ideaNiche').value.toLowerCase();
-    const sp = fieldFromNiche(niche) || (/boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
+    const sp = (x.sport && SPORT_IDS.includes(x.sport) && x.sport) || fieldFromNiche(niche) || (/boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
       : /m-1|hài|お笑い|芸人|漫才|コント/.test(niche) ? 'owarai' : /k-pop|kpop|케이팝|bts|blackpink/.test(niche) ? 'kpop' : /idol|アイドル|akb|乃木坂|nogizaka/.test(niche) ? 'idol' : /sumo|相撲/.test(niche) ? 'sumo' : /bóng chày|野球|npb|kbo|mlb/.test(niche) ? 'baseball'
       : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null);
     if (sp) $('#newSport').value = sp;
@@ -1208,6 +1210,35 @@ $('#btnStories').onclick = async () => {
     renderStories(list);
   } finally { b.disabled = false; b.textContent = '🔎 Tìm chuyện đời'; }
 };
+// 🔥 [lĩnh vực] đang hot
+function buildHotChips(sports) {
+  $('#hotChips').innerHTML = sports.map(s => {
+    const name = s.vi.replace(/…$/, '');
+    return `<a data-sp="${s.id}" title="Xem ${esc(name)} đang hot chuyện gì">🔥 ${esc(name)} đang hot</a>`;
+  }).join('');
+  $$('#hotChips a').forEach(a => a.onclick = () => runHot(a));
+}
+function renderHot(d) {
+  renderIdeas(d.ideas || []);
+  const hot = (d.hot || []).map(h => `<div class="h"><b>${esc(h.topic_vi || h.topic)}</b>${h.date ? ` <span class="muted">(${esc(h.date)})</span>` : ''}
+      — ${esc(h.why_vi || '')} ${(h.sources || []).slice(0, 2).map(s => `<a class="src-link" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(s.title || 'nguồn')}</a>`).join(' ')}</div>`).join('');
+  const name = d.name || '';
+  $('#ideaList').insertAdjacentHTML('afterbegin', `<div class="hotbox"><h4>🔥 ${esc(name)} đang hot</h4>${hot || '<span class="muted">Không tìm được chủ đề nổi bật.</span>'}</div>`);
+}
+async function runHot(a) {
+  const name = a.textContent.replace(/^🔥 /, '').replace(/ đang hot$/, '');
+  $$('#hotChips a').forEach(x => { x.classList.toggle('on', x === a); x.classList.add('busy'); });
+  const old = a.textContent; a.textContent = `⏳ Đang tra ${name}... (2–4 phút)`;
+  try {
+    const d = await api('/api/trending', {method: 'POST', json: {lang: $('#ideaLang').value, sport: a.dataset.sp,
+      count: +$('#ideaCount').value, audience: $('#ideaAudience').value}});
+    d.name = name;
+    try { localStorage.setItem('shorts_ideas', JSON.stringify(d.ideas || [])); } catch {}
+    notify('🔥', `${name} đang hot: ${(d.ideas || []).length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    renderHot(d);
+    $('#ideaList').scrollIntoView({behavior: 'smooth'});
+  } finally { a.textContent = old; $$('#hotChips a').forEach(x => x.classList.remove('busy')); }
+}
 $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (1–2 phút)...';
   try {

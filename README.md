@@ -154,6 +154,15 @@ Nút vàng ở góc trên bên trái. Chọn ngôn ngữ, thể loại, gõ ngá
 chủ đề đang hot và đưa ra 5–15 ý tưởng (title, lý do nên làm, 🔥 đang hot hay ♻️ không lỗi thời).
 Bấm **🎬 Làm video này** → form tạo video tự điền sẵn, chỉ cần bấm Tạo.
 
+### 🔥 Lĩnh vực đang hot (VD "Bóng chày đang hot", "Sumo đang hot")
+Ở màn **💡 Gợi ý ý tưởng**, khung **🔥 Lĩnh vực đang hot** có 1 nút cho mỗi lĩnh vực (bóng chày, sumo, golf, tỷ phú, đời sống Showa…).
+Bấm 1 nút → Claude đọc tin 7 ngày qua (Yahoo!ニュース / báo thể thao Nhật, Naver / báo Hàn), xu hướng Google / X / YouTube và lịch
+sự kiện 2 tuần tới (VD tháng 12: mùa gia hạn hợp đồng 契約更改), rồi cho biết:
+- **Lĩnh vực đó đang hot chuyện gì** (4–6 chủ đề, có ngày và link nguồn để bạn bấm kiểm tra);
+- **Nên làm video gì**: mỗi ý tưởng gắn với 1 chủ đề hot (📌), có hạn nên đăng (⏰ "trong 3 ngày" / "trong tuần này"),
+  kiểu kể (chuyện ít ai biết / lương & gia đình / so sánh với chuyện xưa / "vì sao?") – tránh kiểu tóm tắt tin chóng cũ.
+Bấm **🎬 Làm video này** → form tạo video chọn sẵn đúng lĩnh vực và kiểu video. Dùng chung ô Nước / ngôn ngữ, Khán giả, Số ý tưởng.
+
 ### 🏆 Top / Xếp hạng
 Chọn thể loại Top, chọn Top 3 / 5 / 7 / 10. AI đếm ngược từ hạng cuối lên hạng 1, có số liệu cho từng hạng,
 và giữ lại hạng 1 tới cuối video.
