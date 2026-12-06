@@ -461,6 +461,17 @@ def stills_from_video(pid: str, scene: dict, count: int, log, recent: str | None
 BOT_MSG = ("Sign in to confirm", "not a bot", "confirm you're not a bot", "cookies-from-browser")
 
 
+# Chrome / Edge bản mới mã hóa cookie kiểu "app-bound" → yt-dlp báo "Failed to decrypt with DPAPI" (không đọc được).
+# Gặp lỗi này 1 lần thì cả lần chạy này không đọc cookie từ trình duyệt nữa, chuyển sang cookie của cửa sổ Chrome của tool.
+COOKIE_ERR = ("dpapi", "failed to decrypt", "could not copy chrome cookie", "could not copy", "cookie database",
+              "could not find chrome cookies", "could not find edge cookies", "app-bound", "unable to get key")
+BROWSER_COOKIE_BROKEN = {"why": ""}
+
+
+def _is_cookie_err(e: Exception) -> bool:
+    return any(m in str(e).lower() for m in COOKIE_ERR)
+
+
 def _yt(opts: dict, refresh: bool = False) -> dict:
     """Thêm cookie đăng nhập YouTube cho yt-dlp theo Cài đặt → Cookie YouTube:
     auto = lấy từ cửa sổ Chrome của tool (cần 🔑 Đăng nhập Google) · firefox / chrome / edge = đọc từ trình duyệt đó ·
@@ -471,9 +482,9 @@ def _yt(opts: dict, refresh: bool = False) -> dict:
     out = dict(opts)
     if path and Path(path).exists():
         out["cookiefile"] = path
-    elif mode in ("firefox", "chrome", "edge"):
+    elif mode in ("firefox", "chrome", "edge") and not BROWSER_COOKIE_BROKEN["why"]:
         out["cookiesfrombrowser"] = (mode,)
-    elif mode == "auto":
+    elif mode in ("auto", "chrome", "edge", "firefox"):   # trình duyệt không đọc được cookie → dùng cookie cửa sổ Chrome của tool
         from .google_images import youtube_cookie_file
         f = youtube_cookie_file(refresh)
         if f:
@@ -492,6 +503,14 @@ def _ydl_run(opts: dict, fn, log=None):
         with yt_dlp.YoutubeDL(_yt(opts)) as ydl:
             return fn(ydl)
     except Exception as e:  # noqa: BLE001
+        if _is_cookie_err(e) and not BROWSER_COOKIE_BROKEN["why"]:
+            BROWSER_COOKIE_BROKEN["why"] = str(e)[:120]
+            mode = load_settings().get("youtube_cookies") or "auto"
+            if log:
+                log(f"    🔐 Không đọc được cookie của {mode.title()} (Chrome/Edge bản mới khóa cookie, lỗi DPAPI) → "
+                    "bỏ cookie trình duyệt, dùng cookie cửa sổ Chrome của tool rồi thử lại. "
+                    "Đỡ gặp lại: ⚙️ Cài đặt → Cookie YouTube = Tự động (cửa sổ Chrome của tool) hoặc Firefox")
+            return _ydl_run(opts, fn, log)
         if not _is_bot_check(e):
             raise
         if log:
@@ -755,8 +774,48 @@ def _retry_formats(url: str, opts: dict, log, first_err: Exception) -> None:
     raise last
 
 
+GOOGLE_REDIRECT = re.compile(r"^https?://(?:www\.)?google\.[a-z.]+/(?:url|goto|aclk|imgres)\b", re.I)
+VIDEO_LINK = re.compile(r"https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?v=|shorts/|embed/)[\w-]+|youtu\.be/[\w-]+|"
+                        r"(?:www\.|m\.)?facebook\.com/[^\s\"'<>]+|fb\.watch/[\w-]+|tv\.naver\.com/[^\s\"'<>]+|"
+                        r"(?:www\.)?tiktok\.com/[^\s\"'<>]+|(?:www\.)?nicovideo\.jp/watch/\w+|(?:www\.)?dailymotion\.com/video/\w+|"
+                        r"(?:www\.)?x\.com/[^\s\"'<>]+/status/\d+|(?:www\.)?twitter\.com/[^\s\"'<>]+/status/\d+)")
+
+
+def unwrap_link(url: str, log=None) -> str:
+    """Link copy từ kết quả tìm kiếm Google (google.com.vn/goto?url=… , google.com/url?q=…) chỉ là link CHUYỂN HƯỚNG,
+    yt-dlp không tải được → lấy ra link video thật. Không lấy được thì báo cách copy đúng link."""
+    import html as _html
+    import urllib.parse
+    url = (url or "").strip()
+    if not GOOGLE_REDIRECT.match(url):
+        return url
+    qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    for k in ("q", "url", "imgrefurl", "adurl"):
+        v = (qs.get(k) or [""])[0]
+        if v.startswith("http"):
+            if log:
+                log(f"    link chuyển hướng của Google → link thật: {v}")
+            return v
+    try:   # link mã hóa (goto?url=CAES…) → mở thử để Google chuyển tới link thật
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=15, allow_redirects=True)
+        if not GOOGLE_REDIRECT.match(r.url) and "google." not in urllib.parse.urlparse(r.url).netloc:
+            if log:
+                log(f"    link chuyển hướng của Google → link thật: {r.url}")
+            return r.url
+        m = VIDEO_LINK.search(urllib.parse.unquote(_html.unescape(r.text)))
+        if m:
+            if log:
+                log(f"    link chuyển hướng của Google → link thật: {m.group(0)}")
+            return m.group(0)
+    except Exception:  # noqa: BLE001
+        pass
+    raise RuntimeError("đây là link chuyển hướng của Google (google.com…/goto?url=…), không phải link video. "
+                       "Bấm vào kết quả để mở trang video, rồi copy link trên thanh địa chỉ (VD https://www.youtube.com/watch?v=…) và dán lại")
+
+
 def download_video(url: str, sources: Path, log) -> Path:
     import yt_dlp
+    url = unwrap_link(url, log)
     key = hashlib.md5(url.encode()).hexdigest()[:12]
     existing = list(sources.glob(f"{key}.mp4"))
     if existing:
