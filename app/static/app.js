@@ -37,7 +37,13 @@ async function loadList() {
 const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketball: ['🏀 Bóng rổ', '#ffedd5', '#9a3412'],
   soccer: ['⚽ Bóng đá', '#dcfce7', '#166534'], sumo: ['🤼 Sumo', '#fef3c7', '#92400e'], boxing: ['🥊 Boxing', '#fee2e2', '#991b1b'],
   horse: ['🏇 Đua ngựa', '#ecfccb', '#3f6212'], esports: ['🎮 eSports', '#ede9fe', '#5b21b6'], idol: ['🎤 Idol', '#fce7f3', '#9d174d'],
-  kpop: ['🎶 K-pop', '#fae8ff', '#86198f'], owarai: ['😂 Hài', '#fef9c3', '#854d0e'], history: ['🏯 Lịch sử', '#f5f5f4', '#44403c']};
+  kpop: ['🎶 K-pop', '#fae8ff', '#86198f'], owarai: ['😂 Hài', '#fef9c3', '#854d0e'], history: ['🏯 Lịch sử', '#f5f5f4', '#44403c'],
+  golf: ['⛳ Golf', '#dcfce7', '#14532d'], volleyball: ['🏐 Bóng chuyền', '#fef3c7', '#78350f'], figure: ['⛸️ Trượt băng', '#e0f2fe', '#0c4a6e'],
+  tabletennis: ['🏓 Bóng bàn', '#ffe4e6', '#9f1239'], tennis: ['🎾 Tennis', '#ecfccb', '#365314'], rugby: ['🏉 Rugby', '#fee2e2', '#7f1d1d'],
+  ekiden: ['🏃 Ekiden', '#e0e7ff', '#3730a3'], motorsport: ['🏎️ F1', '#fee2e2', '#991b1b'], tycoon: ['💼 Tỷ phú', '#f1f5f9', '#0f172a'],
+  showa_star: ['🎤 Sao Showa', '#fdf4ff', '#701a75'], country: ['🌏 Vì sao nước X', '#ecfeff', '#155e75'],
+  jp_tech: ['🚄 Công nghệ Nhật', '#eff6ff', '#1e3a8a'], train_car: ['🚂 Tàu & xe cổ', '#f5f5f4', '#292524'],
+  showa_life: ['📺 Đời sống Showa', '#fff7ed', '#7c2d12']};
 const TAG_GENRE = {biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức',
   ranking: '🏆 Top', general: '💡 Chung'};
 const TAG_KIND = {money: '💴 Lương & gia đình', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ', incident: '⚡ Sự cố',
@@ -161,7 +167,6 @@ function effLayout() {
   if (P.story_type === 'incident') return 'drama';
   if (P.eff_layout === 'drama' && (!P.story_type || P.story_type === 'auto')) return 'drama';
   const g = P.genre || 'sports';
-  if (P.sport === 'boxing' && ['sports', 'biography', 'general'].includes(g)) return 'fullscreen';
   if (g === 'sports' && P.lang === 'ko' && !['idol', 'kpop'].includes(P.sport)) return 'korea';
   return LAYOUT_NAMES.includes(g) ? g : 'sports';
 }
@@ -202,7 +207,8 @@ function renderScreenBox() {
   } else if (lay === 'ranking' || lay === 'general') {
     html += `<div class="two">${inp('title1', 'Tiêu đề dòng trên (nhỏ)')}${inp('title2', lay === 'ranking' ? 'Tiêu đề dòng dưới (to, vàng)' : 'Dòng dưới (đỏ, có vệt bút dạ vàng)')}</div>`;
   } else if (lay === 'biography') {
-    html += inp('title', 'Tiêu đề cố định (VD: 大谷翔平の人生)');
+    html += inp('title', 'Tiêu đề cố định (VD: 大谷翔平の人生)', P.title || '') +
+      '<p class="hint">Nên ngắn (≤ 10 chữ). Để trống thì dùng title video – dài quá tool tự ngắt 2 dòng, chữ nhỏ hơn. Sửa xong chỉ cần xuất lại video.</p>';
   }
   box.innerHTML = html;
   box.querySelectorAll('[data-s]').forEach(el => el.oninput = el.onchange = () => {
@@ -395,9 +401,12 @@ $('#pStory').onchange = async () => {
 const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
              ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
-  ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other'].map(sp =>
+  ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other', 'golf', 'volleyball', 'figure', 'tabletennis',
+                         'tennis', 'rugby', 'ekiden', 'motorsport'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
           ['incident', '⚡ Sự cố / kịch tính trên sân']]])),
+  ...Object.fromEntries(['tycoon', 'showa_star'].map(sp =>
+    [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời']]])),
   sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ)'],
          ['sumo_ritual', '⛩ Ý nghĩa nghi lễ (1 câu hỏi)'], ['sumo_chanko', '🍲 Chanko nabe nấu tại nhà']],
 };
@@ -726,7 +735,8 @@ function tkCompose() {
 }
 function tkCount() {
   const n = [...$('#tkFinal').value].length, tags = (P.tiktok?.hashtags || []).filter(t => t.on).length;
-  $('#tkCount').textContent = `${n} ký tự · ${tags} hashtag (TikTok cho tối đa 4000 ký tự)`;
+  $('#tkCount').textContent = `${n} ký tự · ${tags}/5 hashtag (TikTok cho tối đa 4000 ký tự, tối đa 5 hashtag)`
+    + (tags > 5 ? ' ⚠️ Quá 5 hashtag: TikTok chỉ nhận 5, hãy tắt bớt' : '');
 }
 function renderTiktok() {
   const t = P.tiktok;
@@ -736,7 +746,8 @@ function renderTiktok() {
   $('#tkCaps').innerHTML = (t.captions || []).map((c, i) => `<div class="cap ${c.ja === t.caption ? 'sel' : ''}" data-i="${i}">
       <div><div class="ja">${esc(c.ja)}</div><div class="vi">${esc(c.vi || '')}</div></div></div>`).join('');
   $$('#tkCaps .cap').forEach(el => el.onclick = () => { t.caption = t.captions[+el.dataset.i].ja; saveTiktok(); renderTiktok(); });
-  const groupVi = {big: 'rộng', mid: 'chủ đề', niche: 'cụ thể', discover: 'đề xuất'};
+  const groupVi = {big: 'rộng', mid: 'chủ đề', niche: 'cụ thể', discover: 'đề xuất',
+    sport: '① tên môn', pro: '② môn chuyên nghiệp', category: '① môn / thể loại', topic: '② giải / đội / chủ đề', person: '③ nhân vật chính', angle: '④ kiểu video', community: '⑤ nhóm fan'};
   $('#tkTags').innerHTML = (t.hashtags || []).map((h, i) => `<span class="chip ${h.on ? 'on' : 'off'} ${h.group || ''}" data-i="${i}"
       title="${esc((groupVi[h.group] || '') + (h.vi ? ' · ' + h.vi : ''))}">${esc(h.tag)}<small>${esc(h.vi || '')}</small></span>`).join('');
   $$('#tkTags .chip').forEach(el => el.onclick = () => { const h = t.hashtags[+el.dataset.i]; h.on = !h.on; saveTiktok(); renderTiktok(); });
@@ -991,9 +1002,8 @@ let RATIO_BEFORE_HISTORY = null;
 function historyRatio() {
   const g = $('#newGenre').value;
   const hist = g === 'history' || (!['news', 'brand'].includes(g) && $('#newSport').value === 'history');
-  const boxing = ['sports', 'biography', 'general'].includes(g) && $('#newSport').value === 'boxing';
   const incident = $('#newStory') && $('#newStory').value === 'incident' && !$('#storyBox').classList.contains('hidden');
-  const want = hist ? 0 : incident ? 90 : boxing ? 80 : null;   // ⚡ sự cố: gần như toàn video như video mẫu   // lịch sử: 100% ảnh · boxing (Shorts Nhật toàn màn hình): ~80% video như video mẫu
+  const want = hist ? 0 : incident ? 90 : null;   // lịch sử: 100% ảnh · ⚡ sự cố: gần như toàn video như video mẫu
   if (want !== null) { if (RATIO_BEFORE_HISTORY === null) RATIO_BEFORE_HISTORY = $('#newRatio').value; $('#newRatio').value = want; }
   else if (RATIO_BEFORE_HISTORY !== null) { $('#newRatio').value = RATIO_BEFORE_HISTORY; RATIO_BEFORE_HISTORY = null; }
   if (typeof newRatioLabel === 'function') newRatioLabel();
@@ -1019,6 +1029,7 @@ async function initNews() {
   try { const ds = JSON.parse(localStorage.getItem('shorts_defaults') || '{}').sport; $('#newSport').value = ds || 'basketball'; } catch { $('#newSport').value = 'basketball'; }
   if (P) $('#pSport').value = P.sport || 'other';
   chipify('newSport');
+  buildHotChips(d.sports.filter(s => s.id !== 'other'));
   $('#newSport').addEventListener('change', historyRatio);
   $('#newSport').addEventListener('change', storyBoxToggle);
   $('#newStory').addEventListener('change', historyRatio);
@@ -1131,6 +1142,17 @@ $$('.presets a').forEach(a => a.onclick = () => {
   refreshChips();
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 });
+// lĩnh vực mở rộng: đoán từ ô "ngách kênh" (preset) → nút "Làm video này" chọn sẵn lĩnh vực
+function fieldFromNiche(n) {
+  const R = [['showa_life', /đời sống showa|昭和の暮らし|응답하라|1970〜90年代の韓国/], ['showa_star', /ngôi sao showa|スター|昭和歌謡|추억의 스타/],
+    ['tycoon', /tỷ phú|ceo|経営者|大富豪|기업가|재벌/], ['country', /vì sao nước|世界の国|국가의 비밀/],
+    ['jp_tech', /công nghệ nhật|日本の技術|일본 기술/], ['train_car', /tàu hỏa|xe cổ|鉄道|旧車|철도|클래식카/],
+    ['golf', /golf|ゴルフ|골프/], ['volleyball', /bóng chuyền|バレー|배구/], ['figure', /trượt băng|フィギュア|피겨/],
+    ['tabletennis', /bóng bàn|卓球|탁구/], ['tennis', /tennis|テニス|테니스/], ['rugby', /rugby|ラグビー|럭비/],
+    ['ekiden', /ekiden|marathon|駅伝|マラソン|마라톤/], ['motorsport', /\bf1\b|đua xe|モータースポーツ|레이싱/]];
+  const hit = R.find(([, re]) => re.test(n));
+  return hit ? hit[0] : null;
+}
 function renderIdeas(list) {
   $('#ideaList').innerHTML = list.map((x, i) => `<div class="idea">
     <div class="body">
@@ -1138,6 +1160,7 @@ function renderIdeas(list) {
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
       <div class="meta"><span class="badge">${GENRE_VI[x.genre] || x.genre}${x.genre === 'ranking' && x.ranking_n ? ' ' + x.ranking_n : ''}</span>
         ${x.timely ? '<span class="badge hot">🔥 đang hot</span>' : '<span class="badge">♻️ không lỗi thời</span>'}
+        ${x.hot ? `<span class="badge">📌 ${esc(x.hot)}</span>` : ''}${x.deadline_vi ? `<span class="badge">⏰ ${esc(x.deadline_vi)}</span>` : ''}
         điểm ${x.score ?? '-'}/10</div>
     </div>
     <button class="primary" data-i="${i}">🎬 Làm video này</button></div>`).join('') || '<p class="muted">Không có gợi ý nào.</p>';
@@ -1150,9 +1173,9 @@ function renderIdeas(list) {
     }
     $('#newTitle').value = x.title; $('#newTopic').value = x.topic || '';
     const niche = $('#ideaNiche').value.toLowerCase();
-    const sp = /boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
+    const sp = (x.sport && SPORT_IDS.includes(x.sport) && x.sport) || fieldFromNiche(niche) || (/boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
       : /m-1|hài|お笑い|芸人|漫才|コント/.test(niche) ? 'owarai' : /k-pop|kpop|케이팝|bts|blackpink/.test(niche) ? 'kpop' : /idol|アイドル|akb|乃木坂|nogizaka/.test(niche) ? 'idol' : /sumo|相撲/.test(niche) ? 'sumo' : /bóng chày|野球|npb|kbo|mlb/.test(niche) ? 'baseball'
-      : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null;
+      : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null);
     if (sp) $('#newSport').value = sp;
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
@@ -1164,7 +1187,9 @@ function renderIdeas(list) {
   });
 }
 // ---- tìm chuyện đời nhân vật
-const SPORT_IDS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'idol', 'kpop', 'owarai', 'history', 'other'];
+const SPORT_IDS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'idol', 'kpop', 'owarai', 'history', 'other',
+  'golf', 'volleyball', 'figure', 'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'tycoon', 'showa_star',
+  'country', 'jp_tech', 'train_car', 'showa_life'];
 function renderStories(list) {
   $('#storyList').innerHTML = list.map((x, i) => `<div class="idea">
     <div class="body">
@@ -1182,7 +1207,7 @@ function renderStories(list) {
     const x = list[+b.dataset.s];
     $('#newLang').value = $('#ideaLang').value;
     $('#newGenre').value = x.genre; toggleNewsBox();
-    if (SPORT_IDS.includes(x.sport) && (x.genre === 'sports' || x.sport === 'history')) $('#newSport').value = x.sport;
+    if (SPORT_IDS.includes(x.sport) && (x.genre === 'sports' || ['history', 'tycoon', 'showa_star'].includes(x.sport))) $('#newSport').value = x.sport;
     if ($('#newAudience')) $('#newAudience').value = $('#ideaAudience').value;
     $('#newTitle').value = x.title;
     $('#newTopic').value = [x.topic || '', x.hook ? `冒頭の一文の案: ${x.hook}` : '',
@@ -1203,6 +1228,35 @@ $('#btnStories').onclick = async () => {
     renderStories(list);
   } finally { b.disabled = false; b.textContent = '🔎 Tìm chuyện đời'; }
 };
+// 🔥 [lĩnh vực] đang hot
+function buildHotChips(sports) {
+  $('#hotChips').innerHTML = sports.map(s => {
+    const name = s.vi.replace(/…$/, '');
+    return `<a data-sp="${s.id}" title="Xem ${esc(name)} đang hot chuyện gì">🔥 ${esc(name)} đang hot</a>`;
+  }).join('');
+  $$('#hotChips a').forEach(a => a.onclick = () => runHot(a));
+}
+function renderHot(d) {
+  renderIdeas(d.ideas || []);
+  const hot = (d.hot || []).map(h => `<div class="h"><b>${esc(h.topic_vi || h.topic)}</b>${h.date ? ` <span class="muted">(${esc(h.date)})</span>` : ''}
+      — ${esc(h.why_vi || '')} ${(h.sources || []).slice(0, 2).map(s => `<a class="src-link" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(s.title || 'nguồn')}</a>`).join(' ')}</div>`).join('');
+  const name = d.name || '';
+  $('#ideaList').insertAdjacentHTML('afterbegin', `<div class="hotbox"><h4>🔥 ${esc(name)} đang hot</h4>${hot || '<span class="muted">Không tìm được chủ đề nổi bật.</span>'}</div>`);
+}
+async function runHot(a) {
+  const name = a.textContent.replace(/^🔥 /, '').replace(/ đang hot$/, '');
+  $$('#hotChips a').forEach(x => { x.classList.toggle('on', x === a); x.classList.add('busy'); });
+  const old = a.textContent; a.textContent = `⏳ Đang tra ${name}... (2–4 phút)`;
+  try {
+    const d = await api('/api/trending', {method: 'POST', json: {lang: $('#ideaLang').value, sport: a.dataset.sp,
+      count: +$('#ideaCount').value, audience: $('#ideaAudience').value}});
+    d.name = name;
+    try { localStorage.setItem('shorts_ideas', JSON.stringify(d.ideas || [])); } catch {}
+    notify('🔥', `${name} đang hot: ${(d.ideas || []).length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    renderHot(d);
+    $('#ideaList').scrollIntoView({behavior: 'smooth'});
+  } finally { a.textContent = old; $$('#hotChips a').forEach(x => x.classList.remove('busy')); }
+}
 $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (1–2 phút)...';
   try {

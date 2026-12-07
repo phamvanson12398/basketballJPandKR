@@ -141,7 +141,7 @@ DEFAULTS = [
              "〔シンザン〕は、幕の内弁当のようにきれいに配置しないと食べなかった。"
              "それに対して、〔ゴルシ〕はご飯を水に浸して《ぐちゃぐちゃ》にして、《お茶漬け》のように食べるのが【大好きだった！！！】"},
     {"id": "inoue_olympic", "title": "井上尚弥 オリンピックを一晩で諦めた（ボクシング）", "lang": "ja", "genre": "sports",
-     "sport": "boxing", "views": "",
+     "sport": "boxing", "views": "", "layout": "fullscreen",
      "note": "Shorts Nhật toàn màn hình: cảnh 1 = tiêu đề 3 dòng (title1/2/3), câu nói thật → bối cảnh → đảo chiều → "
              "quyết định → dồn dập thành tích → phản ứng SNS → câu đối lập → câu hỏi giả định + 'いいねで教えて'. "
              "〈〉 = chữ vàng, 〔〕 = chữ đỏ.",
@@ -191,7 +191,7 @@ def load() -> list[dict]:
         defs, touched = {d["id"]: d for d in DEFAULTS}, False
         for x in items:
             d = defs.get(x.get("id"))
-            for k in ("kind", "pin"):
+            for k in ("kind", "pin", "layout"):
                 if d and k in d and x.get(k) != d[k]:
                     x[k] = d[k]
                     touched = True
@@ -228,15 +228,21 @@ def delete(rid: str) -> None:
 
 
 STORY_GENRES = ("sports", "biography", "brand", "history")
-FORMAT_SPORTS = ("horse", "boxing")
+FORMAT_SPORTS = ("horse",)
 FORMAT_GENRES = ("history",)   # thể loại có giọng văn riêng (lịch sử = タメ口 kể chuyện): chỉ học mẫu cùng thể loại
 
 
-def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str | None = None) -> list[dict]:
+def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str | None = None,
+         layout: str | None = None) -> list[dict]:
     """Chọn kịch bản mẫu gần nhất: cùng thể loại (thể thao ≈ tiểu sử) → cùng môn → cùng ngôn ngữ → mới thêm trước."""
     def close(g):
         return g == genre or (g in STORY_GENRES and genre in STORY_GENRES)
     items = [x for x in load() if close(x.get("genre"))]
+    # mẫu gắn với một bố cục (VD 井上尚弥 = toàn màn hình): bố cục đó thì chỉ học mẫu này, bố cục khác thì bỏ mẫu này
+    fmt = [x for x in items if layout and x.get("layout") == layout]
+    if fmt and (not kind or kind == "zatsugaku"):
+        return fmt[:n]
+    items = [x for x in items if not x.get("layout") or x.get("layout") == layout]
     if genre in FORMAT_GENRES and any(x.get("genre") == genre for x in items):
         return sorted([x for x in items if x.get("genre") == genre],
                       key=lambda x: (x.get("lang") != lang, -int(x.get("added") or 0)))[:n]
@@ -265,8 +271,9 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str 
     return items[:n]
 
 
-def prompt_block(lang: str, genre: str, sport: str | None = None, kind: str | None = None) -> str:
-    refs = pick(lang, genre, sport, kind=kind)
+def prompt_block(lang: str, genre: str, sport: str | None = None, kind: str | None = None,
+                 layout: str | None = None) -> str:
+    refs = pick(lang, genre, sport, kind=kind, layout=layout)
     if not refs:
         return ""
     parts = ["## 参考台本（再生数の多い人気チャンネルの実例）",

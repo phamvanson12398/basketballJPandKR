@@ -37,9 +37,7 @@ def resolve(p: dict) -> str:
         from .script_gen import STORY_TYPES_BY_SPORT, story_type
         if p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "incident":
             return "drama"
-    # boxing → kiểu Shorts Nhật toàn màn hình (theo video mẫu 井上尚弥)
-    if p.get("sport") == "boxing" and g in ("sports", "biography", "general"):
-        return "fullscreen"
+    # boxing dùng bố cục bóng chày như các môn khác; bố cục toàn màn hình chỉ khi chọn tay ở ô 🎨 Bố cục
     # video thể thao tiếng Hàn → bố cục kiểu Shorts Hàn (idol / K-pop vẫn giữ nền trắng)
     if g == "sports" and p.get("lang") == "ko" and p.get("sport") not in ("idol", "kpop"):
         return "korea"
@@ -348,12 +346,35 @@ def ranking(e: Ev, p, scenes, starts, total, g):
 
 
 # ------------------------------------------------------------------ 👤 TIỂU SỬ
+def _bio_title(s: str) -> list[tuple[str, int]]:
+    """Tiêu đề trên cùng của bố cục tiểu sử: vừa 1 dòng thì để 1 dòng to; dài quá (VD dùng nguyên title video
+    「…｜増田陸、堤に…」) thì ngắt 2 dòng ở dấu ｜ / 、 / khoảng trắng gần giữa và thu nhỏ chữ cho không tràn màn hình."""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    if not s or text_width(s, 92) <= 860:
+        return [(s, 92)] if s else []
+    mid, best = len(s) / 2, None
+    for i, ch in enumerate(s):
+        if ch in "｜|/／、，,。！？!? ・":
+            if best is None or abs(i - mid) < abs(best - mid):
+                best = i
+    if best is None or not (len(s) * 0.25 <= best <= len(s) * 0.75):
+        best = int(mid)
+        a, b = s[:best], s[best:]
+    else:
+        keep = s[best] in "、，,。！？!?"
+        a, b = s[:best + 1] if keep else s[:best], s[best + 1:]
+    a, b = a.strip(" ｜|/／"), b.strip(" ｜|/／")
+    px = max(44, min(76, int(76 * 860 / max(text_width(a, 76), text_width(b, 76), 1))))
+    return [(a, px), (b, px)]
+
+
 def biography(e: Ev, p, scenes, starts, total, g):
     scr = p.get("screen") or {}
     my = g["y"] - 20
     mb = g["y"] + g["h"] + 20
-    e.text(0, total, 540, my - 295, scr.get("title", p.get("title", "")), 92, BROWN, layer=2,
-           extra="\\fad(300,0)")
+    for k, (ln, px) in enumerate(lines := _bio_title(scr.get("title") or p.get("title", ""))):
+        e.text(0, total, 540, my - 295 + k * (px + 6) - (len(lines) - 1) * 12, ln, px, BROWN, layer=2,
+               extra="\\fad(300,0)")
     e.shape(0, total, 540, my - 160, rect(480, 4), TAN, layer=1, an=8, extra="\\fscx0\\t(0,400,\\fscx100)")
     # chương: hiện từng chữ như đang gõ
     for cv, a, b, _ in segments(scenes, starts, total, "chapter"):
@@ -658,12 +679,7 @@ def sumo_overlay(e: Ev, p, scenes, starts, total, g):
 def soccer_overlay(e: Ev, p, scenes, starts, total, g):
     scr = p.get("screen") or {}
     my, mb = g["y"], g["y"] + g["h"]
-    # nền sọc cỏ rất nhạt (chỉ ở phần nền, không đè lên ảnh)
-    for y0 in range(0, H, 240):
-        y1 = y0 + 120
-        for a, b in ((y0, min(y1, my)), (max(y0, mb), y1)):
-            if b > a:
-                e.shape(0, total, 0, a, rect(W, b - a), PITCH2, layer=0)
+    # nền trắng tinh như bóng chày (đã bỏ nền sọc cỏ)
     if scr.get("league"):
         wpx = text_width(scr["league"], 38) + 50
         for a, b in _label_spans(scenes, starts, total, ("score",)):

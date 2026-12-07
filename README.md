@@ -98,12 +98,25 @@ Riêng **Bóng đá**: thuật ngữ chuẩn (ハットトリック・VAR・移�
 tên cầu thủ/CLB nước ngoài có cách đọc, ưu tiên góc cầu thủ Nhật/Hàn ở châu Âu, và nhạc nền riêng **Sân vận động / Hào hùng**
 (vỗ tay cổ động, tiếng khán đài, kèn đồng).
 
+### 🆕 14 lĩnh vực mở rộng (khi một chủ đề bị cạn)
+Chọn ở ô **Lĩnh vực** khi tạo video, hoặc bấm nút cùng tên ở màn **💡 Gợi ý ý tưởng** (bấm 🎬 Làm video này là tool chọn sẵn lĩnh vực).
+- **Thể thao** (bố cục bóng chày, video thi đấu, kiểu 💴 Lương, gia đình & chuyện đời):
+  ⛳ Golf · 🏐 Bóng chuyền · ⛸️ Trượt băng nghệ thuật · 🏓 Bóng bàn · 🎾 Tennis · 🏉 Rugby · 🏃 Marathon / Ekiden · 🏎️ F1 / Đua xe.
+- **Tiền & cuộc đời** (thể loại Tiểu sử): 💼 Tỷ phú / CEO (tuổi thơ, vốn đầu tiên, lời bố mẹ dạy – số tiền phải có năm + nguồn) ·
+  🎤 Ngôi sao Showa/Heisei (thời vô danh, cát-xê, hậu trường bài hát; không tin đồn, không trích lời bài hát).
+- **Kiến thức** (thể loại Chủ đề chung): 🌏 Vì sao nước X… (câu đầu là câu hỏi có tên nước, số liệu World Bank / OECD / thống kê,
+  ảnh/video quay đúng nước đó) · 🚄 Công nghệ Nhật ra nước ngoài (Nhật làm phần nào, thử thách thật, kết quả bằng số;
+  không "世界が驚愕", không chê nước khác; bản tiếng Hàn dùng dự án của Hàn) · 🚂 Tàu hỏa & xe cổ (đúng tên đời tàu / mẫu xe).
+- **Hoài niệm**: 📺 Đời sống thời Showa (giá cả có năm, đồ dùng đã biến mất; bản tiếng Hàn = Hàn Quốc thập niên 70–90).
+Mỗi lĩnh vực có luật viết riêng cho AI, từ khóa tìm ảnh/video, 2 hashtag đầu cố định (VD `#ゴルフ #プロゴルファー`, `#経営者 #社長`,
+`#昭和 #昭和レトロ`) và nhạc nền hợp không khí (dùng lại bài có sẵn). Luật nằm trong `app/fields.py`.
+
 ### 📱 Bố cục toàn màn hình – kiểu Shorts Nhật (theo video mẫu 「井上尚弥 オリンピックを一晩で諦めた」)
-Tự dùng cho **🥊 Boxing**; video khác chọn ở ô 🎨 Bố cục → "Toàn màn hình – Shorts Nhật".
+Chọn tay ở ô 🎨 Bố cục → "Toàn màn hình – Shorts Nhật" (Boxing giờ mặc định dùng bố cục bóng chày, xem mục 🥊 Boxing).
 - **Cảnh 1 = thẻ tiêu đề**: 1 ảnh đứng yên kín màn hình + 3 dòng chữ rất to giữa màn hình — tên (vàng cam) /
   chuyện gì (trắng) / kết cục sốc (đỏ), viền đen dày; giọng đọc đọc đúng tiêu đề. Sửa ở 🖥️ Chữ trên màn hình.
   Chữ tiêu đề dùng font Minh triều đậm (Noto Serif CJK JP Black, install.bat tự tải; không có thì dùng chữ thường).
-- **Ảnh / video phủ kín màn hình dọc**, ~80% video (thanh tỉ lệ tự đặt 80% khi chọn Boxing), cắt cảnh thẳng không chớp.
+- **Ảnh / video phủ kín màn hình dọc**, cắt cảnh thẳng không chớp.
   **✂️ Cắt khung** (ảnh và video) ở bố cục này dùng **đúng tỉ lệ video xuất ra 9:16**: kéo khung dọc tới chỗ có nhân vật
   để không bị che/cắt mất người. Khung có **vùng gạch chéo vàng** = chỗ hiện phụ đề (cảnh 1: chỗ hiện tiêu đề 3 dòng),
   tránh để mặt nhân vật nằm dưới chữ.
@@ -112,10 +125,10 @@ Tự dùng cho **🥊 Boxing**; video khác chọn ở ô 🎨 Bố cục → "T
 - **Kịch bản theo đúng mạch video mẫu**: câu nói thật của nhân vật → "これは〜の言葉だ" → bối cảnh (năm, giải, đối thủ) →
   đảo chiều "しかし本人が明かした〜は〜ではなかった" → quyết định → dồn dập thành tích bằng con số → phản ứng SNS →
   câu đối lập trước/sau → **kết bằng câu hỏi giả định + 「〜と思う人はいいねで教えて」**. Kịch bản mẫu đã có trong thư viện
-  (video boxing chỉ học từ mẫu boxing).
+  (mẫu này chỉ dùng khi video đang ở bố cục toàn màn hình).
 
 ### 🥊 Boxing
-Chọn **Lĩnh vực = 🥊 Boxing** (hoặc bấm preset 🥊 Boxing ở Gợi ý ý tưởng). AI dùng đúng thuật ngữ (hạng cân, WBA/WBC/IBF/WBO,
+Chọn **Lĩnh vực = 🥊 Boxing** (hoặc bấm preset 🥊 Boxing ở Gợi ý ý tưởng). **Bố cục giống video bóng chày** (nền trắng, ảnh/video 16:9 giữa, sub đen trên/dưới khung; video tiếng Hàn dùng bố cục Hàn Quốc như bóng chày tiếng Hàn), tỉ lệ ảnh/video mặc định như các môn khác. Muốn kiểu toàn màn hình thì chọn ở ô 🎨 Bố cục. AI dùng đúng thuật ngữ (hạng cân, WBA/WBC/IBF/WBO,
 bảo vệ đai, KO/TKO/thắng điểm, thành tích 〇戦〇勝〇KO), tra số liệu ở BoxRec / JBC / báo lớn, tên võ sĩ có cách đọc,
 không thổi phồng chuyện chảy máu / chấn thương, không đồn thổi bán độ. Video chỉ lấy **cảnh thi đấu** (bỏ họp báo, cân ký,
 face-off, talkshow); AI xem hình nhận võ sĩ theo **màu quần** (uniform) và tên bình luận viên gọi. Khán giả 35+: nối với các
@@ -133,13 +146,22 @@ Chiều cao khung (ảnh + video) chỉnh ở ⚙️ Cài đặt → **Chiều c
 Vẫn là bố cục bóng chày (kể chuyện, sub đen trên/dưới khung), thêm nhãn riêng **chỉ ở cảnh nói về trận đấu**:
 - **Sumo**: nền giấy washi + vạch vàng, nhãn giải đấu (九州場所 13日目), thẻ cấp bậc (横綱…), biển tên + thành tích,
   con dấu đỏ ghi kỹ thuật thắng (寄り切り…) đóng xuống ở cảnh quyết định thắng thua.
-- **Bóng đá**: nền sọc cỏ nhạt, nhãn giải đấu, bảng tỉ số kiểu truyền hình (tự đổi số), biển tên cầu thủ + CLB + số áo.
+- **Bóng đá**: nền trắng tinh (như bóng chày), nhãn giải đấu, bảng tỉ số kiểu truyền hình (tự đổi số), biển tên cầu thủ + CLB + số áo.
 Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + sub như bóng chày. Sửa nhãn ở khung 🖥️ và ô nhãn của từng cảnh.
 
 ### 💡 Chưa biết làm gì? Bấm "Gợi ý ý tưởng video"
 Nút vàng ở góc trên bên trái. Chọn ngôn ngữ, thể loại, gõ ngách kênh (mặc định: bóng rổ Nhật – Hàn) → Claude tra cứu
 chủ đề đang hot và đưa ra 5–15 ý tưởng (title, lý do nên làm, 🔥 đang hot hay ♻️ không lỗi thời).
 Bấm **🎬 Làm video này** → form tạo video tự điền sẵn, chỉ cần bấm Tạo.
+
+### 🔥 Lĩnh vực đang hot (VD "Bóng chày đang hot", "Sumo đang hot")
+Ở màn **💡 Gợi ý ý tưởng**, khung **🔥 Lĩnh vực đang hot** có 1 nút cho mỗi lĩnh vực (bóng chày, sumo, golf, tỷ phú, đời sống Showa…).
+Bấm 1 nút → Claude đọc tin 7 ngày qua (Yahoo!ニュース / báo thể thao Nhật, Naver / báo Hàn), xu hướng Google / X / YouTube và lịch
+sự kiện 2 tuần tới (VD tháng 12: mùa gia hạn hợp đồng 契約更改), rồi cho biết:
+- **Lĩnh vực đó đang hot chuyện gì** (4–6 chủ đề, có ngày và link nguồn để bạn bấm kiểm tra);
+- **Nên làm video gì**: mỗi ý tưởng gắn với 1 chủ đề hot (📌), có hạn nên đăng (⏰ "trong 3 ngày" / "trong tuần này"),
+  kiểu kể (chuyện ít ai biết / lương & gia đình / so sánh với chuyện xưa / "vì sao?") – tránh kiểu tóm tắt tin chóng cũ.
+Bấm **🎬 Làm video này** → form tạo video chọn sẵn đúng lĩnh vực và kiểu video. Dùng chung ô Nước / ngôn ngữ, Khán giả, Số ý tưởng.
 
 ### 🏆 Top / Xếp hạng
 Chọn thể loại Top, chọn Top 3 / 5 / 7 / 10. AI đếm ngược từ hạng cuối lên hạng 1, có số liệu cho từng hạng,
@@ -224,8 +246,17 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
 
 ### Bước 5 – Đăng TikTok
 - Bấm **✨ Tạo title & hashtag**. Claude đọc content của video rồi đưa ra **5 title** (mỗi cái một kiểu: câu hỏi, con số,
-  sự thật bất ngờ…, có dịch tiếng Việt) và **10–12 hashtag** chia nhóm: rộng / chủ đề / cụ thể / đề xuất (#おすすめ #fyp).
-- Bấm chọn title, bấm hashtag để bật/tắt, thêm hashtag của bạn, rồi bấm **📋 Copy tất cả** để dán vào TikTok.
+  sự thật bất ngờ…, có dịch tiếng Việt) và **đúng 5 hashtag** (TikTok giới hạn 5), mỗi tag một vai trò để TikTok biết đưa video tới ai:
+  ① môn / thể loại (#プロ野球) · ② giải / đội / chủ đề (#読売ジャイアンツ) · ③ nhân vật chính (#増田陸) ·
+  ④ kiểu video (#野球雑学, #プロ野球の年俸) · ⑤ nhóm fan (#野球好きと繋がりたい; khán giả 35+ thì tag hoài niệm #昭和プロ野球).
+  **Môn thể thao thì 2 tag đầu cố định**: ① tên môn, ② môn đó bản chuyên nghiệp (không phải tên giải), 3 tag còn lại AI tự chọn
+  cho hợp video (tên giải như Jリーグ / NBA / MLB nếu cần thì nằm trong 3 tag này). VD: `#野球 #プロ野球`, `#サッカー #プロサッカー`,
+  `#バスケ #プロバスケ`, `#相撲 #大相撲` (大相撲 = sumo chuyên nghiệp), `#ボクシング #プロボクシング`, `#競馬 #中央競馬`,
+  `#eスポーツ #プロゲーマー`; tiếng Hàn `#야구 #프로야구`, `#축구 #프로축구`, `#농구 #프로농구`, `#복싱 #프로복싱`, `#스모 #프로스모`…
+  Danh sách nằm ở `FIXED_TAGS` trong `app/script_gen.py`.
+  Chỉ dùng tag có thật, người ta hay tìm, đúng nội dung video; không dùng tag đại trà #おすすめ #fyp (không cho TikTok biết
+  video nói về gì nên phân phối lung tung). Title cũng tự chứa tên nhân vật + từ khóa để người tìm trên TikTok thấy video.
+- Bấm chọn title, bấm hashtag để bật/tắt, thêm hashtag của bạn (quá 5 cái tool sẽ nhắc), rồi bấm **📋 Copy tất cả** để dán vào TikTok.
 
 ### 👥 Khán giả 35+ (chọn khi tạo video, hoặc đổi ở phần thông tin video)
 - **Đề tài & góc nhìn**: ưu tiên nhân vật / sự kiện / sản phẩm thời 1980–2000 (Showa cuối – Heisei; Hàn 80–2000),
@@ -265,7 +296,7 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
 💴 **Lương, gia đình & chuyện đời** – y như bóng chày: chỉ nói lương / tiền thưởng / tiền đấu (ファイトマネー), lớn lên thế nào,
 bố mẹ dạy ra sao, người xung quanh, chuyện đời; không kể thành tích thi đấu; học theo kịch bản mẫu 辰己 nổ view.
 Tự chọn kiểu này khi title có 年俸・父・母・教え・生い立ち・ファイトマネー・使い道… (tiếng Hàn: 연봉・아버지・어머니・가르침…).
-Boxing (bố cục toàn màn hình) vẫn có thẻ tiêu đề 3 dòng + chữ vàng/đỏ. Gợi ý ý tưởng các môn này: 3–4/10 ý tưởng theo kiểu
+Nếu chọn tay bố cục toàn màn hình thì vẫn có thẻ tiêu đề 3 dòng + chữ vàng/đỏ. Gợi ý ý tưởng các môn này: 3–4/10 ý tưởng theo kiểu
 này; muốn **toàn bộ** ý tưởng theo kiểu này thì bấm nút **💴 Bóng đá / 💴 Bóng rổ / 💴 Boxing: lương, gia đình & chuyện đời**
 hoặc chọn ô **Kiểu ý tưởng = 💴 Chỉ lương, gia đình & chuyện đời** ở màn Gợi ý ý tưởng (chế độ này bỏ hẳn các quy tắc
 "chuyện ít ai biết / tình huống trận đấu"; **≥ 7/10 tiêu đề có số tiền cụ thể** – lương, tiền chuyển nhượng, tiền đấu,

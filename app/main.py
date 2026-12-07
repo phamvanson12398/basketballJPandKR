@@ -232,6 +232,17 @@ def ideas(data: dict = Body(...)):
         _err(e)
 
 
+@app.post("/api/trending")
+def trending(data: dict = Body(...)):
+    """🔥 [lĩnh vực] đang hot: tra chủ đề đang hot của lĩnh vực rồi gợi ý ý tưởng bám vào đó (mất khoảng 2–4 phút)."""
+    from .extras import trending_ideas
+    try:
+        return trending_ideas(data.get("lang") or "ja", data.get("sport") or "baseball", int(data.get("count") or 10),
+                              data.get("audience") or "all")
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
 @app.post("/api/projects/{pid}/tts")
 def gen_tts(pid: str, data: dict = Body(default={})):
     from .tts import synth

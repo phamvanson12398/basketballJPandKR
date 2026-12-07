@@ -8,6 +8,7 @@ import os
 import shutil
 
 from . import languages as LG
+from . import fields as FIELDS
 from . import project as P
 from .claude_cli import ask, extract_json
 from .script_gen import GENRES, today_ja
@@ -323,7 +324,7 @@ MONEY_ONLY = """
   topic には金額の出典（媒体・日付）と本人の言葉を書く。推測の金額は書かない。
 - 競技ごとの題材のヒント: サッカー（移籍金・年俸・欧州移籍・代表の手当）/ バスケ（NBA契約・Bリーグの年俸・
   2ウェイ契約）/ ボクシング（ファイトマネー・世界戦の報酬・ジム経営・引退後の生活）/ eスポーツ（大会賞金・年俸・
-  チーム契約）/ 野球（年俸・契約金・FA・ポスティング）。
+  チーム契約）/ 野球（年俸・契約金・FA・ポスティング）/ """ + FIELDS.MONEY_HINTS + """。
 - genre は sports か biography。"""
 INCIDENT_ONLY = """
 ## 今回の指定（最優先。上の条件と食い違う時はこちらに従う）
@@ -346,7 +347,10 @@ def _strip_between(text: str, start: str, end: str) -> str:
     return text[:i] + text[j:] if i >= 0 and j > i else text
 # các môn khác (trừ sumo): cũng làm kiểu "lương, gia đình & chuyện đời" như bóng chày
 LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "bóng đá", "サッカー", "j리그", "jリーグ", "k league",
-              "축구", "boxing", "ボクシング", "복싱", "권투", "esports", "eスポーツ", "e스포츠", "faker", "lck", "valorant")
+              "축구", "boxing", "ボクシング", "복싱", "권투", "esports", "eスポーツ", "e스포츠", "faker", "lck", "valorant",
+              "golf", "ゴルフ", "골프", "bóng chuyền", "バレー", "배구", "trượt băng", "フィギュア", "피겨", "bóng bàn", "卓球", "탁구",
+              "tennis", "テニス", "테니스", "rugby", "ラグビー", "럭비", "marathon", "ekiden", "駅伝", "マラソン", "마라톤",
+              "f1", "đua xe", "モータースポーツ", "레이싱")
 LIFE_IDEAS = """
 ## この競技でも伸びる型: 選手本人が明かした「お金・家族・生い立ち・人間関係・人生」の話（企画の3〜4割をこの型に）
 - 実例（野球）:「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」。同じ型をこの競技の選手で作る。
@@ -377,6 +381,10 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += SUMO_IDEAS
     elif any(w in (niche or "").lower() for w in LIFE_WORDS) and genre in ("any", "sports", "biography"):
         prompt += LIFE_IDEAS
+    for _f, (_words, _hint) in FIELDS.IDEA_HINTS.items():   # lĩnh vực mở rộng: vì sao nước X, công nghệ Nhật, tàu & xe, Showa…
+        if any(w in (niche or "").lower() for w in _words):
+            prompt += _hint.replace("{country}", L["country"])
+            break
     if story == "money":   # bạn chọn "💴 Chỉ lương, gia đình & chuyện đời"
         sumo = any(w in (niche or "").lower() for w in SUMO_WORDS)
         # bỏ các quy tắc chung (雑学・裏話 / ばらけさせる切り口) – chúng kéo ý tưởng về "tình huống trận đấu"
@@ -429,7 +437,7 @@ STORY_PROMPT = """今日は{date}です。あなたは{country}の人気ショ�
    "summary_vi": "Câu chuyện tóm tắt 2–3 câu tiếng Việt (có năm, con số, chi tiết cụ thể)",
    "era": "年代（例: 1995年 / 高校時代）",
    "genre": "sports / biography / history / brand のどれか",
-   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / idol / kpop / owarai / history（歴史上の人物） / other）",
+   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / golf / volleyball / figure（フィギュア） / tabletennis（卓球） / tennis / rugby / ekiden（マラソン・駅伝） / motorsport（F1など） / tycoon（経営者） / showa_star（昭和・平成のスター） / idol / kpop / owarai / history（歴史上の人物） / other）",
    "topic": "台本作成AIへのメモ（{lang_name}。切り口・重要な事実・年・数字・確認できた発言とその出典）",
    "sources": [{{"title": "資料名", "url": "https://..."}}],
    "known": "あまり知られていない / ファンなら知っている / 有名",
@@ -467,3 +475,73 @@ def find_stories(lang: str, person: str, count: int = 8, audience: str = "all") 
     out = dedupe(out, rel, [], key_subject="_none")[:count]   # cùng 1 nhân vật → chỉ lọc trùng theo nội dung chuyện
     _save_history(_load_history() + [{"title": x["title"], "subject": person, "at": today_ja()} for x in out])
     return out
+
+
+# ---------------------------------------------------------------- 🔥 [LĨNH VỰC] ĐANG HOT
+TREND_PROMPT = """今日は{date}です。あなたは{country}のTikTok / YouTube Shorts チャンネルのリサーチャー兼プロデューサーです。
+分野「{field}」で、{country}の視聴者（{people}）の間で**今まさに話題になっていること**を調べ、
+それに乗っかる縦型ショート動画（60〜90秒）の企画を{count}本出してください。{audience}
+
+## 手順1: 今なにが話題かを調べる（必ず WebSearch / WebFetch を何回も使う。記憶だけで書かない）
+- ここ7日間のニュース: {news_sites}、この分野の専門メディア・公式サイトの最新記事。
+- 検索・SNSで伸びている言葉: Googleトレンド、X（旧Twitter）のトレンド、YouTube の急上昇、この分野のファンの話題。
+- 暦: 今週〜2週間以内にある大会・試合・発表・記念日・季節の行事（例: 契約更改、ドラフト、本場所、年末年始の特番、〇周年）。
+- ニュースが少ない分野（昭和の暮らし・鉄道・世界の国の雑学など）では「話題」= 季節・記念日・最近ニュースやSNSで取り上げられた懐かしネタや関連する出来事。
+- 話題を4〜6個にまとめる。それぞれ「何が起きたか」「なぜ今みんなが気にしているか」「いつの話か」「出典URL」。
+
+## 手順2: 話題に乗っかる企画を作る
+- 企画は必ず手順1の話題のどれかにつながること（hot に話題名を書く）。1つの話題から最大3本。
+- 企画の型（ばらけさせる）:
+  1. 話題の人物・出来事の「知られていない裏側」（いま名前が検索されているので伸びやすい）
+  2. 話題の人物の「お金・家族・生い立ち」（本人が語った話。金額は出典つき）
+  3. 過去の似た出来事・記録との比較（「〇年前にも同じことがあった」）
+  4. 話題をきっかけにした基礎知識の「なぜ？」（初めて興味を持った人向け）
+- ニュースの要約だけ・試合結果の速報だけの企画は避ける（すぐ古くなる）。話題に乗りつつ、数週間は見られる切り口にする。
+- 事実として確認できたものだけ。未確認の噂・ゴシップ・誹謗中傷・炎上狙いは入れない。政治・領土・歴史認識の対立は避ける。
+- タイトルは{lang_name}で、最初の15文字で気になるように。{count}本はすべて別の主役にする。
+{avoid}
+## 出力（JSONのみ）
+```json
+{{"hot": [{{"topic": "話題（{lang_name}）", "topic_vi": "Chủ đề đang hot (tiếng Việt)", "why_vi": "Vì sao đang hot, chuyện gì xảy ra (1–2 câu tiếng Việt)",
+            "date": "YYYY-MM-DD", "sources": [{{"title": "記事の見出し", "url": "https://..."}}]}}],
+ "ideas": [{{"title": "{lang_name}のタイトル", "title_vi": "Tiêu đề tiếng Việt", "genre": "sports / biography / general / ranking / brand / history のどれか",
+             "subject": "主役の正式名", "hot": "つながる話題（hot の topic と同じ文字列）", "story_type": "zatsugaku か money",
+             "ranking_n": null, "topic": "台本作成AIへのメモ（{lang_name}。話題とのつながり・切り口・重要な事実・数字・出典）",
+             "why_vi": "Vì sao nên làm ngay (1 câu tiếng Việt)", "deadline_vi": "Nên đăng trong bao lâu (VD: trong 3 ngày / trong tuần này / còn dùng được 1 tháng)",
+             "timely": true, "score": 8}}]}}
+```
+"""
+
+NEWS_SITES = {"ja": "Yahoo!ニュース（スポーツ・エンタメ・国内・海外）、NHK、スポーツ報知・日刊スポーツ・スポニチ・サンスポ、ORICON NEWS",
+              "ko": "네이버 뉴스（스포츠・연예・사회）、다음 뉴스、연합뉴스、스포츠조선・스포츠서울・OSEN・엑스포츠뉴스"}
+
+
+def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all") -> dict:
+    """🔥 [lĩnh vực] đang hot: Claude tra tin 7 ngày qua + xu hướng tìm kiếm + lịch sự kiện của lĩnh vực,
+    rồi đưa ra ý tưởng bám vào đúng những chủ đề đang hot đó."""
+    from .script_gen import SPORTS
+    L = LG.get(lang)
+    f = SPORTS.get(sport) or SPORTS["other"]
+    field = f"{f.get('ja') or sport}（{f.get('vi', '')}）"
+    titles, subjects = used_material()
+    aud = ("視聴者は35歳以上の大人が中心。話題と昔の名場面・名選手・出来事をつなぐ企画を多めに。" if audience == "35plus" else "")
+    prompt = TREND_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
+                                 field=field, count=count + 3, audience=aud, news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]),
+                                 avoid=_avoid_block(titles, subjects))
+    if sport == "sumo":
+        prompt += "\n- 大相撲では story_type に sumo_money / sumo_showa / sumo_life / sumo_ritual / sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n"
+    data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
+    if isinstance(data, list):
+        data = {"hot": [], "ideas": data}
+    hot = [h for h in (data.get("hot") or []) if isinstance(h, dict) and h.get("topic")]
+    ideas = []
+    for x in data.get("ideas") or []:
+        if isinstance(x, dict) and x.get("title"):
+            if x.get("genre") not in GENRES:
+                x["genre"] = "general"
+            x["sport"] = sport          # nút "Làm video này" chọn sẵn đúng lĩnh vực
+            x["timely"] = True
+            ideas.append(x)
+    ideas = dedupe(ideas, titles, subjects)[:count]
+    _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja()} for x in ideas])
+    return {"hot": hot, "ideas": ideas, "sport": sport}
