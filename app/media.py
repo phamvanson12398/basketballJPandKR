@@ -1044,6 +1044,11 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
             log(f"  ⚠️ {s['id']}: {e}")
         # lưu sau mỗi cảnh để giao diện thấy tiến độ
         P.update(pid, lambda pp, s=s: _replace_scene(pp, s))
+    try:   # ⚡ kiểu sự cố: AI tìm chỗ khoanh (vòng tròn / mũi tên / ?) trên đúng khung hình vừa chọn
+        from .marks import locate_marks
+        locate_marks(pid, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"  🎯 khoanh vùng lỗi: {str(e)[:120]}")
 
 
 def _replace_scene(pp: dict, s: dict) -> None:

@@ -13,6 +13,21 @@ _lock = threading.Lock()
 
 # 3 kịch bản đã phân tích (phụ đề đã sửa lỗi nhận dạng giọng nói)
 DEFAULTS = [
+    {"id": "umpire_revenge", "title": "資格なき審判を懲らしめたMLB捕手の復讐劇", "lang": "ja", "genre": "sports",
+     "sport": "baseball", "kind": "incident", "views": "",
+     "note": "Sự cố / kịch tính trên sân: cảnh cao trào lên đầu + 'nhìn thì như tai nạn nhưng thật ra là báo thù' → quay lại từ đầu, "
+             "dựng phản diện (trọng tài bắt ép) → căng dần (đuổi khỏi sân trong 1 phút) → kể lại cao trào thật chi tiết → "
+             "phản diện bị trừng phạt → kết bằng câu hỏi 2 lựa chọn, không trả lời.",
+     "text": "時速148キロのボールが、主審を正確に直撃した。しかし、一見すると事故に見えるこの出来事の裏には、"
+             "周到に準備された復讐が隠されていた。この日の試合では、この審判がタイガースの投手のストライクを、次々とボールと判定していた。"
+             "さらに納得できないのは、ほぼ同じコースへの投球なのに、相手チームにはストライクが与えられていたことだ。"
+             "あまりにも理不尽な判定に、タイガースの選手たちは次第に我慢の限界を迎えていた。そして再び微妙な判定が下されると、"
+             "ついに捕手が我慢できなくなり、審判に激しく抗議した。しかし、判定が覆るどころか、そのまま退場を宣告されてしまった。"
+             "さらに選手をかばおうと抗議に出た監督も、ほとんど言葉を発する間もなく退場処分となった。"
+             "わずか1分足らずの間に、捕手と監督が相次いで退場となり、タイガースの選手たちは完全に怒りを爆発させた。そして、"
+             "時速148キロの速球が投じられたその瞬間、捕手はボールを捕り損ねた。その結果、速球はそのまま主審を直撃した。"
+             "先ほどまで強気な態度を見せていた審判は、痛みでその場にしゃがみ込み、なかなか立ち上がることができなかった。"
+             "果たしてこれは本当に事故だったのか。それとも復讐だったのか？"},
     {"id": "sumo_kensho", "title": "懸賞1本7万円。だが勝ち力士が土俵で受け取る現金は1万円だけ（大相撲）", "lang": "ja",
      "genre": "sports", "sport": "sumo", "kind": "sumo_money", "views": "",
      "note": "Sumo – TIỀN & HẬU TRƯỜNG: cảnh quen thuộc trên TV (xấp phong bì 懸賞) → con số thật → kỷ lục (số) → "

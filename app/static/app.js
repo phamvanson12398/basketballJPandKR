@@ -40,7 +40,7 @@ const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketba
   kpop: ['🎶 K-pop', '#fae8ff', '#86198f'], owarai: ['😂 Hài', '#fef9c3', '#854d0e'], history: ['🏯 Lịch sử', '#f5f5f4', '#44403c']};
 const TAG_GENRE = {biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức',
   ranking: '🏆 Top', general: '💡 Chung'};
-const TAG_KIND = {money: '💴 Lương & gia đình', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ',
+const TAG_KIND = {money: '💴 Lương & gia đình', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ', incident: '⚡ Sự cố',
   sumo_money: '💴 Tiền & hậu trường', sumo_showa: '📺 Shōwa', sumo_life: '🎞 Chuyện đời', sumo_ritual: '⛩ Nghi lễ',
   sumo_chanko: '🍲 Chanko'};
 function projTopic(p) {     // nhóm để lọc: môn thể thao, hoặc thể loại (tin tức, lịch sử…)
@@ -155,9 +155,11 @@ function renderSources() {
     `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.date || '')} · ${esc(s.title || s.url)}</a>`).join('');
 }
 // ---- bố cục & chữ trên màn hình
-const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen'];
+const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'drama'];
 function effLayout() {
   if (P.layout && P.layout !== 'auto') return P.layout;
+  if (P.story_type === 'incident') return 'drama';
+  if (P.eff_layout === 'drama' && (!P.story_type || P.story_type === 'auto')) return 'drama';
   const g = P.genre || 'sports';
   if (P.sport === 'boxing' && ['sports', 'biography', 'general'].includes(g)) return 'fullscreen';
   if (g === 'sports' && P.lang === 'ko' && !['idol', 'kpop'].includes(P.sport)) return 'korea';
@@ -216,6 +218,11 @@ function sceneLabelFields(s) {
   const lay = effLayout();
   const f = (k, label, type = 'text', ph = '') => `<div class="lbl"><label>${label}</label>
     <input data-k="${k}" type="${type}" value="${esc(s[k] ?? '')}" placeholder="${esc(ph)}"></div>`;
+  if (lay === 'drama') {
+    const mp = s.mark_pos || {};
+    return f('mark', 'Khoanh (circle / arrow / question / none)', 'text', 'none') + f('mark_target', 'Khoanh cái gì', 'text', 'ボール / 主審 / 捕手')
+      + (mp.key ? `<div class="lbl"><label>AI đã tìm</label><span class="muted">${mp.found ? `✅ (${(+mp.x).toFixed(2)}, ${(+mp.y).toFixed(2)}) ${esc(mp.why || '')}` : '❌ không thấy trong khung hình'}</span></div>` : '');
+  }
   if (lay === 'news') return f('story', 'Tin số', 'number', '1');
   if (lay === 'korea')
     return f('stat', 'Hộp số liệu', 'text', '타율 2할 8리 / 1홈런') +
@@ -239,7 +246,9 @@ function renderScript() {
   renderSources();
   renderScreenBox();
   $('#pLayout').value = P.layout || 'auto';
-  $('#subHint').innerHTML = effLayout() === 'fullscreen'
+  $('#subHint').innerHTML = effLayout() === 'drama'
+    ? 'Kiểu ⚡ kịch tính trên sân: mỗi dòng trong ô sub = 1 cụm hiện PHÍA TRÊN khung, chữ xám đậm dần theo giọng đọc (karaoke). Ô "Khoanh" của từng cảnh: circle (vòng tròn vàng) / arrow (mũi tên đỏ) / question (dấu ? đỏ) / none + "Khoanh cái gì" – AI xem ảnh sẽ tự tìm đúng chỗ ở bước Ảnh & video.'
+    : effLayout() === 'fullscreen'
     ? 'Kiểu Shorts Nhật toàn màn hình: cảnh 1 = tiêu đề 3 dòng to (sửa ở 🖥️ Chữ trên màn hình: title1 vàng / title2 trắng / title3 đỏ). Các cảnh sau: mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình. <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'korea'
     ? 'Kiểu Shorts Hàn: mỗi dòng trong ô sub = 1 cụm ngắn hiện giữa ảnh (chữ trắng viền đen). Dùng dấu <code>/</code> để chia nhỏ thêm.'
@@ -385,9 +394,10 @@ $('#pStory').onchange = async () => {
 // kiểu video theo môn (mỗi kiểu 1 cách kể riêng)
 const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
-             ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ']],
+             ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
   ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other'].map(sp =>
-    [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời']]])),
+    [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
+          ['incident', '⚡ Sự cố / kịch tính trên sân']]])),
   sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ)'],
          ['sumo_ritual', '⛩ Ý nghĩa nghi lễ (1 câu hỏi)'], ['sumo_chanko', '🍲 Chanko nabe nấu tại nhà']],
 };
@@ -519,7 +529,8 @@ function renderMedia() {
         ${c.rejected ? '<span class="cut" style="background:#b91c1c" title="Claude thấy ảnh này sai người hoặc không hợp nội dung">AI loại</span>' : ''}
         ${c.kind === 'video' ? `<span class="t">${(+c.start).toFixed(1)}s</span>` : ''}</div>`;
     }).join('');
-    const sw = (P.genre === 'history' || (P.sport === 'history' && !['news', 'brand'].includes(P.genre))
+    $('#btnMarks').classList.toggle('hidden', effLayout() !== 'drama');
+  const sw = (P.genre === 'history' || (P.sport === 'history' && !['news', 'brand'].includes(P.genre))
       || (P.sport === 'baseball' && ['sports', 'biography'].includes(P.genre || 'sports'))) ? 2.5 : 3;   // lịch sử / bóng chày đổi ảnh nhanh hơn
     const need = s.kind === 'image' ? Math.max(1, Math.round(est(s) / sw)) : 1;
     const vres = (s.video_results || []).map(r => `<a data-url="${esc(r.url)}" title="${esc(r.title)}">▶ ${esc(r.title.slice(0, 40))} (${Math.round(r.duration || 0)}s)</a>`).join('');
@@ -684,6 +695,7 @@ $('#cropReset').onclick = async () => {
 function vresBind(el, sid) {
   el.querySelectorAll('.vres a').forEach(a => a.onclick = () => runJob(`/api/projects/${P.id}/media`, {only: [sid], url: a.dataset.url}));
 }
+$('#btnMarks').onclick = () => runJob(`/api/projects/${P.id}/marks`, {});
 $('#btnMedia').onclick = () => {
   if (P.scenes.some(s => s.items?.length) && !confirm('Tìm lại toàn bộ? Ảnh/video đã chọn sẽ bị thay.')) return;
   if (!P.scenes.every(s => s.audio)) alert('Mẹo: nên đọc giọng trước để tool biết chính xác mỗi cảnh dài bao nhiêu giây.');
@@ -980,7 +992,8 @@ function historyRatio() {
   const g = $('#newGenre').value;
   const hist = g === 'history' || (!['news', 'brand'].includes(g) && $('#newSport').value === 'history');
   const boxing = ['sports', 'biography', 'general'].includes(g) && $('#newSport').value === 'boxing';
-  const want = hist ? 0 : boxing ? 80 : null;   // lịch sử: 100% ảnh · boxing (Shorts Nhật toàn màn hình): ~80% video như video mẫu
+  const incident = $('#newStory') && $('#newStory').value === 'incident' && !$('#storyBox').classList.contains('hidden');
+  const want = hist ? 0 : incident ? 90 : boxing ? 80 : null;   // ⚡ sự cố: gần như toàn video như video mẫu   // lịch sử: 100% ảnh · boxing (Shorts Nhật toàn màn hình): ~80% video như video mẫu
   if (want !== null) { if (RATIO_BEFORE_HISTORY === null) RATIO_BEFORE_HISTORY = $('#newRatio').value; $('#newRatio').value = want; }
   else if (RATIO_BEFORE_HISTORY !== null) { $('#newRatio').value = RATIO_BEFORE_HISTORY; RATIO_BEFORE_HISTORY = null; }
   if (typeof newRatioLabel === 'function') newRatioLabel();
@@ -1008,6 +1021,7 @@ async function initNews() {
   chipify('newSport');
   $('#newSport').addEventListener('change', historyRatio);
   $('#newSport').addEventListener('change', storyBoxToggle);
+  $('#newStory').addEventListener('change', historyRatio);
   const langOpts = d.langs.map(l => `<option value="${l.id}">${l.vi}</option>`).join('');
   $('#newLang').innerHTML = langOpts; $('#pLang').innerHTML = langOpts; $('#ideaLang').innerHTML = langOpts;
   if (P) renderTwinBtns();
@@ -1142,7 +1156,9 @@ function renderIdeas(list) {
     if (sp) $('#newSport').value = sp;
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
-      || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money') : 'auto'));
+      || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
+          : $('#ideaStory').value === 'incident' ? 'incident' : 'auto'));
+    historyRatio();
     openCreate();
     $('#newTitle').focus();
   });

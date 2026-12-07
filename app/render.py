@@ -458,6 +458,14 @@ def render(pid: str, log) -> None:
     if missing:
         raise RuntimeError(f"Các cảnh chưa có giọng đọc: {', '.join(missing)}")
     lay = LAY.resolve(p)
+    if lay == "drama":
+        try:
+            from .marks import locate_marks
+            if locate_marks(pid, log):
+                p = P.load(pid)
+                scenes = p["scenes"]
+        except Exception as e:  # noqa: BLE001
+            log(f"  🎯 khoanh vùng lỗi: {str(e)[:120]} → xuất video không có dấu khoanh ở cảnh đó")
     sport = LAY.sport_variant(p, lay)
     if LAY.is_light(p):
         log("Idol / K-pop → dùng nền trắng")

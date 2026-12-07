@@ -507,3 +507,19 @@ Video tải lỗi không còn "ăn" lượt thử: tool thử tới 8 link để
 `run.bat` tự cập nhật mỗi lần mở tool: `yt-dlp[default]`, `deno`, `pytubefix` (bản ổn định) rồi **riêng yt-dlp lên bản nightly**
 (các lỗi kiểu Naver `KeyError('result')` thường được sửa ở nightly trước nhiều ngày; các thư viện khác vẫn giữ bản ổn định).
 Naver TV hiện **không có thư viện Python riêng** để tải – yt-dlp là thư viện mọi người dùng cho Naver.
+
+### ⚡ Kiểu "Sự cố / kịch tính trên sân" (theo video mẫu 「資格なき審判を懲らしめたMLB捕手の復讐劇」)
+Chọn ở ô **Kiểu video** (bóng chày, bóng đá, bóng rổ, boxing, eSports; sumo giữ nguyên) hoặc để Tự động (title có 退場・乱闘・
+報復・復讐・誤審・審判…). Ở Gợi ý ý tưởng: preset **⚡ Bóng chày: sự cố & báo thù trên sân** hoặc ô Kiểu ý tưởng = ⚡.
+- **Cách kể**: khoảnh khắc gây sốc lên trước ("時速148キロのボールが、主審を正確に直撃した") → "nhìn như tai nạn nhưng thật ra…" →
+  quay lại từ đầu, dựng phản diện bằng sự thật (trọng tài bắt ép) → căng dần ("わずか1分足らずの間に…") → kể lại cao trào thật
+  chậm → kết bằng **câu hỏi 2 lựa chọn, không trả lời** (kéo bình luận). Không khẳng định "cố ý", chỉ đặt câu hỏi.
+- **Gần như toàn video** (thanh tỉ lệ tự lên 90%), **cảnh đầu là video** khoảnh khắc đó; MLB thì tìm video bằng từ khóa tiếng Anh.
+  Nhạc nền hồi hộp.
+- **Bố cục kịch tính** (đo từ video mẫu): nền kem, khung video 1080×810, **phụ đề chỉ ở phía trên**, chữ xám **đậm dần theo
+  giọng đọc** (karaoke).
+- **🎯 AI khoanh vùng**: Claude ghi ở 3–5 cảnh cần khoanh gì ("Khoanh": circle = vòng tròn vàng / arrow = mũi tên đỏ /
+  question = dấu ? đỏ, "Khoanh cái gì": ボール / 主審…). Sau bước tìm ảnh & video, tool lấy **đúng khung hình sẽ hiện trong video**,
+  kẻ lưới tọa độ rồi hỏi **AI xem ảnh** (Antigravity / Gemini / Claude theo Cài đặt) vị trí đối tượng; xuất video thì vẽ dấu đúng chỗ
+  (giây 0,3–2,2 của cảnh). Đổi ảnh / đoạn video / vùng cắt → tự tìm lại khi xuất. Nút **🎯 AI khoanh lại** ở bước Ảnh & video;
+  ô "AI đã tìm" ở từng cảnh cho biết kết quả. AI không thấy đối tượng → cảnh đó không vẽ dấu (không đoán bừa).

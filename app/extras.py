@@ -292,7 +292,10 @@ BASEBALL_HIT = """
   タイトル例:「ノーラン・アレナドがフェニックスでよみがえった」「〇〇は終わっていなかった」。成績の落ち込みと復活を数字で比べられるもの。
 - farewell（引退・お別れ）: 今季・最近引退した名選手の、キャリアと最後の試合（家族・ファンとの場面）。
   タイトル例:「バーランダーは最後までバーランダーだった」「〇〇、最後の打席」。シーズン終盤〜オフは特に旬。
-- 各企画に "story_type" を付ける: zatsugaku（雑学・裏話）/ money（お金と家族）/ comeback（復活）/ farewell（引退）。"""
+- incident（試合中の事件ドラマ）: 理不尽な判定・退場・乱闘・報復など、映像が残っている出来事を復讐劇のように。
+  タイトル例:「資格なき審判を懲らしめたMLB捕手の復讐劇」。
+- 各企画に "story_type" を付ける: zatsugaku（雑学・裏話）/ money（お金と家族）/ comeback（復活）/ farewell（引退）/
+  incident（事件・因縁）。"""
 SUMO_IDEAS = """
 ## 大相撲の企画（視聴者は35歳以上の伝統的な相撲ファン。NHKの中継に親しみ、昭和の思い出・歴史・伝統文化・健康・
 ## 食・人生の物語が好き）。次の型にばらけさせ、各企画に "story_type" を付ける。
@@ -322,6 +325,14 @@ MONEY_ONLY = """
   2ウェイ契約）/ ボクシング（ファイトマネー・世界戦の報酬・ジム経営・引退後の生活）/ eスポーツ（大会賞金・年俸・
   チーム契約）/ 野球（年俸・契約金・FA・ポスティング）。
 - genre は sports か biography。"""
+INCIDENT_ONLY = """
+## 今回の指定（最優先。上の条件と食い違う時はこちらに従う）
+- 企画はすべて「試合中の事件・因縁のドラマ」（story_type: incident）: 映像が残っている実際の出来事
+  （理不尽な判定・誤審、退場劇、乱闘、報復の死球、因縁の対決、審判との衝突、ルールの盲点、珍プレーの裏側）。
+  例:「資格なき審判を懲らしめたMLB捕手の復讐劇」「1分で2人退場…選手たちが仕掛けた報復」。
+- 悪役（理不尽な審判・挑発した選手など）と、その後の展開（仕返し・逆転・処分）がはっきりした話を選ぶ。
+- YouTube に映像が残っていること（MLBは英語の映像タイトルも topic に書く）。年・チーム・人物名を正確に。
+- 意図（わざと等）は断定しない題材にする。topic に出来事の時系列と、確認できる報道・映像の手がかりを書く。"""
 MONEY_ONLY_SUMO = """
 ## 今回の指定（最優先）
 - 企画はすべて「お金と舞台裏」型（story_type: sumo_money）: 懸賞金の内訳・力士の給料・優勝賞金・三賞・褒賞金・
@@ -375,6 +386,9 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         if not sumo and LIFE_IDEAS not in prompt and BASEBALL_HIT not in prompt:
             prompt += LIFE_IDEAS
         prompt += MONEY_ONLY_SUMO if sumo else MONEY_ONLY
+    elif story == "incident":   # bạn chọn "⚡ Chỉ sự cố / kịch tính trên sân"
+        prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
+        prompt += INCIDENT_ONLY
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []

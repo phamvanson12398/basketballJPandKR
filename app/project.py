@@ -110,7 +110,7 @@ def video_ratio(p: dict) -> float:
     return VIDEO_RATIO if v is None else max(0, min(100, int(v))) / 100
 
 
-def rebalance(scenes: list[dict], ratio: float = VIDEO_RATIO) -> None:
+def rebalance(scenes: list[dict], ratio: float = VIDEO_RATIO, first_video: bool = False) -> None:
     """Chọn cảnh nào dùng video để video chiếm đúng tỉ lệ mong muốn (mặc định 30%).
 
     Ưu tiên cảnh có điểm hành động (action) cao. Cảnh bị khóa (locked_kind)
@@ -126,6 +126,9 @@ def rebalance(scenes: list[dict], ratio: float = VIDEO_RATIO) -> None:
     acc = locked_video
     # cảnh đầu (hook) luôn là ẢNH đúng thời đó (+ nhãn năm to): clip trận đấu hiện đại ở giây đầu làm nền tảng
     # đẩy video cho fan highlight trẻ và người xem lướt qua ngay ở 0:01 (số liệu TikTok của bạn)
+    if first_video and ratio > 0 and scenes and not scenes[0].get("locked_kind"):
+        scenes[0]["kind"] = "video"      # kiểu ⚡ sự cố: cảnh đầu là chính khoảnh khắc gây sốc (video)
+        acc += scene_est_sec(scenes[0])
     order = sorted((s for s in free if s is not scenes[0]),
                    key=lambda s: (-(s.get("action") or 0), scenes.index(s)))
     for s in order:

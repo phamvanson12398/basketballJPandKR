@@ -60,7 +60,9 @@ def get_project(pid: str):
     p["ratio"] = P.ratio_info(p["scenes"]) if p["scenes"] else None
     p["job"] = jobs.get(pid)
     from .bgm_gen import resolve as resolve_bgm
+    from .layouts import resolve as resolve_layout
     p["bgm_resolved"] = resolve_bgm(p)
+    p["eff_layout"] = resolve_layout(p)      # bố cục thực tế (kể cả khi kiểu video được tự đoán)
     return p
 
 
@@ -90,7 +92,7 @@ def put_project(pid: str, data: dict = Body(...)):
                                                "year", "chapter", "banzuke", "name", "record",
                                                "kimarite", "score", "minute", "player", "team",
                                                "stat", "split", "image_query2", "who", "query_alt", "uniform", "call",
-                                               "sticker", "sticker_pos", "era") if k in s})
+                                               "sticker", "sticker_pos", "era", "mark", "mark_target") if k in s})
                 base["id"] = sid
                 if text_changed and base.get("audio"):
                     base["audio_stale"] = True  # cần đọc lại
@@ -117,7 +119,9 @@ def delete_project(pid: str):
 
 @app.post("/api/projects/{pid}/rebalance")
 def rebalance(pid: str):
-    return P.update(pid, lambda p: P.rebalance(p["scenes"], P.video_ratio(p)))
+    from .script_gen import story_type
+    return P.update(pid, lambda p: P.rebalance(p["scenes"], P.video_ratio(p),
+                                               first_video=story_type(p) == "incident"))
 
 
 @app.get("/api/projects/{pid}/job")
@@ -233,6 +237,16 @@ def gen_tts(pid: str, data: dict = Body(default={})):
     from .tts import synth
     try:
         return jobs.start(pid, "tts", synth, only=data.get("only"))
+    except RuntimeError as e:
+        _err(e)
+
+
+@app.post("/api/projects/{pid}/marks")
+def gen_marks(pid: str):
+    """🎯 AI khoanh lại vị trí (vòng tròn / mũi tên / ?) cho kiểu ⚡ sự cố."""
+    from .marks import job
+    try:
+        return jobs.start(pid, "marks", job)
     except RuntimeError as e:
         _err(e)
 

@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .config import FONTS, H, W, layout as frame_layout, load_settings
 
-LAYOUTS = ["sports", "news", "ranking", "biography", "general", "korea", "fullscreen"]
+LAYOUTS = ["sports", "news", "ranking", "biography", "general", "korea", "fullscreen", "drama"]
 K = 1.45          # đổi cỡ chữ px → cỡ ASS
 FPS_FLASH = 0.12  # chớp chuyển cảnh (giây)
 
@@ -32,6 +32,11 @@ def resolve(p: dict) -> str:
     if lay in LAYOUTS:
         return lay
     g = p.get("genre") or "sports"
+    # ⚡ sự cố / kịch tính trên sân → bố cục "drama" (theo video mẫu 資格なき審判を懲らしめたMLB捕手の復讐劇)
+    if g in ("sports", "biography"):
+        from .script_gen import STORY_TYPES_BY_SPORT, story_type
+        if p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "incident":
+            return "drama"
     # boxing → kiểu Shorts Nhật toàn màn hình (theo video mẫu 井上尚弥)
     if p.get("sport") == "boxing" and g in ("sports", "biography", "general"):
         return "fullscreen"
@@ -92,6 +97,9 @@ def geometry(name: str, sport: str | None = None, light: bool = False) -> dict:
     elif name == "biography":
         # ảnh nhỏ lại, viền trắng 20px như ảnh in, rơi nhẹ + nghiêng khi vào cảnh
         g.update(bg="0xf4ecdf", x=60, y=my + 20, w=960, h=mh - 40, frame=20, drop=True)
+    if name == "drama":
+        # đo từ video mẫu (1080×1920): nền kem #EAE8C7, khung video 1080×810 từ y=605
+        g.update(bg="0xEAE8C7", x=0, y=DR_MEDIA_Y, w=W, h=DR_MEDIA_H)
     if name == "fullscreen":
         # kiểu Shorts Nhật (video mẫu 井上尚弥): ảnh / video phủ KÍN màn hình dọc
         g.update(bg="black", x=0, y=0, w=W, h=H)
@@ -505,14 +513,76 @@ def fullscreen(e: Ev, p, scenes, starts, total, g):
                             f"\\shad3\\4c{BLACK}{fit(MK.strip(ln), px, 1000)}", _marked(ln, WHITE), 6)
 
 
+# ------------------------------------------------------------------ ⚡ KỊCH TÍNH TRÊN SÂN (drama)
+# Đo từ video mẫu 「資格なき審判を懲らしめたMLB捕手の復讐劇」: phụ đề CHỈ ở phía trên khung, neo từ y=350, mỗi dòng cách 89px,
+# ~10 chữ / dòng, chữ đen viền trắng; chữ chưa đọc tới màu xám, đọc tới đâu đậm tới đó (karaoke).
+DR_MEDIA_Y, DR_MEDIA_H = 605, 810
+DR_SUB_TOP, DR_PITCH, DR_PX = 350, 89, 76
+DR_INK, DR_GREY, DR_YELLOW, DR_RED = "&H101010&", "&H8A9194&", "&H00D7FF&", "&H2A1EE6&"
+
+
+def _wrap10(line: str, n: int = 10) -> list[str]:
+    line = line.strip()
+    if len(line) <= n:
+        return [line] if line else []
+    return [line[i:i + n] for i in range(0, len(line), n)]
+
+
+def _mark_key(sc: dict) -> str:
+    it = (sc.get("items") or [{}])[0]
+    return f"{it.get('file', '')}@{it.get('start', 0)}@{(it.get('crop') or {})}"
+
+
+def _draw_mark(e: Ev, sc: dict, st: float, end: float, g):
+    m = sc.get("mark_pos") or {}
+    if not m.get("found") or m.get("key") != _mark_key(sc) or (sc.get("mark") or "none") == "none":
+        return
+    x = g["x"] + float(m["x"]) * g["w"]
+    y = g["y"] + float(m["y"]) * g["h"]
+    r = max(45.0, min(260.0, float(m.get("r") or 0.08) * g["w"]))
+    a, b = st + float(m.get("t0", 0.4)), min(end, st + float(m.get("t1", 2.8)))
+    pop = "\\fscx40\\fscy40\\t(0,170,\\fscx110\\fscy110)\\t(170,250,\\fscx100\\fscy100)\\fad(0,150)"
+    kind = sc.get("mark")
+    if kind == "circle":       # vòng tròn vàng (như vòng khoanh quả bóng trong video mẫu)
+        e.add(a, b, f"\\an5\\pos({x:.0f},{y:.0f})\\p1\\1a&HFF&\\3c{DR_YELLOW}\\bord9\\shad0{pop}", circle(2 * r), 7)
+    elif kind == "arrow":      # mũi tên đỏ chỉ vào người, đi từ phía trên bên phải xuống
+        path = "m 0 170 l 0 92 l 78 170 m 28 124 l 46 142 l 170 18 l 152 0"
+        e.add(a, b, f"\\an7\\pos({x + 6:.0f},{y - 176:.0f})\\p1\\1c{DR_RED}\\3c&HFFFFFF&\\bord4\\shad0{pop}", path, 7)
+    elif kind == "question":   # dấu ? đỏ to (như video mẫu khi nói tới phán quyết khó hiểu)
+        e.add(a, b, f"\\an1\\pos({x + r * 0.5:.0f},{y - r * 0.4:.0f})\\fs{150 * K:.0f}\\b1\\c{DR_RED}\\3c&HFFFFFF&"
+                    f"\\bord7\\shad0{pop}", "?", 7)
+
+
+def drama(e: Ev, p, scenes, starts, total, g):
+    for i, (sc, st) in enumerate(zip(scenes, starts)):
+        end = starts[i + 1] if i + 1 < len(starts) else total
+        for chunk, a, b in chunk_timing(sc, st):
+            lines = []
+            for ln in chunk.split("\n"):
+                lines += _wrap10(ln)
+            lines = lines[:3] or [chunk]
+            n_chars = sum(len(x) for x in lines) or 1
+            read = max(0.3, (b - a) * 0.9)          # đọc hết câu trước khi đổi cụm sau một chút
+            per = read / n_chars
+            done = 0
+            for k, ln in enumerate(lines):
+                kara = "".join(f"{{\\k{max(1, round(per * 100))}}}{esc(ch)}" for ch in ln)
+                lead = f"{{\\k{round(done * per * 100)}}}" if done else ""
+                e.add(a, b, f"\\an8\\pos(540,{DR_SUB_TOP + k * DR_PITCH})\\fs{DR_PX * K:.0f}\\b1\\1c{DR_INK}"
+                            f"\\2c{DR_GREY}\\3c&HFFFFFF&\\bord6\\shad0{fit(ln, DR_PX, 1000)}", "", 6)
+                e.rows[-1] = e.rows[-1] + lead + kara      # thẻ karaoke: chữ xám → đậm dần theo giọng đọc
+                done += len(ln)
+        _draw_mark(e, sc, st, end, g)
+
+
 BUILDERS = {"news": news, "ranking": ranking, "biography": biography, "general": general, "korea": korea,
-            "fullscreen": fullscreen}
+            "fullscreen": fullscreen, "drama": drama}
 
 
 def build_ass(name: str, p: dict, scenes: list, starts: list, total: float, out: Path) -> None:
     g = geometry(name, light=is_light(p))
     e = Ev()
-    if name not in ("korea", "fullscreen"):          # kiểu Hàn / Nhật toàn màn hình: cắt cảnh thẳng, không chớp
+    if name not in ("korea", "fullscreen", "drama"):   # kiểu Hàn / toàn màn hình / kịch tính: cắt cảnh thẳng
         scene_flash(e, starts, g)
     BUILDERS[name](e, p, scenes, starts, total, g)
     font = load_settings().get("subtitle_font") or "Noto Sans CJK JP Black"

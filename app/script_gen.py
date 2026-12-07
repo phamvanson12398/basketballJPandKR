@@ -171,9 +171,11 @@ HOOK_RULES = {"sports": HOOK_STORY, "biography": HOOK_STORY}
 # Bóng chày: KIỂU VIDEO (mỗi kiểu 1 cách kể + kịch bản mẫu riêng; chỉ gửi khối của đúng kiểu → đỡ tốn lượt Claude)
 STORY_TYPES_BY_SPORT = {
     "baseball": {"zatsugaku": "🔎 Chuyện ít ai biết (雑学・裏話)", "money": "💴 Lương, gia đình & chuyện đời",
-                 "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ"},
+                 "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ",
+                 "incident": "⚡ Sự cố / kịch tính trên sân"},
     # Các môn khác: thêm kiểu "Lương, gia đình & chuyện đời" giống bóng chày (mặc định vẫn là cách viết cũ)
-    **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời"}
+    **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
+            "incident": "⚡ Sự cố / kịch tính trên sân"}
        for sp in ("basketball", "soccer", "boxing", "esports", "other")},
     # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
     "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
@@ -192,6 +194,8 @@ _SUMO_WORDS = [("sumo_money", ("懸賞", "万円", "億円", "給料", "月給",
 _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマウンド", "最後の打席", "ラストイヤー", "現役最後", "お別れ",
                              "giải nghệ", "chia tay", "은퇴")),
                ("comeback", ("よみがえ", "蘇", "復活", "復調", "再起", "カムバック", "完全復活", "hồi sinh", "trở lại", "부활")),
+               ("incident", ("退場", "乱闘", "報復", "復讐", "誤審", "審判", "因縁", "事件", "騒動", "死球", "ビーンボール",
+                             "暴言", "抗議", "懲らしめ", "sự cố", "báo thù", "trọng tài", "퇴장", "난투", "보복", "판정", "심판")),
                ("money", ("万円", "億円", "年俸", "契約金", "仕送り", "借金", "両親", "親に", "お金", "父", "母", "生い立ち",
                           "育て", "教え", "恩師", "家族", "妻", "少年時代", "ファイトマネー", "賞金", "使い道", "年収", "給料",
                           "tiền", "lương", "gia đình", "bố mẹ", "chuyện đời",
@@ -234,6 +238,26 @@ TYPE_RULES = {
   5. 締めは本人の実際の言葉（「最後に辰己はこう呼びかけた。」→「」）。視聴者への問いかけ・ナレーターの感想は付けない。
   本人や当事者が公に語った内容・報道だけを使い、金額や事情を推測で盛らない。どちらか一方を悪者と決めつけない。
 """,
+    "incident": """## 構成（最重要）: 試合中の事件・因縁のドラマ（参考台本「資格なき審判を懲らしめたMLB捕手の復讐劇」と同じ語り方）
+題材は、映像が残っている実際の出来事（誤審・退場・乱闘・報復の死球・因縁の対決・審判との衝突・ルールの盲点・珍プレーの裏側）1つ。
+1. 1〜2シーン目 = 一番衝撃的な瞬間を先に見せる（例:「時速148キロのボールが、」→「主審を正確に直撃した。」）→
+   「しかし、一見すると〜に見えるこの出来事の裏には、〜が隠されていた。」で謎を置く。
+2. 時間を巻き戻す:「この日の試合では、」から、なぜそうなったかを時系列で。理不尽な側（審判・相手チーム・選手）を
+   具体的な事実で描く（例:「ほぼ同じコースへの投球なのに、相手チームにはストライクが与えられていた」）。
+3. 緊張を段階的に高める:「次第に我慢の限界を」「そして再び」「ついに」「しかし〜どころか」「さらに」でつなぎ、
+   時間の短さ・回数で強調する（「わずか1分足らずの間に」）。
+4. 山場をもう一度、細かく: 1シーン目の瞬間を、直前の動き → その瞬間 → 直後の反応の順にスローモーションのように描く。
+5. その後の様子（倒れ込む・立ち上がれない・観客や選手の反応）を短く。
+6. 締め = 2択の問いかけで終える。答えは言わない（例:「果たしてこれは本当に事故だったのか。それとも復讐だったのか？」）。
+- 語り口: 常体のドキュメンタリー調、1文を短く。感情を表す言葉（理不尽・我慢の限界・怒りを爆発・強気な態度）で引き込む。
+  ただし事実は報道・公式記録・映像で確認できることだけ。意図（わざと等）は断定せず、問いかけの形にする。
+- 字幕は1チャンク1〜2文節（1行最大10文字、最大3行）。読み上げに合わせて文字が順に濃くなる表示なので、短めに区切る。
+- 映像中心: 全シーンを動画にするつもりで video_query を書く（その出来事そのものの映像。MLBなら英語の検索語:
+  「Tigers Indians umpire hit by pitch 2017」「McCann ejected Quinn Wolcott」など、チーム名・年・出来事・人物名）。
+- 各シーンの "mark" と "mark_target": 画面のどこを強調するか（参考動画の黄色い丸・赤い矢印・赤い？）。
+  "mark": "circle"（ボール・ミット・足元など小さい物を丸で囲む）/ "arrow"（人物を指す）/ "question"（不自然な判定・
+  怪しい動きの場面に？）/ "none"。"mark_target": 囲む・指す対象を短く具体的に（例:「ボール」「主審」「捕手のミット」「投手」）。
+  強調は全体の3〜5シーンだけ（山場・判定の証拠・人物紹介）。それ以外は "none"。""",
     "comeback": """## 構成（最重要）: 復活・カムバック（参考台本「ノーラン・アレナドがフェニックスでよみがえった」と同じ語り方）
 1. 1文目で結論:「〈選手名〉が〈場所・チーム〉でよみがえった。」
 2. 全盛期を数字2〜3個で（タイトル・連続記録・本塁打数など）→「〜を続けてきた男、〈フルネーム〉。」で名前を締める。
@@ -773,7 +797,7 @@ ERA_RULE = """## 1シーン目（最初の1秒で離脱させない。いちば�
 - 1シーン目の "era": 写真の左上に大きく出す年のラベル（最大10文字。例:「1985年」「1997年 ヤクルト」「平成9年」）。
   {era_need}
 - 1シーン目の字幕は、フックの一番驚く部分が最初の1チャンクだけで伝わるようにする（文の前半だけで切らない）。"""
-SCENE_LABELS = ("stat", "split", "image_query2", "era",
+SCENE_LABELS = ("stat", "split", "image_query2", "era", "mark", "mark_target",
                 "story", "rank", "rank_label", "year", "chapter",
                 "banzuke", "name", "record", "kimarite", "score", "minute", "player", "team")
 
@@ -901,8 +925,9 @@ def generate(pid: str, log, feedback: str = "") -> None:
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
                                kind=btype if (baseball or (btype and btype != "zatsugaku")) else None),
         lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype != "sumo_money" else "")
-        + (BASEBALL_PACING if baseball and btype == "zatsugaku" else FIRST_SECONDS if btype and btype != "zatsugaku" else ""),
-        line_max=10 if korea_layout else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        + (BASEBALL_PACING if baseball and btype == "zatsugaku"
+           else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
+        line_max=10 if korea_layout or btype == "incident" else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
                      SCREEN_RULES.get(p.get("genre"), "") or
@@ -948,7 +973,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
         })
     if not scenes:
         raise RuntimeError("Claude không trả về cảnh nào, thử lại nhé.")
-    P.rebalance(scenes, P.video_ratio(p))
+    P.rebalance(scenes, P.video_ratio(p), first_video=btype == "incident")
 
     def apply(pp):
         if not pp.get("title"):
@@ -1056,6 +1081,9 @@ def retention_edit(pid: str, log) -> dict:
                   + ("短い常体の語りと、表向きの数字→本当の数字→内訳→最近の変更→冒頭の光景の言い直し、の流れを崩さない。"
                      if story_type(p) == "sumo_money" else "NHK風の落ち着いた「です・ます」調と、この型の構成を崩さない。")
                   + "煽り言葉・若者言葉を足さない）")
+    elif p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "incident":
+        genre += ("（試合中の事件ドラマ。衝撃の瞬間を先に見せる→時間を巻き戻して理不尽を積み上げる→山場をもう一度細かく→"
+                  "2択の問いかけで答えを言わずに終わる、の流れを崩さない。最後の問いかけを消さない。mark / mark_target は変えない）")
     elif p.get("sport") in STORY_TYPES_BY_SPORT and p.get("sport") != "baseball" and story_type(p) == "money":
         genre += ("（お金・家族・生い立ち・人間関係・人生の話。時系列の短文と本人や家族の実際の言葉、"
                   "本人がどこで語ったか、本人の言葉で締める形を崩さない。試合の成績の説明に書き換えない）")

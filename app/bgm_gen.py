@@ -66,6 +66,9 @@ def resolve(p: dict) -> str:
     if f != AUTO:
         return f
     lay = p.get("layout") if p.get("layout") not in (None, "", "auto") else (p.get("genre") or "sports")
+    from .layouts import resolve as _layout
+    if _layout(p) == "drama" and (BGM / "Thể thao - Kịch tính (tool).m4a").exists():
+        return "Thể thao - Kịch tính (tool).m4a"      # ⚡ sự cố / kịch tính: nhạc hồi hộp
     if p.get("genre") == "history" or p.get("sport") == "history":
         lay = "history_ko" if p.get("lang") == "ko" else "history_ja"   # nhạc cổ truyền theo nước
     elif p.get("sport") in ("sumo", "soccer", "idol", "kpop", "owarai", "horse", "esports", "boxing") and tracks_for(p["sport"]):
