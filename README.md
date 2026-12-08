@@ -545,7 +545,7 @@ Naver TV hiện **không có thư viện Python riêng** để tải – yt-dlp 
 
 ### ⚡ Kiểu "Sự cố / kịch tính trên sân" (theo video mẫu 「資格なき審判を懲らしめたMLB捕手の復讐劇」)
 Chọn ở ô **Kiểu video** (bóng chày, bóng đá, bóng rổ, boxing, eSports; sumo giữ nguyên) hoặc để Tự động (title có 退場・乱闘・
-報復・復讐・誤審・審判・レッドカード・VAR・反則・失格・罰打・ゴング後・頭突き…). Ở Gợi ý ý tưởng: preset **⚡ Bóng chày / ⚡ Bóng đá /
+報復・復讐・誤審・審判・レッドカード・VAR・反則・失格・罰打・ゴング後・頭突き…). Ở Gợi ý ý tưởng: preset **⚡ Bóng chày / ⚡ Bóng đá / ⚡ Bóng rổ /
   ⚡ Tennis / ⚡ Boxing / ⚡ Golf: sự cố & báo thù** hoặc ô Kiểu ý tưởng = ⚡.
   Ô Kiểu ý tưởng = ⚡ có ví dụ riêng cho từng môn (bóng đá: PK/VAR gây tranh cãi, thẻ đỏ; bóng rổ: ẩu đả NBA, flagrant;
   boxing: đánh sau tiếng chuông, trận tái đấu; tennis, golf, F1…). Để 🎲 Trộn thì bóng đá, bóng rổ, boxing… cũng có ~2 phần 10
