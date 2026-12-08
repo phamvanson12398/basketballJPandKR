@@ -549,6 +549,27 @@ def _wrap10(line: str, n: int = 10) -> list[str]:
     return [line[i:i + n] for i in range(0, len(line), n)]
 
 
+DR_GAP = 32      # khoảng trống tối thiểu giữa dòng chữ cuối và mép trên khung video
+
+
+def _drama_lines(chunk: str) -> tuple[list[str], float, float]:
+    """Ngắt dòng phụ đề kiểu kịch tính: gộp các dòng ngắn (≤10 chữ / dòng) để ít dòng nhất;
+    quá 3 dòng thì chia đều thành 3 dòng và thu nhỏ chữ cho vừa (không cắt mất chữ). → (dòng, cỡ chữ, khoảng dòng)"""
+    parts = [x.strip() for x in chunk.split("\n") if x.strip()] or [chunk.strip()]
+    lines: list[str] = []
+    for ln in parts:
+        if lines and len(lines[-1]) + len(ln) <= 10:
+            lines[-1] += ln
+        else:
+            lines += _wrap10(ln)
+    if len(lines) <= 3:
+        return lines, DR_PX, DR_PITCH
+    text = "".join(lines)
+    n = -(-len(text) // 3)
+    px = min(DR_PX, 1000 / n)
+    return [text[i:i + n] for i in range(0, len(text), n)], px, DR_PITCH * px / DR_PX
+
+
 def _mark_key(sc: dict) -> str:
     it = (sc.get("items") or [{}])[0]
     return f"{it.get('file', '')}@{it.get('start', 0)}@{(it.get('crop') or {})}"
@@ -578,19 +599,18 @@ def drama(e: Ev, p, scenes, starts, total, g):
     for i, (sc, st) in enumerate(zip(scenes, starts)):
         end = starts[i + 1] if i + 1 < len(starts) else total
         for chunk, a, b in chunk_timing(sc, st):
-            lines = []
-            for ln in chunk.split("\n"):
-                lines += _wrap10(ln)
-            lines = lines[:3] or [chunk]
+            lines, px, pitch = _drama_lines(chunk)
             n_chars = sum(len(x) for x in lines) or 1
             read = max(0.3, (b - a) * 0.9)          # đọc hết câu trước khi đổi cụm sau một chút
             per = read / n_chars
             done = 0
+            # khối chữ luôn nằm TRÊN khung video: 1–2 dòng giữ vị trí như video mẫu, 3 dòng thì cả khối dời lên
+            top = min(DR_SUB_TOP, DR_MEDIA_Y - DR_GAP - len(lines) * pitch)
             for k, ln in enumerate(lines):
                 kara = "".join(f"{{\\k{max(1, round(per * 100))}}}{esc(ch)}" for ch in ln)
                 lead = f"{{\\k{round(done * per * 100)}}}" if done else ""
-                e.add(a, b, f"\\an8\\pos(540,{DR_SUB_TOP + k * DR_PITCH})\\fs{DR_PX * K:.0f}\\b1\\1c{DR_INK}"
-                            f"\\2c{DR_GREY}\\3c&HFFFFFF&\\bord6\\shad0{fit(ln, DR_PX, 1000)}", "", 6)
+                e.add(a, b, f"\\an8\\pos(540,{top + k * pitch:.0f})\\fs{px * K:.0f}\\b1\\1c{DR_INK}"
+                            f"\\2c{DR_GREY}\\3c&HFFFFFF&\\bord6\\shad0{fit(ln, px, 1000)}", "", 6)
                 e.rows[-1] = e.rows[-1] + lead + kara      # thẻ karaoke: chữ xám → đậm dần theo giọng đọc
                 done += len(ln)
         _draw_mark(e, sc, st, end, g)
