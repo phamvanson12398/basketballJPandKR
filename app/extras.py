@@ -332,8 +332,22 @@ INCIDENT_ONLY = """
   （理不尽な判定・誤審、退場劇、乱闘、報復の死球、因縁の対決、審判との衝突、ルールの盲点、珍プレーの裏側）。
   例:「資格なき審判を懲らしめたMLB捕手の復讐劇」「1分で2人退場…選手たちが仕掛けた報復」。
 - 悪役（理不尽な審判・挑発した選手など）と、その後の展開（仕返し・逆転・処分）がはっきりした話を選ぶ。
-- YouTube に映像が残っていること（MLBは英語の映像タイトルも topic に書く）。年・チーム・人物名を正確に。
-- 意図（わざと等）は断定しない題材にする。topic に出来事の時系列と、確認できる報道・映像の手がかりを書く。"""
+- YouTube に映像が残っていること（海外の出来事は英語の映像タイトルも topic に書く）。年・チーム・人物名を正確に。
+- 意図（わざと等）は断定しない題材にする。topic に出来事の時系列と、確認できる報道・映像の手がかりを書く。
+- 上の例は野球。この企画の競技（ニッチ）に合わせて、その競技らしい事件を選ぶ。競技ごとの題材:
+  野球（誤審・退場・報復の死球・乱闘・審判との口論）/ サッカー（疑惑のPK・VAR判定・一発退場・乱闘・暴言と因縁の再戦）/
+  バスケ（NBAの乱闘・フラグラントファウル・テクニカル退場・挑発への仕返し・因縁のライバル）/
+  ボクシング（ゴング後の加撃・計量オーバー・疑惑の判定とリマッチ・会見での挑発とその決着）/
+  eスポーツ（不正疑惑・挑発と逆転・処分を受けたチームの雪辱）/ テニス（審判への抗議・コードバイオレーション・因縁の再戦）/
+  ゴルフ・バレー・フィギュア・卓球・ラグビー・駅伝・F1（判定・ペナルティ・接触・妨害・失格と、その後の雪辱）。
+  例:「疑惑のPKで泣いたチームが、1年後に同じ相手へ返した答え」「ゴングの後に殴った男が、リマッチで受けた報い」
+  「NBA乱闘の真相。挑発した選手が次の試合で浴びたもの」。"""
+INCIDENT_MIX = """
+## この競技でも伸びる型 その2: 試合中の事件・因縁のドラマ（企画の2割ほど。"story_type": "incident" を付ける）
+- 映像が残っている実際の出来事（理不尽な判定・誤審、退場、乱闘、報復、因縁の対決、ペナルティ・失格）を、
+  悪役 → 我慢 → 反撃・結末 の流れで。実例（野球）:「資格なき審判を懲らしめたMLB捕手の復讐劇」と同じ型をこの競技で作る
+  （例: 疑惑のPKとその後の再戦 / NBAの乱闘と仕返し / ゴング後の加撃とリマッチ）。
+- 意図（わざと等）は断定しない。topic に時系列と、YouTube の映像タイトル（海外の出来事は英語）を書く。"""
 MONEY_ONLY_SUMO = """
 ## 今回の指定（最優先）
 - 企画はすべて「お金と舞台裏」型（story_type: sumo_money）: 懸賞金の内訳・力士の給料・優勝賞金・三賞・褒賞金・
@@ -360,6 +374,12 @@ LIFE_IDEAS = """
 - 出典は本人のテレビ出演・YouTube・インタビュー・著書で「本人が語った」話だけ。うわさ・推測・家族を責める書き方は避ける。
 - この型の企画には "story_type": "money" を付ける（それ以外は "zatsugaku"）。"""
 BASEBALL_WORDS = ("野球", "プロ野球", "npb", "mlb", "kbo", "bóng chày", "야구", "baseball", "甲子園")
+
+
+def incident_ok(niche: str) -> bool:
+    """⚡ sự cố chỉ có cho các môn thể thao (không có cho sumo, tỷ phú, ngôi sao Showa, lịch sử…)."""
+    n = (niche or "").lower()
+    return any(w in n for w in BASEBALL_WORDS + LIFE_WORDS) and not any(w in n for w in SUMO_WORDS)
 
 
 def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all",
@@ -394,9 +414,11 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         if not sumo and LIFE_IDEAS not in prompt and BASEBALL_HIT not in prompt:
             prompt += LIFE_IDEAS
         prompt += MONEY_ONLY_SUMO if sumo else MONEY_ONLY
-    elif story == "incident":   # bạn chọn "⚡ Chỉ sự cố / kịch tính trên sân"
+    elif story == "incident" and incident_ok(niche):   # bạn chọn "⚡ Chỉ sự cố / kịch tính trên sân"
         prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
         prompt += INCIDENT_ONLY
+    elif LIFE_IDEAS in prompt and incident_ok(niche):   # 🎲 trộn: bóng đá, bóng rổ, boxing… cũng có ý tưởng ⚡
+        prompt += INCIDENT_MIX
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []

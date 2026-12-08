@@ -1139,9 +1139,25 @@ $$('.presets a').forEach(a => a.onclick = () => {
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;     // VD 🏯 Lịch sử → thể loại Lịch sử
   if (a.dataset.l) $('#ideaLang').value = a.dataset.l;      // Lịch sử Hàn → tiếng Hàn
   $('#ideaStory').value = a.dataset.story || 'any';           // 💴 … lương, gia đình & chuyện đời → chỉ kiểu đó
+  ideaStoryOpts();
   refreshChips();
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 });
+// ⚡ sự cố chỉ có cho các môn thể thao (không có cho sumo, tỷ phú, ngôi sao Showa, lịch sử…) – giống incident_ok ở extras.py
+const INCIDENT_RE = new RegExp(['bóng chày', '野球', 'npb', 'kbo', 'mlb', '야구', 'baseball', '甲子園', 'bóng rổ', 'バスケ', 'nba',
+  'b\\.league', 'kbl', '농구', 'bóng đá', 'サッカー', 'j리그', 'jリーグ', 'k league', '축구', 'boxing', 'ボクシング', '복싱', '권투',
+  'esports', 'eスポーツ', 'e스포츠', 'faker', 'lck', 'valorant', 'golf', 'ゴルフ', '골프', 'bóng chuyền', 'バレー', '배구',
+  'trượt băng', 'フィギュア', '피겨', 'bóng bàn', '卓球', '탁구', 'tennis', 'テニス', '테니스', 'rugby', 'ラグビー', '럭비',
+  'marathon', 'ekiden', '駅伝', 'マラソン', '마라톤', 'f1', 'đua xe', 'モータースポーツ', '레이싱'].join('|'));
+function ideaStoryOpts() {
+  const n = $('#ideaNiche').value.toLowerCase();
+  const ok = INCIDENT_RE.test(n) && !/sumo|相撲|力士|横綱|스모|씨름/.test(n);
+  const o = $('#ideaStory option[value="incident"]');
+  o.hidden = o.disabled = !ok;
+  if (!ok && $('#ideaStory').value === 'incident') $('#ideaStory').value = 'any';
+}
+$('#ideaNiche').addEventListener('input', ideaStoryOpts);
+ideaStoryOpts();
 // lĩnh vực mở rộng: đoán từ ô "ngách kênh" (preset) → nút "Làm video này" chọn sẵn lĩnh vực
 function fieldFromNiche(n) {
   const R = [['showa_life', /đời sống showa|昭和の暮らし|응답하라|1970〜90年代の韓国/], ['showa_star', /ngôi sao showa|スター|昭和歌謡|추억의 스타/],
