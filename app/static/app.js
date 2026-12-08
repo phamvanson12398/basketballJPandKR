@@ -47,7 +47,7 @@ const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketba
 const TAG_GENRE = {biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức',
   ranking: '🏆 Top', general: '💡 Chung'};
 const TAG_KIND = {money: '💴 Lương & gia đình', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ', incident: '⚡ Sự cố',
-  sumo_money: '💴 Tiền & hậu trường', sumo_showa: '📺 Shōwa', sumo_life: '🎞 Chuyện đời', sumo_ritual: '⛩ Nghi lễ',
+  sumo_money: '💴 Tiền & hậu trường', sumo_then: '⏳ Xưa & nay', sumo_judge: '⚖ Trọng tài', sumo_showa: '📺 Shōwa', sumo_life: '🎞 Chuyện đời', sumo_ritual: '⛩ Nghi lễ',
   sumo_chanko: '🍲 Chanko'};
 function projTopic(p) {     // nhóm để lọc: môn thể thao, hoặc thể loại (tin tức, lịch sử…)
   if (['news', 'brand', 'history', 'general'].includes(p.genre)) return 'g:' + p.genre;
@@ -407,7 +407,9 @@ const STORY_OPTS = {
           ['incident', '⚡ Sự cố / kịch tính trên sân']]])),
   ...Object.fromEntries(['tycoon', 'showa_star'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời']]])),
-  sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ)'],
+  sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_then', '⏳ Xưa & nay (tiền, con số thời Shōwa ↔ bây giờ)'],
+         ['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ, cả đô vật nước ngoài)'],
+         ['sumo_judge', '⚖ Trọng tài & 物言い (kịch tính nhẹ nhàng)'],
          ['sumo_ritual', '⛩ Ý nghĩa nghi lễ (1 câu hỏi)'], ['sumo_chanko', '🍲 Chanko nabe nấu tại nhà']],
 };
 function fillStory(sel, sport, val) {

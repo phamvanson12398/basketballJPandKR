@@ -305,7 +305,12 @@ SUMO_IDEAS = """
   化粧まわしや綱の値段・部屋の運営費。タイトルは「【表向きの数字】。だが【意外な本当の数字】」の形。最新の変更・記録があれば優先）
 - sumo_showa（昭和の名勝負・黄金時代: 栃若・柏鵬・千代の富士・若貴ブーム。例:「昭和の大相撲、日本中が熱狂した名勝負5選」）
 - sumo_life（力士の人生ドラマ、朝ドラのように: 貧しい生い立ち・出世・けが・引退後の親方やちゃんこ店。
-  例:「貧しい少年が横綱になるまで」「引退した力士はその後どうなったのか」）
+  例:「貧しい少年が横綱になるまで」「引退した力士はその後どうなったのか」。外国出身力士の物語も: 言葉も分からず来日した日・
+  母国の家族への仕送り・日本国籍を取って親方へ。例:「日本語ゼロで来日したウクライナの少年が、2年で大関になるまで」）
+- sumo_then（昭和と今を数字で比べる。sumo_money と同じく伸びやすいので1〜2割: 懸賞金1本・横綱の月給・優勝賞金・
+  国技館の席の値段・力士の平均体重。例:「昭和50年の懸賞1本は1万5千円。今は7万円」「千代の富士の月給、今の横綱と比べたら」）
+- sumo_judge（物言い・行司・取り直しの舞台裏を落ち着いて。例:「行司が差し違えると、なぜ進退伺を出すのか」
+  「物言いの5分間、土俵下で何が話されているのか」「史上最も長い取り直し」。力士・行司を責めない）
 - sumo_ritual（しきたりの意味を1つの問いで: 塩・土俵入り・行司・吊り屋根・四股・懸賞金。例:「なぜ力士は塩をまくのでしょうか？」）
 - sumo_chanko（相撲部屋のちゃんこ鍋を家庭で: 野菜たっぷり・たんぱく質・食べやすい。健康効果を言い過ぎない。
   例:「相撲部屋のちゃんこ鍋、家で作れる簡単レシピ」）
@@ -376,6 +381,31 @@ LIFE_IDEAS = """
 BASEBALL_WORDS = ("野球", "プロ野球", "npb", "mlb", "kbo", "bóng chày", "야구", "baseball", "甲子園")
 
 
+BASHO = [(1, "初場所", "両国国技館（東京）"), (3, "春場所（大阪場所）", "エディオンアリーナ大阪"), (5, "夏場所", "両国国技館（東京）"),
+         (7, "名古屋場所", "IGアリーナ（名古屋）"), (9, "秋場所", "両国国技館（東京）"), (11, "九州場所", "福岡国際センター")]
+
+
+def basho_hint(today=None) -> str:
+    """Lịch 6 giải sumo: giải đang diễn ra / sắp tới → Claude gợi ý ý tưởng hợp thời điểm (đăng trước & trong giải)."""
+    import datetime as _dt
+    d = today or _dt.date.today()
+    # giải bắt đầu khoảng chủ nhật thứ 2 của tháng lẻ, kéo dài 15 ngày
+    cur = next((b for b in BASHO if b[0] == d.month), None)
+    if cur and d.day <= 28:
+        when = f"今は{cur[1]}の開催月（{cur[2]}、だいたい第2日曜から15日間）"
+        nxt = cur
+    else:
+        nxt = next((b for b in BASHO if b[0] > d.month), BASHO[0])
+        y = d.year + (1 if nxt[0] < d.month else 0)
+        when = f"次は{y}年{nxt[0]}月の{nxt[1]}（{nxt[2]}、だいたい第2日曜から15日間）"
+    return f"""
+## 場所（本場所）のカレンダー（今日は{d.isoformat()}）
+- {when}。企画の3割ほどは、この場所に合わせて「今」見たくなるものにする: その場所の懸賞本数・優勝賞金・
+  昇進がかかる力士・新入幕や外国出身力士の物語・その会場や土地の昔の名勝負・名物（大阪＝春の荒れる場所、九州＝一年納め など）。
+- 場所の前の週〜開催中に投稿すると伸びやすい。最新の番付・話題は WebSearch で確認する。各企画の "deadline_vi" に
+  「đăng trước / trong {nxt[1]}」のように投稿の目安を書く。"""
+
+
 def incident_ok(niche: str) -> bool:
     """⚡ sự cố chỉ có cho các môn thể thao (không có cho sumo, tỷ phú, ngôi sao Showa, lịch sử…)."""
     n = (niche or "").lower()
@@ -398,7 +428,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     if any(w in (niche or "").lower() for w in BASEBALL_WORDS) and genre in ("any", "sports", "biography"):
         prompt += BASEBALL_HIT
     if any(w in (niche or "").lower() for w in SUMO_WORDS) and genre in ("any", "sports", "biography"):
-        prompt += SUMO_IDEAS
+        prompt += SUMO_IDEAS + basho_hint()
     elif any(w in (niche or "").lower() for w in LIFE_WORDS) and genre in ("any", "sports", "biography"):
         prompt += LIFE_IDEAS
     for _f, (_words, _hint) in FIELDS.IDEA_HINTS.items():   # lĩnh vực mở rộng: vì sao nước X, công nghệ Nhật, tàu & xe, Showa…
@@ -551,7 +581,8 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
                                  field=field, count=count + 3, audience=aud, news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]),
                                  avoid=_avoid_block(titles, subjects))
     if sport == "sumo":
-        prompt += "\n- 大相撲では story_type に sumo_money / sumo_showa / sumo_life / sumo_ritual / sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n"
+        prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
+                   "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
     if isinstance(data, list):
         data = {"hot": [], "ideas": data}

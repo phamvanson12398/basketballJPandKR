@@ -181,14 +181,20 @@ STORY_TYPES_BY_SPORT = {
     **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời"}
        for sp in FIELDS.LIFE_FIELDS},
     # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
-    "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ)",
+    "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_then": "⏳ Xưa & nay (tiền, con số thời Shōwa ↔ bây giờ)",
+             "sumo_showa": "📺 Hoài niệm trận hay thời Shōwa", "sumo_life": "🎞 Chuyện đời đô vật (kiểu 朝ドラ, cả đô vật nước ngoài)",
+             "sumo_judge": "⚖ Trọng tài & 物言い (kịch tính nhẹ nhàng)",
              "sumo_ritual": "⛩ Ý nghĩa nghi lễ (1 câu hỏi)", "sumo_chanko": "🍲 Chanko nabe nấu tại nhà"},
 }
 STORY_TYPES = {k: v for d in STORY_TYPES_BY_SPORT.values() for k, v in d.items()}
-SUMO_TYPE_JA = {"sumo_money": "お金と舞台裏", "sumo_showa": "昭和の名勝負", "sumo_life": "力士の人生ドラマ", "sumo_ritual": "しきたりの意味",
+SUMO_TYPE_JA = {"sumo_money": "お金と舞台裏", "sumo_then": "昭和と今の比較", "sumo_judge": "物言い・行司の舞台裏", "sumo_showa": "昭和の名勝負", "sumo_life": "力士の人生ドラマ", "sumo_ritual": "しきたりの意味",
                 "sumo_chanko": "ちゃんこ鍋レシピ"}
 DEFAULT_TYPE = {"baseball": "zatsugaku", "sumo": "sumo_life"}
-_SUMO_WORDS = [("sumo_money", ("懸賞", "万円", "億円", "給料", "月給", "賞金", "年寄株", "お金", "収入", "値段", "いくら",
+_SUMO_WORDS = [("sumo_then", ("昭和と今", "今と比べ", "今の横綱と", "当時と今", "昔と今", "比べると", "比べたら", "時代の値段",
+                              "xưa và nay", "xưa & nay", "ngày xưa và bây giờ")),
+               ("sumo_judge", ("物言い", "差し違え", "取り直し", "軍配", "同体", "進退伺", "審判部", "勝負審判", "ビデオ判定",
+                               "trọng tài", "phân xử")),
+               ("sumo_money", ("懸賞", "万円", "億円", "給料", "月給", "賞金", "年寄株", "お金", "収入", "値段", "いくら",
                                "tiền", "lương", "giải thưởng")),
                ("sumo_chanko", ("ちゃんこ", "鍋", "レシピ", "作り方", "chanko", "nấu")),
                ("sumo_ritual", ("なぜ", "意味", "塩", "土俵入り", "行司", "吊り屋根", "四股", "しきたり", "懸賞", "nghi lễ", "ý nghĩa")),
@@ -214,6 +220,9 @@ def story_type(p: dict) -> str:
     if t in types:
         return t
     text = f"{p.get('title') or ''} {p.get('topic') or ''}".lower()
+    if sport == "sumo" and any(w in text for w in ("昭和", "平成", "当時", "thời shōwa", "ngày xưa")) and \
+            any(w in text for w in ("今は", "今の", "現在", "bây giờ", "hiện nay")):
+        return "sumo_then"          # "昭和50年の懸賞1本は1万5千円。今は7万円" → xưa & nay
     for k, words in (_SUMO_WORDS if sport == "sumo" else _TYPE_WORDS):
         if k in types and any(w.lower() in text for w in words):
             return k
@@ -316,7 +325,33 @@ TYPE_RULES.update({
 - 視聴者の記憶に呼びかける一言を1〜2回（「あの頃、家族そろって中継を見ていた方も多いのではないでしょうか」）。
 - 締め: その時代が残したものを一文で。数字・日付は必ず確認し、確認できない逸話は「〜と伝えられています」。
 - 画像は当時の写真（古写真・白黒写真・土俵入り・優勝パレード）。image_query に年と四股名を入れる。""",
+    "sumo_then": """## 構成（最重要）: 昭和と今を数字で比べる（このチャンネルで一番伸びた sumo_money の語り方 + 35歳以上の懐かしさ）
+- 題材は、昔から変わらない光景の「数字」1つを、昭和（または平成初め）と今で比べる: 懸賞金1本の額・力士の月給・
+  優勝賞金・横綱の給料・国技館の席の値段・力士の平均体重や身長・入門者の数・外国出身力士の数・懸賞の本数 など。
+1. 冒頭2チャンク = 昔の数字と今の数字（例:「昭和50年、懸賞1本は1万5千円。」→「今は7万円になった。」）。
+2. 当時の光景で記憶につなぐ（「千代の富士が土俵で受け取っていたあの束」「家族でテレビの前に座ったあの頃」）。
+3. 昔の数字の中身・当時の物価や暮らしと並べて実感させる（「当時の大卒初任給は〜円」）。
+4. 何が・いつ・なぜ変わったか（協会の発表・大手報道で確認できたこと）。
+5. 今の数字の中身・最新の記録（最新の場所を WebSearch）。
+6. 変わらなかったもの（所作・しきたり）を一言。
+7. 締め: 昔と今をつなぐ一文（「金額は変わっても、手刀を切って受け取る姿は昭和のままだ。」）。
+- 語り口は sumo_money と同じ短い常体（「〜だ」「〜だった」）、1文10〜20文字。
+- 昔の数字は確かな資料（協会・新聞・年鑑）で確認できたものだけ。確認できない年は書かない。
+- 画像: 昔の場面は当時の白黒・カラー写真（image_query に年と四股名）、今の場面は最近の写真。シーンに "era" を付ける。""",
+    "sumo_judge": """## 構成（最重要）: 物言い・行司・取り直しの舞台裏（相撲の「事件」を、敬意をもって落ち着いて）
+- 題材は、判定をめぐる実際の一番か、判定の仕組み1つ: 物言い・取り直し・同体・行司の差し違えと進退伺・軍配・
+  勝負審判の協議・ビデオ判定・歴史に残る大一番の判定（年・場所・日目・力士名が確認できるもの）。
+1. 冒頭2チャンク = 一番緊張した瞬間（例:「軍配は東に上がった。」→「その直後、土俵下から手が挙がった。」）。
+2. 何が起きたかを時系列で（取組の流れ → 物言い → 協議の時間 → 結論）。
+3. 仕組みの説明を一つ（勝負審判は何人で、どこに座り、何を見て、どう決めるのか / 差し違えた行司が進退伺を出す理由）。
+4. その判定のあとどうなったか（取り直しの結果・優勝の行方・その後の変更）。
+5. 締め = 問いかけ（「あなたなら、どちらに軍配を上げますか？」）。答えは言わない。
+- 力士・行司・審判を責めない。不正・八百長・うわさは書かない。事実は協会の発表・NHK・大手報道で確認する。
+- 大相撲の映像は権利の都合で見つからないことが多いので、画像中心（土俵・軍配・行司・審判が土俵に上がる場面・
+  国技館）。映像が確かにある一番だけ video_query を書く。""",
     "sumo_life": """## 構成（最重要）: 力士の人生ドラマ（朝ドラのように。例:「貧しい少年が横綱になるまで」「引退した力士はその後どうなったのか」）
+- 外国出身の力士（モンゴル・ジョージア・ウクライナ・ブルガリア・ハワイなど）も題材にしてよい: 言葉も分からず来日した日、
+  ちゃんこと稽古、母国の家族への仕送り、日本国籍の取得・親方になる道。母国の家族や師匠の実際の言葉があればなお良い。
 - 1人の力士の人生を、章のように時系列で: 生い立ち（家庭・故郷・入門のきっかけ）→ 下積み（新弟子時代・稽古・挫折）→
   番付を上がる転機（初土俵・新入幕・昇進の日付）→ けが・苦難 → 最高の瞬間 → 引退後（親方・ちゃんこ店・解説者・故郷への恩返し）。
 - 家族・師匠・おかみさんなど、支えた人との場面と、本人や関係者が実際に語った言葉を「」で（確認できたものだけ）。
@@ -936,7 +971,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
                                kind=btype if (baseball or (btype and btype != "zatsugaku")) else None,
                                layout=resolve_layout(p)),
-        lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype != "sumo_money" else "")
+        lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype not in ("sumo_money", "sumo_then") else "")
         + (BASEBALL_PACING if baseball and btype == "zatsugaku"
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
         line_max=10 if korea_layout or btype == "incident" else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
@@ -1091,7 +1126,7 @@ def retention_edit(pid: str, log) -> dict:
     if p.get("sport") == "sumo" and (p.get("genre") or "sports") in ("sports", "biography"):
         genre += (f"（大相撲・{SUMO_TYPE_JA[story_type(p)]}。"
                   + ("短い常体の語りと、表向きの数字→本当の数字→内訳→最近の変更→冒頭の光景の言い直し、の流れを崩さない。"
-                     if story_type(p) == "sumo_money" else "NHK風の落ち着いた「です・ます」調と、この型の構成を崩さない。")
+                     if story_type(p) in ("sumo_money", "sumo_then") else "NHK風の落ち着いた「です・ます」調と、この型の構成を崩さない。")
                   + "煽り言葉・若者言葉を足さない）")
     elif p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "incident":
         genre += ("（試合中の事件ドラマ。衝撃の瞬間を先に見せる→時間を巻き戻して理不尽を積み上げる→山場をもう一度細かく→"

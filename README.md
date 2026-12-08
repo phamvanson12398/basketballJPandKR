@@ -282,17 +282,21 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
   (bóng chày: `#昭和プロ野球 #平成プロ野球 #懐かしの名選手 #プロ野球OB`).
 - **Khán giả mặc định = 35+** (⚙️ Cài đặt → Khán giả mặc định): form tạo video và gợi ý ý tưởng chọn sẵn 35+.
 
-### 🤼 Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK) – 5 kiểu video
+### 🤼 Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK) – 7 kiểu video
 Chọn Lĩnh vực **Sumo** → ô **Kiểu video** (hoặc để 🤖 Tự động: tool đoán theo title). Giọng kể điềm đạm kiểu NHK, câu
 「です・ます」, thuật ngữ sumo có giải thích ngắn, tôn trọng đô vật, không tin đồn bê bối.
 | Kiểu | Ví dụ | Cách kể |
 |---|---|---|
 | 💴 **Tiền & hậu trường** (video đã chạy tốt) | 懸賞1本7万円。だが勝ち力士が土俵で受け取る現金は1万円だけ | cảnh quen thuộc trên TV → con số bề ngoài vs con số thật → kỷ lục → "その中身が実は変わっていた" → chia từng khoản → thay đổi gần đây + lý do theo báo → 1 ý nghĩa nghi lễ nhỏ → kỷ lục hiện tại → thay đổi sắp tới → nói lại cảnh quen thuộc với nghĩa mới. Câu ngắn thể thường (だ). Gợi ý ý tưởng: ≥ 3/10 kiểu này (懸賞金, lương đô vật, tiền thưởng vô địch, 三賞, 年寄株, giá 化粧まわし / dây 綱…) |
+| ⏳ **Xưa & nay** (mới) | 昭和50年の懸賞1本は1万5千円。今は7万円 / 千代の富士の月給、今の横綱と比べたら | con số thời Shōwa vs bây giờ (懸賞, lương yokozuna, tiền thưởng vô địch, giá vé, cân nặng) → cảnh quen thuộc ngày xưa → so với vật giá thời đó → thay đổi khi nào, vì sao → con số mới nhất → điều không đổi → câu kết nối xưa–nay. Câu ngắn thể thường như kiểu 💴. Title có 昭和/当時 + 今 là tool tự nhận kiểu này |
 | 📺 Hoài niệm trận hay thời Shōwa | 昭和の大相撲、日本中が熱狂した名勝負5選 | 1 thời kỳ (栃若・柏鵬・千代の富士・若貴) hoặc 3–5 trận: năm, giải, 2 đô vật, kỹ thuật thắng, tiếng vang lúc đó; 1–2 câu gợi ký ức; ảnh đen trắng thời đó |
-| 🎞 Chuyện đời đô vật (kiểu 朝ドラ) | 貧しい少年が横綱になるまで / 引退した力士はその後どうなったのか | xuất thân → khổ luyện → thăng hạng → chấn thương → khoảnh khắc đẹp nhất → sau giải nghệ (親方, quán ちゃんこ) |
+| 🎞 Chuyện đời đô vật (kiểu 朝ドラ) | 貧しい少年が横綱になるまで / 日本語ゼロで来日したウクライナの少年が大関になるまで | xuất thân → khổ luyện → thăng hạng → chấn thương → khoảnh khắc đẹp nhất → sau giải nghệ (親方, quán ちゃんこ). Có cả **đô vật nước ngoài** (Mông Cổ, Georgia, Ukraine, Bulgaria, Hawaii): sang Nhật không biết tiếng, gửi tiền về nhà, nhập quốc tịch làm 親方 |
+| ⚖ **Trọng tài & 物言い** (mới) | 行司が差し違えると、なぜ進退伺を出すのか / 物言いの5分間、土俵下で何が話されているのか | khoảnh khắc căng nhất (軍配 → tay giơ lên dưới võ đài) → diễn biến → giải thích cơ chế (審判 ngồi đâu, quyết thế nào) → kết quả → câu hỏi "bạn sẽ xử ai thắng?". Kịch tính nhưng điềm tĩnh, không trách ai; chủ yếu ảnh vì video sumo hay bị gỡ |
 | ⛩ Ý nghĩa nghi lễ | なぜ力士は塩をまくのでしょうか？ | mỗi video 1 câu hỏi → trả lời ngắn ngay cảnh 2 → nguồn gốc → cách làm → 1 điều thú vị → nhắc lại câu trả lời |
 | 🍲 Chanko nabe nấu tại nhà | 相撲部屋のちゃんこ鍋、家で作れる簡単レシピ | nguồn gốc ngắn → nguyên liệu (2–3 người) → 3–4 bước → mẹo + món kết (udon / cháo); **không nói quá** về sức khỏe (không "sống lâu", "chữa bệnh", "giảm cân") |
-Gợi ý ý tưởng có preset **🤼 Sumo 35+**: ý tưởng chia theo các kiểu, bấm "Làm video này" là tự chọn đúng kiểu.
+Gợi ý ý tưởng có preset **🤼 Sumo 35+**, **⏳ Sumo: xưa & nay**, **⚖ Sumo: trọng tài & 物言い**, **🎞 Sumo: đô vật nước ngoài**: ý tưởng chia theo các kiểu, bấm "Làm video này" là tự chọn đúng kiểu.
+**Lịch 6 giải** (初場所 1, 春場所 3, 夏場所 5, 名古屋場所 7, 秋場所 9, 九州場所 11): khi gợi ý ý tưởng sumo, tool tự báo cho Claude giải đang diễn ra / sắp tới
+để ~3/10 ý tưởng hợp thời điểm (懸賞 của giải đó, đô vật đang tranh thăng hạng, trận hay ở địa phương đó) và ghi "đăng trước / trong giải".
 Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc đề (đỡ tốn lượt); bạn có video sumo nào nổ view thì gửi để thêm vào.
 
 ### 💴 "Lương, gia đình & chuyện đời" cho mọi môn thể thao (trừ sumo)
