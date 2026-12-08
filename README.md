@@ -256,6 +256,10 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
   Danh sách nằm ở `FIXED_TAGS` trong `app/script_gen.py`.
   Chỉ dùng tag có thật, người ta hay tìm, đúng nội dung video; không dùng tag đại trà #おすすめ #fyp (không cho TikTok biết
   video nói về gì nên phân phối lung tung). Title cũng tự chứa tên nhân vật + từ khóa để người tìm trên TikTok thấy video.
+  **Hướng viral (mọi video)**: 3 tag tự do được chọn để lan tỏa tối đa mà vẫn đúng nội dung — tên nhân vật viết theo cách
+  được tìm nhiều nhất (#大谷翔平), 1 tag cảm xúc/kiểu video đang có nhiều lượt xem hợp với video (#衝撃 #神回 #感動 #泣ける話
+  #雑学 / #레전드 #소름 #감동실화), 1 tag chủ đề đang hot tuần này có liên quan (#WBC #日本シリーズ…; Claude tra web 1–2 lần
+  để biết tag nào đang lên, không có thì dùng tag nhóm fan). Title đặt con số / điều bất ngờ trong 15 chữ đầu và bỏ lửng.
 - Bấm chọn title, bấm hashtag để bật/tắt, thêm hashtag của bạn (quá 5 cái tool sẽ nhắc), rồi bấm **📋 Copy tất cả** để dán vào TikTok.
 
 ### 👥 Khán giả 35+ (chọn khi tạo video, hoặc đổi ở phần thông tin video)
