@@ -41,6 +41,7 @@ VIDEO_RATIO = 0.30       # 70% ảnh / 30% video
 
 DEFAULT_SETTINGS = {
     "claude_model": "",          # để trống = model mặc định của Claude CLI
+    "writer_provider": "claude",  # AI viết content mặc định: claude / antigravity (mỗi video chọn riêng được)
     "image_sources": ["google", "duckduckgo", "bing", "yahoo", "naver", "news"],   # nguồn ảnh miễn phí, không cần key
     "sources_v2": False,         # đã lưu cài đặt có Naver / ảnh từ báo chưa
     "video_encoder": "auto",     # auto | libx264 | h264_nvenc
@@ -55,7 +56,7 @@ DEFAULT_SETTINGS = {
     "verify_person_video": True,
     "smart_image_pick": True,
     "fact_check": True,
-    "vision_provider": "claude",   # AI xem ảnh/video: antigravity / gemini / claude / off (viết content luôn là Claude)
+    "vision_provider": "claude",   # AI xem ảnh/video: antigravity / gemini / claude / off (viết content: writer_provider)
     "agy_command": "agy -p {prompt}",
     "gemini_api_key": "",
     "gemini_model": "gemini-2.5-flash",

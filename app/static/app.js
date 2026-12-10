@@ -272,6 +272,7 @@ function renderScript() {
   fillStory($('#pStory'), P.sport, P.story_type || 'auto');
   $('#btnRebalance').textContent = `⚖️ Tự chia lại ${100 - tv}% ảnh / ${tv}% video`;
   ratioBar($('#ratio'));
+  $('#pWriter').value = P.writer || WRITER_DEFAULT;
   $('#btnGen').textContent = P.scenes.length ? '✍️ Viết lại từ đầu' : '✍️ Viết content';
   $('#btnGen').className = P.scenes.length ? 'soft' : 'primary';
   const rt = P.retention;
@@ -441,6 +442,10 @@ $('#pGenre').onchange = async () => {
 $('#btnRebalance').onclick = async () => {
   P.scenes.forEach(s => delete s.locked_kind);
   await saveScript(); P = Object.assign(await api(`/api/projects/${P.id}/rebalance`, {method: 'POST'}), {job: P.job}); renderAll();
+};
+$('#pWriter').onchange = async () => {
+  P.writer = $('#pWriter').value;
+  await api(`/api/projects/${P.id}`, {method: 'PUT', json: {writer: P.writer}});
 };
 $('#btnGen').onclick = async () => {
   if (P.scenes.length && !confirm('Viết lại toàn bộ content từ đầu?')) return;
@@ -1081,7 +1086,8 @@ function applyDefaultAudience(a) {
   if ($('#ideaAudience')) $('#ideaAudience').value = a;
   refreshChips();
 }
-api('/api/settings').then(s => applyDefaultAudience(s.default_audience || '35plus')).catch(() => {});
+var WRITER_DEFAULT = 'claude';   // AI viết content mặc định (Cài đặt)
+api('/api/settings').then(s => { applyDefaultAudience(s.default_audience || '35plus'); WRITER_DEFAULT = s.writer_provider || 'claude'; }).catch(() => {});
 
 function newRatioLabel() { const v = +$('#newRatio').value; $('#newVidPct').textContent = v; $('#newImgPct').textContent = 100 - v; }
 $('#newRatio').oninput = () => { RATIO_BEFORE_HISTORY = null; newRatioLabel(); };   // bạn tự kéo → giữ lựa chọn của bạn
@@ -1292,7 +1298,7 @@ $('#lnkSettings').onclick = async e => {
   const s = await api('/api/settings');
   gLoginLabel();
   $('#sAudience').value = s.default_audience || '35plus';
-  $('#sModel').value = s.claude_model;
+  $('#sModel').value = s.claude_model; $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
   if (!s.sources_v3) srcOn = [...srcOn, 'google'];
   $$('.src').forEach(c => c.checked = srcOn.includes(c.value));
@@ -1310,8 +1316,8 @@ $('#lnkSettings').onclick = async e => {
     `GPU NVIDIA: ${c.cuda ? '✅ ' + c.gpu : '❌ không thấy (giọng đọc sẽ rất chậm)'}`].join('\n');
 };
 async function saveSettings() {
-  applyDefaultAudience($('#sAudience').value);
-  await api('/api/settings', {method: 'PUT', json: {claude_model: $('#sModel').value.trim(), default_audience: $('#sAudience').value,
+  applyDefaultAudience($('#sAudience').value); WRITER_DEFAULT = $('#sWriter').value;
+  await api('/api/settings', {method: 'PUT', json: {claude_model: $('#sModel').value.trim(), writer_provider: $('#sWriter').value, default_audience: $('#sAudience').value,
     image_sources: $$('.src').filter(c => c.checked).map(c => c.value), sources_v2: true, sources_v3: true, video_encoder: $('#sEnc').value, subtitle_size: +$('#sSize').value, media_height: +$('#sMediaH').value, media_height_korea: +$('#sMediaHK').value, sub_gap: +$('#sGap').value,
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
     vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
@@ -1361,10 +1367,11 @@ $('#btnGLogin').onclick = async e => {
 };
 function visToggle() {
   const v = $('#sVision').value;
-  $('#visAgy').classList.toggle('hidden', v !== 'antigravity');
+  $('#visAgy').classList.toggle('hidden', v !== 'antigravity' && $('#sWriter').value !== 'antigravity');
   $('#visGem').classList.toggle('hidden', v !== 'gemini');
 }
 $('#sVision').onchange = visToggle;
+$('#sWriter').onchange = visToggle;
 $('#btnVisTest').onclick = async () => {
   const out = $('#visTestOut'); out.textContent = '⏳ Đang hỏi AI (tối đa ~3 phút)...';
   await saveSettings();                    // lưu lựa chọn trước rồi mới thử

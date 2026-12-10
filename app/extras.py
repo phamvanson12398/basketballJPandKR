@@ -10,7 +10,7 @@ import shutil
 from . import languages as LG
 from . import fields as FIELDS
 from . import project as P
-from .claude_cli import ask, extract_json
+from .claude_cli import ask, ask_writer, extract_json, writer_name
 from .script_gen import GENRES, today_ja
 
 
@@ -57,6 +57,8 @@ def create_twin(pid: str, lang: str) -> dict:
         p["voice"] = {"mode": "auto", "voice": "", "instruct": "", "speed": src.get("voice", {}).get("speed", 1.0),
                       "auto_instruct": src.get("voice", {}).get("auto_instruct", "")}
         p["twin_of"] = pid
+        if src.get("writer"):
+            p["writer"] = src["writer"]      # bản ngôn ngữ kia viết bằng cùng AI
         p["twin_from_lang"] = src.get("lang", "ja")
     return P.update(new["id"], apply)
 
@@ -110,11 +112,11 @@ def localize(pid: str, log) -> None:
                                 anchor=anchor, src_json=src_json)
     data = None
     for attempt in range(2):
-        log(f"Đang nhờ Claude viết lại content sang {L['vi']} ({n} cảnh, giữ nguyên ảnh/video)...", 0.2)
-        data = extract_json(ask(prompt, timeout=600))
+        log(f"Đang nhờ {writer_name(p)} viết lại content sang {L['vi']} ({n} cảnh, giữ nguyên ảnh/video)...", 0.2)
+        data = extract_json(ask_writer(p, prompt, log, timeout=600))
         if len(data.get("scenes", [])) == n:
             break
-        log(f"  Claude trả về {len(data.get('scenes', []))} cảnh, cần đúng {n} → thử lại")
+        log(f"  {writer_name(p)} trả về {len(data.get('scenes', []))} cảnh, cần đúng {n} → thử lại")
     scenes_new = data.get("scenes", [])
     if len(scenes_new) != n:
         raise RuntimeError(f"Không giữ được đúng {n} cảnh, thử lại nhé.")

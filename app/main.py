@@ -49,6 +49,8 @@ def create_project(data: dict = Body(...)):
     p = P.create(title, topic, int(data.get("duration") or 60), genre, vpct,
                  data.get("news") if genre == "news" else None, data.get("lang") or "ja",
                  data.get("ranking_n"), data.get("sport") or "other", data.get("audience") or "all")
+    if data.get("writer") in ("claude", "antigravity"):        # AI viết content của video này
+        p = P.update(p["id"], lambda pp: pp.__setitem__("writer", data["writer"]))
     if data.get("story_type") and data["story_type"] != "auto":   # kiểu video bóng chày
         p = P.update(p["id"], lambda pp: pp.__setitem__("story_type", data["story_type"]))
     return p
@@ -71,7 +73,7 @@ def put_project(pid: str, data: dict = Body(...)):
     """Lưu chỉnh sửa content / giọng / nhạc nền từ giao diện."""
     def apply(p):
         for k in ("title", "topic", "duration", "voice", "bgm", "script_approved", "genre", "video_pct", "news", "tiktok", "lang", "ranking_n",
-                  "screen", "layout", "sport", "audience", "story_type"):
+                  "screen", "layout", "sport", "audience", "story_type", "writer"):
             if k in data:
                 p[k] = data[k]
         # vừa đổi sang Lịch sử (thể loại hoặc lĩnh vực) → 100% ảnh

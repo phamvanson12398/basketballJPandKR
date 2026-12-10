@@ -5,7 +5,7 @@ from . import languages as LG
 from . import fields as FIELDS
 from . import project as P
 from . import refs as REFS
-from .claude_cli import ask, extract_json
+from .claude_cli import ask, ask_writer, extract_json, writer_name
 from .config import IMAGE_SEC
 from .tts import VOICE_DESIGN_OPTIONS
 
@@ -993,9 +993,9 @@ def generate(pid: str, log, feedback: str = "") -> None:
         genders=VOICE_DESIGN_OPTIONS["gender"], ages=VOICE_DESIGN_OPTIONS["age"],
         pitches=VOICE_DESIGN_OPTIONS["pitch"],
     )
-    log("Đang nhờ Claude viết content (có thể tra cứu web, mất 1–3 phút)..."
+    log(f"Đang nhờ {writer_name(p)} viết content (có thể tra cứu web, mất 1–3 phút)..."
         + (" Tin tức: đang quét báo mới nhất." if p.get("genre") == "news" else ""), 0.1)
-    text = ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900)
+    text = ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=900)
     data = extract_json(text)
     scenes = []
     for i, s in enumerate(data.get("scenes", [])):
@@ -1155,7 +1155,7 @@ def retention_edit(pid: str, log) -> dict:
         genre += "／視聴者は35歳以上の大人: 懐かしさと人生の重みで引き込む。若者言葉・煽りは使わない。落ち着いた語り口を保つ"
     prompt = RETENTION_PROMPT.format(country=L["country"], lang_name=L["name"], genre=genre,
                                      tts_rule=L["tts_rule"], script_json=script_json)
-    data = extract_json(ask(prompt, timeout=900))
+    data = extract_json(ask_writer(p, prompt, log, timeout=900))
     n = len(p["scenes"])
     changed = {int(x["no"]): x for x in (data.get("scenes") or [])
                if isinstance(x, dict) and str(x.get("no", "")).isdigit() and 1 <= int(x["no"]) <= n}
@@ -1265,7 +1265,7 @@ def fact_check(pid: str, log) -> dict:
                       if isinstance(x, dict) and x.get("url"))[:3000] or "（なし）"
     prompt = FACT_PROMPT.format(date=today_ja(), country=L["country"], lang_name=L["name"],
                                 tts_rule=L["tts_rule"], script_json=script_json, targets=targets, known_sources=known)
-    data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=1200))
+    data = extract_json(ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=1200))
     res = {int(x.get("no", 0)): x for x in (data.get("scenes") or []) if isinstance(x, dict)}
     counts = {"ok": 0, "fixed": 0, "unsure": 0}
 

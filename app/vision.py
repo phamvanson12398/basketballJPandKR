@@ -5,7 +5,7 @@ Chọn trong Cài đặt → "AI xem ảnh/video":
   • gemini      – Gemini API key (Google AI Studio, có gói miễn phí theo ngày)
   • claude      – Claude CLI (như trước)
   • off         – không dùng AI (chỉ thuật toán) → miễn phí hoàn toàn
-Viết content / biên tập / kiểm tra sự thật vẫn luôn dùng Claude.
+AI viết content chọn riêng (Claude / Antigravity) – xem claude_cli.writer().
 """
 import base64
 import json
@@ -80,9 +80,9 @@ def _gemini(task: str, images: list[Path], timeout: int) -> str:
 
 
 def _antigravity(task: str, images: list[Path], workdir: Path, timeout: int) -> str:
-    """Gọi Antigravity CLI ở chế độ không giao diện. Lệnh lấy từ Cài đặt (mặc định: agy -p {prompt}).
-    Ảnh được chép vào thư mục làm việc và nhắc tên trong prompt (kèm cú pháp @tệp) để agent tự mở xem."""
-    tmpl = (load_settings().get("agy_command") or DEFAULT_AGY_CMD).strip()
+    """Gọi Antigravity CLI (lệnh trong Cài đặt). Ảnh được chép vào thư mục làm việc và nhắc tên trong prompt
+    (kèm cú pháp @tệp) để agent tự mở xem."""
+    from .claude_cli import run_agy
     names = []
     for i, p in enumerate(images, 1):
         dst = workdir / f"_vis_{i}{p.suffix or '.jpg'}"
@@ -92,35 +92,11 @@ def _antigravity(task: str, images: list[Path], workdir: Path, timeout: int) -> 
     prompt = ("次の画像ファイル（このフォルダ内）を開いて中身を見てください。ファイルの作成・変更・削除やコマンドの実行はしないこと。\n"
               + "\n".join(f"- 画像{i}: @{n}" for i, n in enumerate(names, 1))
               + "\n\n" + task + "\n\n回答は JSON だけを出力すること（説明文なし）。")
-    if os.name == "nt":   # Windows: giữ nguyên dấu \ trong đường dẫn, chỉ bỏ ngoặc kép bao ngoài
-        parts = [x[1:-1] if len(x) > 1 and x[0] == x[-1] == '"' else x for x in shlex.split(tmpl, posix=False)]
-    else:
-        parts = shlex.split(tmpl, posix=True)
-    if "{prompt}" in tmpl:
-        cmd, stdin = [prompt if x == "{prompt}" else x.replace("{prompt}", prompt) for x in parts], None
-    else:
-        cmd, stdin = parts, prompt            # lệnh không có {prompt} → gửi prompt qua stdin
-    exe = shutil.which(cmd[0])
-    if not exe:
-        raise RuntimeError(f"không tìm thấy lệnh “{cmd[0]}” – cài Antigravity CLI rồi đăng nhập Google một lần")
     try:
-        r = subprocess.run([exe] + cmd[1:], input=stdin, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout, cwd=str(workdir))
+        return run_agy(prompt, workdir, timeout)
     finally:
         for n in names:
             (workdir / n).unlink(missing_ok=True)
-    out = (r.stdout or "").strip()
-    if r.returncode != 0 and not out:
-        raise RuntimeError(f"Antigravity lỗi: {(r.stderr or '').strip()[:300]}")
-    try:                                      # nếu bản agy trả JSON bọc ngoài (VD --output-format json)
-        wrap = json.loads(out)
-        if isinstance(wrap, dict):
-            for k in ("response", "result", "text", "output"):
-                if isinstance(wrap.get(k), str):
-                    return wrap[k]
-    except ValueError:
-        pass
-    return out
 
 
 # ---------------------------------------------------------------- dùng chung
