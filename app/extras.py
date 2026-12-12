@@ -531,6 +531,105 @@ def find_stories(lang: str, person: str, count: int = 8, audience: str = "all") 
     return out
 
 
+# ---------------------------------------------------------------- 📰 Ý TƯỞNG TỪ BÀI BÁO MỚI NHẤT
+ARTICLE_PROMPT = """今日は{date}です。あなたは{country}のTikTok / YouTube Shorts チャンネルのリサーチャー兼プロデューサーです。
+分野「{field}」の**ここ{days}の最新ニュース記事**を探し、記事ごとに、その記事を元にした縦型ショート動画（60〜90秒）の企画を出してください。{audience}
+
+## 手順1: 最新記事を集める（必ず WebSearch / WebFetch を何回も使う。記憶だけで書かない）
+- 探す場所: {news_sites}、この分野の専門メディア・公式サイト・海外の大手メディア（{country}の視聴者に関係のある記事）。
+- 公開日が今日から{days}以内の記事だけ（日付を記事ページで確認する）。古い記事・日付不明の記事は入れない。
+- 同じ出来事を報じた記事は1本にまとめる（いちばん詳しい記事を選ぶ）。{n_articles}本の記事はすべて別の出来事にする。
+- 試合結果だけ・短信だけの記事より、人物の発言・裏話・数字・経緯が書かれていて動画のネタになる記事を優先する。
+- 記事ページを WebFetch で開き、中身（何が起きたか・発言・数字）を読んでから要約する。URL は記事本体の URL（検索結果のURLではない）。
+- 未確認の噂・ゴシップ・誹謗中傷・炎上記事は入れない。政治・領土・歴史認識の対立は避ける。
+
+## 手順2: 記事ごとに企画を2〜3本
+- 企画は必ずその記事の内容を軸にする（記事の要約だけでなく、記事の事実を使った切り口）。型の例:
+  1. 記事の出来事の「知られていない裏側・経緯」（記事の発言・数字を中心に）
+  2. 記事の人物の「お金・家族・生い立ち」とつなげる（本人が語った話。金額は出典つき）
+  3. 過去の似た出来事・記録との比較（「〇年前にも同じことがあった」）
+  4. 記事をきっかけにした「なぜ？」の解説（初めて興味を持った人向け）
+- タイトルは{lang_name}で、最初の15文字で気になるように。
+{avoid}
+## 出力（JSONのみ）
+```json
+{{"articles": [{{"title": "記事の見出し（原文）", "title_vi": "Tiêu đề bài báo (tiếng Việt)", "source": "媒体名", "date": "YYYY-MM-DD",
+   "url": "https://...", "summary_vi": "Bài báo nói gì: chuyện gì xảy ra, ai, con số / phát ngôn chính (2–3 câu tiếng Việt)",
+   "summary": "記事の要点（{lang_name}。事実・発言・数字。台本作成AIへのメモ）",
+   "ideas": [{{"title": "{lang_name}のタイトル", "title_vi": "Tiêu đề tiếng Việt",
+              "genre": "sports / biography / general / ranking / news / brand / history のどれか",
+              "subject": "主役の正式名", "story_type": "zatsugaku か money", "ranking_n": null,
+              "angle_vi": "Kể theo góc nào (1 câu tiếng Việt)",
+              "topic": "台本作成AIへのメモ（{lang_name}。切り口・記事のどの事実を使うか・補足で調べること）",
+              "score": 8}}]}}]}}
+```
+"""
+
+ARTICLE_DAYS = {1: "24時間", 3: "3日間", 7: "7日間", 14: "2週間", 30: "1か月"}
+
+
+def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, audience: str = "all") -> dict:
+    """📰 Quét bài báo mới nhất của lĩnh vực → mỗi bài 2–3 ý tưởng; chọn ý tưởng thì content viết theo đúng bài báo đó."""
+    from .script_gen import SPORTS
+    L = LG.get(lang)
+    f = SPORTS.get(sport) or SPORTS["other"]
+    field = f"{f.get('ja') or sport}（{f.get('vi', '')}）"
+    days = days if days in ARTICLE_DAYS else 3
+    n_articles = max(3, min(12, int(n_articles or 6)))
+    titles, subjects = used_material()
+    aud = ("視聴者は35歳以上の大人が中心。記事の出来事と昔の名場面・名選手・出来事をつなぐ企画を多めに。" if audience == "35plus" else "")
+    prompt = ARTICLE_PROMPT.format(date=today_ja(), country=L["country"], lang_name=L["name"], field=field,
+                                   days=ARTICLE_DAYS[days], n_articles=n_articles, audience=aud,
+                                   news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]), avoid=_avoid_block(titles, []))
+    if sport == "sumo":
+        prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
+                   "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
+    data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=1200))
+    if isinstance(data, list):
+        data = {"articles": data}
+    out = []
+    for a in data.get("articles") or []:
+        if not (isinstance(a, dict) and a.get("title") and str(a.get("url", "")).startswith("http")):
+            continue
+        art = {k: str(a.get(k) or "") for k in ("title", "title_vi", "source", "date", "url", "summary_vi", "summary")}
+        ideas = []
+        for x in a.get("ideas") or []:
+            if isinstance(x, dict) and x.get("title"):
+                if x.get("genre") not in GENRES:
+                    x["genre"] = "general"
+                x["sport"] = sport
+                ideas.append(x)
+        art["ideas"] = dedupe(ideas, titles, [])[:3]
+        if art["ideas"]:
+            out.append(art)
+    out = out[:n_articles]
+    _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja()}
+                                     for a in out for x in a["ideas"]])
+    return {"articles": out, "sport": sport, "days": days}
+
+
+ARTICLE_RULE = """
+## 元記事（最重要。この台本はこの記事を元に作る）
+- 見出し: {title}
+- 媒体・日付: {source} {date}
+- URL: {url}
+- 記事の要点（メモ）: {summary}
+- 台本を書く前に、必ず WebFetch でこの URL を開いて記事の本文を読むこと（開けない時は見出しで検索して同じ記事・同じ出来事の別の報道を読む）。
+- 台本の中心はこの記事の出来事・発言・数字。発言の引用と数字は記事どおり正確に（言い換える時も意味を変えない）。
+- 背景・過去の記録・人物の経歴などの補足は、他の信頼できる出典で確認したものだけ足す。記事と食い違う情報は使わない。
+- 記事にない「その後」を想像で書かない。記事の時点で決まっていないことは「〜と報じられている」「今後に注目」にとどめる。
+- sources の1件目にはこの記事（見出し・URL・日付）を入れる。
+"""
+
+
+def article_block(p: dict) -> str:
+    a = p.get("article") or {}
+    if not a.get("url"):
+        return ""
+    return ARTICLE_RULE.format(title=a.get("title", ""), source=a.get("source", ""), date=a.get("date", ""),
+                               url=a["url"], summary=a.get("summary") or a.get("summary_vi") or "（なし）")
+
+
 # ---------------------------------------------------------------- 🔥 [LĨNH VỰC] ĐANG HOT
 TREND_PROMPT = """今日は{date}です。あなたは{country}のTikTok / YouTube Shorts チャンネルのリサーチャー兼プロデューサーです。
 分野「{field}」で、{country}の視聴者（{people}）の間で**今まさに話題になっていること**を調べ、

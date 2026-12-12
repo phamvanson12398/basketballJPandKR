@@ -49,6 +49,10 @@ def create_project(data: dict = Body(...)):
     p = P.create(title, topic, int(data.get("duration") or 60), genre, vpct,
                  data.get("news") if genre == "news" else None, data.get("lang") or "ja",
                  data.get("ranking_n"), data.get("sport") or "other", data.get("audience") or "all")
+    art = data.get("article")
+    if isinstance(art, dict) and str(art.get("url", "")).startswith("http"):   # 📰 viết theo bài báo đã chọn
+        art = {k: str(art.get(k) or "")[:3000] for k in ("title", "title_vi", "source", "date", "url", "summary", "summary_vi")}
+        p = P.update(p["id"], lambda pp: pp.__setitem__("article", art))
     if data.get("writer") in ("claude", "antigravity"):        # AI viết content của video này
         p = P.update(p["id"], lambda pp: pp.__setitem__("writer", data["writer"]))
     if data.get("story_type") and data["story_type"] != "auto":   # kiểu video bóng chày
@@ -73,7 +77,7 @@ def put_project(pid: str, data: dict = Body(...)):
     """Lưu chỉnh sửa content / giọng / nhạc nền từ giao diện."""
     def apply(p):
         for k in ("title", "topic", "duration", "voice", "bgm", "script_approved", "genre", "video_pct", "news", "tiktok", "lang", "ranking_n",
-                  "screen", "layout", "sport", "audience", "story_type", "writer"):
+                  "screen", "layout", "sport", "audience", "story_type", "writer", "article"):
             if k in data:
                 p[k] = data[k]
         # vừa đổi sang Lịch sử (thể loại hoặc lĩnh vực) → 100% ảnh
@@ -230,6 +234,17 @@ def ideas(data: dict = Body(...)):
     try:
         return suggest_ideas(data.get("lang") or "ja", data.get("niche") or "", data.get("genre") or "any",
                              int(data.get("count") or 10), data.get("audience") or "all", data.get("story") or "any")
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/articles")
+def articles(data: dict = Body(...)):
+    """📰 Quét bài báo mới nhất của lĩnh vực → ý tưởng theo từng bài (mất khoảng 3–6 phút)."""
+    from .extras import article_ideas
+    try:
+        return article_ideas(data.get("lang") or "ja", data.get("sport") or "basketball", int(data.get("days") or 3),
+                             int(data.get("count") or 6), data.get("audience") or "all")
     except Exception as e:  # noqa: BLE001
         _err(e)
 

@@ -273,6 +273,12 @@ function renderScript() {
   $('#btnRebalance').textContent = `⚖️ Tự chia lại ${100 - tv}% ảnh / ${tv}% video`;
   ratioBar($('#ratio'));
   $('#pWriter').value = P.writer || WRITER_DEFAULT;
+  $('#pArticle').classList.toggle('hidden', !P.article?.url);
+  $('#pArticle').innerHTML = P.article?.url ? articleHtml(P.article, true) : '';
+  if (P.article?.url) $('#artRemove').onclick = async () => {
+    if (!confirm('Bỏ bài báo gốc? Lần viết sau AI sẽ không viết theo bài báo này nữa.')) return;
+    P.article = null; await api(`/api/projects/${P.id}`, {method: 'PUT', json: {article: null}}); renderScript();
+  };
   $('#btnGen').textContent = P.scenes.length ? '✍️ Viết lại từ đầu' : '✍️ Viết content';
   $('#btnGen').className = P.scenes.length ? 'soft' : 'primary';
   const rt = P.retention;
@@ -1037,6 +1043,8 @@ async function initNews() {
   if (P) $('#pSport').value = P.sport || 'other';
   chipify('newSport');
   buildHotChips(d.sports.filter(s => s.id !== 'other'));
+  $('#artSport').innerHTML = d.sports.filter(s => s.id !== 'other').map(s => `<option value="${s.id}">${s.vi}</option>`).join('');
+  try { $('#artSport').value = localStorage.getItem('shorts_art_sport') || 'basketball'; } catch {}
   $('#newSport').addEventListener('change', historyRatio);
   $('#newSport').addEventListener('change', storyBoxToggle);
   $('#newStory').addEventListener('change', historyRatio);
@@ -1108,7 +1116,8 @@ $('#btnCreate').onclick = async () => {
   const sport = ['news', 'brand', 'history'].includes(genre) ? 'other' : $('#newSport').value;
   try { const d0 = JSON.parse(localStorage.getItem('shorts_defaults') || '{}'); d0.sport = $('#newSport').value; localStorage.setItem('shorts_defaults', JSON.stringify(d0)); } catch {}
   const p = await api('/api/projects', {method: 'POST', json: {title: $('#newTitle').value, topic: $('#newTopic').value, duration: dur, genre, video_pct, news, lang, ranking_n, sport, audience: $('#newAudience').value,
-    story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto'}});
+    story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto', article: ART}});
+  ART = null;
   $('#newsList').innerHTML = '';
   $('#newTitle').value = ''; $('#newTopic').value = '';
   await openProject(p.id);
@@ -1127,7 +1136,20 @@ function showOnly(id) {
   ['#empty', '#proj', '#settings', '#ideas', '#create'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   if (changed) window.scrollTo(0, 0);   // chỉ cuộn lên đầu khi đổi màn hình
 }
-function openCreate() {
+let ART = null;     // 📰 bài báo gốc của video sắp tạo (chọn từ "Ý tưởng từ bài báo")
+function articleHtml(a, removable) {
+  return `📰 <b>Viết theo bài báo:</b> ${esc(a.title_vi || a.title)} <span class="muted">(${esc(a.source || '')}${a.date ? ' · ' + esc(a.date) : ''})</span>
+    ${removable ? '<button type="button" class="ghost small x" id="artRemove" title="Không viết theo bài báo này nữa">✕</button>' : ''}
+    <br><a href="${esc(a.url)}" target="_blank" rel="noopener">🔗 ${esc(a.title)}</a>`;
+}
+function renderNewArticle() {
+  $('#newArticle').classList.toggle('hidden', !ART);
+  $('#newArticle').innerHTML = ART ? articleHtml(ART, true) : '';
+  if (ART) $('#artRemove').onclick = () => { ART = null; renderNewArticle(); };
+}
+function openCreate(article) {
+  ART = article && article.url ? article : null;
+  renderNewArticle();
   showOnly('#create'); toggleNewsBox(); refreshChips(); historyRatio();
   $$('#projList li').forEach(li => li.classList.remove('active'));
 }
@@ -1140,6 +1162,7 @@ $('#btnIdeasOpen').onclick = () => {
   $('#ideaLang').value = $('#newLang').value;
   try { const s = JSON.parse(localStorage.getItem('shorts_ideas') || 'null'); if (s && !$('#ideaList').innerHTML) renderIdeas(s); } catch {}
   try { const s = JSON.parse(localStorage.getItem('shorts_stories') || 'null'); if (s && !$('#storyList').innerHTML) renderStories(s); } catch {}
+  try { const s = JSON.parse(localStorage.getItem('shorts_articles') || 'null'); if (s && !$('#articleList').innerHTML) renderArticles(s); } catch {}
 };
 $('#btnIdeasClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 $$('.presets a').forEach(a => a.onclick = () => {
@@ -1281,6 +1304,53 @@ async function runHot(a) {
     $('#ideaList').scrollIntoView({behavior: 'smooth'});
   } finally { a.textContent = old; $$('#hotChips a').forEach(x => x.classList.remove('busy')); }
 }
+// 📰 ý tưởng từ bài báo mới nhất
+function renderArticles(d) {
+  const arts = d.articles || [];
+  $('#articleList').innerHTML = arts.map((a, i) => `<div class="art">
+    <div class="head">
+      <div class="t">📰 ${esc(a.title)}</div><div class="vi">${esc(a.title_vi || '')}</div>
+      <div class="meta">${esc(a.source || '')}${a.date ? ' · ' + esc(a.date) : ''}</div>
+      <div class="sum">${esc(a.summary_vi || '')}</div>
+      <a class="src-link" href="${esc(a.url)}" target="_blank" rel="noopener">🔗 Đọc bài báo</a>
+    </div>
+    ${(a.ideas || []).map((x, j) => `<div class="idea">
+      <div class="body"><div class="t">${esc(x.title)}</div><div class="vi">${esc(x.title_vi || '')}</div>
+        ${x.angle_vi ? `<div class="why">🎯 ${esc(x.angle_vi)}</div>` : ''}
+        <div class="meta"><span class="badge">${GENRE_VI[x.genre] || x.genre}${x.genre === 'ranking' && x.ranking_n ? ' ' + x.ranking_n : ''}</span> điểm ${x.score ?? '-'}/10</div></div>
+      <button class="primary" data-a="${i}" data-j="${j}">🎬 Làm video này</button></div>`).join('')}
+  </div>`).join('') || '<p class="muted">Không tìm được bài báo nào trong khoảng thời gian này. Thử chọn khoảng dài hơn.</p>';
+  $$('#articleList button[data-a]').forEach(b => b.onclick = () => {
+    const a = arts[+b.dataset.a], x = a.ideas[+b.dataset.j];
+    $('#newLang').value = $('#ideaLang').value;
+    $('#newGenre').value = x.genre; toggleNewsBox();
+    if (x.genre === 'ranking' && x.ranking_n) {
+      const n = String(x.ranking_n); if ([...$('#rankN').options].some(o => o.value === n)) $('#rankN').value = n;
+    }
+    if (SPORT_IDS.includes(x.sport || d.sport)) $('#newSport').value = x.sport || d.sport;
+    if ($('#newAudience')) $('#newAudience').value = $('#ideaAudience').value;
+    $('#newTitle').value = x.title; $('#newTopic').value = x.topic || '';
+    storyBoxToggle();
+    fillStory($('#newStory'), $('#newSport').value, x.story_type || 'auto');
+    historyRatio();
+    const {ideas, ...art} = a;
+    openCreate(art);
+    $('#newTitle').focus();
+  });
+}
+$('#btnArticles').onclick = async () => {
+  const b = $('#btnArticles'); b.disabled = true; b.textContent = '⏳ Claude đang đọc báo (3–6 phút)...';
+  const sport = $('#artSport').value, name = $('#artSport').selectedOptions[0]?.textContent || '';
+  try { localStorage.setItem('shorts_art_sport', sport); } catch {}
+  try {
+    const d = await api('/api/articles', {method: 'POST', json: {lang: $('#ideaLang').value, sport,
+      days: +$('#artDays').value, count: +$('#artCount').value, audience: $('#ideaAudience').value}});
+    try { localStorage.setItem('shorts_articles', JSON.stringify(d)); } catch {}
+    notify('📰', `${name}: ${(d.articles || []).length} bài báo mới`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    renderArticles(d);
+    $('#articleList').scrollIntoView({behavior: 'smooth'});
+  } finally { b.disabled = false; b.textContent = '📰 Tìm bài báo mới nhất'; }
+};
 $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (1–2 phút)...';
   try {

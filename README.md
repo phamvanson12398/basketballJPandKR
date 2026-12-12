@@ -154,6 +154,14 @@ Nút vàng ở góc trên bên trái. Chọn ngôn ngữ, thể loại, gõ ngá
 chủ đề đang hot và đưa ra 5–15 ý tưởng (title, lý do nên làm, 🔥 đang hot hay ♻️ không lỗi thời).
 Bấm **🎬 Làm video này** → form tạo video tự điền sẵn, chỉ cần bấm Tạo.
 
+### 📰 Ý tưởng từ bài báo mới nhất
+Ở màn **💡 Gợi ý ý tưởng**, khung **📰 Ý tưởng từ bài báo mới nhất**: chọn **lĩnh vực**, **bài báo trong vòng** (24 giờ → 1 tháng)
+và **số bài báo**, bấm **📰 Tìm bài báo mới nhất**. Claude tìm và đọc các bài báo mới nhất của lĩnh vực đó (Yahoo!ニュース, báo thể thao,
+Naver…), mỗi bài hiện tiêu đề, báo, ngày, tóm tắt tiếng Việt, link, kèm **2–3 ý tưởng video**.
+Bấm **🎬 Làm video này** → form tạo video điền sẵn và gắn **bài báo gốc**. Khi viết content, AI mở lại bài báo đó, viết theo đúng
+sự việc / lời trích / con số trong bài (phần bổ sung phải có nguồn khác xác nhận), và bài báo là nguồn đầu tiên.
+Ở bước Content có dòng **📰 Viết theo bài báo** (bấm ✕ để bỏ bài báo gốc).
+
 ### 🔥 Lĩnh vực đang hot (VD "Bóng chày đang hot", "Sumo đang hot")
 Ở màn **💡 Gợi ý ý tưởng**, khung **🔥 Lĩnh vực đang hot** có 1 nút cho mỗi lĩnh vực (bóng chày, sumo, golf, tỷ phú, đời sống Showa…).
 Bấm 1 nút → Claude đọc tin 7 ngày qua (Yahoo!ニュース / báo thể thao Nhật, Naver / báo Hàn), xu hướng Google / X / YouTube và lịch

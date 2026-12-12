@@ -960,6 +960,10 @@ def generate(pid: str, log, feedback: str = "") -> None:
              if p.get("genre") == "news" else
              "\n## 出典\n- sources に、事実確認に使った資料（公式サイト・大手報道・公的資料・史料など。見出し・URL）を2件以上入れる。"
              "\n- 確認できなかった数字・発言・エピソードは台本に入れない。\n")
+    if (p.get("article") or {}).get("url"):        # 📰 viết theo 1 bài báo đã chọn
+        from .extras import article_block
+        extra += article_block(p)
+        log(f"📰 Viết theo bài báo: {p['article'].get('title', '')} ({p['article'].get('source', '')})")
     # lĩnh vực Lịch sử ở thể loại khác (Top / Tiểu sử…): giữ bố cục thể loại, tìm ảnh/video kiểu lịch sử
     hist = GENRES["history"] if p.get("sport") == "history" and p.get("genre") != "history" else gen
     prompt = PROMPT.format(
