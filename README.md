@@ -203,6 +203,8 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   mọi ý tưởng (làm lẻ hay 🚀 hàng loạt) mang đúng môn của nút đó; 🔥 *[môn] đang hot* và 📰 *bài báo mới* lấy môn của nút /
   ô môn đã chọn; ngách lưu cho 🌅 gợi ý mỗi ngày cũng nhớ môn. Gõ tay ngách riêng (không bấm nút) thì AI tự ghi môn cho từng
   ý tưởng, không đoán được thì để 🏅 Khác – không còn tự thành 🏀 bóng rổ.
+- **👥 Khán giả mặc định = Mọi lứa tuổi**: form tạo video, gợi ý ý tưởng, làm hàng loạt đều chọn sẵn *Mọi lứa tuổi*
+  (cài đặt 35+ cũ được đổi 1 lần khi mở tool). Muốn 35+ cho video nào thì chọn tay ở video đó.
 - **🎙️ Chọn giọng khi làm nhiều video**: ⚙️ Cài đặt → 🎙️ Giọng mặc định — đặt 1 giọng cho 🇯🇵 và 1 cho 🇰🇷; video nào chưa chọn giọng
   tự dùng giọng đó (thư viện chỉ có 1 giọng thì tự dùng giọng đó; chọn giọng cho 1 video lần đầu cũng thành mặc định của nước đó).
   Muốn giọng khác thì chọn ở form Tạo video mới hoặc ô 🎙️ trên thanh 🚀 làm hàng loạt. Video đã lỗi vì thiếu giọng:

@@ -1143,7 +1143,7 @@ function applyDefaultAudience(a) {
   refreshChips();
 }
 var WRITER_DEFAULT = 'claude';   // AI viết content mặc định (Cài đặt)
-api('/api/settings').then(s => { applyDefaultAudience(s.default_audience || '35plus'); WRITER_DEFAULT = s.writer_provider || 'claude'; }).catch(() => {});
+api('/api/settings').then(s => { applyDefaultAudience(s.default_audience || 'all'); WRITER_DEFAULT = s.writer_provider || 'claude'; }).catch(() => {});
 
 function newRatioLabel() { const v = +$('#newRatio').value; $('#newVidPct').textContent = v; $('#newImgPct').textContent = 100 - v; }
 $('#newRatio').oninput = () => { RATIO_BEFORE_HISTORY = null; newRatioLabel(); };   // bạn tự kéo → giữ lựa chọn của bạn
@@ -1571,7 +1571,7 @@ $('#lnkSettings').onclick = async e => {
   e.preventDefault();
   const s = await api('/api/settings');
   gLoginLabel();
-  $('#sAudience').value = s.default_audience || '35plus';
+  $('#sAudience').value = s.default_audience || 'all';
   await loadVoiceLib();
   $('#sDefVoices').innerHTML = (LANGS.length ? LANGS : [{id: 'ja', vi: '🇯🇵 Tiếng Nhật'}, {id: 'ko', vi: '🇰🇷 Tiếng Hàn'}]).map(l =>
     `<div><label>${esc(l.vi)}</label><select data-dv="${l.id}">${voiceOptions((s.default_voices || {})[l.id] || '', '— chưa đặt —')}</select></div>`).join('');
