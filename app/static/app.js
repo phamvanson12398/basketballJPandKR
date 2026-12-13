@@ -577,7 +577,7 @@ function renderMedia() {
       const key = c.kind === 'video' ? c.file + '@' + c.start : c.file;
       const idx = items.findIndex(x => (x.kind === 'video' ? x.file + '@' + x.start : x.file) === key);
       return `<div class="thumb ${sel.has(key) ? 'sel' : ''}" data-k="${k}">
-        <img loading="lazy" src="/files/${P.id}/${c.kind === 'video' ? c.thumb : c.file}">
+        <img loading="lazy" src="/files/${P.id}/${c.kind === 'video' ? c.thumb : c.file}"${c.kind !== 'video' && c.fx != null ? ` style="object-position:${Math.round(c.fx * 100)}% ${Math.max(0, Math.round(c.fy * 100 - 12))}%"` : ''}>
         ${idx >= 0 ? `<span class="n">${idx + 1}</span>` : ''}
         <button class="crop-btn" data-crop="${esc(c.file)}" data-k="${k}" title="${c.kind === 'video' ? 'Cắt khung video (bỏ logo, chữ, viền đen…)' : 'Cắt ảnh (bỏ chữ, logo…)'}">✂️</button>
         ${c.cropped_from || c.crop ? '<span class="cut">đã cắt</span>' : ''}

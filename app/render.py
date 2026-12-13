@@ -55,6 +55,10 @@ def smart_offset(im: Image.Image, cw: int, ch: int) -> tuple[int, int]:
     hơi nghiêng lên nửa trên (mặt thường ở trên). Không cần model nhận diện khuôn mặt."""
     if cw >= im.width and ch >= im.height:
         return 0, 0
+    from .face import face_crop, main_faces
+    pos = face_crop(im.width, im.height, cw, ch, main_faces(im))   # có mặt người → giữ trọn mặt, mặt ở 1/3 trên
+    if pos:
+        return pos
     sw = 160
     sc = sw / im.width
     small = im.resize((sw, max(1, round(im.height * sc))))

@@ -169,6 +169,12 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
     ảnh bị lọc, đã thử những từ khóa nào (hiện trong nhật ký và ngay ở cảnh đó, bước Ảnh & video).
   - Làm xong các cảnh khác thì 🔁 tự tìm lại các cảnh còn thiếu. Video tự chạy vẫn thiếu ảnh thì **dừng, báo lỗi** (không xuất video
     có cảnh trống); 📋 Tổng quan ghi “⚠️ thiếu ảnh N cảnh”; bấm ↻ Chạy lại cái lỗi → chỉ tìm lại các cảnh thiếu.
+- **🙂 Giữ mặt & bỏ ảnh trùng**:
+  - Cắt ảnh vào khung theo **khuôn mặt** (model YuNet của OpenCV, file `app/models/…onnx`, giấy phép MIT): mặt nằm giữa, khoảng 1/3
+    từ trên xuống – không còn cắt nhầm vào thân người (ảnh sumo, ảnh dọc). Ảnh không có mặt thì cắt kiểu cũ. Ô xem trước ở bước
+    Ảnh & video cũng cắt theo mặt cho giống video.
+  - Cảnh có người: ảnh **thấy rõ mặt** lên trước; ảnh không thấy mặt / mặt bị cắt mép xếp sau; AI chọn ảnh cũng được dặn hạ ảnh che mặt.
+  - **Bỏ ảnh trùng**: cùng 1 tấm ảnh dù khác link / khác cỡ / nén khác → chỉ giữ 1, trong cùng cảnh và giữa các cảnh với nhau.
 - **⏸ Tạm dừng tất cả** (nút trên cùng, dùng khi khẩn cấp): mọi việc đang chạy đứng yên ngay — ffmpeg xuất video, Claude, tải ảnh/video
   bị đóng băng; đọc giọng dừng sau cảnh đang đọc; hàng đợi tự chạy và 🌅 ý tưởng mỗi ngày không bắt đầu việc mới. Có thanh đỏ báo đang dừng.
   Bấm **▶ Tiếp tục** → chạy tiếp đúng chỗ đó. Dừng lâu mà bước nào bị lỗi quá giờ chờ thì video tự chạy tự làm lại bước đó.

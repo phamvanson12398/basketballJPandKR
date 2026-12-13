@@ -16,6 +16,7 @@ from PIL import Image
 
 from . import highlight as HL
 from . import project as P
+from . import face as FACE
 from .config import IMAGE_RATIO, IMAGE_RATIO_TOL, SWITCH_SEC, load_settings, switch_sec
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -356,7 +357,7 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
     queries = queries + query_ladder(queries, scene, proj)      # chỉ dùng khi vẫn thiếu ảnh
     names = names_of(scene)
     dropped = {"chính trị": 0, "môn khác": 0, "báo không nhắc tên": 0, "ảnh thời nay": 0}
-    stat = {"found": 0, "dl_fail": 0}       # để báo rõ lý do khi không có ảnh nào
+    stat = {"found": 0, "dl_fail": 0, "dup": 0}       # để báo rõ lý do khi không có ảnh nào
     thumbs = []                              # ảnh thu nhỏ (Bing / DuckDuckGo) – dùng tạm khi bí
     d = P.pdir(pid) / "media" / scene["id"]
     if d.exists():
@@ -402,9 +403,12 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
                 break
             f = d / f"c{len(cands) + 1}_{tok}.jpg"
             if download_image(res["url"], f, loose=True, page=res.get("page", "")):
+                used.add(res["url"])
+                if FACE.is_dup(f, used):
+                    stat["dup"] += 1
+                    continue
                 cands.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
                               "page": res.get("page", ""), "src": res.get("src", "")})
-                used.add(res["url"])
             else:
                 stat["dl_fail"] += 1
     if names and weak:
@@ -420,9 +424,12 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
                 continue
             f = d / f"c{len(cands) + 1}_{tok}.jpg"
             if download_image(res["url"], f, loose=True, page=res.get("page", "")):
+                used.add(res["url"])
+                if FACE.is_dup(f, used):
+                    stat["dup"] += 1
+                    continue
                 cands.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
                               "page": res.get("page", ""), "src": res.get("src", ""), "unsure": True})
-                used.add(res["url"])
             else:
                 stat["dl_fail"] += 1
     if len(cands) < k + 2 and not hist:   # lịch sử: khung hình YouTube hay ra người thời nay → không dùng
@@ -431,13 +438,19 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             cands += stills_from_video(pid, scene, k + 2 - len(cands) + 2, log, recent)
         except Exception as e:  # noqa: BLE001
             log(f"    không lấy được ảnh từ video: {str(e)[:100]}")
+    if stat["dup"]:
+        log(f"    bỏ {stat['dup']} ảnh trùng với ảnh đã có (cùng 1 tấm, khác link / khác cỡ)")
+    cands = [c for c in cands if c.get("src") != "video-frame" or not FACE.is_dup(P.pdir(pid) / c["file"], used)]
+    person = bool(names) and not hist and proj.get("sport") != "horse"
+    for c in cands:
+        c.update(FACE.focus(P.pdir(pid) / c["file"]))
     if not cands:
         # bí quá → dùng tạm ảnh thu nhỏ của Bing / DuckDuckGo (hơi mờ, xếp sau cùng, bạn đổi được)
         for res in thumbs + [w for w in weak if w.get("thumb")][:6]:
             if len(cands) >= k or res["url"] in used:
                 continue
             f = d / f"c{len(cands) + 1}_{tok}.jpg"
-            if download_image(res["thumb"], f, loose=True, min_size=(300, 170)):
+            if download_image(res["thumb"], f, loose=True, min_size=(300, 170)) and not FACE.is_dup(f, used):
                 cands.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
                               "page": res.get("page", ""), "src": res.get("src", ""), "unsure": True, "thumb": True})
                 used.add(res["url"])
@@ -445,7 +458,13 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             log(f"    ⚠️ không tải được ảnh gốc → dùng tạm {len(cands)} ảnh thu nhỏ (hơi mờ) – nên đổi ảnh khác cho cảnh này")
     if not cands:
         raise RuntimeError(no_image_reason(queries, stat, dropped, weak))
-    cands = smart_order(pid, scene, cands, log)
+    cands = smart_order(pid, scene, cands, log, person=person)
+    if person:
+        # cảnh có người: ảnh thấy rõ mặt lên trước (giữ thứ tự AI chọn trong mỗi nhóm), ảnh bị loại vẫn ở cuối
+        cands = sorted(cands, key=lambda c: (bool(c.get("rejected")), not c.get("face") or bool(c.get("cut"))))
+        nf = sum(1 for c in cands if not c.get("face"))
+        if nf:
+            log(f"    {nf} ảnh không thấy rõ mặt → xếp sau")
     scene["candidates"] = cands
     scene["items"] = [c for c in cands if not c.get("rejected")][:k] or cands[:k]
     scene["picked"] = False     # tool tự chọn
@@ -459,7 +478,8 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
                 continue
             f = d / f"c2_{len(c2) + 1}_{tok}.jpg"
             # lịch sử: hình いらすとや thường chỉ ~400px – vẫn nhận (hiện trọn giữa nền trắng, không phóng kín khung)
-            if download_image(res["url"], f, loose=True, min_size=(300, 300) if hist else (640, 360)):
+            if download_image(res["url"], f, loose=True, min_size=(300, 300) if hist else (640, 360)) \
+                    and not FACE.is_dup(f, used):
                 c2.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
                            "page": res.get("page", ""), "src": res.get("src", ""), "role": "object"})
                 used.add(res["url"])
@@ -479,7 +499,7 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             if res["url"] in used:
                 continue
             f = d / f"c2_{len(c2) + 1}_{tok}.jpg"
-            if download_image(res["url"], f, loose=True):
+            if download_image(res["url"], f, loose=True) and not FACE.is_dup(f, used):
                 c2.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
                            "page": res.get("page", ""), "src": res.get("src", "")})
                 used.add(res["url"])
@@ -495,7 +515,7 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
         + " · ".join(f"{k} {v}" for k, v in srcs.most_common()))
 
 
-def smart_order(pid: str, scene: dict, cands: list[dict], log, role: str = "") -> list[dict]:
+def smart_order(pid: str, scene: dict, cands: list[dict], log, role: str = "", person: bool = False) -> list[dict]:
     """Claude xem ảnh ứng viên: ảnh hợp nội dung lên trước, ảnh sai người / không liên quan đánh dấu "rejected" (xuống cuối)."""
     from . import vision as VIS
     if not load_settings().get("smart_image_pick", True) or len(cands) < 2 or VIS.provider() == "off":
@@ -512,6 +532,9 @@ def smart_order(pid: str, scene: dict, cands: list[dict], log, role: str = "") -
                    if role == "object" else
                    "肖像画・絵巻・浮世絵・錦絵・屏風・古文書・古写真・城や史跡・仏像・博物館の甲冑や刀などは good。"
                    "時代劇・大河ドラマの場面写真は、他に良い候補が無い時だけ低い順位で good。"))
+    if person:
+        note += ("人物の顔がはっきり見える写真を上位に。顔が隠れている・後ろ姿・顔が画面の外に切れている写真は順位を下げる。"
+                 "同じ写真（トリミング違い・サイズ違い）が複数あれば1枚だけ good にする。")
     r = HL.pick_images([base / c["file"] for c in head], P.scene_plain_text(scene), scene.get("who", ""),
                        scene.get("uniform", ""), d, note)
     if not r:
@@ -1186,6 +1209,13 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
     scenes = p["scenes"]
     recent = news_recency(p)
     used = {it.get("url") for s in scenes for it in s.get("items", []) if it.get("kind") == "image"}
+    for s in scenes:      # dấu vân tay ảnh đang dùng ở các cảnh khác → cảnh sau không lấy lại cùng tấm ảnh
+        if not only or s["id"] not in only:
+            for it in s.get("items", []):
+                if it.get("kind") == "image":
+                    h = FACE.dhash(P.pdir(pid) / it["file"])
+                    if h is not None:
+                        used.add(("dh", h))
     used_urls: set = set()
     used_windows: dict = {}
     for s in scenes:
