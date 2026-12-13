@@ -1345,11 +1345,15 @@ function fillFromStory(x) {
   {
     $('#newLang').value = $('#ideaLang').value;
     $('#newGenre').value = x.genre; toggleNewsBox();
-    if (SPORT_IDS.includes(x.sport) && (x.genre === 'sports' || ['history', 'tycoon', 'showa_star'].includes(x.sport))) $('#newSport').value = x.sport;
+    // môn luôn lấy theo chuyện (kể cả thể loại 👤 Tiểu sử): chuyện cầu thủ bóng chày → bóng chày, không giữ môn đang chọn sẵn
+    $('#newSport').value = SPORT_IDS.includes(x.sport) ? x.sport : 'other';
     if ($('#newAudience')) $('#newAudience').value = $('#ideaAudience').value;
     $('#newTitle').value = x.title;
     $('#newTopic').value = [x.topic || '', x.hook ? `冒頭の一文の案: ${x.hook}` : '',
       ...(x.sources || []).map(s => `出典: ${s.title || ''} ${s.url}`)].filter(Boolean).join('\n');
+    storyBoxToggle();
+    fillStory($('#newStory'), $('#newSport').value, x.story_type || 'auto');
+    historyRatio();
   }
 }
 $('#btnStories').onclick = async () => {
