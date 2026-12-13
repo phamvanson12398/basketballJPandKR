@@ -342,8 +342,8 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .idea-batch{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:10px;position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
 .idea-batch label{display:flex;gap:6px;align-items:center;font-weight:600;cursor:pointer}
 .idea-batch .muted{font-size:12.5px}
-.idea-batch #ideaBatchMsg{flex-basis:100%;margin:0}
-.idea-batch #ideaBatchMsg:empty{display:none}
+.idea-batch .batch-msg{flex-basis:100%;margin:0}
+.idea-batch .batch-msg:empty{display:none}
 .idea .pick{display:flex;align-items:center;cursor:pointer;padding:4px}
 .idea .pick input,.idea-batch input{width:20px;height:20px;cursor:pointer}
 .idea.picked{border-color:#2563eb;background:#f0f7ff}

@@ -1207,12 +1207,7 @@ function fieldFromNiche(n) {
   return hit ? hit[0] : null;
 }
 function renderIdeas(list) {
-  $('#ideaList').innerHTML = (list.length ? `<div class="idea-batch">
-      <label><input type="checkbox" id="ideaPickAll"> Chọn tất cả</label>
-      <button class="primary" id="btnIdeaBatch" disabled>🚀 Làm các video đã chọn</button>
-      <span class="muted">Tích nhiều ý tưởng → tool tạo hết và viết content cùng lúc, mỗi video mở ở 1 tab mới.</span>
-      <div id="ideaBatchMsg" class="hint"></div></div>` : '') + list.map((x, i) => `<div class="idea">
-    <label class="pick" title="Tích để làm nhiều video một lúc"><input type="checkbox" data-pick="${i}"></label>
+  $('#ideaList').innerHTML = list.map((x, i) => `<div class="idea">
     <div class="body">
       <div class="t">${esc(x.title)}</div><div class="vi">${esc(x.title_vi || '')}</div>
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
@@ -1227,42 +1222,65 @@ function renderIdeas(list) {
     openCreate();
     $('#newTitle').focus();
   });
-  const picks = () => $$('#ideaList input[data-pick]').filter(c => c.checked).map(c => list[+c.dataset.pick]);
+  addBatch('#ideaList', list.map(x => ({title: x.title, fill: () => fillFromIdea(x)})));
+}
+// Ô tích + thanh "🚀 Làm N video đã chọn" cho MỌI danh sách có nút "Làm video này"
+// (gợi ý ý tưởng, lĩnh vực đang hot, ý tưởng từ bài báo, chuyện đời nhân vật).
+// entries[k] ứng với khung .idea thứ k trong danh sách: {title, fill() điền form tạo video, article (bài báo gốc, nếu có)}
+function addBatch(sel, entries) {
+  const box = $(sel);
+  const cards = $$(sel + ' .idea');
+  if (!box || !entries.length || cards.length !== entries.length) return;
+  const bar = document.createElement('div');
+  bar.className = 'idea-batch';
+  bar.innerHTML = `<label><input type="checkbox" class="pick-all"> Chọn tất cả</label>
+    <button class="primary batch-go" disabled>🚀 Làm các video đã chọn</button>
+    <span class="muted">Tích nhiều ý tưởng → tool tạo hết và viết content cùng lúc, mỗi video mở ở 1 tab mới.</span>
+    <div class="hint batch-msg"></div>`;
+  box.prepend(bar);
+  const checks = cards.map((card, k) => {
+    const lab = document.createElement('label');
+    lab.className = 'pick';
+    lab.title = 'Tích để làm nhiều video một lúc';
+    lab.innerHTML = `<input type="checkbox" data-pick="${k}">`;
+    card.prepend(lab);
+    return lab.firstChild;
+  });
+  const btn = bar.querySelector('.batch-go'), all = bar.querySelector('.pick-all');
+  const picks = () => checks.filter(c => c.checked).map(c => entries[+c.dataset.pick]);
   const sync = () => {
-    const n = picks().length, btn = $('#btnIdeaBatch');
-    if (!btn) return;
+    checks.forEach(c => c.closest('.idea').classList.toggle('picked', c.checked));
+    const n = picks().length;
     btn.disabled = !n;
     btn.textContent = n ? `🚀 Làm ${n} video đã chọn` : '🚀 Làm các video đã chọn';
-    $('#ideaPickAll').checked = !!n && n === list.length;
+    all.checked = !!n && n === checks.length;
   };
-  $$('#ideaList input[data-pick]').forEach(c => c.onchange = () => {
-    c.closest('.idea').classList.toggle('picked', c.checked); sync();
-  });
-  if ($('#ideaPickAll')) $('#ideaPickAll').onchange = e => {
-    $$('#ideaList input[data-pick]').forEach(c => { c.checked = e.target.checked; c.closest('.idea').classList.toggle('picked', c.checked); });
+  checks.forEach(c => c.onchange = sync);
+  all.onchange = () => { checks.forEach(c => { c.checked = all.checked; }); sync(); };
+  btn.onclick = async () => {
+    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn);
+    checks.forEach(c => { c.checked = false; });
     sync();
   };
-  if ($('#btnIdeaBatch')) $('#btnIdeaBatch').onclick = () => makeIdeas(picks());
 }
 // "🚀 Làm N video đã chọn": tạo N video (thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo gần nhất),
 // bắt đầu viết content cho cả N cùng lúc, mỗi video mở ở 1 tab mới (/?p=<id>)
-async function makeIdeas(sel) {
+async function makeIdeas(sel, msg, btn) {
   if (!sel.length) return;
   if (!confirm(`Tạo ${sel.length} video và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
                + 'Mỗi video mở ở 1 tab mới. Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất.')) return;
   // mở sẵn các tab ngay lúc bấm (trình duyệt chỉ cho mở tab trong lúc bấm; mở sau khi chờ sẽ bị chặn)
   const wins = sel.map(() => { try { return window.open('', '_blank'); } catch { return null; } });
   wins.forEach(w => { try { if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">⏳ Đang tạo video...</p>'); } catch {} });
-  const msg = $('#ideaBatchMsg'), btn = $('#btnIdeaBatch');
   btn.disabled = true;
   const made = [];
   for (const [i, x] of sel.entries()) {
     msg.textContent = `⏳ Đang tạo video ${i + 1}/${sel.length}: ${x.title}`;
     try {
-      fillFromIdea(x);
+      x.fill();
       const body = createPayload();
       if (!body) break;
-      body.article = null;
+      body.article = x.article || null;
       const p = await api('/api/projects', {method: 'POST', json: body});
       await api(`/api/projects/${p.id}/script`, {method: 'POST', json: {}});
       made.push({id: p.id, title: x.title, win: wins[i]});
@@ -1277,9 +1295,6 @@ async function makeIdeas(sel) {
   msg.innerHTML = `✅ Đã tạo ${made.length}/${sel.length} video, đang viết content.`
     + (blocked.length ? ` Trình duyệt đã chặn mở ${blocked.length} tab – bấm để mở (hoặc cho phép pop-up cho trang này ở thanh địa chỉ để lần sau tự mở):<br>`
       + blocked.map(m => `<a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">🔗 ${esc(m.title)}</a>`).join('<br>') : '');
-  $$('#ideaList input[data-pick]').forEach(c => { c.checked = false; c.closest('.idea').classList.remove('picked'); });
-  if ($('#ideaPickAll')) $('#ideaPickAll').checked = false;
-  btn.textContent = '🚀 Làm các video đã chọn'; btn.disabled = true;
 }
 // điền form "Tạo video mới" từ 1 ý tưởng (môn, kiểu video, thể loại, ngôn ngữ…)
 function fillFromIdea(x) {
@@ -1320,7 +1335,14 @@ function renderStories(list) {
     </div>
     <button class="primary" data-s="${i}">🎬 Làm video này</button></div>`).join('') || '<p class="muted">Không tìm được chuyện nào.</p>';
   $$('#storyList button[data-s]').forEach(b => b.onclick = () => {
-    const x = list[+b.dataset.s];
+    fillFromStory(list[+b.dataset.s]);
+    openCreate();
+    $('#newTitle').focus();
+  });
+  addBatch('#storyList', list.map(x => ({title: x.title, fill: () => fillFromStory(x)})));
+}
+function fillFromStory(x) {
+  {
     $('#newLang').value = $('#ideaLang').value;
     $('#newGenre').value = x.genre; toggleNewsBox();
     if (SPORT_IDS.includes(x.sport) && (x.genre === 'sports' || ['history', 'tycoon', 'showa_star'].includes(x.sport))) $('#newSport').value = x.sport;
@@ -1328,9 +1350,7 @@ function renderStories(list) {
     $('#newTitle').value = x.title;
     $('#newTopic').value = [x.topic || '', x.hook ? `冒頭の一文の案: ${x.hook}` : '',
       ...(x.sources || []).map(s => `出典: ${s.title || ''} ${s.url}`)].filter(Boolean).join('\n');
-    openCreate();
-    $('#newTitle').focus();
-  });
+  }
 }
 $('#btnStories').onclick = async () => {
   const person = $('#storyPerson').value.trim();
@@ -1390,7 +1410,18 @@ function renderArticles(d) {
       <button class="primary" data-a="${i}" data-j="${j}">🎬 Làm video này</button></div>`).join('')}
   </div>`).join('') || '<p class="muted">Không tìm được bài báo nào trong khoảng thời gian này. Thử chọn khoảng dài hơn.</p>';
   $$('#articleList button[data-a]').forEach(b => b.onclick = () => {
-    const a = arts[+b.dataset.a], x = a.ideas[+b.dataset.j];
+    const art = fillFromArticle(d, arts[+b.dataset.a], arts[+b.dataset.a].ideas[+b.dataset.j]);
+    openCreate(art);
+    $('#newTitle').focus();
+  });
+  addBatch('#articleList', arts.flatMap(a => (a.ideas || []).map(x => {
+    const {ideas, ...art} = a;
+    return {title: x.title, fill: () => fillFromArticle(d, a, x), article: art};
+  })));
+}
+// điền form tạo video từ 1 ý tưởng của bài báo → trả về bài báo gốc (để viết theo bài báo)
+function fillFromArticle(d, a, x) {
+  {
     $('#newLang').value = $('#ideaLang').value;
     $('#newGenre').value = x.genre; toggleNewsBox();
     if (x.genre === 'ranking' && x.ranking_n) {
@@ -1403,9 +1434,8 @@ function renderArticles(d) {
     fillStory($('#newStory'), $('#newSport').value, x.story_type || 'auto');
     historyRatio();
     const {ideas, ...art} = a;
-    openCreate(art);
-    $('#newTitle').focus();
-  });
+    return art;
+  }
 }
 $('#btnArticles').onclick = async () => {
   const b = $('#btnArticles'); b.disabled = true; b.textContent = '⏳ Claude đang đọc báo (3–6 phút)...';
