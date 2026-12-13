@@ -177,6 +177,7 @@ IDEA_PROMPT = """今日は{date}です。あなたは{country}のTikTok / YouTub
 ## 出力（JSONのみ、話題性の高い順）
 ```json
 [{{"title": "{lang_name}のタイトル", "title_vi": "Tiêu đề tiếng Việt", "genre": "sports", "subject": "主役の正式名（人物名・会社名など）",
+   "sport": "主役の競技・分野の英字ID（{sport_ids} のどれか。当てはまらなければ other）",
    "ranking_n": null, "topic": "台本作成AIへのメモ（何を・どの切り口で・重要な事実）",
    "why_vi": "Vì sao nên làm (1 câu tiếng Việt)", "timely": true, "score": 8}}]
 ```
@@ -424,7 +425,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         niche = (niche or "") + ("（視聴者は35歳以上の大人。1980〜2000年代の名選手・名場面・商品・出来事など、"
                                  "この世代が懐かしく感じ、自分の人生と重ねられる企画を中心に。旬の話題も、昔の名選手・出来事と比べる切り口で）")
     prompt = IDEA_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"],
-                                lang_name=L["name"], niche=niche or "スポーツ（特にバスケットボール）",
+                                lang_name=L["name"], niche=niche or "スポーツ・エンタメ全般",
+                                sport_ids=" / ".join(k for k in __import__("app.script_gen", fromlist=["SPORTS"]).SPORTS),
                                 genre_rule=GENRE_RULE.get(genre, GENRE_RULE["any"]), count=count + 4,
                                 variety=variety, avoid=_avoid_block(titles, subjects))
     if any(w in (niche or "").lower() for w in BASEBALL_WORDS) and genre in ("any", "sports", "biography"):
@@ -455,10 +457,15 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
     out = []
+    from .script_gen import SPORTS as _SP
     for x in data:
         if isinstance(x, dict) and x.get("title"):
             if x.get("genre") not in GENRES:
                 x["genre"] = "general"
+            sp = str(x.get("sport") or "").strip().lower()
+            x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
+            x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
+            x["lang"] = lang
             out.append(x)
     out = dedupe(out, titles, subjects)[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
     _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""),

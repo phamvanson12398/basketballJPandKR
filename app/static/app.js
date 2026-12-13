@@ -1223,8 +1223,11 @@ $('#btnIdeasOpen').onclick = () => {
   try { const s = JSON.parse(localStorage.getItem('shorts_articles') || 'null'); if (s && !$('#articleList').innerHTML) renderArticles(s); } catch {}
 };
 $('#btnIdeasClose').onclick = () => showOnly(P ? '#proj' : '#empty');
+// môn của nút ngách đang chọn → mọi ý tưởng gợi ý ra đều thuộc môn đó (gõ tay ngách khác → bỏ, để AI tự ghi môn)
+let IDEA_SP = '';
 $$('.presets a').forEach(a => a.onclick = () => {
   $('#ideaNiche').value = a.dataset.n;
+  IDEA_SP = a.dataset.sp || '';
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;     // VD 🏯 Lịch sử → thể loại Lịch sử
   if (a.dataset.l) $('#ideaLang').value = a.dataset.l;      // Lịch sử Hàn → tiếng Hàn
   $('#ideaStory').value = a.dataset.story || 'any';           // 💴 … lương, gia đình & chuyện đời → chỉ kiểu đó
@@ -1246,8 +1249,16 @@ function ideaStoryOpts() {
   if (!ok && $('#ideaStory').value === 'incident') $('#ideaStory').value = 'any';
 }
 $('#ideaNiche').addEventListener('input', ideaStoryOpts);
+$('#ideaNiche').addEventListener('input', () => { IDEA_SP = ''; $$('.presets a').forEach(x => x.classList.remove('on')); });
 ideaStoryOpts();
 // lĩnh vực mở rộng: đoán từ ô "ngách kênh" (preset) → nút "Làm video này" chọn sẵn lĩnh vực
+function detectSport(t) {   // đoán môn / lĩnh vực từ chữ của ý tưởng; không đoán được → null
+  if (!t) return null;
+  const niche = t;
+  return fieldFromNiche(niche) || (/boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
+      : /m-1|hài|お笑い|芸人|漫才|コント/.test(niche) ? 'owarai' : /k-pop|kpop|케이팝|bts|blackpink/.test(niche) ? 'kpop' : /idol|アイドル|akb|乃木坂|nogizaka/.test(niche) ? 'idol' : /sumo|相撲/.test(niche) ? 'sumo' : /bóng chày|野球|npb|kbo|mlb/.test(niche) ? 'baseball'
+      : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null);
+}
 function fieldFromNiche(n) {
   const R = [['showa_life', /đời sống showa|昭和の暮らし|응답하라|1970〜90年代の韓国/], ['showa_star', /ngôi sao showa|スター|昭和歌謡|추억의 스타/],
     ['tycoon', /tỷ phú|ceo|経営者|大富豪|기업가|재벌/], ['country', /vì sao nước|世界の国|국가의 비밀/],
@@ -1388,17 +1399,17 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
 // điền form "Tạo video mới" từ 1 ý tưởng (môn, kiểu video, thể loại, ngôn ngữ…)
 function fillFromIdea(x) {
   {
-    $('#newLang').value = $('#ideaLang').value;
+    $('#newLang').value = x.lang || $('#ideaLang').value;     // ngôn ngữ ý tưởng được viết
     $('#newGenre').value = x.genre; toggleNewsBox();
     if (x.genre === 'ranking' && x.ranking_n) {
       const n = String(x.ranking_n); if ([...$('#rankN').options].some(o => o.value === n)) $('#rankN').value = n;
     }
     $('#newTitle').value = x.title; $('#newTopic').value = x.topic || '';
-    const niche = $('#ideaNiche').value.toLowerCase();
-    const sp = (x.sport && SPORT_IDS.includes(x.sport) && x.sport) || fieldFromNiche(niche) || (/boxing|ボクシング|ボクサー|복싱|권투|quyền anh|井上尚弥/.test(niche) ? 'boxing' : /lịch sử|samurai|侍|武士|武将|戦国|幕末|歴史|사무라이|역사|조선/.test(niche) ? 'history' : /đua ngựa|競馬|jra|uma musume|ウマ娘/.test(niche) ? 'horse' : /esports|e스포츠|eスポーツ|faker|lck|valorant/.test(niche) ? 'esports'
-      : /m-1|hài|お笑い|芸人|漫才|コント/.test(niche) ? 'owarai' : /k-pop|kpop|케이팝|bts|blackpink/.test(niche) ? 'kpop' : /idol|アイドル|akb|乃木坂|nogizaka/.test(niche) ? 'idol' : /sumo|相撲/.test(niche) ? 'sumo' : /bóng chày|野球|npb|kbo|mlb/.test(niche) ? 'baseball'
-      : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null);
-    if (sp) $('#newSport').value = sp;
+    // môn theo CHÍNH ý tưởng: AI ghi sẵn → đoán theo title / nội dung ý tưởng → "Khác"
+    // (không dựa vào ô Ngách lúc gợi ý, không giữ môn của lần tạo trước)
+    const sp = (x.sport && SPORT_IDS.includes(x.sport) && x.sport)
+      || detectSport([x.title, x.title_vi, x.topic, x.subject].filter(Boolean).join(' ').toLowerCase()) || 'other';
+    $('#newSport').value = sp;
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
       || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
@@ -1549,6 +1560,7 @@ $('#btnIdeas').onclick = async () => {
     const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: $('#ideaNiche').value,
       genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value,
       story: $('#ideaStory').value}});
+    if (IDEA_SP) list.forEach(x => { x.sport = IDEA_SP; });
     try { localStorage.setItem('shorts_ideas', JSON.stringify(list)); } catch {}
     notify('💡', `Đã có ${list.length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
     renderIdeas(list);
@@ -1924,7 +1936,7 @@ async function loadDaily() {
   const groups = d.groups || [];
   $('#dailyList').innerHTML = groups.map((g, i) => `<div class="daily-group"><h4>🌅 ${esc(g.label)} <small class="muted">${langLabel(g.lang)} · ${esc(d.date || '')}</small></h4>
     ${g.error ? `<p class="auto-err">${esc(g.error)}</p>` : ''}<div id="dailyG${i}"></div></div>`).join('');
-  groups.forEach((g, i) => renderIdeaCards('#dailyG' + i, g.ideas || [], () => {
+  groups.forEach((g, i) => renderIdeaCards('#dailyG' + i, (g.ideas || []).map(x => g.sport ? {...x, sport: g.sport} : x), () => {
     $('#ideaLang').value = g.lang; $('#ideaNiche').value = g.niche; ideaStoryOpts();
     $('#ideaStory').value = [...$('#ideaStory').options].some(o => o.value === g.story && !o.disabled) ? g.story : 'any';
   }));
@@ -1936,7 +1948,7 @@ $('#btnDailyAdd').onclick = async () => {
   const on = $$('.presets a.on')[0];
   const label = prompt('Tên ngách (hiện ở danh sách):', on ? on.textContent.trim() : niche.slice(0, 40));
   if (!label) return;
-  DAILY_NICHES.push({label, niche, lang: $('#ideaLang').value, genre: $('#ideaGenre').value, story: $('#ideaStory').value,
+  DAILY_NICHES.push({label, niche, sport: IDEA_SP || undefined, lang: $('#ideaLang').value, genre: $('#ideaGenre').value, story: $('#ideaStory').value,
                      audience: $('#ideaAudience').value, count: +$('#ideaCount').value});
   await api('/api/settings', {method: 'PUT', json: {daily_niches: DAILY_NICHES, daily_ideas: true}});
   loadDaily();

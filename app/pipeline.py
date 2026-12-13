@@ -423,10 +423,14 @@ def run_daily(niches: list[dict]) -> dict:
         _save_daily(d)
         for n in niches:
             g = {"label": n.get("label") or n.get("niche", "")[:40], "niche": n.get("niche", ""),
-                 "lang": n.get("lang") or "ja", "story": n.get("story") or "any", "ideas": [], "error": ""}
+                 "lang": n.get("lang") or "ja", "story": n.get("story") or "any", "ideas": [], "error": "",
+                 "sport": n.get("sport") or ""}
             try:
                 g["ideas"] = suggest_ideas(g["lang"], g["niche"], n.get("genre") or "any", int(n.get("count") or 10),
                                            n.get("audience") or "all", g["story"])
+                if g["sport"]:          # ngách lưu từ nút môn → mọi ý tưởng thuộc môn đó
+                    for x in g["ideas"]:
+                        x["sport"] = g["sport"]
             except Exception as e:  # noqa: BLE001
                 g["error"] = str(e)
             d["groups"].append(g)
