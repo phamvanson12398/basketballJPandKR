@@ -64,7 +64,15 @@ DEFAULT_SETTINGS = {
     "image_zoom": True,          # zoom / lia nhẹ ảnh cho sinh động
     "default_audience": "35plus",
     "youtube_cookies": "auto",   # cookie YouTube cho yt-dlp: auto (cửa sổ Chrome của tool) / firefox / chrome / edge / off
-    "youtube_cookies_file": "",  # hoặc đường dẫn file cookies.txt (xuất bằng tiện ích "Get cookies.txt LOCALLY")  # khán giả chọn sẵn khi tạo video / gợi ý ý tưởng: all | 35plus
+    "youtube_cookies_file": "",
+    # 🤖 tự chạy & hàng đợi: số video chạy cùng lúc ở bước dùng Claude / bước tìm ảnh-video (đọc giọng & xuất video luôn 1)
+    "auto_claude_slots": 2,
+    "auto_media_slots": 2,
+    "ready_dir": "",             # thư mục "chờ đăng" (để trống = library/ready)
+    # 🌅 gợi ý ý tưởng mỗi ngày: bật/tắt, giờ chạy, các ngách đã lưu [{label, niche, lang, genre, story, audience, count}]
+    "daily_ideas": False,
+    "daily_time": "07:00",
+    "daily_niches": [],  # hoặc đường dẫn file cookies.txt (xuất bằng tiện ích "Get cookies.txt LOCALLY")  # khán giả chọn sẵn khi tạo video / gợi ý ý tưởng: all | 35plus
 }
 
 

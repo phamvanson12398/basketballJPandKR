@@ -66,8 +66,12 @@ function projTags(p) {
   tags.push(`<span class="ptag lang">${p.lang === 'ko' ? '🇰🇷' : '🇯🇵'}</span>`);
   return tags.join('');
 }
-let LIST_FILTER = '';
-try { LIST_FILTER = localStorage.getItem('shorts_list_filter') || ''; } catch {}
+let LIST_FILTER = '', LIST_LANG = '';
+try { LIST_FILTER = localStorage.getItem('shorts_list_filter') || ''; LIST_LANG = localStorage.getItem('shorts_list_lang') || ''; } catch {}
+function langLabel(l) {
+  const x = (LANGS || []).find(v => v.id === l);
+  return x ? x.vi : ({ja: '🇯🇵 Tiếng Nhật', ko: '🇰🇷 Tiếng Hàn'}[l] || l);
+}
 function drawList() {
   const q = ($('#projSearch').value || '').trim().toLowerCase();
   // hàng lọc theo chủ đề (chỉ hiện chủ đề đang có video)
@@ -82,7 +86,24 @@ function drawList() {
     try { localStorage.setItem('shorts_list_filter', LIST_FILTER); } catch {}
     drawList();
   });
-  const list = PROJECTS.filter(p => (!LIST_FILTER || projTopic(p) === LIST_FILTER)
+  const langs = {};
+  PROJECTS.forEach(p => { langs[p.lang || 'ja'] = (langs[p.lang || 'ja'] || 0) + 1; });
+  if (LIST_LANG && !langs[LIST_LANG]) LIST_LANG = '';
+  if (Object.keys(langs).length > 1) {
+    $('#projFilter').innerHTML += `<div class="pf-break"></div><button data-l="" class="${LIST_LANG ? '' : 'on'}">🌏 Mọi nước</button>`
+      + Object.keys(langs).map(l => `<button data-l="${l}" class="${LIST_LANG === l ? 'on' : ''}">${langLabel(l)} ${langs[l]}</button>`).join('');
+    $$('#projFilter button[data-l]').forEach(b => b.onclick = () => {
+      LIST_LANG = b.dataset.l;
+      try { localStorage.setItem('shorts_list_lang', LIST_LANG); } catch {}
+      drawList();
+    });
+    $$('#projFilter button[data-t]').forEach(b => b.onclick = () => {
+      LIST_FILTER = b.dataset.t;
+      try { localStorage.setItem('shorts_list_filter', LIST_FILTER); } catch {}
+      drawList();
+    });
+  }
+  const list = PROJECTS.filter(p => (!LIST_FILTER || projTopic(p) === LIST_FILTER) && (!LIST_LANG || (p.lang || 'ja') === LIST_LANG)
     && (!q || `${p.title || ''} ${topicLabel(projTopic(p))} ${TAG_KIND[p.kind] || ''}`.toLowerCase().includes(q)));
   const item = p => `<li data-id="${p.id}" class="${P && P.id === p.id ? 'active' : ''}">${esc(p.title || '(chưa có title)')}
       <div class="ptags">${projTags(p)}</div>
@@ -104,6 +125,7 @@ async function openProject(id, keepTab) {
   $('#pMeta').textContent = `${P.duration}s mục tiêu · ${P.scenes.length} cảnh`;
   if (!keepTab) setTab(P.output ? 'render' : P.script_approved ? (P.scenes.some(s => s.items?.length) ? 'media' : 'voice') : 'script');
   renderAll();
+  renderAutoBar();
   loadList();
   showJob(P.job);
   if (P.job.status === 'running') startPoll();
@@ -381,6 +403,7 @@ $('#btnApprove').onclick = async () => {
   const warn = P.scenes.filter(s => !s.fact || ['unsure', 'edited', 'unchecked'].includes(s.fact.status)).length;
   if (warn && !confirm(`Còn ${warn} cảnh chưa kiểm tra / chưa chắc chắn (⚠️ ✏️ ❔).\nNên bấm “🔍 Kiểm tra sự thật” hoặc tự xem lại các cảnh đó.\n\nVẫn duyệt luôn?`)) return;
   await saveScript({script_approved: true}); setTab('voice');
+  if ((P.auto || {}).state === 'waiting') await openProject(P.id, true);   // 🤖 tự chạy: duyệt xong → tool làm tiếp
 };
 $('#btnAddScene').onclick = () => { P.scenes.push({id: '', chunks: [], tts: '', kind: 'image', action: 0}); renderScript(); };
 $('#pRatio').oninput = () => { const v = +$('#pRatio').value; $('#pVidPct').textContent = v; $('#pImgPct').textContent = 100 - v; };
@@ -1116,8 +1139,10 @@ function createPayload() {
   const ranking_n = genre === 'ranking' ? +$('#rankN').value : null;
   const sport = ['news', 'brand', 'history'].includes(genre) ? 'other' : $('#newSport').value;
   try { const d0 = JSON.parse(localStorage.getItem('shorts_defaults') || '{}'); d0.sport = $('#newSport').value; localStorage.setItem('shorts_defaults', JSON.stringify(d0)); } catch {}
+  try { localStorage.setItem('shorts_auto', $('#newAuto').value); localStorage.setItem('shorts_preset', $('#newPreset').value); } catch {}
   return {title: $('#newTitle').value, topic: $('#newTopic').value, duration: dur, genre, video_pct, news, lang, ranking_n, sport, audience: $('#newAudience').value,
-    story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto', article: ART};
+    story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto', article: ART,
+    auto: $('#newAuto').value !== 'off' ? $('#newAuto').value : undefined, ...PRESET_EXTRA};
 }
 $('#btnCreate').onclick = async () => {
   const body = createPayload();
@@ -1128,7 +1153,8 @@ $('#btnCreate').onclick = async () => {
   $('#newTitle').value = ''; $('#newTopic').value = '';
   await openProject(p.id);
   setTab('script');
-  runJob(`/api/projects/${p.id}/script`, {});
+  if (!body.auto) runJob(`/api/projects/${p.id}/script`, {});   // tự chạy: hàng đợi tự bắt đầu viết content
+  else if (!P.job || P.job.status !== 'running') startPoll();
 };
 $('#btnDelete').onclick = async () => {
   if (!confirm('Xóa video này (cả file đã tải)?')) return;
@@ -1139,7 +1165,7 @@ $('#btnDelete').onclick = async () => {
 const GENRE_VI = {sports: '⚾ Thể thao', biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức', ranking: '🏆 Top', general: '💡 Chủ đề chung'};
 function showOnly(id) {
   const changed = $(id).classList.contains('hidden');
-  ['#empty', '#proj', '#settings', '#ideas', '#create'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   if (changed) window.scrollTo(0, 0);   // chỉ cuộn lên đầu khi đổi màn hình
 }
 let ART = null;     // 📰 bài báo gốc của video sắp tạo (chọn từ "Ý tưởng từ bài báo")
@@ -1206,8 +1232,9 @@ function fieldFromNiche(n) {
   const hit = R.find(([, re]) => re.test(n));
   return hit ? hit[0] : null;
 }
-function renderIdeas(list) {
-  $('#ideaList').innerHTML = list.map((x, i) => `<div class="idea">
+function renderIdeas(list) { renderIdeaCards('#ideaList', list); }
+function renderIdeaCards(sel, list, before) {
+  $(sel).innerHTML = list.map((x, i) => `<div class="idea">
     <div class="body">
       <div class="t">${esc(x.title)}</div><div class="vi">${esc(x.title_vi || '')}</div>
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
@@ -1217,12 +1244,13 @@ function renderIdeas(list) {
         điểm ${x.score ?? '-'}/10</div>
     </div>
     <button class="primary" data-i="${i}">🎬 Làm video này</button></div>`).join('') || '<p class="muted">Không có gợi ý nào.</p>';
-  $$('#ideaList button[data-i]').forEach(b => b.onclick = () => {
+  $$(sel + ' button[data-i]').forEach(b => b.onclick = () => {
+    if (before) before();
     fillFromIdea(list[+b.dataset.i]);
     openCreate();
     $('#newTitle').focus();
   });
-  addBatch('#ideaList', list.map(x => ({title: x.title, fill: () => fillFromIdea(x)})));
+  addBatch(sel, list.map(x => ({title: x.title, fill: () => { if (before) before(); fillFromIdea(x); }})));
 }
 // Ô tích + thanh "🚀 Làm N video đã chọn" cho MỌI danh sách có nút "Làm video này"
 // (gợi ý ý tưởng, lĩnh vực đang hot, ý tưởng từ bài báo, chuyện đời nhân vật).
@@ -1234,10 +1262,16 @@ function addBatch(sel, entries) {
   const bar = document.createElement('div');
   bar.className = 'idea-batch';
   bar.innerHTML = `<label><input type="checkbox" class="pick-all"> Chọn tất cả</label>
+    <select class="batch-preset" title="Mẫu cài đặt theo kênh">${presetOptions($('#newPreset').value)}</select>
+    <select class="batch-auto" title="Sau khi tạo">
+      <option value="off">Chỉ viết content</option>
+      <option value="review">🤖 Tự chạy, dừng ở duyệt content</option>
+      <option value="full">🚀 Chạy thẳng ra video</option></select>
     <button class="primary batch-go" disabled>🚀 Làm các video đã chọn</button>
     <span class="muted">Tích nhiều ý tưởng → tool tạo hết và viết content cùng lúc, mỗi video mở ở 1 tab mới.</span>
     <div class="hint batch-msg"></div>`;
   box.prepend(bar);
+  bar.querySelector('.batch-auto').value = (() => { try { return localStorage.getItem('shorts_batch_auto') || 'review'; } catch { return 'review'; } })();
   const checks = cards.map((card, k) => {
     const lab = document.createElement('label');
     lab.className = 'pick';
@@ -1258,14 +1292,16 @@ function addBatch(sel, entries) {
   checks.forEach(c => c.onchange = sync);
   all.onchange = () => { checks.forEach(c => { c.checked = all.checked; }); sync(); };
   btn.onclick = async () => {
-    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn);
+    const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
+    try { localStorage.setItem('shorts_batch_auto', auto); } catch {}
+    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset});
     checks.forEach(c => { c.checked = false; });
     sync();
   };
 }
 // "🚀 Làm N video đã chọn": tạo N video (thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo gần nhất),
 // bắt đầu viết content cho cả N cùng lúc, mỗi video mở ở 1 tab mới (/?p=<id>)
-async function makeIdeas(sel, msg, btn) {
+async function makeIdeas(sel, msg, btn, opt = {}) {
   if (!sel.length) return;
   if (!confirm(`Tạo ${sel.length} video và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
                + 'Mỗi video mở ở 1 tab mới. Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất.')) return;
@@ -1277,12 +1313,14 @@ async function makeIdeas(sel, msg, btn) {
   for (const [i, x] of sel.entries()) {
     msg.textContent = `⏳ Đang tạo video ${i + 1}/${sel.length}: ${x.title}`;
     try {
+      if (opt.preset !== undefined) applyPreset(opt.preset);
       x.fill();
       const body = createPayload();
       if (!body) break;
       body.article = x.article || null;
+      body.auto = opt.auto && opt.auto !== 'off' ? opt.auto : (opt.auto === 'off' ? undefined : body.auto);
       const p = await api('/api/projects', {method: 'POST', json: body});
-      await api(`/api/projects/${p.id}/script`, {method: 'POST', json: {}});
+      if (!body.auto) await api(`/api/projects/${p.id}/script`, {method: 'POST', json: {}});
       made.push({id: p.id, title: x.title, win: wins[i]});
       if (wins[i]) wins[i].location.href = `/?p=${encodeURIComponent(p.id)}`;
     } catch (e) {
@@ -1292,7 +1330,7 @@ async function makeIdeas(sel, msg, btn) {
   $('#newTitle').value = ''; $('#newTopic').value = '';
   loadList();
   const blocked = made.filter(m => !m.win);
-  msg.innerHTML = `✅ Đã tạo ${made.length}/${sel.length} video, đang viết content.`
+  msg.innerHTML = `✅ Đã tạo ${made.length}/${sel.length} video, ${opt.auto && opt.auto !== 'off' ? 'đã xếp hàng tự chạy (xem ở 📋 Tổng quan)' : 'đang viết content'}.`
     + (blocked.length ? ` Trình duyệt đã chặn mở ${blocked.length} tab – bấm để mở (hoặc cho phép pop-up cho trang này ở thanh địa chỉ để lần sau tự mở):<br>`
       + blocked.map(m => `<a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">🔗 ${esc(m.title)}</a>`).join('<br>') : '');
 }
@@ -1471,6 +1509,7 @@ $('#lnkSettings').onclick = async e => {
   const s = await api('/api/settings');
   gLoginLabel();
   $('#sAudience').value = s.default_audience || '35plus';
+  $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sReadyDir').value = s.ready_dir || '';
   $('#sModel').value = s.claude_model; $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
   if (!s.sources_v3) srcOn = [...srcOn, 'google'];
@@ -1494,7 +1533,8 @@ async function saveSettings() {
     image_sources: $$('.src').filter(c => c.checked).map(c => c.value), sources_v2: true, sources_v3: true, video_encoder: $('#sEnc').value, subtitle_size: +$('#sSize').value, media_height: +$('#sMediaH').value, media_height_korea: +$('#sMediaHK').value, sub_gap: +$('#sGap').value,
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
     vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
-    gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value}});
+    gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
+    auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), ready_dir: $('#sReadyDir').value.trim()}});
 }
 $('#btnSaveSettings').onclick = async () => { await saveSettings(); alert('Đã lưu');
 };
@@ -1555,6 +1595,236 @@ $('#btnVisTest').onclick = async () => {
   } catch (e) { out.textContent = '❌ ' + e.message; }
 };
 $('#btnCloseSettings').onclick = () => showOnly(P ? '#proj' : '#empty');
+
+// ------------------------------------------------------------- 📋 mẫu cài đặt theo kênh
+let PRESETS = [], PRESET_EXTRA = {};
+function presetOptions(cur) {
+  return '<option value="">— Không dùng mẫu —</option>' + PRESETS.map(x =>
+    `<option value="${esc(x.name)}" ${x.name === cur ? 'selected' : ''}>📋 ${esc(x.name)}</option>`).join('');
+}
+async function loadPresets() {
+  try { PRESETS = await api('/api/presets'); } catch { PRESETS = []; }
+  let cur = '';
+  try { cur = localStorage.getItem('shorts_preset') || ''; } catch {}
+  $('#newPreset').innerHTML = presetOptions(cur);
+  if (cur && PRESETS.some(x => x.name === cur)) applyPreset(cur);
+  $$('.batch-preset').forEach(sel => { const v = sel.value; sel.innerHTML = presetOptions(v); });
+}
+// điền form tạo video theo mẫu; giọng / nhạc nền / bố cục gửi kèm khi tạo (PRESET_EXTRA)
+function applyPreset(name) {
+  const pr = PRESETS.find(x => x.name === name);
+  $('#newPreset').value = pr ? name : '';
+  PRESET_EXTRA = {};
+  if (!pr) return;
+  if (pr.duration) {
+    const d = String(pr.duration);
+    if ([...$('#newDur').options].some(o => o.value === d)) $('#newDur').value = d;
+    else { $('#newDur').value = 'custom'; $('#newDurCustom').value = d; }
+    $('#newDurCustom').classList.toggle('hidden', $('#newDur').value !== 'custom');
+  }
+  if (pr.video_pct !== undefined) { $('#newRatio').value = pr.video_pct; newRatioLabel(); }
+  if (pr.audience) $('#newAudience').value = pr.audience;
+  for (const k of ['voice', 'bgm', 'layout', 'screen', 'writer']) if (pr[k]) PRESET_EXTRA[k] = pr[k];
+  refreshChips();
+}
+$('#newPreset').onchange = () => {
+  applyPreset($('#newPreset').value);
+  const pr = PRESETS.find(x => x.name === $('#newPreset').value);
+  if (pr && pr.lang) $('#newLang').value = pr.lang;        // chọn mẫu ở form → theo luôn ngôn ngữ / môn của mẫu
+  if (pr && pr.genre) { $('#newGenre').value = pr.genre; toggleNewsBox(); }
+  if (pr && pr.sport && [...$('#newSport').options].some(o => o.value === pr.sport)) { $('#newSport').value = pr.sport; storyBoxToggle(); }
+  historyRatio(); refreshChips();
+};
+try { const a = localStorage.getItem('shorts_auto'); if (a) $('#newAuto').value = a; } catch {}
+loadPresets();
+
+// ------------------------------------------------------------- 🤖 thanh tự chạy trong 1 video
+const STEP_VI = {script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
+  render: '🎬 Xuất video', tiktok: '#️⃣ Title & hashtag', export: '📦 Chép vào chờ đăng', done: '✅ Xong'};
+const AUTO_VI = {queued: '⏳ Đang xếp hàng chờ tới lượt', running: '🤖 Đang tự chạy', waiting: '👀 Chờ bạn duyệt content',
+  done: '✅ Tự chạy xong', error: '❌ Tự chạy bị lỗi', stopped: '⏹ Đã dừng tự chạy'};
+function renderAutoBar() {
+  if (!P) return;
+  const a = P.auto || {}, on = ['queued', 'running', 'waiting'].includes(a.state);
+  const head = AUTO_VI[a.state]
+    ? `<b>${AUTO_VI[a.state]}</b>${a.step && a.state !== 'waiting' ? ' · ' + (STEP_VI[a.step] || a.step) : ''}
+       <span class="muted">(${a.mode === 'full' ? 'chạy thẳng ra video' : 'dừng ở bước duyệt content'})</span>
+       ${a.state === 'waiting' ? '<span> → đọc content rồi bấm <b>✅ Duyệt</b>, tool tự làm tiếp tới hết</span>' : ''}
+       ${a.state === 'error' && a.error ? `<div class="auto-err">${esc(a.error)}</div>` : ''}`
+    : '<span class="muted">🤖 Tự làm các bước còn lại:</span>';
+  $('#autoBar').innerHTML = `<div class="auto-head">${head}</div><div class="auto-btns">
+    ${on ? '<button data-auto="off" class="ghost small">⏹ Dừng tự chạy</button>'
+         : `<button data-auto="review" class="small">🤖 ${a.state === 'error' ? 'Chạy lại' : 'Tự chạy'} (dừng ở duyệt)</button>
+            <button data-auto="full" class="small">🚀 Chạy thẳng ra video</button>`}
+    <button class="ghost small" id="btnSavePreset" title="Thời lượng, tỉ lệ ảnh/video, khán giả, giọng, nhạc nền, bố cục của video này">💾 Lưu cài đặt video này thành mẫu</button>
+    ${P.output ? `<button class="ghost small" id="btnExport">📦 ${P.exported ? 'Chép lại' : 'Chép'} vào thư mục chờ đăng</button>` : ''}</div>`;
+  $$('#autoBar button[data-auto]').forEach(b => b.onclick = async () => {
+    await api(`/api/projects/${P.id}/auto`, {method: 'POST', json: {mode: b.dataset.auto}});
+    await openProject(P.id, true);
+    if (P.job && P.job.status === 'running') startPoll();
+  });
+  $('#btnSavePreset').onclick = async () => {
+    const name = prompt('Tên mẫu (VD: ⚾ Kênh bóng chày JP 35+):', PRESETS[0]?.name || '');
+    if (!name) return;
+    await api('/api/presets', {method: 'POST', json: {name, from_project: P.id}});
+    await loadPresets();
+    alert(`Đã lưu mẫu “${name}”. Chọn mẫu này ở form Tạo video mới hoặc ở thanh 🚀 làm hàng loạt.`);
+  };
+  if ($('#btnExport')) $('#btnExport').onclick = async () => {
+    const r = await api(`/api/projects/${P.id}/export`, {method: 'POST'});
+    P.exported = r.path; renderAutoBar();
+    alert('Đã chép vào thư mục chờ đăng:\n' + r.path);
+  };
+}
+// video đang tự chạy: giữa 2 bước không có việc nào chạy → hỏi lại để thấy bước kế tiếp bắt đầu
+setInterval(async () => {
+  if (!P || $('#proj').classList.contains('hidden')) return;
+  const a = P.auto || {};
+  if (!['queued', 'running'].includes(a.state) || (P.job && P.job.status === 'running')) return;
+  try {
+    const q = await api(`/api/projects/${P.id}`);
+    if (!P || q.id !== P.id) return;
+    const qa = q.auto || {};
+    if (qa.state !== a.state || qa.step !== a.step || (q.job || {}).status === 'running') {
+      await openProject(q.id, true);
+      if (P.job && P.job.status === 'running') startPoll();
+    }
+  } catch {}
+}, 4000);
+
+// ------------------------------------------------------------- 📋 tổng quan mọi video
+let BOARD = [], BOARD_SEL = new Set();
+let BF = {status: '', lang: '', topic: ''};
+try { BF = Object.assign(BF, JSON.parse(localStorage.getItem('shorts_board_f') || '{}')); } catch {}
+const BSTATUS = {running: '⏳ Đang chạy', queued: '🕒 Xếp hàng', review: '👀 Cần duyệt', error: '❌ Lỗi',
+  ready: '✅ Chờ đăng', posted: '📤 Đã đăng', todo: '📝 Đang làm dở'};
+async function loadBoard() {
+  try { BOARD = await api('/api/board'); } catch { return; }
+  const ids = new Set(BOARD.map(x => x.id));
+  BOARD_SEL = new Set([...BOARD_SEL].filter(id => ids.has(id)));
+  drawBoard();
+}
+function boardChips(el, key, counts, label, allLabel) {
+  const keys = Object.keys(counts);
+  if (BF[key] && !counts[BF[key]]) BF[key] = '';
+  $(el).innerHTML = [`<button data-v="" class="${BF[key] ? '' : 'on'}">${allLabel}</button>`,
+    ...keys.map(k => `<button data-v="${esc(k)}" class="${BF[key] === k ? 'on' : ''}">${label(k)} ${counts[k]}</button>`)].join('');
+  $$(el + ' button').forEach(b => b.onclick = () => {
+    BF[key] = b.dataset.v;
+    try { localStorage.setItem('shorts_board_f', JSON.stringify(BF)); } catch {}
+    drawBoard();
+  });
+}
+function drawBoard() {
+  const q = ($('#boardSearch').value || '').trim().toLowerCase();
+  const stOf = x => x.status === 'queued' ? 'running' : x.status;
+  const pass = (x, skip) => (skip === 'status' || !BF.status || stOf(x) === BF.status)
+    && (skip === 'lang' || !BF.lang || x.lang === BF.lang) && (skip === 'topic' || !BF.topic || projTopic(x) === BF.topic)
+    && (!q || (x.title || '').toLowerCase().includes(q));
+  const cnt = (key, f) => { const c = {}; BOARD.filter(x => pass(x, key)).forEach(x => { const k = f(x); c[k] = (c[k] || 0) + 1; }); return c; };
+  const order = ['review', 'error', 'running', 'ready', 'todo', 'posted'];
+  const sc = cnt('status', stOf), sorted = {};
+  order.forEach(k => { if (sc[k]) sorted[k] = sc[k]; });
+  boardChips('#bfStatus', 'status', sorted, k => BSTATUS[k] || k, `Tất cả ${BOARD.filter(x => pass(x, 'status')).length}`);
+  boardChips('#bfLang', 'lang', cnt('lang', x => x.lang), langLabel, '🌏 Mọi nước');
+  boardChips('#bfTopic', 'topic', cnt('topic', projTopic), topicLabel, 'Tất cả');
+  const rows = BOARD.filter(x => pass(x));
+  const stepCell = x => {
+    const j = x.job || {};
+    if (j.status === 'running') return `${STEP_VI[j.name] || j.name}<div class="bar small"><div style="width:${Math.round((j.progress || 0) * 100)}%"></div></div>
+      <div class="muted tiny">${esc((j.last || '').replace(/^\[[\d:]+\]\s*/, '').slice(0, 90))}</div>`;
+    if (x.status === 'error') return `<span class="auto-err">${esc((x.auto.error || j.error || 'Lỗi').slice(0, 160))}</span>`;
+    if (x.status === 'queued') return `chờ tới lượt: ${STEP_VI[x.auto.step] || ''}`;
+    return STEP_VI[x.stage] || x.stage;
+  };
+  const when = t => t ? new Date(t * 1000).toLocaleString('vi-VN', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
+  $('#boardBody').innerHTML = rows.map(x => `<tr class="${BOARD_SEL.has(x.id) ? 'sel' : ''}">
+    <td><input type="checkbox" data-id="${x.id}" ${BOARD_SEL.has(x.id) ? 'checked' : ''}></td>
+    <td><a href="#" data-open="${x.id}" class="b-title">${esc(x.title || '(chưa có title)')}</a><div class="ptags">${projTags(x)}</div></td>
+    <td><span class="bst ${x.status}">${BSTATUS[x.status] || x.status}</span>${x.auto && x.auto.mode && ['queued', 'running', 'waiting'].includes(x.auto.state) ? `<div class="muted tiny">🤖 ${x.auto.mode === 'full' ? 'chạy thẳng' : 'dừng ở duyệt'}</div>` : ''}</td>
+    <td class="b-step">${stepCell(x)}</td>
+    <td class="muted tiny">${when(x.created)}</td>
+    <td><a href="/?p=${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Mở ở tab mới">↗</a></td></tr>`).join('')
+    || '<tr><td colspan="6" class="muted">Không có video nào khớp bộ lọc.</td></tr>';
+  $$('#boardBody input[data-id]').forEach(c => c.onchange = () => {
+    c.checked ? BOARD_SEL.add(c.dataset.id) : BOARD_SEL.delete(c.dataset.id);
+    c.closest('tr').classList.toggle('sel', c.checked); boardSelN();
+  });
+  $$('#boardBody a[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openProject(a.dataset.open); });
+  $('#boardAll').checked = rows.length > 0 && rows.every(x => BOARD_SEL.has(x.id));
+  $('#boardAll').onchange = () => {
+    rows.forEach(x => $('#boardAll').checked ? BOARD_SEL.add(x.id) : BOARD_SEL.delete(x.id));
+    drawBoard();
+  };
+  boardSelN();
+}
+function boardSelN() { $('#boardSelN').textContent = BOARD_SEL.size; }
+$('#boardSearch').oninput = drawBoard;
+$('#btnBoard').onclick = () => { showOnly('#board'); $$('#projList li').forEach(li => li.classList.remove('active')); loadBoard(); };
+$('#btnBoardClose').onclick = () => showOnly(P ? '#proj' : '#empty');
+$('#btnReadyOpen').onclick = async () => { const r = await api('/api/ready/open', {method: 'POST'}); $('#boardMsg').textContent = '📂 ' + r.path; };
+const BULK_ASK = {delete: n => `Xóa ${n} video (cả file đã tải)? Không lấy lại được.`,
+  full: n => `Cho ${n} video chạy thẳng ra video (tự duyệt content, không chờ bạn đọc)?`};
+$$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
+  const ids = [...BOARD_SEL];
+  if (!ids.length) return alert('Tích chọn video trước nhé');
+  const act = b.dataset.bulk;
+  if (BULK_ASK[act] && !confirm(BULK_ASK[act](ids.length))) return;
+  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act}});
+  $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
+  if (act === 'delete') { BOARD_SEL.clear(); if (P && ids.includes(P.id)) P = null; }
+  await loadBoard(); loadList();
+});
+setInterval(() => { if (!$('#board').classList.contains('hidden')) loadBoard(); }, 4000);
+
+// ------------------------------------------------------------- 🌅 ý tưởng mỗi ngày
+let DAILY_NICHES = [];
+async function loadDaily() {
+  try {
+    const s = await api('/api/settings');
+    DAILY_NICHES = s.daily_niches || [];
+    $('#dailyOn').checked = !!s.daily_ideas; $('#dailyTime').value = s.daily_time || '07:00';
+  } catch {}
+  $('#dailyNiches').innerHTML = DAILY_NICHES.map((n, i) => `<span class="dn">${esc(n.label)} <small>${langLabel(n.lang).split(' ')[0]}
+    ${n.story && n.story !== 'any' ? (n.story === 'money' ? '💴' : n.story === 'incident' ? '⚡' : '') : ''}</small>
+    <button class="x" data-del="${i}" title="Bỏ ngách này">✕</button></span>`).join('') || '<span class="muted">Chưa lưu ngách nào.</span>';
+  $$('#dailyNiches button[data-del]').forEach(b => b.onclick = async () => {
+    DAILY_NICHES.splice(+b.dataset.del, 1);
+    await api('/api/settings', {method: 'PUT', json: {daily_niches: DAILY_NICHES}}); loadDaily();
+  });
+  let d = {};
+  try { d = await api('/api/daily'); } catch {}
+  const today = new Date().toISOString().slice(0, 10);
+  $('#dailyStatus').textContent = d.status === 'running' ? `⏳ Đang gợi ý (${(d.groups || []).length}/${DAILY_NICHES.length} ngách)...`
+    : d.date ? `Lần chạy gần nhất: ${d.date}${d.date === today ? ' (hôm nay)' : ''}` : '';
+  const groups = d.groups || [];
+  $('#dailyList').innerHTML = groups.map((g, i) => `<div class="daily-group"><h4>🌅 ${esc(g.label)} <small class="muted">${langLabel(g.lang)} · ${esc(d.date || '')}</small></h4>
+    ${g.error ? `<p class="auto-err">${esc(g.error)}</p>` : ''}<div id="dailyG${i}"></div></div>`).join('');
+  groups.forEach((g, i) => renderIdeaCards('#dailyG' + i, g.ideas || [], () => {
+    $('#ideaLang').value = g.lang; $('#ideaNiche').value = g.niche; ideaStoryOpts();
+    $('#ideaStory').value = [...$('#ideaStory').options].some(o => o.value === g.story && !o.disabled) ? g.story : 'any';
+  }));
+  if (d.status === 'running') setTimeout(() => { if (!$('#ideas').classList.contains('hidden')) loadDaily(); }, 10000);
+}
+$('#btnDailyAdd').onclick = async () => {
+  const niche = $('#ideaNiche').value.trim();
+  if (!niche) return alert('Gõ hoặc bấm chọn 1 ngách ở trên trước nhé');
+  const on = $$('.presets a.on')[0];
+  const label = prompt('Tên ngách (hiện ở danh sách):', on ? on.textContent.trim() : niche.slice(0, 40));
+  if (!label) return;
+  DAILY_NICHES.push({label, niche, lang: $('#ideaLang').value, genre: $('#ideaGenre').value, story: $('#ideaStory').value,
+                     audience: $('#ideaAudience').value, count: +$('#ideaCount').value});
+  await api('/api/settings', {method: 'PUT', json: {daily_niches: DAILY_NICHES, daily_ideas: true}});
+  loadDaily();
+};
+$('#dailyOn').onchange = () => api('/api/settings', {method: 'PUT', json: {daily_ideas: $('#dailyOn').checked}});
+$('#dailyTime').onchange = () => api('/api/settings', {method: 'PUT', json: {daily_time: $('#dailyTime').value || '07:00'}});
+$('#btnDailyRun').onclick = async () => {
+  await api('/api/daily/run', {method: 'POST'});
+  $('#dailyStatus').textContent = '⏳ Đang gợi ý cho các ngách đã lưu (mỗi ngách 1–2 phút)...';
+  setTimeout(loadDaily, 3000);
+};
+$('#btnIdeasOpen').addEventListener('click', loadDaily);
 
 loadList();
 {

@@ -347,3 +347,44 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .idea .pick{display:flex;align-items:center;cursor:pointer;padding:4px}
 .idea .pick input,.idea-batch input{width:20px;height:20px;cursor:pointer}
 .idea.picked{border-color:#2563eb;background:#f0f7ff}
+
+/* 🤖 thanh tự chạy trong 1 video */
+.autobar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:8px 0}
+.autobar .auto-head{font-size:13.5px}
+.autobar .auto-btns{display:flex;flex-wrap:wrap;gap:6px}
+.auto-err{color:#b91c1c;font-size:12.5px;margin-top:2px}
+.pfilter .pf-break{flex-basis:100%;height:0}
+
+/* 📋 tổng quan */
+#board{padding:4px 2px}
+#board .page-head{display:flex;gap:10px;align-items:center}
+#board .grow{flex:1}
+.board-filters{display:flex;flex-direction:column;gap:8px}
+.bf-row{display:flex;gap:10px;align-items:flex-start}
+.bf-lab{flex:0 0 110px;font-size:12.5px;font-weight:700;color:var(--muted);padding-top:6px}
+.board-bulk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 6px;position:sticky;top:59px;background:var(--bg);padding:8px 0;z-index:4}
+.board-bulk .chk{display:flex;gap:6px;align-items:center;font-weight:600;margin-right:6px}
+.board-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.board-table th{font-size:12px;text-align:left;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);background:#f8fafc}
+.board-table td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+.board-table tr.sel td{background:#f0f7ff}
+.board-table .b-title{font-weight:700;color:inherit;text-decoration:none}
+.board-table .b-title:hover{text-decoration:underline}
+.board-table .b-step{min-width:180px;max-width:320px}
+.board-table input[type=checkbox]{width:18px;height:18px}
+.bar.small{height:6px;margin:4px 0}
+.bar.small div{height:100%;background:#2563eb;border-radius:3px}
+.tiny{font-size:11.5px}
+.bst{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#f1f5f9;white-space:nowrap}
+.bst.running,.bst.queued{background:#e0f2fe;color:#075985}.bst.review{background:#fef3c7;color:#92400e}
+.bst.error{background:#fee2e2;color:#991b1b}.bst.ready{background:#dcfce7;color:#166534}.bst.posted{background:#ede9fe;color:#5b21b6}
+
+/* 🌅 ý tưởng mỗi ngày */
+.daily-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.daily-row .chk{display:flex;gap:6px;align-items:center;font-weight:600}
+.daily-row input[type=time]{width:auto}
+.daily-niches{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.daily-niches .dn{display:inline-flex;gap:6px;align-items:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:3px 6px 3px 10px;font-size:13px}
+.daily-niches .x{border:0;background:transparent;cursor:pointer;padding:0 4px;font-size:12px}
+.daily-group h4{margin:16px 0 8px}
+.idea-batch select{width:auto;flex:0 0 auto;font-size:13px;padding:4px 6px}

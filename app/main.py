@@ -16,6 +16,12 @@ from .config import BGM, FONTS, PROJECTS, STATIC, VOICES, load_settings, save_se
 app = FastAPI(title="Shorts Maker")
 
 
+@app.on_event("startup")
+def _start_autopilot():
+    from . import pipeline
+    pipeline.start()       # 🤖 hàng đợi tự chạy + 🌅 gợi ý ý tưởng mỗi ngày (luồng nền)
+
+
 def _safe_name(name: str) -> str:
     name = re.sub(r'[\\/:*?"<>|\s]+', "_", name).strip("._")
     return name[:60] or "file"
@@ -57,6 +63,13 @@ def create_project(data: dict = Body(...)):
         p = P.update(p["id"], lambda pp: pp.__setitem__("writer", data["writer"]))
     if data.get("story_type") and data["story_type"] != "auto":   # kiểu video bóng chày
         p = P.update(p["id"], lambda pp: pp.__setitem__("story_type", data["story_type"]))
+    # 📋 mẫu cài đặt theo kênh: giọng, nhạc nền, bố cục…
+    preset = {k: data[k] for k in ("voice", "bgm", "layout", "screen") if isinstance(data.get(k), (dict, str)) and data.get(k)}
+    if preset:
+        p = P.update(p["id"], lambda pp: pp.update(preset))
+    if data.get("auto") in ("review", "full"):           # 🤖 tự chạy hết các bước
+        from . import pipeline
+        p = pipeline.set_auto(p["id"], data["auto"])
     return p
 
 
@@ -114,7 +127,161 @@ def put_project(pid: str, data: dict = Body(...)):
                     s["id"] = f"s{k:02d}"
                     ids.add(s["id"])
             p["scenes"] = new
-    return P.update(pid, apply)
+    p = P.update(pid, apply)
+    if data.get("script_approved") and (p.get("auto") or {}).get("state") == "waiting":
+        from . import pipeline
+        pipeline.kick()
+    return p
+
+
+@app.post("/api/projects/{pid}/auto")
+def project_auto(pid: str, data: dict = Body(default={})):
+    """🤖 Bật tự chạy (mode: review = dừng ở bước duyệt content / full = chạy thẳng ra video) hoặc tắt (mode: off)."""
+    from . import pipeline
+    return pipeline.set_auto(pid, data.get("mode") if data.get("mode") in ("review", "full") else None)
+
+
+@app.post("/api/projects/{pid}/export")
+def project_export(pid: str):
+    """📦 Chép video + file .txt (title, hashtag, bình luận ghim) vào thư mục chờ đăng."""
+    from . import pipeline
+    try:
+        return pipeline.export(pid)
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.get("/api/board")
+def board():
+    """📋 Bảng tổng quan: mọi video, đang ở bước nào, việc đang chạy, trạng thái tự chạy."""
+    from . import pipeline
+    out = []
+    for f in sorted(PROJECTS.glob("*/project.json"), reverse=True):
+        try:
+            import json as _json
+            p = _json.loads(f.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        j = jobs.get(p["id"])
+        a = p.get("auto") or {}
+        st = pipeline.stage(p)
+        if j.get("status") == "running":
+            status = "running"
+        elif a.get("state") in ("queued", "running"):
+            status = "queued" if a.get("state") == "queued" else "running"
+        elif a.get("state") == "error" or (j.get("status") == "error" and st != "done"):
+            status = "error"
+        elif st == "approve":
+            status = "review"
+        elif st in ("export", "done"):
+            status = "posted" if p.get("posted") else "ready"     # đã xuất video + title/hashtag → chờ đăng
+        else:
+            status = "todo"
+        from .script_gen import STORY_TYPES_BY_SPORT, story_type
+        typed = (p.get("sport") or "other") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
+        out.append({"id": p["id"], "title": p.get("title") or p.get("topic", ""), "lang": p.get("lang") or "ja",
+                    "sport": p.get("sport") or "other", "genre": p.get("genre") or "sports",
+                    "story_type": p.get("story_type") or "auto", "duration": p.get("duration"),
+                    "kind": story_type(p) if typed else "",
+                    "created": p.get("created"), "stage": st, "status": status, "scenes": len(p.get("scenes") or []),
+                    "output": p.get("output", ""), "exported": p.get("exported", ""),
+                    "posted": bool(p.get("posted")), "auto": a,
+                    "job": {"name": j.get("name"), "status": j.get("status"), "progress": j.get("progress", 0),
+                            "error": j.get("error", ""), "last": (j.get("log") or [""])[-1]}})
+    return out
+
+
+@app.post("/api/board/bulk")
+def board_bulk(data: dict = Body(...)):
+    """Thao tác hàng loạt trên bảng tổng quan."""
+    from . import pipeline
+    ids, act = [str(x) for x in (data.get("ids") or [])], data.get("action")
+    done, errs = [], []
+    for pid in ids:
+        try:
+            if act in ("review", "full"):
+                pipeline.set_auto(pid, act)
+            elif act == "stop":
+                pipeline.set_auto(pid, None)
+            elif act == "retry":
+                a = (P.load(pid).get("auto") or {}).get("mode") or "review"
+                pipeline.set_auto(pid, a)
+            elif act == "export":
+                pipeline.export(pid)
+            elif act == "posted":
+                P.update(pid, lambda pp: pp.__setitem__("posted", not pp.get("posted")))
+            elif act == "delete":
+                if jobs.running(pid):
+                    raise RuntimeError("đang chạy, dừng xong mới xóa được")
+                shutil.rmtree(P.pdir(pid), ignore_errors=True)
+            else:
+                raise ValueError("thao tác không hợp lệ")
+            done.append(pid)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{pid}: {e}")
+    return {"ok": len(done), "errors": errs}
+
+
+@app.post("/api/ready/open")
+def ready_open():
+    """Mở thư mục chờ đăng."""
+    import os
+    import subprocess
+    import sys
+    from . import pipeline
+    d = pipeline.ready_dir()
+    try:
+        if os.name == "nt":
+            subprocess.Popen(["explorer", str(d)])
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", str(d)])
+        else:
+            subprocess.Popen(["xdg-open", str(d)])
+    except Exception as e:  # noqa: BLE001
+        _err(RuntimeError(f"Không mở được thư mục: {e}"))
+    return {"ok": True, "path": str(d)}
+
+
+@app.get("/api/presets")
+def presets_list():
+    from . import pipeline
+    return pipeline.presets()
+
+
+@app.post("/api/presets")
+def presets_save(data: dict = Body(...)):
+    from . import pipeline
+    try:
+        src = data.get("data") or {}
+        if data.get("from_project"):        # lưu cài đặt của 1 video đang mở thành mẫu
+            src = P.load(data["from_project"])
+        return pipeline.save_preset(data.get("name", ""), src)
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.delete("/api/presets")
+def presets_delete(name: str):
+    from . import pipeline
+    return pipeline.delete_preset(name)
+
+
+@app.get("/api/daily")
+def daily_get():
+    from . import pipeline
+    return pipeline.daily_state()
+
+
+@app.post("/api/daily/run")
+def daily_run():
+    """Chạy gợi ý ý tưởng mỗi ngày ngay bây giờ (cho các ngách đã lưu)."""
+    import threading
+    from . import pipeline
+    niches = load_settings().get("daily_niches") or []
+    if not niches:
+        _err(ValueError("Chưa lưu ngách nào cho gợi ý mỗi ngày"))
+    threading.Thread(target=pipeline.run_daily, args=(niches,), daemon=True).start()
+    return {"ok": True}
 
 
 @app.delete("/api/projects/{pid}")

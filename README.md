@@ -149,6 +149,25 @@ Vẫn là bố cục bóng chày (kể chuyện, sub đen trên/dưới khung), 
 - **Bóng đá**: nền trắng tinh (như bóng chày), nhãn giải đấu, bảng tỉ số kiểu truyền hình (tự đổi số), biển tên cầu thủ + CLB + số áo.
 Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + sub như bóng chày. Sửa nhãn ở khung 🖥️ và ô nhãn của từng cảnh.
 
+### 🤖 Làm nhiều video: tự chạy, hàng đợi, tổng quan, mẫu kênh, thư mục chờ đăng, ý tưởng mỗi ngày
+- **Tự chạy hết các bước**: ở form Tạo video mới (ô 🤖 Sau khi tạo) hoặc thanh 🚀 làm hàng loạt, chọn
+  **Tự chạy, dừng ở bước duyệt content** (viết xong chờ bạn đọc, bấm ✅ Duyệt là tool tự đọc giọng → tìm ảnh/video → xuất video →
+  title/hashtag → chép vào thư mục chờ đăng) hoặc **Chạy thẳng ra video** (tự duyệt luôn). Trong 1 video có thanh 🤖 ngay dưới title:
+  bật / dừng tự chạy, xem đang ở bước nào, lỗi gì.
+- **Hàng đợi thông minh**: viết content / title-hashtag tối đa 2 video cùng lúc, tìm ảnh/video 2, đọc giọng và xuất video 1 video một lúc
+  (card đồ họa). Video xếp hàng trước chạy trước. Đổi số này ở ⚙️ Cài đặt → 🤖 Tự chạy. Bước nào lỗi thì video đó dừng, báo lỗi; video khác vẫn chạy.
+- **📋 Tổng quan** (nút trên cùng): mọi video kèm trạng thái (⏳ đang chạy / 🕒 xếp hàng / 👀 cần duyệt / ❌ lỗi / ✅ chờ đăng / 📤 đã đăng),
+  bước đang làm + thanh tiến độ, tự cập nhật mỗi 4 giây. Lọc theo **trạng thái, quốc gia (🇯🇵 / 🇰🇷), môn / thể loại**, tìm theo title.
+  Tích nhiều video → tự chạy / chạy thẳng / dừng / chạy lại cái lỗi / chép vào chờ đăng / đánh dấu đã đăng / xóa.
+  Danh sách bên trái cũng lọc được theo quốc gia khi có video nhiều nước.
+- **📋 Mẫu cài đặt theo kênh**: mở 1 video ưng ý → **💾 Lưu cài đặt video này thành mẫu** (thời lượng, tỉ lệ ảnh/video, khán giả, giọng,
+  nhạc nền, bố cục, AI viết). Chọn mẫu ở form Tạo video mới hoặc ở thanh 🚀 làm hàng loạt.
+- **📦 Thư mục chờ đăng** (mặc định `library/ready`, đổi ở Cài đặt): video xong được chép vào đây, tên `ngày_JA_title.mp4`, kèm file `.txt`
+  cùng tên có title, 5 hashtag, các title khác, bình luận ghim, chữ ảnh bìa. Nút **📂 Mở thư mục chờ đăng** ở màn Tổng quan.
+- **🌅 Ý tưởng mỗi ngày** (màn Gợi ý ý tưởng): chọn ngách ở trên → **📌 Thêm ngách đang chọn**, bật, đặt giờ (mặc định 07:00).
+  Mỗi ngày tool tự gợi ý cho từng ngách (mở tool muộn hơn giờ đó thì chạy ngay khi mở); kết quả hiện ngay dưới, có ô tích để làm hàng loạt.
+  Bấm **▶ Chạy ngay** để chạy lúc nào cũng được. Tool phải đang mở thì mới tự chạy.
+
 ### 💡 Chưa biết làm gì? Bấm "Gợi ý ý tưởng video"
 Nút vàng ở góc trên bên trái. Chọn ngôn ngữ, thể loại, gõ ngách kênh (mặc định: bóng rổ Nhật – Hàn) → Claude tra cứu
 chủ đề đang hot và đưa ra 5–15 ý tưởng (title, lý do nên làm, 🔥 đang hot hay ♻️ không lỗi thời).

@@ -1,0 +1,373 @@
+"""🤖 Tự chạy hết các bước + hàng đợi thông minh + thư mục "chờ đăng" + gợi ý ý tưởng mỗi ngày.
+
+Mỗi video bật tự chạy có trường "auto" trong project.json:
+    {"mode": "review" | "full", "state": "queued" | "running" | "waiting" | "done" | "error" | "stopped",
+     "step": bước đang / vừa chạy, "did": [các bước đã chạy xong], "error": "...", "queued": giờ xếp hàng}
+- review: viết content xong thì CHỜ bạn duyệt, duyệt xong tự làm tiếp tới hết.
+- full:   tự duyệt luôn, chạy thẳng tới video + title/hashtag.
+
+Hàng đợi: 1 luồng nền xem các video mỗi vài giây, chạy bước kế tiếp nếu còn chỗ:
+- bước dùng Claude (viết content, title/hashtag): tối đa `auto_claude_slots` video cùng lúc (mặc định 2)
+- tìm ảnh/video: tối đa `auto_media_slots` (mặc định 2)
+- đọc giọng, xuất video (card đồ họa): 1 video một lúc
+Video nào xếp hàng trước chạy trước.
+"""
+import datetime as _dt
+import json
+import re
+import shutil
+import threading
+import time
+import traceback
+
+from . import jobs
+from . import project as P
+from .config import LIBRARY, load_settings
+
+STEPS = ["script", "approve", "tts", "media", "render", "tiktok", "export"]
+STEP_VI = {"script": "✍️ Viết content", "approve": "👀 Chờ bạn duyệt content", "tts": "🎙️ Đọc giọng",
+           "media": "🖼️ Tìm ảnh & video", "render": "🎬 Xuất video", "tiktok": "#️⃣ Title & hashtag",
+           "export": "📦 Chép vào thư mục chờ đăng"}
+SLOT = {"script": "claude", "tiktok": "claude", "media": "media", "tts": "gpu", "render": "gpu"}
+READY = LIBRARY / "ready"            # thư mục "chờ đăng" mặc định
+PRESETS_FILE = LIBRARY / "presets.json"
+DAILY_FILE = LIBRARY / "daily_ideas.json"
+
+_lock = threading.RLock()
+_started = False
+
+
+# ------------------------------------------------------------------ các bước
+def _fn(step):
+    if step == "script":
+        from .script_gen import generate
+        return generate
+    if step == "tts":
+        from .tts import synth
+        return synth
+    if step == "media":
+        from .media import fill_all
+        return fill_all
+    if step == "render":
+        from .render import render
+        return render
+    if step == "tiktok":
+        from .script_gen import gen_tiktok
+        return gen_tiktok
+    raise ValueError(step)
+
+
+def stage(p: dict) -> str:
+    """Video đang ở bước nào (dùng cho cả video không bật tự chạy)."""
+    sc = p.get("scenes") or []
+    if not sc:
+        return "script"
+    if not p.get("script_approved"):
+        return "approve"
+    if not all(s.get("audio") and not s.get("audio_stale") for s in sc):
+        return "tts"
+    if not all(s.get("items") for s in sc):
+        return "media"
+    if not p.get("output"):
+        return "render"
+    if not (p.get("tiktok") or {}).get("captions"):
+        return "tiktok"
+    if not p.get("exported"):
+        return "export"
+    return "done"
+
+
+def _next(p: dict) -> str:
+    """Bước kế tiếp của video tự chạy. Bước đã chạy xong 1 lần (did) thì không chạy lại
+    (VD tìm ảnh xong mà còn 1 cảnh trống → vẫn đi tiếp, bước xuất video tự báo nếu thiếu)."""
+    did = set((p.get("auto") or {}).get("did") or [])
+    sc = p.get("scenes") or []
+    if not sc:
+        return "script"
+    if not p.get("script_approved"):
+        return "approve"
+    for st in ("tts", "media", "render", "tiktok", "export"):
+        if st not in did and stage_needs(p, st):
+            return st
+    return "done"
+
+
+def stage_needs(p: dict, st: str) -> bool:
+    sc = p.get("scenes") or []
+    if st == "tts":
+        return not all(s.get("audio") and not s.get("audio_stale") for s in sc)
+    if st == "media":
+        return not all(s.get("items") for s in sc)
+    if st == "render":
+        return not p.get("output")
+    if st == "tiktok":
+        return not (p.get("tiktok") or {}).get("captions")
+    if st == "export":
+        return not p.get("exported")
+    return False
+
+
+def set_auto(pid: str, mode: str | None) -> dict:
+    """Bật (review / full) hoặc tắt (None) tự chạy cho 1 video."""
+    def apply(p):
+        if mode in ("review", "full"):
+            old = p.get("auto") or {}
+            p["auto"] = {"mode": mode, "state": "queued", "step": "", "error": "",
+                         "did": [] if old.get("state") in (None, "done", "error", "stopped") else old.get("did", []),
+                         "queued": time.time()}
+        elif p.get("auto"):
+            p["auto"]["state"] = "stopped"
+    p = P.update(pid, apply)
+    kick()
+    return p
+
+
+def _mark(pid: str, **kw):
+    def apply(p):
+        a = p.setdefault("auto", {})
+        a.update(kw)
+        a["updated"] = time.time()
+    return P.update(pid, apply)
+
+
+def _running_slots() -> dict:
+    used = {"claude": 0, "media": 0, "gpu": 0}
+    with jobs._lock:
+        for j in jobs._jobs.values():
+            if j["status"] == "running":
+                k = SLOT.get(j["name"])
+                if k:
+                    used[k] += 1
+    return used
+
+
+def _limits() -> dict:
+    s = load_settings()
+    return {"claude": max(1, int(s.get("auto_claude_slots") or 2)),
+            "media": max(1, int(s.get("auto_media_slots") or 2)), "gpu": 1}
+
+
+def tick() -> None:
+    """1 vòng hàng đợi: cập nhật trạng thái các video tự chạy, chạy bước kế tiếp nếu còn chỗ."""
+    with _lock:
+        autos = []
+        for f in P.PROJECTS.glob("*/project.json"):
+            try:
+                p = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            a = p.get("auto") or {}
+            if a.get("state") in ("queued", "running", "waiting"):
+                autos.append(p)
+        autos.sort(key=lambda p: (p["auto"].get("queued") or 0, p["id"]))
+        used, lim = _running_slots(), _limits()
+        for p in autos:
+            pid, a = p["id"], p["auto"]
+            if jobs.running(pid):
+                continue
+            if a.get("state") == "running" and a.get("step"):
+                j = jobs.get(pid)
+                mine = j.get("name") == a["step"] and (j.get("started") or 0) >= (a.get("started") or 0) - 1
+                if mine and j.get("status") == "error":
+                    _mark(pid, state="error", error=j.get("error") or "lỗi không rõ")
+                    continue
+                if mine and j.get("status") == "done":
+                    p = P.update(pid, lambda pp: pp["auto"].setdefault("did", []).append(pp["auto"]["step"]))
+                    a = p["auto"]
+            nxt = _next(p)
+            if nxt == "approve":
+                if a.get("mode") == "full":
+                    p = P.update(pid, lambda pp: pp.__setitem__("script_approved", True))
+                    nxt = _next(p)
+                else:
+                    if a.get("state") != "waiting":
+                        _mark(pid, state="waiting", step="approve")
+                    continue
+            if nxt == "done":
+                _mark(pid, state="done", step="")
+                continue
+            if nxt == "export":
+                try:
+                    export(pid)
+                    p = P.update(pid, lambda pp: pp["auto"].setdefault("did", []).append("export"))
+                    _mark(pid, state="done", step="")
+                except Exception as e:  # noqa: BLE001
+                    _mark(pid, state="error", step="export", error=str(e))
+                continue
+            k = SLOT[nxt]
+            if used[k] >= lim[k]:
+                if a.get("state") != "queued" or a.get("step") != nxt:
+                    _mark(pid, state="queued", step=nxt)
+                continue
+            try:
+                t0 = time.time()
+                jobs.start(pid, nxt, _fn(nxt))
+                used[k] += 1
+                _mark(pid, state="running", step=nxt, error="", started=t0)
+            except RuntimeError:
+                pass        # tab khác vừa bắt đầu 1 việc khác của video này → vòng sau thử lại
+
+
+def kick() -> None:
+    try:
+        tick()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+
+
+def _loop():
+    last_daily = 0.0
+    while True:
+        kick()
+        if time.time() - last_daily > 60:
+            last_daily = time.time()
+            try:
+                daily_check()
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
+        time.sleep(3)
+
+
+def start() -> None:
+    global _started
+    if _started:
+        return
+    _started = True
+    threading.Thread(target=_loop, daemon=True, name="autopilot").start()
+
+
+# ------------------------------------------------------------------ thư mục chờ đăng
+def ready_dir():
+    from pathlib import Path
+    s = load_settings().get("ready_dir") or ""
+    d = Path(s) if s.strip() else READY
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _safe(name: str) -> str:
+    name = re.sub(r'[\\/:*?"<>|\r\n\t]+', " ", name).strip(" .")
+    return name[:70] or "video"
+
+
+def export(pid: str) -> dict:
+    """Chép video đã xuất vào thư mục chờ đăng + file .txt có sẵn title, 5 hashtag, bình luận ghim, chữ ảnh bìa."""
+    p = P.load(pid)
+    if not p.get("output"):
+        raise RuntimeError("Video chưa được xuất")
+    src = (P.pdir(pid) / p["output"])
+    if not src.exists():
+        raise RuntimeError("Không thấy file video đã xuất")
+    from .languages import LANGS
+    lang = p.get("lang") or "ja"
+    flag = lang.upper()          # JA / KO … (tên file không dùng emoji cho chắc)
+    base = f"{time.strftime('%m%d')}_{flag}_{_safe(p.get('title') or pid)}"
+    d = ready_dir()
+    dst = d / f"{base}.mp4"
+    k = 2
+    while dst.exists() and p.get("exported") != str(dst):
+        dst = d / f"{base} ({k}).mp4"
+        k += 1
+    shutil.copy2(src, dst)
+    tk = p.get("tiktok") or {}
+    tags = " ".join(t["tag"] for t in (tk.get("hashtags") or []) if t.get("on", True))
+    lines = [f"🎬 {p.get('title', '')}", "", "【Title】", tk.get("caption") or "", "", "【Hashtag】", tags]
+    if tk.get("captions"):
+        lines += ["", "【Các title khác】"] + [f"- {c.get('ja', '')}" for c in tk["captions"][1:]]
+    if tk.get("pinned"):
+        lines += ["", "【Bình luận ghim】"] + [f"- {c.get('text', '')}" for c in tk["pinned"]]
+    if tk.get("covers"):
+        lines += ["", "【Chữ ảnh bìa】"] + [f"- {c.get('text', '')}" for c in tk["covers"]]
+    dst.with_suffix(".txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    P.update(pid, lambda pp: pp.__setitem__("exported", str(dst)))
+    return {"ok": True, "path": str(dst)}
+
+
+# ------------------------------------------------------------------ mẫu cài đặt theo kênh
+PRESET_KEYS = ("lang", "genre", "sport", "audience", "duration", "video_pct", "voice", "bgm", "layout", "screen", "writer")
+
+
+def presets() -> list[dict]:
+    try:
+        return json.loads(PRESETS_FILE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def save_preset(name: str, data: dict) -> list[dict]:
+    name = (name or "").strip()[:60]
+    if not name:
+        raise ValueError("Đặt tên cho mẫu nhé")
+    item = {"name": name, **{k: data[k] for k in PRESET_KEYS if data.get(k) not in (None, "")}}
+    lst = [x for x in presets() if x.get("name") != name] + [item]
+    PRESETS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PRESETS_FILE.write_text(json.dumps(lst, ensure_ascii=False, indent=2), encoding="utf-8")
+    return lst
+
+
+def delete_preset(name: str) -> list[dict]:
+    lst = [x for x in presets() if x.get("name") != name]
+    PRESETS_FILE.write_text(json.dumps(lst, ensure_ascii=False, indent=2), encoding="utf-8")
+    return lst
+
+
+# ------------------------------------------------------------------ gợi ý ý tưởng mỗi ngày
+_daily_running = threading.Lock()
+
+
+def daily_state() -> dict:
+    try:
+        return json.loads(DAILY_FILE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {"date": "", "groups": [], "status": ""}
+
+
+def _save_daily(d: dict) -> None:
+    DAILY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    DAILY_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def daily_check(now=None) -> bool:
+    """Đến giờ (mặc định 07:00) mà hôm nay chưa chạy → chạy gợi ý cho các ngách đã lưu.
+    Mở tool muộn hơn giờ đó thì chạy ngay khi mở."""
+    s = load_settings()
+    niches = s.get("daily_niches") or []
+    if not s.get("daily_ideas") or not niches:
+        return False
+    now = now or _dt.datetime.now()
+    hh, mm = (str(s.get("daily_time") or "07:00").split(":") + ["0"])[:2]
+    try:
+        due = now.replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+    except ValueError:
+        due = now.replace(hour=7, minute=0, second=0, microsecond=0)
+    st = daily_state()
+    if now < due or st.get("date") == now.date().isoformat() or _daily_running.locked():
+        return False
+    threading.Thread(target=run_daily, args=(niches,), daemon=True).start()
+    return True
+
+
+def run_daily(niches: list[dict]) -> dict:
+    if not _daily_running.acquire(blocking=False):
+        return daily_state()
+    try:
+        from .extras import suggest_ideas
+        today = _dt.date.today().isoformat()
+        d = {"date": today, "groups": [], "status": "running", "started": time.time()}
+        _save_daily(d)
+        for n in niches:
+            g = {"label": n.get("label") or n.get("niche", "")[:40], "niche": n.get("niche", ""),
+                 "lang": n.get("lang") or "ja", "story": n.get("story") or "any", "ideas": [], "error": ""}
+            try:
+                g["ideas"] = suggest_ideas(g["lang"], g["niche"], n.get("genre") or "any", int(n.get("count") or 10),
+                                           n.get("audience") or "all", g["story"])
+            except Exception as e:  # noqa: BLE001
+                g["error"] = str(e)
+            d["groups"].append(g)
+            _save_daily(d)
+        d["status"] = "done"
+        d["finished"] = time.time()
+        _save_daily(d)
+        return d
+    finally:
+        _daily_running.release()

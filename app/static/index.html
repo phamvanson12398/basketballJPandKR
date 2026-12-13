@@ -13,6 +13,7 @@
   <div class="brand">🎬 <b>Shorts Maker</b> <span id="appVersion" class="muted" style="font-size:11px;font-weight:400"></span></div>
   <button class="primary" id="btnNew">＋ Video mới</button>
   <button id="btnIdeasOpen" class="soft">💡 Gợi ý ý tưởng</button>
+  <button id="btnBoard" class="soft" title="Xem mọi video: đang ở bước nào, lọc theo trạng thái / quốc gia / môn, làm hàng loạt">📋 Tổng quan</button>
   <span class="grow"></span>
   <span id="checkBadge" class="badge-status"></span>
   <button id="btnNotify" class="soft" title="Thông báo khi tool làm xong việc">🔔 Bật thông báo</button>
@@ -130,6 +131,23 @@
       <input id="newRatio" type="range" min="0" max="100" step="5" value="30">
     </section>
 
+    <section class="panel">
+      <h3><span class="num">4</span> Mẫu kênh &amp; tự chạy</h3>
+      <div class="grid2">
+        <div><label>📋 Mẫu cài đặt theo kênh <span class="opt">(thời lượng, tỉ lệ, khán giả, giọng, nhạc nền, bố cục)</span></label>
+          <select id="newPreset"><option value="">— Không dùng mẫu —</option></select></div>
+        <div><label>🤖 Sau khi tạo</label>
+          <select id="newAuto">
+            <option value="off">Chỉ viết content (như cũ)</option>
+            <option value="review">Tự chạy hết, dừng ở bước duyệt content</option>
+            <option value="full">Chạy thẳng ra video + title/hashtag</option>
+          </select></div>
+      </div>
+      <p class="hint">Mẫu: mở 1 video đã làm ưng ý → bấm <b>💾 Lưu cài đặt video này thành mẫu</b> (ở trên cùng video).
+        Tự chạy: tool xếp hàng làm lần lượt (Claude tối đa 2 video cùng lúc, đọc giọng &amp; xuất video 1 video một lúc),
+        xong thì chép video + title/hashtag vào <b>thư mục chờ đăng</b>.</p>
+    </section>
+
     <button class="primary big" id="btnCreate">✨ Tạo &amp; để AI viết content</button>
   </div>
 
@@ -143,6 +161,7 @@
       <span id="twinBtns"></span>
       <button id="btnDelete" class="ghost danger" title="Xóa video này">🗑 Xóa</button>
     </header>
+    <div id="autoBar" class="autobar"></div>
 
     <nav class="tabs steps">
       <button data-tab="script" class="active"><span class="n">1</span>Content</button>
@@ -402,6 +421,21 @@
       <p class="hint center">Claude tra cứu chủ đề đang hot gần đây, mất khoảng 1–2 phút. Tool nhớ các ý tưởng đã gợi ý và các video
         bạn đã làm → lần sau không gợi ý lại; mỗi ý tưởng là một nhân vật khác nhau.</p>
     </div>
+    <div class="panel daily" style="margin-top:14px">
+      <h3>🌅 Ý tưởng mỗi ngày</h3>
+      <p class="hint">Lưu các ngách bạn hay làm → mỗi sáng tool tự gợi ý ý tưởng cho từng ngách (mở tool muộn hơn giờ đã đặt thì
+        chạy ngay khi mở). Sáng ra chỉ việc tích ý tưởng rồi bấm 🚀 làm hàng loạt.</p>
+      <div class="daily-row">
+        <label class="chk"><input type="checkbox" id="dailyOn"> Bật</label>
+        <label class="chk">Giờ chạy <input type="time" id="dailyTime" value="07:00"></label>
+        <button id="btnDailyAdd" class="soft">📌 Thêm ngách đang chọn ở trên</button>
+        <button id="btnDailyRun" class="ghost">▶ Chạy ngay</button>
+      </div>
+      <div id="dailyNiches" class="daily-niches"></div>
+      <div id="dailyStatus" class="hint"></div>
+    </div>
+    <div id="dailyList"></div>
+
     <div class="panel" style="margin-top:14px">
       <h3>🔥 Lĩnh vực đang hot</h3>
       <p class="hint">Bấm 1 lĩnh vực: Claude đọc tin 7 ngày qua, xu hướng tìm kiếm (Google, X, YouTube) và lịch thi đấu / sự kiện sắp tới
@@ -439,6 +473,35 @@
       <p class="hint center">Mất khoảng 2–4 phút (tra cứu kỹ nhiều nguồn).</p>
     </div>
     <div id="storyList"></div>
+  </div>
+
+  <!-- ============================ TỔNG QUAN ============================ -->
+  <div id="board" class="hidden">
+    <div class="page-head">
+      <h2>📋 Tổng quan mọi video</h2>
+      <span class="grow"></span>
+      <button id="btnReadyOpen" class="soft">📂 Mở thư mục chờ đăng</button>
+      <button id="btnBoardClose" class="ghost">✕ Đóng</button>
+    </div>
+    <div class="panel board-filters">
+      <input id="boardSearch" class="search" placeholder="🔍 Tìm theo title...">
+      <div class="bf-row"><span class="bf-lab">Trạng thái</span><div id="bfStatus" class="pfilter"></div></div>
+      <div class="bf-row"><span class="bf-lab">Quốc gia</span><div id="bfLang" class="pfilter"></div></div>
+      <div class="bf-row"><span class="bf-lab">Môn / thể loại</span><div id="bfTopic" class="pfilter"></div></div>
+    </div>
+    <div class="board-bulk">
+      <label class="chk"><input type="checkbox" id="boardAll"> Chọn tất cả (<span id="boardSelN">0</span>)</label>
+      <button data-bulk="review">🤖 Tự chạy (dừng ở duyệt)</button>
+      <button data-bulk="full">🚀 Chạy thẳng ra video</button>
+      <button data-bulk="stop" class="ghost">⏹ Dừng tự chạy</button>
+      <button data-bulk="retry" class="ghost">↻ Chạy lại cái lỗi</button>
+      <button data-bulk="export" class="ghost">📦 Chép vào chờ đăng</button>
+      <button data-bulk="posted" class="ghost">📤 Đánh dấu đã đăng</button>
+      <button data-bulk="delete" class="ghost danger">🗑 Xóa</button>
+    </div>
+    <div id="boardMsg" class="hint"></div>
+    <table class="board-table"><thead><tr><th></th><th>Video</th><th>Trạng thái</th><th>Bước</th><th>Tạo lúc</th><th></th></tr></thead>
+      <tbody id="boardBody"></tbody></table>
   </div>
 
   <!-- ============================ CÀI ĐẶT ============================ -->
@@ -514,6 +577,17 @@
         <div><label>Bộ mã hóa video</label>
           <select id="sEnc"><option value="auto">Tự động (ưu tiên card NVIDIA)</option><option value="h264_nvenc">NVIDIA NVENC</option><option value="libx264">CPU (libx264)</option></select></div>
       </div>
+    </div>
+    <div class="panel">
+      <h3>🤖 Tự chạy &amp; thư mục chờ đăng</h3>
+      <div class="grid2">
+        <div><label>Số video dùng Claude cùng lúc <span class="opt">(viết content, title/hashtag; nhiều quá dễ chạm giới hạn lượt)</span></label>
+          <input id="sSlotC" type="number" min="1" max="6"></div>
+        <div><label>Số video tìm ảnh/video cùng lúc</label><input id="sSlotM" type="number" min="1" max="6"></div>
+      </div>
+      <p class="hint">Đọc giọng và xuất video luôn chạy 1 video một lúc (card đồ họa).</p>
+      <label>Thư mục chờ đăng <span class="opt">(để trống = thư mục library\ready trong tool)</span></label>
+      <input id="sReadyDir" placeholder="VD: D:\TikTok\cho-dang">
     </div>
     <button class="primary big" id="btnSaveSettings">💾 Lưu cài đặt</button>
     <div class="panel">
