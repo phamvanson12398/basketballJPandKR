@@ -177,6 +177,8 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   tự dùng giọng đó (thư viện chỉ có 1 giọng thì tự dùng giọng đó; chọn giọng cho 1 video lần đầu cũng thành mặc định của nước đó).
   Muốn giọng khác thì chọn ở form Tạo video mới hoặc ô 🎙️ trên thanh 🚀 làm hàng loạt. Video đã lỗi vì thiếu giọng:
   📋 Tổng quan → tích các video → chọn giọng → **🎙️ Đổi giọng** → **↻ Chạy lại cái lỗi**.
+  Mọi ô chọn giọng (tạo video, 🚀 hàng loạt, Tổng quan, giọng mặc định trong Cài đặt) có đủ 3 kiểu: 🎙️ giọng mẫu,
+  🤖 **để tool chọn giọng** hợp nội dung, và ✍️ **mô tả giọng** (Nam/Nữ × trẻ/trung niên/lớn tuổi × trầm/vừa/cao).
 - **📋 Mẫu cài đặt theo kênh**: mở 1 video ưng ý → **💾 Lưu cài đặt video này thành mẫu** (thời lượng, tỉ lệ ảnh/video, khán giả, giọng,
   nhạc nền, bố cục, AI viết). Chọn mẫu ở form Tạo video mới hoặc ở thanh 🚀 làm hàng loạt.
 - **📦 Thư mục chờ đăng** (mặc định `library/ready`, đổi ở Cài đặt): video xong được chép vào đây, tên `ngày_JA_title.mp4`, kèm file `.txt`

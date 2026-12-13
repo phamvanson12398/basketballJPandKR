@@ -514,7 +514,13 @@ function renderVoice() {
   $('#speed').value = v.speed || 1; $('#speedVal').textContent = (+$('#speed').value).toFixed(2);
   $('#autoSpeed').checked = v.auto_speed ?? P.audience !== '35plus';   // 35+ mặc định giữ 0.94
   $('#speed').disabled = $('#autoSpeed').checked;   // tự chỉnh → thanh trượt chỉ hiện tốc độ đã chốt
-  if (!voiceInfo.voices.length || $('#voiceSel').options.length <= 1) loadVoices(); else $('#voiceSel').value = v.voice || '';
+  if (!voiceInfo.voices.length || $('#voiceSel').options.length <= 1) loadVoices();
+  else {
+    $('#voiceSel').value = v.voice || '';
+    const cur = (v.instruct || '').split(',').map(x => x.trim());   // mô tả giọng của đúng video này (VD đặt từ làm hàng loạt)
+    const pick = (id, def) => { const o = [...$(id).options].find(x => x.value && cur.includes(x.value)); $(id).value = o ? o.value : def; };
+    pick('#dGender', $('#dGender').options[0]?.value || ''); pick('#dAge', 'middle-aged'); pick('#dPitch', 'low pitch'); pick('#dStyle', '');
+  }
   $('#voiceScenes').innerHTML = P.scenes.map(s => `
     <div class="vrow"><b>${s.id}</b><span class="t">${esc(plain(s))}</span>
       ${s.audio_stale ? '<span class="stale">đã sửa chữ → nên đọc lại</span>' : ''}
@@ -1638,9 +1644,19 @@ $('#btnCloseSettings').onclick = () => showOnly(P ? '#proj' : '#empty');
 
 // ------------------------------------------------------------- 🎙️ chọn giọng khi tạo (lẻ / hàng loạt) & đổi giọng hàng loạt
 let VOICE_LIB = [];
+const DESIGN_PRESETS = (() => {   // ✍️ mô tả giọng (OmniVoice tự tạo giọng): giới tính × tuổi × độ trầm
+  const G = {male: 'Nam', female: 'Nữ'}, A = {'young adult': 'trẻ', 'middle-aged': 'trung niên', elderly: 'lớn tuổi'},
+        H = {'low pitch': 'trầm', 'moderate pitch': 'vừa', 'high pitch': 'cao'};
+  const out = [];
+  for (const g in G) for (const a in A) for (const h in H) out.push({v: `@design:${g}, ${a}, ${h}`, t: `${G[g]} ${A[a]}, giọng ${H[h]}`, g: G[g]});
+  return out;
+})();
 function voiceOptions(cur, emptyLabel = '🎙️ Giọng mặc định của từng nước') {
-  return `<option value="">${emptyLabel}</option>` + VOICE_LIB.map(v =>
-    `<option value="${esc(v.name)}" ${v.name === cur ? 'selected' : ''}>🎙️ ${esc(v.name)}</option>`).join('');
+  const o = (v, t) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`;
+  return `<option value="">${emptyLabel}</option>` +
+    (VOICE_LIB.length ? `<optgroup label="🎙️ Giọng mẫu (nhân bản)">${VOICE_LIB.map(v => o(v.name, '🎙️ ' + v.name)).join('')}</optgroup>` : '') +
+    `<optgroup label="🤖 Để tool chọn">${o('@auto', '🤖 Để tool chọn giọng hợp nội dung')}</optgroup>` +
+    ['Nam', 'Nữ'].map(g => `<optgroup label="✍️ Mô tả giọng – ${g}">${DESIGN_PRESETS.filter(d => d.g === g).map(d => o(d.v, '✍️ ' + d.t)).join('')}</optgroup>`).join('');
 }
 async function loadVoiceLib() {
   try { VOICE_LIB = (await api('/api/voices')).voices || []; } catch { VOICE_LIB = []; }

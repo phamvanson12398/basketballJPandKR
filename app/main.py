@@ -67,8 +67,19 @@ def create_project(data: dict = Body(...)):
     preset = {k: data[k] for k in ("voice", "bgm", "layout", "screen") if isinstance(data.get(k), (dict, str)) and data.get(k)}
     if preset:
         p = P.update(p["id"], lambda pp: pp.update(preset))
-    if isinstance(data.get("voice_name"), str) and data["voice_name"]:      # 🎙️ giọng chọn khi tạo (lẻ / hàng loạt)
-        p = P.update(p["id"], lambda pp: pp["voice"].update(mode="clone", voice=data["voice_name"]))
+    choice = data.get("voice_name") if isinstance(data.get("voice_name"), str) else ""
+    if not choice:     # không chọn → mặc định của nước đó trong Cài đặt (có thể là "@auto" / "@design:…")
+        d = (load_settings().get("default_voices") or {}).get(p.get("lang") or "ja") or ""
+        choice = d if d.startswith("@") else ""
+    if choice:         # 🎙️ giọng chọn khi tạo (lẻ / hàng loạt): giọng mẫu, 🤖 tool chọn, hoặc ✍️ mô tả giọng
+        from .tts import apply_choice
+
+        def setc(pp, choice=choice):
+            try:
+                apply_choice(pp.setdefault("voice", {}), choice)
+            except ValueError:
+                pass
+        p = P.update(p["id"], setc)
     if not (p.get("voice") or {}).get("voice") and (p.get("voice") or {}).get("mode", "clone") == "clone":
         from .tts import default_voice
         dv = default_voice(p.get("lang") or "ja")
@@ -244,14 +255,11 @@ def board_bulk(data: dict = Body(...)):
                 P.update(pid, lambda pp, vol=vol: pp.setdefault("bgm", {"file": "__auto__"}).__setitem__("volume", vol))
             elif act == "voice":        # 🎙️ đổi giọng cho nhiều video (đã đọc giọng cũ → đánh dấu cần đọc lại)
                 name = str(data.get("voice") or "")
-                from .tts import voice_file
-                if not voice_file(name):
-                    raise ValueError("chưa chọn giọng")
+                from .tts import apply_choice
+                apply_choice({}, name)      # kiểm tra trước: sai → báo lỗi, không sửa video nào
 
                 def setv(pp, name=name):
-                    v = pp.setdefault("voice", {})
-                    changed = v.get("voice") != name or v.get("mode", "clone") != "clone"
-                    v.update(mode="clone", voice=name)
+                    changed = apply_choice(pp.setdefault("voice", {}), name)
                     if changed:
                         for s in pp.get("scenes") or []:
                             if s.get("audio"):

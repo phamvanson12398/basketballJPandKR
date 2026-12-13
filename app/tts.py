@@ -57,6 +57,30 @@ def clean_instruct(instruct: str) -> str:
     return ", ".join(x for x in parts if x in _ALLOWED)
 
 
+def apply_choice(voice: dict, choice: str) -> bool:
+    """Lựa chọn giọng dạng chuỗi (ô chọn giọng khi tạo / hàng loạt / Tổng quan / Cài đặt):
+    "tên giọng mẫu" → nhân bản · "@auto" → để tool chọn giọng theo nội dung · "@design:male, middle-aged, low pitch" → mô tả giọng.
+    Sửa `voice` tại chỗ, trả về True nếu giọng thay đổi. Lựa chọn không hợp lệ → ValueError."""
+    choice = (choice or "").strip()
+
+    def sig(v):     # phần quyết định giọng nghe ra sao
+        m = v.get("mode", "clone")
+        return m, v.get("voice", "") if m == "clone" else "", v.get("instruct", "") if m == "design" else ""
+    old = sig(voice)
+    if choice == "@auto":
+        voice["mode"] = "auto"
+    elif choice.startswith("@design:"):
+        ins = clean_instruct(choice[8:])
+        if not ins:
+            raise ValueError("mô tả giọng không hợp lệ")
+        voice.update(mode="design", instruct=ins)
+    else:
+        if not voice_file(choice):
+            raise ValueError("chưa chọn giọng")
+        voice.update(mode="clone", voice=choice)
+    return sig(voice) != old
+
+
 def list_voices() -> list[dict]:
     out = []
     for f in sorted(VOICES.iterdir()):
@@ -138,6 +162,13 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
         raise RuntimeError("Chưa có content.")
     voice = p.get("voice", {})
     lang = LG.get(p.get("lang"))["tts"]
+    if voice.get("mode", "clone") == "clone" and not voice_file(voice.get("voice", "")):
+        d = (load_settings().get("default_voices") or {}).get(p.get("lang") or "ja") or ""
+        if d.startswith("@"):
+            voice = dict(voice)
+            apply_choice(voice, d)
+            log(f"🎙️ Video chưa chọn giọng → dùng giọng mặc định: {'tool tự chọn' if d == '@auto' else voice.get('instruct')}")
+            P.update(pid, lambda pp: pp.__setitem__("voice", voice))
     mode = voice.get("mode", "clone")
     speed = float(voice.get("speed") or 1.0)
     num_step = int(load_settings().get("tts_num_step", 32))
