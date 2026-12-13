@@ -1527,6 +1527,7 @@ $('#lnkSettings').onclick = async e => {
   $('#sDefVoices').innerHTML = (LANGS.length ? LANGS : [{id: 'ja', vi: '🇯🇵 Tiếng Nhật'}, {id: 'ko', vi: '🇰🇷 Tiếng Hàn'}]).map(l =>
     `<div><label>${esc(l.vi)}</label><select data-dv="${l.id}">${voiceOptions((s.default_voices || {})[l.id] || '', '— chưa đặt —')}</select></div>`).join('');
   await loadMyBgm(s.default_bgm || 'auto');
+  $('#sBgmVol').value = Math.round((s.default_bgm_volume ?? 0.15) * 100); $('#sBgmVolVal').textContent = $('#sBgmVol').value;
   $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sReadyDir').value = s.ready_dir || '';
   $('#sModel').value = s.claude_model; $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
@@ -1559,6 +1560,7 @@ async function loadMyBgm(cur) {   // ⚙️ Cài đặt → 🎵 Nhạc nền m�
     await api(`/api/bgm/${encodeURIComponent(a.dataset.delbgm)}`, {method: 'DELETE'}); loadMyBgm($('#sDefBgm').value);
   });
 }
+$('#sBgmVol').oninput = () => $('#sBgmVolVal').textContent = $('#sBgmVol').value;
 $('#sBgmFiles').onchange = async () => {
   const names = await uploadBgm([...$('#sBgmFiles').files]); $('#sBgmFiles').value = '';
   await loadMyBgm(names.length ? 'mine' : $('#sDefBgm').value);   // upload xong → chọn sẵn "nhạc của tôi" (bấm 💾 Lưu cài đặt)
@@ -1570,7 +1572,7 @@ async function saveSettings() {
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
     vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
     gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
-    default_bgm: $('#sDefBgm').value || 'auto',
+    default_bgm: $('#sDefBgm').value || 'auto', default_bgm_volume: +$('#sBgmVol').value / 100,
     default_voices: Object.fromEntries($$('#sDefVoices select[data-dv]').map(x => [x.dataset.dv, x.value]).filter(x => x[1])),
     auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), ready_dir: $('#sReadyDir').value.trim()}});
 }
@@ -1826,7 +1828,7 @@ $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   const act = b.dataset.bulk;
   if (BULK_ASK[act] && !confirm(BULK_ASK[act](ids.length))) return;
   if (act === 'voice' && !$('#boardVoice').value) return alert('Chọn giọng ở ô bên cạnh trước nhé');
-  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, voice: $('#boardVoice').value}});
+  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, voice: $('#boardVoice').value, volume: Math.min(60, Math.max(0, +$('#boardVol').value || 0)) / 100}});
   $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
   if (act === 'delete') { BOARD_SEL.clear(); if (P && ids.includes(P.id)) P = null; }
   await loadBoard(); loadList();

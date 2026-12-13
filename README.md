@@ -164,6 +164,8 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   Chọn **📁 Nhạc của tôi** (mỗi video 1 bài ngẫu nhiên trong nhạc bạn upload, xuất lại vẫn cùng bài) hoặc **Luôn dùng** 1 bài cố định.
   Mọi video để “🎵 Tự chọn” (tạo mới, hàng loạt, tự chạy) dùng theo cài đặt này; muốn nhạc tool soạn thì chọn 🎼. Ở bước Xuất video
   của từng video vẫn đổi được bài, có thêm lựa chọn “📁 Nhạc của tôi – bài ngẫu nhiên”. Xóa bài bằng nút ✕ trong Cài đặt.
+  **🔊 Âm lượng nhạc nền mặc định** (Cài đặt, mặc định 15%): video tạo mới dùng mức này; từng video chỉnh riêng ở bước Xuất video;
+  nhiều video: 📋 Tổng quan → tích → nhập % → **🔊 Đổi âm lượng nhạc** (video đã xuất thì xuất lại mới có hiệu lực).
 - **⚡ Tự chỉnh tốc độ đọc** (bật sẵn, ô tích ở bước Giọng đọc): đọc 1.1x → tổng dưới 60s thì đọc lại 1.05x → vẫn dưới thì 1.0x,
   1.0x được bao nhiêu lấy bấy nhiêu (nếu chắc chắn 1.05x vẫn dưới 60s thì xuống thẳng 1.0x cho đỡ đọc thừa). Tốc độ chốt được lưu lại,
   đọc lại vài cảnh sau đó dùng đúng tốc độ đó. Bỏ tích để tự kéo tốc độ như cũ. Video khán giả 35+ mặc định tắt (giữ 0.94).

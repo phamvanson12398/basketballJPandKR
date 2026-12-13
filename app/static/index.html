@@ -500,6 +500,7 @@
       <button data-bulk="export" class="ghost">📦 Chép vào chờ đăng</button>
       <button data-bulk="posted" class="ghost">📤 Đánh dấu đã đăng</button>
       <span class="bulk-voice"><select id="boardVoice" title="Giọng mẫu"></select><button data-bulk="voice" class="ghost">🎙️ Đổi giọng</button></span>
+      <span class="bulk-voice"><input id="boardVol" type="number" min="0" max="60" step="1" value="15" title="Âm lượng nhạc nền (%)" style="width:64px">%<button data-bulk="bgm_volume" class="ghost">🔊 Đổi âm lượng nhạc</button></span>
       <button data-bulk="delete" class="ghost danger">🗑 Xóa</button>
     </div>
     <div id="boardMsg" class="hint"></div>
@@ -591,6 +592,8 @@
         <div><input id="sBgmFiles" type="file" accept="audio/*" multiple title="Upload nhạc của bạn (chọn được nhiều bài)"></div>
       </div>
       <div id="sMyBgm" class="hint"></div>
+      <label class="range-label">🔊 Âm lượng nhạc nền mặc định: <b id="sBgmVolVal">15</b>% <span class="opt">(video tạo mới dùng mức này; từng video vẫn chỉnh riêng ở bước Xuất video)</span></label>
+      <input id="sBgmVol" type="range" min="0" max="60" step="1" value="15">
       <div class="grid2">
         <div><label>Số video dùng Claude cùng lúc <span class="opt">(viết content, title/hashtag; nhiều quá dễ chạm giới hạn lượt)</span></label>
           <input id="sSlotC" type="number" min="1" max="6"></div>

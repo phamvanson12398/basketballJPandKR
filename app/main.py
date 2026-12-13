@@ -222,6 +222,9 @@ def board_bulk(data: dict = Body(...)):
                 pipeline.set_auto(pid, a)
             elif act == "export":
                 pipeline.export(pid)
+            elif act == "bgm_volume":   # 🔊 đổi âm lượng nhạc nền cho nhiều video (video đã xuất → xuất lại mới có hiệu lực)
+                vol = min(0.6, max(0.0, float(data.get("volume", 0.15))))
+                P.update(pid, lambda pp, vol=vol: pp.setdefault("bgm", {"file": "__auto__"}).__setitem__("volume", vol))
             elif act == "voice":        # 🎙️ đổi giọng cho nhiều video (đã đọc giọng cũ → đánh dấu cần đọc lại)
                 name = str(data.get("voice") or "")
                 from .tts import voice_file

@@ -23,6 +23,14 @@ def pdir(pid: str) -> Path:
     return PROJECTS / pid
 
 
+def _default_bgm_volume() -> float:
+    from .config import load_settings
+    try:
+        return min(0.6, max(0.0, float(load_settings().get("default_bgm_volume", 0.15))))
+    except (TypeError, ValueError):
+        return 0.15
+
+
 def create(title: str, topic: str, duration: int, genre: str = "sports", video_pct: int = 30,
            news: dict | None = None, lang: str = "ja", ranking_n: int | None = None,
            sport: str = "other", audience: str = "all") -> dict:
@@ -46,7 +54,7 @@ def create(title: str, topic: str, duration: int, genre: str = "sports", video_p
         "script_approved": False,
         "scenes": [],
         "voice": {"mode": "clone", "voice": "", "instruct": "", "speed": 0.94 if audience == "35plus" else 1.0},
-        "bgm": {"file": "__auto__", "volume": 0.15},   # nhạc nền tự chọn theo thể loại
+        "bgm": {"file": "__auto__", "volume": _default_bgm_volume()},   # nhạc nền tự chọn theo thể loại · âm lượng theo Cài đặt
         "output": "",
     }
     save(p)
