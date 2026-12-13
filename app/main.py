@@ -701,6 +701,16 @@ async def add_bgm(file: UploadFile = File(...)):
     return {"name": name}
 
 
+@app.delete("/api/bgm/{name}")
+def del_bgm(name: str):
+    """Xóa 1 bài nhạc bạn upload (nhạc tool soạn thì không xóa)."""
+    f = (BGM / name).resolve()
+    if BGM.resolve() not in f.parents or name.endswith("(tool).m4a") or not f.exists():
+        raise HTTPException(404)
+    f.unlink()
+    return {"ok": True}
+
+
 @app.get("/library/{kind}/{name}")
 def library_file(kind: str, name: str):
     base = {"voices": VOICES, "bgm": BGM}.get(kind)

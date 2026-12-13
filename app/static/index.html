@@ -305,7 +305,7 @@
             <label class="range-label">Âm lượng nhạc nền: <b id="bgmVolVal">15</b>%</label>
             <input id="bgmVol" type="range" min="0" max="60" step="1" value="15">
           </div>
-          <div><label>Upload nhạc nền của bạn</label><input id="bgmFile" type="file" accept="audio/*"></div>
+          <div><label>Upload nhạc nền của bạn</label><input id="bgmFile" type="file" accept="audio/*" multiple></div>
         </div>
         <button class="primary big" id="btnRender">🎬 Xuất video</button>
       </div>
@@ -585,6 +585,12 @@
       <h3>🤖 Tự chạy &amp; thư mục chờ đăng</h3>
       <label>🎙️ Giọng mặc định <span class="opt">(video chưa chọn giọng – VD tạo hàng loạt, tự chạy – dùng giọng này; chọn giọng ở 1 video lần đầu cũng tự thành mặc định)</span></label>
       <div class="grid2" id="sDefVoices"></div>
+      <label>🎵 Nhạc nền mặc định <span class="opt">(video để “Tự chọn” – mọi video tạo mới, hàng loạt, tự chạy – dùng nhạc này)</span></label>
+      <div class="grid2">
+        <select id="sDefBgm"></select>
+        <div><input id="sBgmFiles" type="file" accept="audio/*" multiple title="Upload nhạc của bạn (chọn được nhiều bài)"></div>
+      </div>
+      <div id="sMyBgm" class="hint"></div>
       <div class="grid2">
         <div><label>Số video dùng Claude cùng lúc <span class="opt">(viết content, title/hashtag; nhiều quá dễ chạm giới hạn lượt)</span></label>
           <input id="sSlotC" type="number" min="1" max="6"></div>

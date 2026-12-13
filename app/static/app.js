@@ -755,14 +755,16 @@ $('#btnMedia').onclick = () => {
 async function loadBgm() {
   const list = await api('/api/bgm');
   const cur = P.bgm?.file ?? '';
-  $('#bgmSel').innerHTML = `<option value="__auto__">🎵 Tự chọn theo thể loại (nhạc tool soạn sẵn)</option>
+  const mine = list.filter(x => !x.endsWith('(tool).m4a'));
+  $('#bgmSel').innerHTML = `<option value="__auto__">🎵 Tự chọn (theo ⚙️ Cài đặt → Nhạc nền mặc định)</option>
+    ${mine.length ? `<option value="__mine__">📁 Nhạc của tôi – bài ngẫu nhiên (${mine.length} bài)</option>` : ''}
     <option value="">— Không dùng nhạc nền —</option>` +
     list.map(x => `<option value="${esc(x)}">${x.endsWith('(tool).m4a') ? '🎼 ' : '📁 '}${esc(x.replace(' (tool).m4a', ''))}</option>`).join('');
   $('#bgmSel').value = cur;
-  const real = cur === '__auto__' ? (P.bgm_resolved || '') : cur;
+  const real = ['__auto__', '__mine__'].includes(cur) ? (P.bgm_resolved || '') : cur;
   $('#bgmPrev').src = real ? `/library/bgm/${encodeURIComponent(real)}` : '';
-  $('#bgmHint').textContent = cur === '__auto__'
-    ? (real ? `Video này sẽ dùng: ${real.replace(' (tool).m4a', '')}. Nhạc do tool tự soạn, không bản quyền.`
+  $('#bgmHint').textContent = ['__auto__', '__mine__'].includes(cur)
+    ? (real ? `Video này sẽ dùng: ${real.replace(' (tool).m4a', '')}${real.endsWith('(tool).m4a') ? '. Nhạc do tool tự soạn, không bản quyền.' : ' (nhạc của bạn).'}`
             : 'Nhạc đang được soạn lần đầu (khoảng 2 phút), mở lại tab này sau ít phút.')
     : (list.some(x => x.endsWith('(tool).m4a')) ? '🎼 = nhạc tool tự soạn (không bản quyền) · 📁 = nhạc bạn upload' : '');
 }
@@ -860,10 +862,14 @@ async function saveBgm() {
 $('#bgmSel').onchange = saveBgm;
 $('#bgmVol').oninput = () => { $('#bgmVolVal').textContent = $('#bgmVol').value; $('#bgmPrev').volume = $('#bgmVol').value / 100; };
 $('#bgmVol').onchange = saveBgm;
+async function uploadBgm(files) {   // upload nhiều bài một lúc → trả về tên các bài
+  const names = [];
+  for (const file of files) { const fd = new FormData(); fd.append('file', file); names.push((await api('/api/bgm', {method: 'POST', body: fd})).name); }
+  return names;
+}
 $('#bgmFile').onchange = async () => {
-  const fd = new FormData(); fd.append('file', $('#bgmFile').files[0]);
-  const r = await api('/api/bgm', {method: 'POST', body: fd});
-  P.bgm = {...(P.bgm || {}), file: r.name}; await loadBgm(); $('#bgmSel').value = r.name; saveBgm();
+  const names = await uploadBgm([...$('#bgmFile').files]); if (!names.length) return;
+  P.bgm = {...(P.bgm || {}), file: names.length > 1 ? '__mine__' : names[0]}; await loadBgm(); $('#bgmSel').value = P.bgm.file; saveBgm();
 };
 $('#btnRender').onclick = async () => { await saveBgm(); runJob(`/api/projects/${P.id}/render`, {}); };
 
@@ -1520,6 +1526,7 @@ $('#lnkSettings').onclick = async e => {
   await loadVoiceLib();
   $('#sDefVoices').innerHTML = (LANGS.length ? LANGS : [{id: 'ja', vi: '🇯🇵 Tiếng Nhật'}, {id: 'ko', vi: '🇰🇷 Tiếng Hàn'}]).map(l =>
     `<div><label>${esc(l.vi)}</label><select data-dv="${l.id}">${voiceOptions((s.default_voices || {})[l.id] || '', '— chưa đặt —')}</select></div>`).join('');
+  await loadMyBgm(s.default_bgm || 'auto');
   $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sReadyDir').value = s.ready_dir || '';
   $('#sModel').value = s.claude_model; $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
@@ -1538,6 +1545,24 @@ $('#lnkSettings').onclick = async e => {
     `Font sub: ${c.font ? '✅' : '❌ chạy install.bat lại'}`, `OmniVoice: ${c.omnivoice ? '✅' : '❌ chưa cài'}`,
     `GPU NVIDIA: ${c.cuda ? '✅ ' + c.gpu : '❌ không thấy (giọng đọc sẽ rất chậm)'}`].join('\n');
 };
+async function loadMyBgm(cur) {   // ⚙️ Cài đặt → 🎵 Nhạc nền mặc định + danh sách nhạc của bạn
+  const list = await api('/api/bgm'), mine = list.filter(x => !x.endsWith('(tool).m4a'));
+  $('#sDefBgm').innerHTML = `<option value="auto">🎼 Nhạc tool tự soạn, chọn theo thể loại</option>
+    <option value="mine">📁 Nhạc của tôi – mỗi video 1 bài ngẫu nhiên${mine.length ? ` (${mine.length} bài)` : ' (chưa có bài nào)'}</option>` +
+    mine.map(x => `<option value="${esc(x)}">📁 Luôn dùng: ${esc(x)}</option>`).join('');
+  $('#sDefBgm').value = [...$('#sDefBgm').options].some(o => o.value === cur) ? cur : 'auto';
+  $('#sMyBgm').innerHTML = mine.length
+    ? '📁 Nhạc của bạn: ' + mine.map(x => `<span class="bgm-chip">${esc(x)} <a href="#" data-delbgm="${esc(x)}" title="Xóa">✕</a></span>`).join(' ')
+    : 'Chưa có nhạc của bạn — chọn file ở ô bên trên (chọn được nhiều bài một lúc).';
+  $$('[data-delbgm]').forEach(a => a.onclick = async e => {
+    e.preventDefault(); if (!confirm(`Xóa bài ${a.dataset.delbgm}?`)) return;
+    await api(`/api/bgm/${encodeURIComponent(a.dataset.delbgm)}`, {method: 'DELETE'}); loadMyBgm($('#sDefBgm').value);
+  });
+}
+$('#sBgmFiles').onchange = async () => {
+  const names = await uploadBgm([...$('#sBgmFiles').files]); $('#sBgmFiles').value = '';
+  await loadMyBgm(names.length ? 'mine' : $('#sDefBgm').value);   // upload xong → chọn sẵn "nhạc của tôi" (bấm 💾 Lưu cài đặt)
+};
 async function saveSettings() {
   applyDefaultAudience($('#sAudience').value); WRITER_DEFAULT = $('#sWriter').value;
   await api('/api/settings', {method: 'PUT', json: {claude_model: $('#sModel').value.trim(), writer_provider: $('#sWriter').value, default_audience: $('#sAudience').value,
@@ -1545,6 +1570,7 @@ async function saveSettings() {
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
     vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
     gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
+    default_bgm: $('#sDefBgm').value || 'auto',
     default_voices: Object.fromEntries($$('#sDefVoices select[data-dv]').map(x => [x.dataset.dv, x.value]).filter(x => x[1])),
     auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), ready_dir: $('#sReadyDir').value.trim()}});
 }

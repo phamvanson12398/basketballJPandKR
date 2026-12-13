@@ -53,6 +53,20 @@ TRACKS = [
 
 
 AUTO = "__auto__"   # giá trị "Tự chọn theo thể loại"
+MINE = "__mine__"   # giá trị "Nhạc của tôi (ngẫu nhiên)"
+AUDIO_EXT = (".mp3", ".wav", ".m4a", ".ogg", ".aac", ".flac")
+
+
+def mine_tracks() -> list[str]:
+    """Nhạc bạn upload (mọi file trong library/bgm không phải nhạc tool soạn)."""
+    if not BGM.exists():
+        return []
+    return sorted(f.name for f in BGM.iterdir() if f.suffix.lower() in AUDIO_EXT and not f.name.endswith("(tool).m4a"))
+
+
+def _pick_mine(p: dict) -> str:
+    mine = mine_tracks()
+    return mine[sum(p.get("id", "").encode()) % len(mine)] if mine else ""   # cố định theo video: xuất lại vẫn cùng bài
 
 
 def tracks_for(genre: str) -> list[str]:
@@ -63,8 +77,16 @@ def resolve(p: dict) -> str:
     """Tên file nhạc nền thật sẽ dùng cho dự án ("" = không nhạc).
     "Tự chọn theo thể loại": chọn 1 bài của thể loại, cố định theo từng video (xuất lại vẫn cùng bài)."""
     f = (p.get("bgm") or {}).get("file", "")
+    if f == MINE:
+        return _pick_mine(p)
     if f != AUTO:
         return f
+    from .config import load_settings
+    d = load_settings().get("default_bgm") or "auto"     # ⚙️ Cài đặt → 🎵 Nhạc nền mặc định
+    if d == "mine" and _pick_mine(p):
+        return _pick_mine(p)
+    if d not in ("auto", "mine") and (BGM / d).exists():
+        return d
     lay = p.get("layout") if p.get("layout") not in (None, "", "auto") else (p.get("genre") or "sports")
     from .layouts import resolve as _layout
     if _layout(p) == "drama" and (BGM / "Thể thao - Kịch tính (tool).m4a").exists():

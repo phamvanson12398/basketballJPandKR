@@ -70,6 +70,7 @@ DEFAULT_SETTINGS = {
     "auto_media_slots": 2,
     "ready_dir": "",             # thư mục "chờ đăng" (để trống = library/ready)
     # 🌅 gợi ý ý tưởng mỗi ngày: bật/tắt, giờ chạy, các ngách đã lưu [{label, niche, lang, genre, story, audience, count}]
+    "default_bgm": "auto",       # 🎵 video để "Tự chọn": "auto" = nhạc tool theo thể loại · "mine" = ngẫu nhiên trong nhạc bạn upload · hoặc tên 1 bài
     "default_voices": {},        # 🎙️ giọng mẫu mặc định theo ngôn ngữ {"ja": "tên giọng", "ko": "..."} (video chưa chọn giọng dùng giọng này)
     "daily_ideas": False,
     "daily_time": "07:00",
