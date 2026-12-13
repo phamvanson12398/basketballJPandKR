@@ -577,7 +577,7 @@ function renderMedia() {
       const key = c.kind === 'video' ? c.file + '@' + c.start : c.file;
       const idx = items.findIndex(x => (x.kind === 'video' ? x.file + '@' + x.start : x.file) === key);
       return `<div class="thumb ${sel.has(key) ? 'sel' : ''}" data-k="${k}">
-        <img loading="lazy" src="/files/${P.id}/${c.kind === 'video' ? c.thumb : c.file}"${c.kind !== 'video' && c.fx != null ? ` style="object-position:${Math.round(c.fx * 100)}% ${Math.max(0, Math.round(c.fy * 100 - 12))}%"` : ''}>
+        <img loading="lazy" src="/files/${P.id}/${c.kind === 'video' ? c.thumb : c.file}"${c.kind !== 'video' ? thumbPos(c) : ''}>
         ${idx >= 0 ? `<span class="n">${idx + 1}</span>` : ''}
         <button class="crop-btn" data-crop="${esc(c.file)}" data-k="${k}" title="${c.kind === 'video' ? 'Cắt khung video (bỏ logo, chữ, viền đen…)' : 'Cắt ảnh (bỏ chữ, logo…)'}">✂️</button>
         ${c.cropped_from || c.crop ? '<span class="cut">đã cắt</span>' : ''}
@@ -756,6 +756,15 @@ $('#btnMedia').onclick = () => {
   if (!P.scenes.every(s => s.audio)) alert('Mẹo: nên đọc giọng trước để tool biết chính xác mỗi cảnh dài bao nhiêu giây.');
   runJob(`/api/projects/${P.id}/media`, {});
 };
+
+function thumbPos(c) {     // ô xem trước cắt giống lúc xuất video: theo chỗ AI khoanh, không có thì theo mặt
+  let x, y;
+  if (Array.isArray(c.focus) && c.focus.length === 4) { x = (c.focus[0] + c.focus[2]) / 2; y = c.focus[1] + (c.focus[3] - c.focus[1]) * 0.35; }
+  else if (c.fx != null) { x = c.fx; y = c.fy - 0.12; }
+  else return '';
+  return ` style="object-position:${Math.round(Math.min(1, Math.max(0, x)) * 100)}% ${Math.round(Math.min(1, Math.max(0, y)) * 100)}%"`;
+}
+$('#btnFixImg').onclick = () => runJob(`/api/projects/${P.id}/fiximg`, {});
 
 // ------------------------------------------------------------- 4. XUẤT
 async function loadBgm() {
@@ -1712,7 +1721,7 @@ try { const a = localStorage.getItem('shorts_auto'); if (a) $('#newAuto').value 
 loadPresets();
 
 // ------------------------------------------------------------- 🤖 thanh tự chạy trong 1 video
-const STEP_VI = {script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
+const STEP_VI = {fiximg: '🩺 Sửa ảnh', script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
   render: '🎬 Xuất video', tiktok: '#️⃣ Title & hashtag', export: '📦 Chép vào chờ đăng', done: '✅ Xong'};
 const AUTO_VI = {queued: '⏳ Đang xếp hàng chờ tới lượt', running: '🤖 Đang tự chạy', waiting: '👀 Chờ bạn duyệt content',
   done: '✅ Tự chạy xong', error: '❌ Tự chạy bị lỗi', stopped: '⏹ Đã dừng tự chạy'};
@@ -1855,7 +1864,8 @@ $('#btnBoard').onclick = () => { showOnly('#board'); $$('#projList li').forEach(
 $('#btnBoardClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 $('#btnReadyOpen').onclick = async () => { const r = await api('/api/ready/open', {method: 'POST'}); $('#boardMsg').textContent = '📂 ' + r.path; };
 const BULK_ASK = {delete: n => `Xóa ${n} video (cả file đã tải)? Không lấy lại được.`,
-  full: n => `Cho ${n} video chạy thẳng ra video (tự duyệt content, không chờ bạn đọc)?`};
+  full: n => `Cho ${n} video chạy thẳng ra video (tự duyệt content, không chờ bạn đọc)?`,
+  fiximg: n => `🩺 Kiểm tra & sửa ảnh ${n} video?\n- Ảnh trùng / không thấy rõ mặt → thay ảnh khác, cảnh thiếu ảnh → tìm lại (cảnh bạn tự chọn ảnh giữ nguyên).\n- Video đã xuất mà chưa đánh dấu đã đăng → xuất lại (ảnh cắt theo mặt) và chép đè vào thư mục chờ đăng.\nChạy lần lượt theo hàng đợi, có thể mất khá lâu.`};
 $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   const ids = [...BOARD_SEL];
   if (!ids.length) return alert('Tích chọn video trước nhé');

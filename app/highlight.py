@@ -286,9 +286,14 @@ def verify_person(video: Path, windows: list[dict], scene_text: str, who: str, u
         (workdir / "_verify_ref.jpg").unlink(missing_ok=True)
 
 
-def image_sheet(paths: list[Path], out: Path, cols: int = 4) -> Path:
+FOCUS_RULE = ("この写真は横長の枠（約16:9）に切り抜いて動画に映します。切り抜いても必ず残すべき部分（主役）を、写真の左上を(0,0)・右下を(100,100)とした座標 [x0, y0, x1, y1] で答える。主役 = 人物なら顔と頭の上〜胸まで（頭が切れないように）、物・馬・トロフィー・ボール・スコアボードの文字など話の中心ならその物全体。"
+)
+FOCUS_RULE_TEXT = FOCUS_RULE + "\n"
+
+
+def image_sheet(paths: list[Path], out: Path, cols: int = 4, tile: tuple = (360, 240)) -> Path:
     """Lưới ảnh ứng viên có đánh số (1, 2, 3…) để Claude xem một lần."""
-    tw, th = 360, 240
+    tw, th = tile
     rows = (len(paths) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * (tw + 10) + 10, rows * (th + 10) + 10), "white")
     d = ImageDraw.Draw(sheet)
@@ -307,6 +312,43 @@ def image_sheet(paths: list[Path], out: Path, cols: int = 4) -> Path:
         d.rectangle((x, y, x + 58, y + 52), fill="red")
         d.text((x + 10, y + 2), str(i + 1), fill="white", font=font)
     sheet.save(out, quality=85)
+    return out
+
+
+def _focus_map(raw, n: int) -> dict:
+    """{"3": [x0, y0, x1, y1] (0–100)} → {2: [x0, y0, x1, y1] (0–1)}; bỏ ô sai."""
+    out = {}
+    for k, v in (raw or {}).items() if isinstance(raw, dict) else []:
+        try:
+            i = int(k) - 1
+            x0, y0, x1, y1 = (min(100.0, max(0.0, float(t))) / 100 for t in v[:4])
+        except Exception:  # noqa: BLE001
+            continue
+        if 0 <= i < n and x1 - x0 >= 0.05 and y1 - y0 >= 0.05:
+            out[i] = [round(x0, 3), round(y0, 3), round(x1, 3), round(y1, 3)]
+    return out
+
+
+def ai_focus(paths: list[Path], scene_texts: list[str], workdir: Path) -> dict:
+    """🤖 AI xem các ảnh đang dùng → chỗ cần giữ khi cắt vào khung video. {chỉ số: [x0, y0, x1, y1] (0–1)}.
+    Mỗi lần gửi tối đa 9 ảnh (lưới 3 cột, ô to cho AI nhìn rõ). Lỗi → {} (khi đó cắt theo mặt / cách cũ)."""
+    from . import vision as VIS
+    out = {}
+    for b in range(0, len(paths), 9):
+        chunk = paths[b:b + 9]
+        sheet = image_sheet(chunk, workdir / "_focus_sheet.jpg", cols=3, tile=(440, 330))
+        lines = "\n".join(f"{i + 1}. 「{(scene_texts[b + i] or '')[:60]}」" for i in range(len(chunk)))
+        prompt = (f"画像1 の中の赤い番号 1〜{len(chunk)} がショート動画に使う写真です（番号ごとのナレーション）:\n{lines}\n\n"
+                  + FOCUS_RULE_TEXT
+                  + '全部の写真について答える。JSONのみ: {"focus": {"1": [20, 5, 70, 80], "2": [0, 10, 60, 100]}}')
+        try:
+            data = VIS.ask_json(prompt, [sheet], workdir)
+            for i, v in _focus_map((data or {}).get("focus"), len(chunk)).items():
+                out[b + i] = v
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            sheet.unlink(missing_ok=True)
     return out
 
 
@@ -329,14 +371,17 @@ def pick_images(paths: list[Path], scene_text: str, who: str, uniform: str, work
         "合っている順に並べる。\n"
         "- bad: 別の人物・別の馬・無関係（グッズ、ゲーム・アニメの絵、文字だけの画像、ロゴ、地図、別の話題）、"
         "または画質が悪すぎる・大きな文字や透かしで見えない。\n"
-        'JSONのみ: {"good": [3, 1, 5], "bad": [2, 4], "why": {"3": "モーリスが花束を食べている"}}')
+        "- focus: good の各写真について、" + FOCUS_RULE + "\n"
+        'JSONのみ: {"good": [3, 1, 5], "bad": [2, 4], "why": {"3": "モーリスが花束を食べている"}, '
+        '"focus": {"3": [20, 5, 70, 80], "1": [0, 10, 60, 100]}}')
     try:
         data = VIS.ask_json(prompt, [sheet], workdir)
         n = len(paths)
         good = [int(i) - 1 for i in data.get("good", []) if str(i).isdigit() and 1 <= int(i) <= n]
         bad = [int(i) - 1 for i in data.get("bad", []) if str(i).isdigit() and 1 <= int(i) <= n and int(i) - 1 not in good]
         return {"good": list(dict.fromkeys(good)), "bad": list(dict.fromkeys(bad)),
-                "why": {int(k) - 1: str(v)[:40] for k, v in (data.get("why") or {}).items() if str(k).isdigit()}}
+                "why": {int(k) - 1: str(v)[:40] for k, v in (data.get("why") or {}).items() if str(k).isdigit()},
+                "focus": _focus_map(data.get("focus"), n)}
     except Exception:  # noqa: BLE001
         return None
     finally:

@@ -19,6 +19,7 @@ import shutil
 import threading
 import time
 import traceback
+from pathlib import Path
 
 from . import jobs
 from . import pause
@@ -28,8 +29,8 @@ from .config import LIBRARY, load_settings
 STEPS = ["script", "approve", "tts", "media", "render", "tiktok", "export"]
 STEP_VI = {"script": "✍️ Viết content", "approve": "👀 Chờ bạn duyệt content", "tts": "🎙️ Đọc giọng",
            "media": "🖼️ Tìm ảnh & video", "render": "🎬 Xuất video", "tiktok": "#️⃣ Title & hashtag",
-           "export": "📦 Chép vào thư mục chờ đăng"}
-SLOT = {"script": "claude", "tiktok": "claude", "media": "media", "tts": "gpu", "render": "gpu"}
+           "export": "📦 Chép vào thư mục chờ đăng", "fiximg": "🩺 Kiểm tra & sửa ảnh"}
+SLOT = {"script": "claude", "tiktok": "claude", "media": "media", "fiximg": "media", "tts": "gpu", "render": "gpu"}
 READY = LIBRARY / "ready"            # thư mục "chờ đăng" mặc định
 PRESETS_FILE = LIBRARY / "presets.json"
 DAILY_FILE = LIBRARY / "daily_ideas.json"
@@ -47,6 +48,37 @@ def _media(pid, log):
     fill_all(pid, log, only=miss if miss and len(miss) < len(sc) else None)
 
 
+def _fiximg(pid, log):
+    """🩺 Sửa ảnh (từ Tổng quan): sửa / tìm lại ảnh; video đã xuất thì xuất lại (ảnh cắt theo mặt) và chép đè vào chờ đăng."""
+    from .media import fix_images
+    fix_images(pid, log)
+    p = P.load(pid)
+    if (p.get("auto") or {}).get("fix_render") and p.get("output"):
+        def apply(pp):
+            pp["exported_prev"] = pp.get("exported") or pp.get("exported_prev", "")
+            pp["exported"] = ""
+            pp["output"] = ""
+        P.update(pid, apply)
+        log("🎬 Video này đã xuất trước đó → xếp hàng xuất lại với ảnh đã sửa")
+
+
+def start_fix(pid: str) -> dict:
+    """Bật 🩺 sửa ảnh cho 1 video qua hàng đợi (cùng chỗ với tìm ảnh). Video đã xuất & chưa đăng → xuất lại sau khi sửa."""
+    p = P.load(pid)
+    if not p.get("scenes") or not p.get("script_approved"):
+        raise ValueError("chưa có content đã duyệt")
+    rerender = bool(p.get("output")) and not p.get("posted")
+
+    def apply(pp):
+        old = pp.get("auto") or {}
+        pp["auto"] = {"mode": "full", "state": "queued", "step": "", "error": "", "queued": time.time(),
+                      "did": [] if old.get("state") in (None, "done", "error", "stopped") else old.get("did", []),
+                      "fix": True, "fix_render": rerender, "fix_only": not rerender}
+    P.update(pid, apply)
+    kick()
+    return P.load(pid)
+
+
 def missing_media(p: dict) -> list[str]:
     return [s["id"] for s in p.get("scenes") or [] if not s.get("items")]
 
@@ -60,6 +92,8 @@ def _fn(step):
         return synth
     if step == "media":
         return _media
+    if step == "fiximg":
+        return _fiximg
     if step == "render":
         from .render import render
         return render
@@ -98,6 +132,11 @@ def _next(p: dict) -> str:
         return "script"
     if not p.get("script_approved"):
         return "approve"
+    a = p.get("auto") or {}
+    if a.get("fix") and "fiximg" not in did:
+        return "fiximg"
+    if a.get("fix_only") and "fiximg" in did:
+        return "done"           # video chưa xuất: chỉ sửa ảnh, không tự chạy tiếp
     for st in ("tts", "media", "render", "tiktok", "export"):
         if st not in did and stage_needs(p, st):
             return st
@@ -192,7 +231,7 @@ def tick() -> None:
                 if mine and j.get("status") == "done":
                     p = P.update(pid, lambda pp: pp["auto"].setdefault("did", []).append(pp["auto"]["step"]))
                     a = p["auto"]
-                    miss = missing_media(p) if a.get("step") == "media" else []
+                    miss = missing_media(p) if a.get("step") in ("media", "fiximg") else []
                     if miss:     # không xuất video có cảnh trống
                         _mark(pid, state="error", error=f"🖼️ Thiếu ảnh ở {len(miss)} cảnh ({', '.join(miss[:8])}). Thêm ảnh tay ở bước "
                                                         "Ảnh & video, hoặc bấm ↻ Chạy lại cái lỗi – tool chỉ tìm lại các cảnh thiếu.")
@@ -288,8 +327,11 @@ def export(pid: str) -> dict:
     base = f"{time.strftime('%m%d')}_{flag}_{_safe(p.get('title') or pid)}"
     d = ready_dir()
     dst = d / f"{base}.mp4"
+    prev = p.get("exported_prev") or ""
+    if prev and Path(prev).parent == d:
+        dst = Path(prev)      # xuất lại sau khi sửa ảnh → chép đè đúng file cũ (không sinh thêm bản trùng)
     k = 2
-    while dst.exists() and p.get("exported") != str(dst):
+    while dst.exists() and p.get("exported") != str(dst) and str(dst) != prev:
         dst = d / f"{base} ({k}).mp4"
         k += 1
     shutil.copy2(src, dst)
@@ -303,7 +345,7 @@ def export(pid: str) -> dict:
     if tk.get("covers"):
         lines += ["", "【Chữ ảnh bìa】"] + [f"- {c.get('text', '')}" for c in tk["covers"]]
     dst.with_suffix(".txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    P.update(pid, lambda pp: pp.__setitem__("exported", str(dst)))
+    P.update(pid, lambda pp: (pp.__setitem__("exported", str(dst)), pp.pop("exported_prev", None)))
     return {"ok": True, "path": str(dst)}
 
 

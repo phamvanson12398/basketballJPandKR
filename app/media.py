@@ -541,6 +541,8 @@ def smart_order(pid: str, scene: dict, cands: list[dict], log, role: str = "", p
         return cands
     good = [head[i] for i in r["good"]]
     bad = [head[i] for i in r["bad"]]
+    for i, box in (r.get("focus") or {}).items():
+        head[i]["focus"] = box          # 🤖 chỗ cần giữ khi cắt ảnh vào khung
     rest = [c for c in head if c not in good and c not in bad]
     for c in bad:
         c["rejected"] = True
@@ -1269,6 +1271,132 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
         locate_marks(pid, log)
     except Exception as e:  # noqa: BLE001
         log(f"  🎯 khoanh vùng lỗi: {str(e)[:120]}")
+
+
+def fix_images(pid: str, log) -> dict:
+    """🩺 Kiểm tra & sửa ảnh của video đã làm:
+    - ảnh trùng (cùng 1 tấm, trong cảnh hoặc giữa các cảnh) → thay bằng ảnh ứng viên khác;
+    - cảnh có người mà ảnh đầu không thấy mặt / mặt bị cắt mép → đưa ảnh thấy rõ mặt lên đầu;
+    - không có ảnh thay / cảnh trống → tìm lại riêng cảnh đó.
+    Cảnh bạn đã tự chọn ảnh (picked) thì giữ nguyên, chỉ báo. Cắt ảnh theo mặt tự áp dụng khi xuất lại video."""
+    p = P.load(pid)
+    base = P.pdir(pid)
+    hist = is_history(p)
+    scenes = p.get("scenes") or []
+    seen: list[int] = []            # dấu vân tay ảnh đã dùng ở các cảnh trước
+    research, fixed, kept = [], [], []
+
+    def h_of(c):
+        if "dh" not in c:
+            h = FACE.dhash(base / c["file"])
+            c["dh"] = h if h is not None else -1
+        return c["dh"] if c["dh"] != -1 else None
+
+    def dup(h, pool):
+        return h is not None and any(FACE.same(h, x) for x in pool)
+
+    def good_face(c):
+        return bool(c.get("face")) and not c.get("cut")
+
+    for i, s in enumerate(scenes):
+        log(f"Kiểm tra cảnh {s['id']} ({i + 1}/{len(scenes)})", 0.6 * i / max(1, len(scenes)))
+        items = s.get("items") or []
+        if not items:
+            research.append(s["id"])
+            continue
+        if items[0].get("kind") == "video":
+            continue
+        cands = [c for c in s.get("candidates") or [] if c.get("kind") == "image" and (base / c["file"]).exists()]
+        for c in cands + items:
+            if c.get("kind") == "image" and "face" not in c and (base / c["file"]).exists():
+                c.update(FACE.focus(base / c["file"]))
+        person = bool(names_of(s)) and not hist and p.get("sport") != "horse" and not s.get("split")
+        keep, hs, ndup = [], [], 0
+        for it in items:
+            h = h_of(it) if it.get("kind") == "image" else None
+            if dup(h, seen + hs):
+                ndup += 1
+                continue
+            keep.append(it)
+            if h is not None:
+                hs.append(h)
+        noface = person and bool(keep) and keep[0].get("kind") == "image" and not good_face(keep[0])
+        if not ndup and not noface:
+            seen += hs
+            continue
+        why = " · ".join(x for x in (f"{ndup} ảnh trùng" if ndup else "", "ảnh đầu không thấy rõ mặt" if noface else "") if x)
+        if s.get("picked"):
+            kept.append(s["id"])
+            log(f"  {s['id']}: {why} – bạn đã tự chọn ảnh cảnh này nên giữ nguyên")
+            seen += hs
+            continue
+        need = len(items)
+        pool = [c for c in cands if not c.get("rejected") and c not in keep and c.get("role") != "object"]
+        if person:
+            pool.sort(key=lambda c: not good_face(c))
+        for c in pool:
+            if len(keep) >= need and (not person or any(good_face(x) for x in keep)):
+                break
+            h = h_of(c)
+            if dup(h, seen + hs):
+                continue
+            keep.append(c)
+            if h is not None:
+                hs.append(h)
+        if person:
+            keep.sort(key=lambda c: not good_face(c))
+        keep = keep[:need]
+        if len(keep) < need or (person and keep and not good_face(keep[0])) or not keep:
+            research.append(s["id"])
+            log(f"  {s['id']}: {why} → không có ảnh thay phù hợp, tìm lại cảnh này")
+        else:
+            s["items"] = keep[:need]
+            fixed.append(s["id"])
+            log(f"  {s['id']}: {why} → đã thay bằng ảnh khác trong các ảnh ứng viên")
+        seen += hs
+
+    def save(pp):
+        for s in scenes:
+            for sc in pp["scenes"]:
+                if sc["id"] == s["id"]:
+                    sc["items"] = s.get("items", [])
+                    sc["candidates"] = s.get("candidates", [])
+    P.update(pid, save)
+    if research:
+        log(f"🔎 Tìm lại ảnh cho {len(research)} cảnh: {', '.join(research)}", 0.6)
+        fill_all(pid, log, only=research)
+    # 🤖 AI xem từng ảnh đang dùng → chỗ cần giữ khi cắt (người, cúp, ngựa, bảng tỉ số…) – không phải ảnh nào cũng có mặt người
+    from . import vision as VIS
+    nfocus = 0
+    if VIS.provider() != "off":
+        p2 = P.load(pid)
+        todo = [(s, it) for s in p2.get("scenes") or [] for it in s.get("items") or []
+                if it.get("kind") == "image" and not it.get("focus") and (base / it["file"]).exists()]
+        if todo:
+            log(f"🤖 {VIS.provider_name()} xem {len(todo)} ảnh để chọn chỗ cắt hợp lý…", 0.85)
+            got = HL.ai_focus([base / it["file"] for _, it in todo], [P.scene_plain_text(s) for s, _ in todo],
+                              base / "media")
+            if got:
+                boxes = {(s["id"], it["file"]): got[i] for i, (s, it) in enumerate(todo) if i in got}
+
+                def put(pp):
+                    for sc in pp["scenes"]:
+                        for c in (sc.get("items") or []) + (sc.get("candidates") or []):
+                            if (sc["id"], c.get("file")) in boxes:
+                                c["focus"] = boxes[(sc["id"], c["file"])]
+                P.update(pid, put)
+                nfocus = len(boxes)
+            else:
+                log("  (AI không trả lời → cắt theo khuôn mặt / chỗ có người như trước)")
+    left = [s["id"] for s in P.load(pid).get("scenes") or [] if not s.get("items")]
+    msg = (f"🩺 Xong: sửa {len(fixed)} cảnh bằng ảnh có sẵn, tìm lại {len(research)} cảnh"
+           + (f", giữ nguyên {len(kept)} cảnh bạn tự chọn ({', '.join(kept)})" if kept else "")
+           + (f" · ⚠️ vẫn thiếu ảnh: {', '.join(left)}" if left else "")
+           + (f", AI chọn chỗ cắt cho {nfocus} ảnh" if nfocus else "")
+           + ("" if fixed or research or nfocus else " – không thấy ảnh nào cần sửa")
+           + ". Ảnh được cắt theo chỗ AI chọn (không có thì theo khuôn mặt) khi xuất video.")
+    log(msg, 1.0)
+    return {"fixed": fixed, "research": research, "kept": kept, "left": left}
 
 
 def _replace_scene(pp: dict, s: dict) -> None:

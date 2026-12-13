@@ -290,6 +290,7 @@
     <section data-pane="media" class="hidden">
       <div class="actions">
         <button class="primary" id="btnMedia">🔎 Tự tìm ảnh &amp; video cho tất cả cảnh</button>
+        <button class="soft" id="btnFixImg" title="Ảnh trùng, ảnh không thấy rõ mặt, cảnh thiếu ảnh → thay bằng ảnh khác / tìm lại (cảnh bạn tự chọn ảnh giữ nguyên)">🩺 Kiểm tra &amp; sửa ảnh</button>
         <button id="btnMarks" class="hidden" title="AI xem ảnh tìm lại chỗ cần khoanh (vòng tròn / mũi tên / ?) trên khung hình đã chọn">🎯 AI khoanh lại</button>
         <span class="muted small">Bấm ảnh để thêm/bỏ · bấm khung video để đổi đoạn</span>
       </div>
@@ -500,6 +501,7 @@
       <button data-bulk="full">🚀 Chạy thẳng ra video</button>
       <button data-bulk="stop" class="ghost">⏹ Dừng tự chạy</button>
       <button data-bulk="retry" class="ghost">↻ Chạy lại cái lỗi</button>
+      <button data-bulk="fiximg" class="ghost" title="Ảnh trùng, ảnh không thấy rõ mặt, cảnh thiếu ảnh → thay bằng ảnh khác / tìm lại. Video đã xuất (chưa đăng) được xuất lại với ảnh cắt theo mặt và chép đè vào thư mục chờ đăng">🩺 Sửa ảnh</button>
       <button data-bulk="export" class="ghost">📦 Chép vào chờ đăng</button>
       <button data-bulk="posted" class="ghost">📤 Đánh dấu đã đăng</button>
       <span class="bulk-voice"><select id="boardVoice" title="Giọng mẫu"></select><button data-bulk="voice" class="ghost">🎙️ Đổi giọng</button></span>

@@ -252,6 +252,8 @@ def board_bulk(data: dict = Body(...)):
                 pipeline.set_auto(pid, a)
             elif act == "export":
                 pipeline.export(pid)
+            elif act == "fiximg":       # 🩺 kiểm tra & sửa ảnh (video đã xuất, chưa đăng → xuất lại)
+                pipeline.start_fix(pid)
             elif act == "bgm_volume":   # 🔊 đổi âm lượng nhạc nền cho nhiều video (video đã xuất → xuất lại mới có hiệu lực)
                 vol = min(0.6, max(0.0, float(data.get("volume", 0.15))))
                 P.update(pid, lambda pp, vol=vol: pp.setdefault("bgm", {"file": "__auto__"}).__setitem__("volume", vol))
@@ -483,6 +485,16 @@ def trending(data: dict = Body(...)):
         return trending_ideas(data.get("lang") or "ja", data.get("sport") or "baseball", int(data.get("count") or 10),
                               data.get("audience") or "all")
     except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/projects/{pid}/fiximg")
+def fix_imgs(pid: str):
+    """🩺 Kiểm tra & sửa ảnh của 1 video (ảnh trùng, ảnh không thấy mặt, cảnh trống). Không tự xuất lại."""
+    from .media import fix_images
+    try:
+        return jobs.start(pid, "fiximg", fix_images)
+    except RuntimeError as e:
         _err(e)
 
 

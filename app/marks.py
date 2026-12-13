@@ -47,7 +47,7 @@ def _display_frame(base: Path, it: dict, g: dict, out: Path) -> Path | None:
                         "-vf", vf, str(out)], capture_output=True)
         return out if out.exists() else None
     from .render import prepare_image
-    prepare_image(src, out, g)
+    prepare_image(src, out, g, it.get("focus"))
     if not out.exists():
         return None
     Image.open(out).resize((w, h), Image.LANCZOS).save(out, "JPEG", quality=90)

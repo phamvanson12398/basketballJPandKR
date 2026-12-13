@@ -50,13 +50,39 @@ def venc(final: bool) -> list[str]:
 
 
 # ------------------------------------------------------------------ ảnh
-def smart_offset(im: Image.Image, cw: int, ch: int) -> tuple[int, int]:
+def focus_offset(w: int, h: int, cw: int, ch: int, focus, faces=()) -> tuple[int, int] | None:
+    """Vị trí cắt theo vùng AI khoanh (focus = [x0, y0, x1, y1], tỉ lệ 0–1 của ảnh):
+    vùng nằm giữa khung; vùng cao hơn khung → giữ phần trên (đầu người); có mặt người thì không để mặt ra ngoài khung."""
+    try:
+        x0, y0, x1, y1 = (float(v) for v in focus)
+    except Exception:  # noqa: BLE001
+        return None
+    if not (0 <= x0 < x1 <= 1.001 and 0 <= y0 < y1 <= 1.001):
+        return None
+    bx0, by0, bx1, by1 = x0 * w, y0 * h, x1 * w, y1 * h
+    x = (bx0 + bx1) / 2 - cw / 2
+    y = by0 - ch * 0.06 if by1 - by0 > ch else (by0 + by1) / 2 - ch / 2
+    for f in faces[:1]:          # mặt chính phải nằm trọn trong khung
+        fx0, fy0, fx1, fy1 = f[0], f[1], f[0] + f[2], f[1] + f[3]
+        if fx1 - fx0 < cw and fy1 - fy0 < ch:
+            x = min(max(x, fx1 - cw + 4), fx0 - 4)
+            y = min(max(y, fy1 - ch + 4), fy0 - 4)
+    x = min(max(0, round(x)), max(0, w - cw))
+    y = min(max(0, round(y)), max(0, h - ch))
+    return x, y
+
+
+def smart_offset(im: Image.Image, cw: int, ch: int, focus=None) -> tuple[int, int]:
     """Chọn vị trí cắt (cw x ch trên ảnh im) giữ được người: ưu tiên vùng có màu da + nhiều chi tiết,
     hơi nghiêng lên nửa trên (mặt thường ở trên). Không cần model nhận diện khuôn mặt."""
     if cw >= im.width and ch >= im.height:
         return 0, 0
     from .face import face_crop, main_faces
-    pos = face_crop(im.width, im.height, cw, ch, main_faces(im))   # có mặt người → giữ trọn mặt, mặt ở 1/3 trên
+    faces = main_faces(im)
+    pos = focus_offset(im.width, im.height, cw, ch, focus, faces) if focus else None   # 🤖 AI khoanh chỗ cần giữ
+    if pos:
+        return pos
+    pos = face_crop(im.width, im.height, cw, ch, faces)   # có mặt người → giữ trọn mặt, mặt ở 1/3 trên
     if pos:
         return pos
     sw = 160
@@ -103,7 +129,7 @@ def _white_border(im: Image.Image) -> bool:
     return float((edge > 238).mean()) > 0.9
 
 
-def prepare_image(src: Path, dst: Path, g: dict) -> Path:
+def prepare_image(src: Path, dst: Path, g: dict, focus=None) -> Path:
     """Đưa ảnh vào khung (không làm mờ, không viền trắng).
     Mọi tỉ lệ (ngang / vuông / dọc) được phóng cho kín khung rồi cắt vào chỗ có người (smart_offset).
     Muốn giữ vùng khác thì dùng công cụ ✂️ Cắt ảnh."""
@@ -119,7 +145,7 @@ def prepare_image(src: Path, dst: Path, g: dict) -> Path:
         return dst
     s = max(tw / im.width, th / im.height)
     r = im.resize((max(tw, round(im.width * s)), max(th, round(im.height * s))), Image.LANCZOS)
-    x, y = smart_offset(r, tw, th)     # cắt vào chỗ có người thay vì luôn cắt giữa
+    x, y = smart_offset(r, tw, th, focus)     # cắt vào chỗ AI khoanh / có người thay vì luôn cắt giữa
     out = r.crop((x, y, x + tw, y + th))
     out.save(dst, "JPEG", quality=93)
     return dst
@@ -560,7 +586,7 @@ def render(pid: str, log) -> None:
             sticker = stk if pi == 0 else None
             try:
                 if kind == "image":
-                    prep = prepare_image(base / it["file"], rdir / f"img_{len(parts):03d}.jpg", g)
+                    prep = prepare_image(base / it["file"], rdir / f"img_{len(parts):03d}.jpg", g, it.get("focus"))
                     first_still = si == 0 and pi == 0 and (lay == "fullscreen" or (lay == "sports" and sport != "history"))   # cảnh đầu: ảnh đứng yên
                     image_part(prep, d, out, variant, dict(g, still=True) if first_still else g, sticker)
                     variant += 1

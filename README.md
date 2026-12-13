@@ -175,6 +175,14 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
     Ảnh & video cũng cắt theo mặt cho giống video.
   - Cảnh có người: ảnh **thấy rõ mặt** lên trước; ảnh không thấy mặt / mặt bị cắt mép xếp sau; AI chọn ảnh cũng được dặn hạ ảnh che mặt.
   - **Bỏ ảnh trùng**: cùng 1 tấm ảnh dù khác link / khác cỡ / nén khác → chỉ giữ 1, trong cùng cảnh và giữa các cảnh với nhau.
+- **🤖 AI chọn chỗ cắt ảnh** (dùng AI xem ảnh trong ⚙️ Cài đặt – Antigravity / Gemini / Claude): không phải ảnh nào cũng có mặt người,
+  nên AI xem từng ảnh và khoanh phần phải giữ khi cắt vào khung (mặt + đầu người, cúp, con ngựa, bóng, bảng tỉ số…).
+  Khi tìm ảnh: gộp luôn vào lần AI chọn ảnh hợp nội dung (không tốn thêm lượt). Khi xuất video: cắt theo vùng AI khoanh, có mặt người
+  thì không để mặt ra ngoài khung; AI không trả lời → cắt theo khuôn mặt → cách cũ. Ô xem trước cũng cắt theo đó.
+- **🩺 Sửa ảnh cho video đã làm**: 📋 Tổng quan → tích các video (hoặc tích chọn tất cả) → **🩺 Sửa ảnh**; hoặc trong 1 video, bước Ảnh & video
+  → **🩺 Kiểm tra & sửa ảnh**. Tool: bỏ ảnh trùng, đưa ảnh thấy rõ mặt lên đầu (cảnh có người), thay bằng ảnh ứng viên khác, không có
+  thì tìm lại cảnh đó; AI chọn chỗ cắt cho mọi ảnh đang dùng. Cảnh bạn đã tự chọn ảnh giữ nguyên. Từ Tổng quan: video đã xuất mà
+  chưa đánh dấu đã đăng → tự xuất lại và chép đè đúng file cũ trong thư mục chờ đăng (video đã đăng chỉ sửa ảnh, không xuất lại).
 - **⏸ Tạm dừng tất cả** (nút trên cùng, dùng khi khẩn cấp): mọi việc đang chạy đứng yên ngay — ffmpeg xuất video, Claude, tải ảnh/video
   bị đóng băng; đọc giọng dừng sau cảnh đang đọc; hàng đợi tự chạy và 🌅 ý tưởng mỗi ngày không bắt đầu việc mới. Có thanh đỏ báo đang dừng.
   Bấm **▶ Tiếp tục** → chạy tiếp đúng chỗ đó. Dừng lâu mà bước nào bị lỗi quá giờ chờ thì video tự chạy tự làm lại bước đó.
