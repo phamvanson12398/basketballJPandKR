@@ -1817,6 +1817,24 @@ function drawBoard() {
 }
 function boardSelN() { $('#boardSelN').textContent = BOARD_SEL.size; }
 $('#boardSearch').oninput = drawBoard;
+// ⏸ Tạm dừng khẩn cấp / ▶ Tiếp tục
+let PAUSED = false;
+function renderPause(st) {
+  PAUSED = !!st.paused;
+  $('#btnPause').textContent = PAUSED ? '▶ Tiếp tục' : '⏸ Tạm dừng tất cả';
+  $('#btnPause').classList.toggle('danger', PAUSED);
+  $('#pauseBanner').classList.toggle('hidden', !PAUSED);
+  document.body.classList.toggle('is-paused', PAUSED);
+}
+async function setPause(on) {
+  if (on && !confirm('Tạm dừng NGAY mọi thứ đang chạy?\nBấm ▶ Tiếp tục để chạy tiếp đúng chỗ đang dừng.')) return;
+  renderPause(await api('/api/pause', {method: 'POST', json: {on}}));
+}
+$('#btnPause').onclick = () => setPause(!PAUSED);
+$('#btnResume').onclick = () => setPause(false);
+async function pollPause() { try { renderPause(await api('/api/pause')); } catch (e) { /* server tắt */ } }
+pollPause(); setInterval(pollPause, 3000);
+
 $('#btnBoard').onclick = () => { showOnly('#board'); $$('#projList li').forEach(li => li.classList.remove('active')); loadBoard(); };
 $('#btnBoardClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 $('#btnReadyOpen').onclick = async () => { const r = await api('/api/ready/open', {method: 'POST'}); $('#boardMsg').textContent = '📂 ' + r.path; };

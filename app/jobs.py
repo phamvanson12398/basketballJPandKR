@@ -3,6 +3,8 @@ import threading
 import time
 import traceback
 
+from . import pause
+
 _jobs: dict[str, dict] = {}
 _lock = threading.Lock()
 
@@ -28,6 +30,7 @@ def start(pid: str, name: str, fn, *args, **kwargs) -> dict:
         _jobs[pid] = job
 
     def log(msg: str, progress: float | None = None):
+        pause.checkpoint()      # ⏸ đang tạm dừng khẩn cấp → đứng chờ ở đây tới khi bấm ▶ Tiếp tục
         with _lock:
             job["log"].append(f"[{time.strftime('%H:%M:%S')}] {msg}")
             if progress is not None:

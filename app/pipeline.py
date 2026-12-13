@@ -21,6 +21,7 @@ import time
 import traceback
 
 from . import jobs
+from . import pause
 from . import project as P
 from .config import LIBRARY, load_settings
 
@@ -149,6 +150,8 @@ def _limits() -> dict:
 
 def tick() -> None:
     """1 vòng hàng đợi: cập nhật trạng thái các video tự chạy, chạy bước kế tiếp nếu còn chỗ."""
+    if pause.paused():
+        return              # ⏸ tạm dừng khẩn cấp: không bắt đầu việc mới
     with _lock:
         autos = []
         for f in P.PROJECTS.glob("*/project.json"):
@@ -169,6 +172,10 @@ def tick() -> None:
                 j = jobs.get(pid)
                 mine = j.get("name") == a["step"] and (j.get("started") or 0) >= (a.get("started") or 0) - 1
                 if mine and j.get("status") == "error":
+                    if pause.paused_during(j.get("started") or 0) and (a.get("pause_retry") or 0) < 2:
+                        # lỗi xảy ra quanh lúc ⏸ tạm dừng (VD Claude quá giờ chờ vì bị đóng băng) → chạy lại bước đó
+                        _mark(pid, state="queued", error="", pause_retry=(a.get("pause_retry") or 0) + 1)
+                        continue
                     _mark(pid, state="error", error=j.get("error") or "lỗi không rõ")
                     continue
                 if mine and j.get("status") == "done":
@@ -222,7 +229,8 @@ def _loop():
         if time.time() - last_daily > 60:
             last_daily = time.time()
             try:
-                daily_check()
+                if not pause.paused():
+                    daily_check()
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
         time.sleep(3)

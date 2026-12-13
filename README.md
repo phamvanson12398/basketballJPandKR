@@ -160,6 +160,10 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   bước đang làm + thanh tiến độ, tự cập nhật mỗi 4 giây. Lọc theo **trạng thái, quốc gia (🇯🇵 / 🇰🇷), môn / thể loại**, tìm theo title.
   Tích nhiều video → tự chạy / chạy thẳng / dừng / chạy lại cái lỗi / chép vào chờ đăng / đánh dấu đã đăng / xóa.
   Danh sách bên trái cũng lọc được theo quốc gia khi có video nhiều nước.
+- **⏸ Tạm dừng tất cả** (nút trên cùng, dùng khi khẩn cấp): mọi việc đang chạy đứng yên ngay — ffmpeg xuất video, Claude, tải ảnh/video
+  bị đóng băng; đọc giọng dừng sau cảnh đang đọc; hàng đợi tự chạy và 🌅 ý tưởng mỗi ngày không bắt đầu việc mới. Có thanh đỏ báo đang dừng.
+  Bấm **▶ Tiếp tục** → chạy tiếp đúng chỗ đó. Dừng lâu mà bước nào bị lỗi quá giờ chờ thì video tự chạy tự làm lại bước đó.
+  (Cần thư viện psutil – `run.bat` tự cài; thiếu thì chương trình đang chạy làm nốt phần dở rồi mới đứng.)
 - **🎵 Nhạc nền của bạn**: ⚙️ Cài đặt → 🎵 Nhạc nền mặc định → chọn file (được nhiều bài một lúc) → bấm 💾 Lưu cài đặt.
   Chọn **📁 Nhạc của tôi** (mỗi video 1 bài ngẫu nhiên trong nhạc bạn upload, xuất lại vẫn cùng bài) hoặc **Luôn dùng** 1 bài cố định.
   Mọi video để “🎵 Tự chọn” (tạo mới, hàng loạt, tự chạy) dùng theo cài đặt này; muốn nhạc tool soạn thì chọn 🎼. Ở bước Xuất video

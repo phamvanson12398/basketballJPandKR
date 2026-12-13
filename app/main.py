@@ -205,6 +205,23 @@ def board():
     return out
 
 
+@app.get("/api/pause")
+def pause_status():
+    from . import pause
+    return pause.status()
+
+
+@app.post("/api/pause")
+def pause_set(data: dict = Body(...)):
+    """⏸ Tạm dừng khẩn cấp mọi thứ đang chạy / ▶ Tiếp tục đúng chỗ đó."""
+    from . import pause, pipeline
+    if data.get("on"):
+        return pause.pause()
+    st = pause.resume()
+    pipeline.kick()
+    return st
+
+
 @app.post("/api/board/bulk")
 def board_bulk(data: dict = Body(...)):
     """Thao tác hàng loạt trên bảng tổng quan."""

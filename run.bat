@@ -11,5 +11,7 @@ rem yt-dlp ban NIGHTLY (sua loi YouTube / Naver som nhat) + Deno + pytubefix (th
 rem (nightly chi cai rieng yt-dlp, khong keo ban thu nghiem cua thu vien khac); loi mang thi bo qua
 python -m pip install -q -U "yt-dlp[default]" deno pytubefix >nul 2>&1
 python -m pip install -q -U --pre --no-deps yt-dlp >nul 2>&1
+rem psutil: nut Tam dung khan cap dong bang duoc ffmpeg / Claude dang chay
+python -c "import psutil" >nul 2>&1 || python -m pip install -q psutil >nul 2>&1
 python -m app.main %*
 pause
