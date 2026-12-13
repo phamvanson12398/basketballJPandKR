@@ -211,6 +211,8 @@ def board():
                     "created": p.get("created"), "stage": st, "status": status, "scenes": len(p.get("scenes") or []),
                     "output": p.get("output", ""), "exported": p.get("exported", ""),
                     "posted": bool(p.get("posted")), "auto": a,
+                    "missing": pipeline.missing_media(p) if st in ("render", "tiktok", "export", "done") or
+                    any(s.get("media_error") for s in p.get("scenes") or []) else [],
                     "job": {"name": j.get("name"), "status": j.get("status"), "progress": j.get("progress", 0),
                             "error": j.get("error", ""), "last": (j.get("log") or [""])[-1]}})
     return out

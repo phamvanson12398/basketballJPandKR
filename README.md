@@ -160,6 +160,15 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   bước đang làm + thanh tiến độ, tự cập nhật mỗi 4 giây. Lọc theo **trạng thái, quốc gia (🇯🇵 / 🇰🇷), môn / thể loại**, tìm theo title.
   Tích nhiều video → tự chạy / chạy thẳng / dừng / chạy lại cái lỗi / chép vào chờ đăng / đánh dấu đã đăng / xóa.
   Danh sách bên trái cũng lọc được theo quốc gia khi có video nhiều nước.
+- **🖼️ Tìm ảnh chắc hơn** (khi tool báo không tìm được mà tìm tay lại ra nhiều):
+  - Nguồn bị chặn (Google / Bing… hỏi “robot”) → nghỉ tăng dần 2 → 5 → 15 phút (trước là 15 phút luôn); mọi nguồn đang nghỉ thì
+    chờ (tối đa 3 phút) rồi tìm tiếp, không báo lỗi ngay.
+  - Vẫn thiếu ảnh → tự rút gọn từ khóa như người tìm tay: bỏ năm / số trận, bỏ dần chữ ở cuối, “tên + môn”, họ.
+  - Tải ảnh kèm đúng trang chứa ảnh (báo Nhật/Hàn hay chặn), lỗi thì thử lại kiểu khác; bí quá mới dùng tạm ảnh thu nhỏ (hơi mờ, có cảnh báo).
+  - Không tìm được thì báo rõ lý do: nguồn nào bị chặn tới mấy giờ, tìm ra bao nhiêu ảnh, bao nhiêu ảnh tải về bị chặn, bao nhiêu
+    ảnh bị lọc, đã thử những từ khóa nào (hiện trong nhật ký và ngay ở cảnh đó, bước Ảnh & video).
+  - Làm xong các cảnh khác thì 🔁 tự tìm lại các cảnh còn thiếu. Video tự chạy vẫn thiếu ảnh thì **dừng, báo lỗi** (không xuất video
+    có cảnh trống); 📋 Tổng quan ghi “⚠️ thiếu ảnh N cảnh”; bấm ↻ Chạy lại cái lỗi → chỉ tìm lại các cảnh thiếu.
 - **⏸ Tạm dừng tất cả** (nút trên cùng, dùng khi khẩn cấp): mọi việc đang chạy đứng yên ngay — ffmpeg xuất video, Claude, tải ảnh/video
   bị đóng băng; đọc giọng dừng sau cảnh đang đọc; hàng đợi tự chạy và 🌅 ý tưởng mỗi ngày không bắt đầu việc mới. Có thanh đỏ báo đang dừng.
   Bấm **▶ Tiếp tục** → chạy tiếp đúng chỗ đó. Dừng lâu mà bước nào bị lỗi quá giờ chờ thì video tự chạy tự làm lại bước đó.

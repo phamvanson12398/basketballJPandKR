@@ -593,7 +593,7 @@ function renderMedia() {
       <div class="top"><b>${s.id}</b><span class="tag ${s.kind}" data-act="kind">${s.kind === 'video' ? '🎞 Video' : '🖼 Ảnh'}</span>
         <span class="text">${esc(plain(s))}</span><span class="muted">~${est(s).toFixed(1)}s · ${s.kind === 'image' ? `cần ${need} ảnh (${(est(s) / need).toFixed(1)}s/ảnh)` : '1 đoạn video'}</span></div>
       ${chosen}
-      <div class="thumbs">${thumbs || '<span class="muted">Chưa có ảnh/video</span>'}</div>
+      <div class="thumbs">${thumbs || (s.media_error ? `<span class="auto-err">⚠️ ${esc(s.media_error)}</span>` : '<span class="muted">Chưa có ảnh/video</span>')}</div>
       <div class="mtools">
         <input class="q" placeholder="Từ khóa khác..." value="${esc(s.kind === 'video' ? s.video_query : s.image_query)}">
         <button data-act="search">🔎 Tìm lại</button>
@@ -1808,7 +1808,7 @@ function drawBoard() {
       <div class="muted tiny">${esc((j.last || '').replace(/^\[[\d:]+\]\s*/, '').slice(0, 90))}</div>`;
     if (x.status === 'error') return `<span class="auto-err">${esc((x.auto.error || j.error || 'Lỗi').slice(0, 160))}</span>`;
     if (x.status === 'queued') return `chờ tới lượt: ${STEP_VI[x.auto.step] || ''}`;
-    return STEP_VI[x.stage] || x.stage;
+    return (STEP_VI[x.stage] || x.stage) + (x.missing?.length ? `<div class="auto-err tiny">⚠️ thiếu ảnh ${x.missing.length} cảnh: ${esc(x.missing.slice(0, 6).join(', '))}</div>` : '');
   };
   const when = t => t ? new Date(t * 1000).toLocaleString('vi-VN', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
   $('#boardBody').innerHTML = rows.map(x => `<tr class="${BOARD_SEL.has(x.id) ? 'sel' : ''}">

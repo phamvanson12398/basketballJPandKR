@@ -39,6 +39,18 @@ _started = False
 
 
 # ------------------------------------------------------------------ các bước
+def _media(pid, log):
+    """Tìm ảnh & video. Đã có ảnh ở 1 số cảnh (VD chạy lại sau khi thiếu ảnh) → chỉ tìm các cảnh còn thiếu."""
+    from .media import fill_all
+    sc = P.load(pid).get("scenes") or []
+    miss = [s["id"] for s in sc if not s.get("items")]
+    fill_all(pid, log, only=miss if miss and len(miss) < len(sc) else None)
+
+
+def missing_media(p: dict) -> list[str]:
+    return [s["id"] for s in p.get("scenes") or [] if not s.get("items")]
+
+
 def _fn(step):
     if step == "script":
         from .script_gen import generate
@@ -47,8 +59,7 @@ def _fn(step):
         from .tts import synth
         return synth
     if step == "media":
-        from .media import fill_all
-        return fill_all
+        return _media
     if step == "render":
         from .render import render
         return render
@@ -181,6 +192,11 @@ def tick() -> None:
                 if mine and j.get("status") == "done":
                     p = P.update(pid, lambda pp: pp["auto"].setdefault("did", []).append(pp["auto"]["step"]))
                     a = p["auto"]
+                    miss = missing_media(p) if a.get("step") == "media" else []
+                    if miss:     # không xuất video có cảnh trống
+                        _mark(pid, state="error", error=f"🖼️ Thiếu ảnh ở {len(miss)} cảnh ({', '.join(miss[:8])}). Thêm ảnh tay ở bước "
+                                                        "Ảnh & video, hoặc bấm ↻ Chạy lại cái lỗi – tool chỉ tìm lại các cảnh thiếu.")
+                        continue
             nxt = _next(p)
             if nxt == "approve":
                 if a.get("mode") == "full":

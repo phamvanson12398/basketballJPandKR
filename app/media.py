@@ -232,12 +232,68 @@ def scene_queries(scene: dict, kind: str, query: str | None = None) -> list[str]
     return out or [P.scene_plain_text(scene)[:30]]
 
 
-def download_image(url: str, dest: Path, loose: bool = False, min_size: tuple = (640, 360)) -> bool:
+def _fetch_image(url: str, page: str = "") -> bytes:
+    """Tải ảnh như trình duyệt: gửi kèm trang chứa ảnh (nhiều báo chặn ảnh không đến từ trang của họ),
+    bị chặn thì thử lại kiểu khác (gốc trang web của ảnh / không gửi gì)."""
+    from urllib.parse import urlsplit
+    u = urlsplit(url)
+    origin = f"{u.scheme}://{u.netloc}/" if u.netloc else ""
+    tries, last = [], None
+    for ref in (page, origin, None):
+        if ref is not None and (not ref or ref in tries):
+            continue
+        tries.append(ref)
+        h = {"User-Agent": UA, "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+             "Accept-Language": "ja,ko;q=0.9,en;q=0.8"}
+        if ref:
+            h["Referer"] = ref
+        try:
+            r = requests.get(url, headers=h, timeout=20)
+            r.raise_for_status()
+            if r.content[:15].lstrip().lower().startswith((b"<!doctype", b"<html")):
+                raise ValueError("trang web, không phải ảnh")
+            return r.content
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise last or ValueError("không tải được")
+
+
+def query_ladder(queries: list[str], scene: dict, proj: dict, limit: int = 5) -> list[str]:
+    """Từ khóa dự phòng khi vẫn thiếu ảnh: rút gọn dần (bỏ chữ ở cuối), "tên + môn", tên rút gọn (họ)."""
+    out = []
+
+    def add(q):
+        q = re.sub(r"\s+", " ", (q or "")).strip()
+        if q and q not in queries and q not in out:
+            out.append(q)
+    for q in queries[:2]:
+        toks = [t for t in re.split(r"[\s　]+", q.strip())      # bỏ năm / số trận (2024, 第5戦, 5회…) – hay làm ra 0 ảnh
+                if t and not re.fullmatch(r"(第)?\d+(年|月|日|戦|回|試合|회|차|년|번째)?", t)]
+        add(" ".join(toks))                   # bỏ năm / số trận ra thôi
+        if len(toks) > 2:
+            add(" ".join(toks[:2]))
+        if len(toks) > 1:
+            add(toks[0])
+    who = split_people(scene.get("who") or "")
+    sport = proj.get("sport") or ""
+    if who:
+        words = SPORT_WORDS.get(sport) or ()
+        ko = proj.get("lang") == "ko"
+        sw = next((w for w in words if bool(re.search(r"[\uac00-\ud7a3]", w)) == ko), "")
+        if sw:
+            add(f"{who[0]} {sw}")
+        parts = re.split(r"[\s　・]+", who[0])
+        if len(parts) > 1 and len(parts[0]) >= 2:
+            add(f"{parts[0]} {sw}".strip())
+    if sport == "horse":
+        out = [x if "競走馬" in x or "競馬" in x else f"{x} 競走馬" for x in out]
+    return out[:limit]
+
+
+def download_image(url: str, dest: Path, loose: bool = False, min_size: tuple = (640, 360), page: str = "") -> bool:
     """loose=True (ảnh báo chí): nhận cả ảnh ngang 3:2, 4:3… vì khung video tự cắt vừa (ưu tiên giữ người)."""
     try:
-        r = requests.get(url, headers={"User-Agent": UA, "Referer": url}, timeout=20)
-        r.raise_for_status()
-        im = Image.open(io.BytesIO(r.content))
+        im = Image.open(io.BytesIO(_fetch_image(url, page)))
         if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
             im = im.convert("RGBA")          # PNG trong suốt (いらすとや…) → nền trắng, không bị nền đen
             bg = Image.new("RGB", im.size, "white")
@@ -258,6 +314,28 @@ def n_images_for(dur: float, sec: float = SWITCH_SEC) -> int:
     return max(1, round(dur / sec))
 
 
+def no_image_reason(queries: list[str], stat: dict, dropped: dict, weak: list) -> str:
+    """Câu báo lỗi nói rõ vì sao không có ảnh: nguồn bị chặn / tìm ra 0 / tải về bị web chặn / bị lọc."""
+    from . import image_sources as IS
+    why = []
+    paused = IS.describe_paused()
+    if paused:
+        why.append(f"nguồn đang bị chặn tạm thời: {paused}")
+    if not stat.get("found"):
+        why.append("các nguồn tìm ra 0 ảnh" + (f" ({' · '.join(IS._last_counts)})" if IS._last_counts else ""))
+    else:
+        why.append(f"tìm ra {stat['found']} ảnh")
+    if stat.get("dl_fail"):
+        why.append(f"{stat['dl_fail']} ảnh tải về bị web chặn / quá nhỏ")
+    dr = ", ".join(f"{k} {v}" for k, v in dropped.items() if v)
+    if dr:
+        why.append(f"bỏ vì lạc đề: {dr}")
+    if weak:
+        why.append(f"{len(weak)} ảnh không nhắc tên người trong cảnh")
+    tried = " / ".join(f"“{x}”" for x in queries[:6])
+    return f"Không tìm được ảnh: {'; '.join(why)}. Đã thử: {tried}. Thử từ khóa khác hoặc thêm ảnh tay."
+
+
 def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
                 recent: str | None = None) -> None:
     queries = scene_queries(scene, "image", query)
@@ -274,8 +352,12 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             extra = [f"{who0} 肖像画" if not re.search(r"[\uac00-\ud7a3]", who0) else f"{who0} 초상화"]
             queries = queries[:-1] + [x for x in extra if x not in queries] + queries[-1:]
     q = queries[0]
+    n_main = len(queries)
+    queries = queries + query_ladder(queries, scene, proj)      # chỉ dùng khi vẫn thiếu ảnh
     names = names_of(scene)
     dropped = {"chính trị": 0, "môn khác": 0, "báo không nhắc tên": 0, "ảnh thời nay": 0}
+    stat = {"found": 0, "dl_fail": 0}       # để báo rõ lý do khi không có ảnh nào
+    thumbs = []                              # ảnh thu nhỏ (Bing / DuckDuckGo) – dùng tạm khi bí
     d = P.pdir(pid) / "media" / scene["id"]
     if d.exists():
         for pat in ("c*.jpg", "f*.jpg"):   # c*.jpg gồm cả c2_*.jpg
@@ -289,13 +371,17 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
     want = max(N_CANDIDATES, k + 2)
     weak = []     # ảnh có tiêu đề nhưng KHÔNG nhắc tên người → chỉ dùng khi thiếu
     for qi, qq in enumerate(queries):
-        if len(cands) >= want:
+        if len(cands) >= want or (qi >= n_main and len(cands) >= k):
             break
-        if qi:
+        if qi >= n_main:
+            log(f"    vẫn thiếu ảnh → thử từ khóa ngắn hơn “{qq}”")
+        elif qi:
             log(f"    ít ảnh đúng → thử từ khóa dự phòng “{qq}”")
         tried = 0
         qnames = names or (query_names(qq) if hist else [])
-        for res in rank_by_names(search_images(qq, log, recent, history="main" if hist else ""), qnames):
+        found = search_images(qq, log, recent, history="main" if hist else "")
+        stat["found"] += len(found)
+        for res in rank_by_names(found, qnames):
             if res["url"] in used or len(cands) >= want:
                 continue
             why = off_topic(res, proj, qnames)
@@ -306,6 +392,8 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             if why:
                 dropped[why] += 1
                 continue
+            if res.get("thumb") and relevance(res, qnames) > 0 and len(thumbs) < 12:
+                thumbs.append(res)
             if relevance(res, qnames) == 0:
                 weak.append(res)
                 continue
@@ -313,10 +401,12 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             if tried > 40:
                 break
             f = d / f"c{len(cands) + 1}_{tok}.jpg"
-            if download_image(res["url"], f, loose=True):
+            if download_image(res["url"], f, loose=True, page=res.get("page", "")):
                 cands.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
                               "page": res.get("page", ""), "src": res.get("src", "")})
                 used.add(res["url"])
+            else:
+                stat["dl_fail"] += 1
     if names and weak:
         log(f"    bỏ {len(weak)} ảnh không nhắc tới “{scene.get('who')}” (dễ sai người)")
     if any(dropped.values()):
@@ -329,10 +419,12 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             if len(cands) >= k + 1 or res["url"] in used:
                 continue
             f = d / f"c{len(cands) + 1}_{tok}.jpg"
-            if download_image(res["url"], f, loose=True):
+            if download_image(res["url"], f, loose=True, page=res.get("page", "")):
                 cands.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
                               "page": res.get("page", ""), "src": res.get("src", ""), "unsure": True})
                 used.add(res["url"])
+            else:
+                stat["dl_fail"] += 1
     if len(cands) < k + 2 and not hist:   # lịch sử: khung hình YouTube hay ra người thời nay → không dùng
         # Thiếu ảnh 16:9 → chụp khung hình nét từ video liên quan (luôn đúng 16:9)
         try:
@@ -340,7 +432,19 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
         except Exception as e:  # noqa: BLE001
             log(f"    không lấy được ảnh từ video: {str(e)[:100]}")
     if not cands:
-        raise RuntimeError(f"Không tìm được ảnh 16:9 cho “{q}” – thử từ khóa khác")
+        # bí quá → dùng tạm ảnh thu nhỏ của Bing / DuckDuckGo (hơi mờ, xếp sau cùng, bạn đổi được)
+        for res in thumbs + [w for w in weak if w.get("thumb")][:6]:
+            if len(cands) >= k or res["url"] in used:
+                continue
+            f = d / f"c{len(cands) + 1}_{tok}.jpg"
+            if download_image(res["thumb"], f, loose=True, min_size=(300, 170)):
+                cands.append({"kind": "image", "file": f"media/{scene['id']}/{f.name}", "url": res["url"],
+                              "page": res.get("page", ""), "src": res.get("src", ""), "unsure": True, "thumb": True})
+                used.add(res["url"])
+        if cands:
+            log(f"    ⚠️ không tải được ảnh gốc → dùng tạm {len(cands)} ảnh thu nhỏ (hơi mờ) – nên đổi ảnh khác cho cảnh này")
+    if not cands:
+        raise RuntimeError(no_image_reason(queries, stat, dropped, weak))
     cands = smart_order(pid, scene, cands, log)
     scene["candidates"] = cands
     scene["items"] = [c for c in cands if not c.get("rejected")][:k] or cands[:k]
@@ -1090,11 +1194,10 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
                 f = str(P.pdir(pid) / it["file"])
                 used_windows.setdefault(f, []).append((it["start"], it["start"] + P.scene_est_sec(s)))
     todo = [s for s in scenes if not only or s["id"] in only]
-    for i, s in enumerate(todo):
-        log(f"Cảnh {s['id']} ({'video' if s['kind'] == 'video' else 'ảnh'}) {i + 1}/{len(todo)}",
-            i / len(todo))
+
+    def one(s, again=False):
         try:
-            if s["kind"] == "video":
+            if s["kind"] == "video" and not again:
                 try:
                     fill_video(pid, s, used_urls, used_windows, log, query=query, url=url, recent=recent)
                 except Exception as e:  # noqa: BLE001
@@ -1104,10 +1207,33 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
                     fill_images(pid, s, used, log, recent=recent)
             else:
                 fill_images(pid, s, used, log, query=query, recent=recent)
+            s.pop("media_error", None)
         except Exception as e:  # noqa: BLE001
+            if url:
+                raise
+            s["media_error"] = str(e)
             log(f"  ⚠️ {s['id']}: {e}")
         # lưu sau mỗi cảnh để giao diện thấy tiến độ
         P.update(pid, lambda pp, s=s: _replace_scene(pp, s))
+
+    for i, s in enumerate(todo):
+        log(f"Cảnh {s['id']} ({'video' if s['kind'] == 'video' else 'ảnh'}) {i + 1}/{len(todo)}",
+            0.9 * i / len(todo))
+        one(s)
+    miss = [s for s in todo if not s.get("items")]
+    if miss and not url:
+        # 🔁 tìm lại các cảnh thiếu ảnh sau khi làm xong cảnh khác (nguồn bị chặn lúc nãy có thể đã mở lại)
+        from .image_sources import wait_available
+        from .config import load_settings as _ls
+        st = _ls()
+        wait_available(st.get("image_sources") or ["google", "bing", "duckduckgo", "yahoo", "naver", "news"], "", log)
+        log(f"🔁 Tìm lại {len(miss)} cảnh còn thiếu ảnh: {', '.join(s['id'] for s in miss)}", 0.92)
+        for s in miss:
+            one(s, again=True)
+        miss = [s for s in todo if not s.get("items")]
+        if miss:
+            log(f"⚠️ Vẫn thiếu ảnh ở {len(miss)} cảnh ({', '.join(s['id'] for s in miss)}) – thêm ảnh tay ở bước Ảnh & video "
+                "hoặc tìm lại sau ít phút.")
     try:   # ⚡ kiểu sự cố: AI tìm chỗ khoanh (vòng tròn / mũi tên / ?) trên đúng khung hình vừa chọn
         from .marks import locate_marks
         locate_marks(pid, log)
@@ -1123,6 +1249,10 @@ def _replace_scene(pp: dict, s: dict) -> None:
             sc["picked"] = bool(s.get("picked"))
             if "video_results" in s:
                 sc["video_results"] = s["video_results"]
+            if s.get("media_error"):
+                sc["media_error"] = s["media_error"]      # lý do không tìm được ảnh (hiện ở cảnh / Tổng quan)
+            else:
+                sc.pop("media_error", None)
 
 
 def save_upload(pid: str, sid: str, filename: str, data: bytes) -> dict:

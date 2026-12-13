@@ -42,7 +42,8 @@ def _duckduckgo_direct(query: str, n: int, recent: str | None, region: str) -> l
         data = r.json()
         for it in data.get("results", []):
             out.append({"url": it.get("image"), "w": int(it.get("width") or 0), "h": int(it.get("height") or 0),
-                        "title": it.get("title", ""), "page": it.get("url", ""), "src": "duckduckgo"})
+                        "title": it.get("title", ""), "page": it.get("url", ""), "src": "duckduckgo",
+                        "thumb": it.get("thumbnail", "")})
         nxt = data.get("next")
         if len(out) >= n or not nxt:
             break
@@ -56,7 +57,8 @@ def _duckduckgo_ddgs(query: str, n: int, recent: str | None, region: str) -> lis
     from ddgs import DDGS
     tl = {"day": "d", "week": "w", "month": "m"}.get(recent or "")
     return [{"url": it.get("image"), "w": int(it.get("width") or 0), "h": int(it.get("height") or 0),
-             "title": it.get("title", ""), "page": it.get("url", ""), "src": "duckduckgo"}
+             "title": it.get("title", ""), "page": it.get("url", ""), "src": "duckduckgo",
+             "thumb": it.get("thumbnail", "")}
             for it in DDGS().images(query, region=region, safesearch="off", layout="Wide", timelimit=tl,
                                     backend="duckduckgo", max_results=n)]
 
@@ -91,7 +93,7 @@ def bing(query: str, n: int = 70, recent: str | None = None) -> list[dict]:
                 continue
             if d.get("murl"):
                 out.append({"url": d["murl"], "w": 0, "h": 0, "title": d.get("t", ""),
-                            "page": d.get("purl", ""), "src": "bing"})
+                            "page": d.get("purl", ""), "src": "bing", "thumb": d.get("turl", "")})
         if len(out) >= n:
             break
     return out
@@ -367,8 +369,13 @@ def route(sources: list[str], query: str) -> list[str]:
     return [s for s in order if s in sources]
 
 
-# Nguồn nào lỗi (bị chặn tạm thời, mất mạng...) thì nghỉ một lúc, không gọi lại ở các cảnh sau
-COOLDOWN_SEC = 15 * 60
+# Nguồn nào lỗi (bị chặn tạm thời, mất mạng...) thì nghỉ một lúc, không gọi lại ở các cảnh sau.
+# Nghỉ tăng dần: lỗi lần 1 → 2 phút, lần 2 → 5 phút, từ lần 3 → 15 phút; tìm được lại thì về như cũ.
+COOLDOWN_STEPS = (2 * 60, 5 * 60, 15 * 60)
+COOLDOWN_SEC = COOLDOWN_STEPS[-1]
+MAX_WAIT_ALL_SEC = 3 * 60          # mọi nguồn đều đang nghỉ → chờ tối đa chừng này rồi tìm tiếp
+_fails: dict[str, int] = {}
+_last_counts: list[str] = []       # số ảnh mỗi nguồn trả về ở lượt tìm gần nhất (để báo lý do)
 MIN_GAP_SEC = {"google": 3.0, "duckduckgo": 2.0, "bing": 0.5, "yahoo": 0.5, "naver": 1.0, "news": 1.0, "wiki": 0.5}   # giãn cách giữa 2 lượt tìm
 _paused_until: dict[str, float] = {}
 _last_call: dict[str, float] = {}
@@ -384,9 +391,38 @@ def _short_error(e: Exception) -> str:
     return reason[:200]
 
 
+def paused_sources(sources: list[str] | None = None) -> dict[str, float]:
+    """Nguồn đang tạm nghỉ (bị chặn / lỗi) → giờ được dùng lại."""
+    now = time.time()
+    with _lock:
+        return {k: v for k, v in _paused_until.items() if v > now and (sources is None or k in sources)}
+
+
+def describe_paused(sources: list[str] | None = None) -> str:
+    ps = paused_sources(sources)
+    return ", ".join(f"{NAMES.get(k, k)} (tới {time.strftime('%H:%M', time.localtime(v))})" for k, v in ps.items())
+
+
+def wait_available(sources: list[str], query: str = "", log=None, max_wait: float = MAX_WAIT_ALL_SEC) -> None:
+    """Mọi nguồn của lượt tìm này đều đang nghỉ → chờ nguồn sớm nhất được dùng lại (tối đa max_wait giây)."""
+    names = route(sources, query) if query else list(sources)
+    ps = paused_sources(names)
+    if not names or len(ps) < len(names):
+        return
+    wait = min(max(0.0, min(ps.values()) - time.time()), max_wait)
+    if wait > 0:
+        if log:
+            log(f"    ⏳ mọi nguồn tìm ảnh đang tạm nghỉ vì bị chặn ({describe_paused(names)}) → chờ {max(1, round(wait))} giây rồi tìm tiếp")
+        time.sleep(wait)
+        with _lock:     # hết giờ chờ → cho nguồn sớm nhất thử lại luôn
+            first = min(ps, key=ps.get)
+            _paused_until[first] = min(_paused_until.get(first, 0), time.time())
+
+
 def search_all(query: str, sources: list[str], log=None, recent: str | None = None) -> list[dict]:
     """Gọi các nguồn (theo thứ tự hợp với ngôn ngữ) rồi trộn xen kẽ để ảnh đa dạng."""
     results, counts = [], []
+    wait_available(sources, query, log)
     for name in route(sources, query):
         fn = SOURCES.get(name)
         if not fn:
@@ -403,18 +439,26 @@ def search_all(query: str, sources: list[str], log=None, recent: str | None = No
             time.sleep(wait)
         try:
             res = fn(query, recent=recent, log=log) if name == "google" else fn(query, recent=recent)
+            with _lock:
+                _fails[name] = 0
         except Exception as e:  # noqa: BLE001
             res = []
             with _lock:
-                _paused_until[name] = time.time() + COOLDOWN_SEC
+                n = _fails.get(name, 0)
+                _fails[name] = n + 1
+                cool = COOLDOWN_STEPS[min(n, len(COOLDOWN_STEPS) - 1)]
+                _paused_until[name] = time.time() + cool
             if log:
                 log(f"    ⚠️ {NAMES.get(name, name)} đang lỗi ({_short_error(e)}) → tạm bỏ qua "
-                    f"{COOLDOWN_SEC // 60} phút, các nguồn khác vẫn tìm bình thường.")
+                    f"{cool // 60} phút, các nguồn khác vẫn tìm bình thường.")
         finally:
             with _lock:
                 _last_call[name] = time.time()
         results.append(res)
         counts.append(f"{NAMES.get(name, name)} {len(res)}")
+    with _lock:
+        _last_counts.clear()
+        _last_counts.extend(counts)
     if log and counts:
         log(f"    “{query}”: " + " · ".join(counts))
     merged, i = [], 0
