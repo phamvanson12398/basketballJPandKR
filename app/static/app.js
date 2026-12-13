@@ -1281,6 +1281,15 @@ function renderIdeaCards(sel, list, before) {
 // Ô tích + thanh "🚀 Làm N video đã chọn" cho MỌI danh sách có nút "Làm video này"
 // (gợi ý ý tưởng, lĩnh vực đang hot, ý tưởng từ bài báo, chuyện đời nhân vật).
 // entries[k] ứng với khung .idea thứ k trong danh sách: {title, fill() điền form tạo video, article (bài báo gốc, nếu có)}
+// 🌏 ngôn ngữ khi làm hàng loạt: "" = theo ngôn ngữ lúc tìm ý tưởng · mã nước · "all" = mỗi ý tưởng làm đủ các nước
+function batchLangOptions() {
+  const ls = LANGS.length ? LANGS : [{id: 'ja', vi: '🇯🇵 Tiếng Nhật'}, {id: 'ko', vi: '🇰🇷 Tiếng Hàn'}];
+  const src = ($('#ideaLang') && $('#ideaLang').value) || 'ja';
+  const cur = ls.find(l => l.id === src);
+  return `<option value="">🌏 Theo ý tưởng${cur ? ' (' + esc(cur.vi) + ')' : ''}</option>`
+    + ls.map(l => `<option value="${l.id}">${esc(l.vi)}</option>`).join('')
+    + `<option value="all">🌏 Mỗi ý tưởng làm đủ ${ls.length} nước</option>`;
+}
 function addBatch(sel, entries) {
   const box = $(sel);
   const cards = $$(sel + ' .idea');
@@ -1289,6 +1298,7 @@ function addBatch(sel, entries) {
   bar.className = 'idea-batch';
   bar.innerHTML = `<label><input type="checkbox" class="pick-all"> Chọn tất cả</label>
     <select class="batch-preset" title="Mẫu cài đặt theo kênh">${presetOptions($('#newPreset').value)}</select>
+    <select class="batch-lang" title="Làm video tiếng nước nào">${batchLangOptions()}</select>
     <select class="batch-voice voice-pick" title="Giọng đọc">${voiceOptions($('#newVoice').value)}</select>
     <select class="batch-auto" title="Sau khi tạo">
       <option value="off">Chỉ viết content</option>
@@ -1299,6 +1309,8 @@ function addBatch(sel, entries) {
     <div class="hint batch-msg"></div>`;
   box.prepend(bar);
   bar.querySelector('.batch-auto').value = (() => { try { return localStorage.getItem('shorts_batch_auto') || 'review'; } catch { return 'review'; } })();
+  const bl = bar.querySelector('.batch-lang');
+  try { const v = localStorage.getItem('shorts_batch_lang') || ''; if ([...bl.options].some(o => o.value === v)) bl.value = v; } catch {}
   const checks = cards.map((card, k) => {
     const lab = document.createElement('label');
     lab.className = 'pick';
@@ -1320,18 +1332,20 @@ function addBatch(sel, entries) {
   all.onchange = () => { checks.forEach(c => { c.checked = all.checked; }); sync(); };
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
-    const voice = bar.querySelector('.batch-voice').value;
-    try { localStorage.setItem('shorts_batch_auto', auto); } catch {}
-    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice});
+    const voice = bar.querySelector('.batch-voice').value, lang = bar.querySelector('.batch-lang').value;
+    try { localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); } catch {}
+    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang});
     checks.forEach(c => { c.checked = false; });
     sync();
   };
 }
 // "🚀 Làm N video đã chọn": tạo N video (thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo gần nhất),
 // bắt đầu viết content cho cả N cùng lúc, mỗi video mở ở 1 tab mới (/?p=<id>)
-async function makeIdeas(sel, msg, btn, opt = {}) {
-  if (!sel.length) return;
-  if (!confirm(`Tạo ${sel.length} video và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
+async function makeIdeas(sel0, msg, btn, opt = {}) {
+  if (!sel0.length) return;
+  const langIds = opt.lang === 'all' ? (LANGS.length ? LANGS.map(l => l.id) : ['ja', 'ko']) : [opt.lang || ''];
+  const sel = sel0.flatMap(x => langIds.map(l => ({...x, lang: l})));
+  if (!confirm(`Tạo ${sel.length} video${langIds.length > 1 ? ` (${sel0.length} ý tưởng × ${langIds.length} nước)` : ''} và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
                + 'Mỗi video mở ở 1 tab mới. Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất.')) return;
   // mở sẵn các tab ngay lúc bấm (trình duyệt chỉ cho mở tab trong lúc bấm; mở sau khi chờ sẽ bị chặn)
   const wins = sel.map(() => { try { return window.open('', '_blank'); } catch { return null; } });
@@ -1343,6 +1357,14 @@ async function makeIdeas(sel, msg, btn, opt = {}) {
     try {
       if (opt.preset !== undefined) applyPreset(opt.preset);
       x.fill();
+      const srcLang = $('#newLang').value;
+      if (x.lang && x.lang !== srcLang) {
+        // 🌏 làm bằng tiếng nước khác ý tưởng: title gốc → chủ đề, để AI tự viết title bằng tiếng nước đó
+        const t = $('#newTitle').value.trim(), tp = $('#newTopic').value.trim();
+        $('#newTopic').value = [t && `元のアイデア（別の言語のタイトル。内容をこの動画の言語で書き、タイトルも新しく作る）: ${t}`, tp].filter(Boolean).join('\n');
+        $('#newTitle').value = '';
+        $('#newLang').value = x.lang;
+      }
       const body = createPayload();
       if (!body) break;
       body.article = x.article || null;

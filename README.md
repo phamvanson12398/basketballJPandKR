@@ -196,6 +196,9 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
 - **⚡ Tự chỉnh tốc độ đọc** (bật sẵn, ô tích ở bước Giọng đọc): đọc 1.1x → tổng dưới 60s thì đọc lại 1.05x → vẫn dưới thì 1.0x,
   1.0x được bao nhiêu lấy bấy nhiêu (nếu chắc chắn 1.05x vẫn dưới 60s thì xuống thẳng 1.0x cho đỡ đọc thừa). Tốc độ chốt được lưu lại,
   đọc lại vài cảnh sau đó dùng đúng tốc độ đó. Bỏ tích để tự kéo tốc độ như cũ. Video khán giả 35+ mặc định tắt (giữ 0.94).
+- **🌏 Ngôn ngữ khi làm hàng loạt**: thanh 🚀 làm hàng loạt có ô chọn nước – *Theo ý tưởng* (ngôn ngữ lúc tìm ý tưởng), 🇯🇵, 🇰🇷,
+  hoặc **Mỗi ý tưởng làm đủ các nước** (2 ý tưởng × 2 nước = 4 video). Làm bằng tiếng khác ý tưởng thì title gốc thành ý tưởng,
+  AI viết content và title mới bằng tiếng của video. Tool nhớ lựa chọn cho lần sau.
 - **🎙️ Chọn giọng khi làm nhiều video**: ⚙️ Cài đặt → 🎙️ Giọng mặc định — đặt 1 giọng cho 🇯🇵 và 1 cho 🇰🇷; video nào chưa chọn giọng
   tự dùng giọng đó (thư viện chỉ có 1 giọng thì tự dùng giọng đó; chọn giọng cho 1 video lần đầu cũng thành mặc định của nước đó).
   Muốn giọng khác thì chọn ở form Tạo video mới hoặc ô 🎙️ trên thanh 🚀 làm hàng loạt. Video đã lỗi vì thiếu giọng:
