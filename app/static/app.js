@@ -1106,17 +1106,23 @@ try {  // nhớ lựa chọn lần trước
 } catch {}
 newRatioLabel();
 $('#newDur').onchange = () => $('#newDurCustom').classList.toggle('hidden', $('#newDur').value !== 'custom');
-$('#btnCreate').onclick = async () => {
+// đọc form "Tạo video mới" → dữ liệu gửi /api/projects (dùng chung cho nút Tạo và "Làm các video đã chọn")
+function createPayload() {
   const dur = $('#newDur').value === 'custom' ? +$('#newDurCustom').value : +$('#newDur').value;
-  if (!dur) return alert('Nhập thời lượng');
+  if (!dur) { alert('Nhập thời lượng'); return null; }
   const video_pct = +$('#newRatio').value, genre = $('#newGenre').value, lang = $('#newLang').value;
   const news = genre === 'news' ? newsParams() : null;
   try { localStorage.setItem('shorts_defaults', JSON.stringify({video_pct: RATIO_BEFORE_HISTORY ?? video_pct, genre, news, lang})); } catch {}
   const ranking_n = genre === 'ranking' ? +$('#rankN').value : null;
   const sport = ['news', 'brand', 'history'].includes(genre) ? 'other' : $('#newSport').value;
   try { const d0 = JSON.parse(localStorage.getItem('shorts_defaults') || '{}'); d0.sport = $('#newSport').value; localStorage.setItem('shorts_defaults', JSON.stringify(d0)); } catch {}
-  const p = await api('/api/projects', {method: 'POST', json: {title: $('#newTitle').value, topic: $('#newTopic').value, duration: dur, genre, video_pct, news, lang, ranking_n, sport, audience: $('#newAudience').value,
-    story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto', article: ART}});
+  return {title: $('#newTitle').value, topic: $('#newTopic').value, duration: dur, genre, video_pct, news, lang, ranking_n, sport, audience: $('#newAudience').value,
+    story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto', article: ART};
+}
+$('#btnCreate').onclick = async () => {
+  const body = createPayload();
+  if (!body) return;
+  const p = await api('/api/projects', {method: 'POST', json: body});
   ART = null;
   $('#newsList').innerHTML = '';
   $('#newTitle').value = ''; $('#newTopic').value = '';
@@ -1201,7 +1207,12 @@ function fieldFromNiche(n) {
   return hit ? hit[0] : null;
 }
 function renderIdeas(list) {
-  $('#ideaList').innerHTML = list.map((x, i) => `<div class="idea">
+  $('#ideaList').innerHTML = (list.length ? `<div class="idea-batch">
+      <label><input type="checkbox" id="ideaPickAll"> Chọn tất cả</label>
+      <button class="primary" id="btnIdeaBatch" disabled>🚀 Làm các video đã chọn</button>
+      <span class="muted">Tích nhiều ý tưởng → tool tạo hết và viết content cùng lúc, mỗi video mở ở 1 tab mới.</span>
+      <div id="ideaBatchMsg" class="hint"></div></div>` : '') + list.map((x, i) => `<div class="idea">
+    <label class="pick" title="Tích để làm nhiều video một lúc"><input type="checkbox" data-pick="${i}"></label>
     <div class="body">
       <div class="t">${esc(x.title)}</div><div class="vi">${esc(x.title_vi || '')}</div>
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
@@ -1212,7 +1223,67 @@ function renderIdeas(list) {
     </div>
     <button class="primary" data-i="${i}">🎬 Làm video này</button></div>`).join('') || '<p class="muted">Không có gợi ý nào.</p>';
   $$('#ideaList button[data-i]').forEach(b => b.onclick = () => {
-    const x = list[+b.dataset.i];
+    fillFromIdea(list[+b.dataset.i]);
+    openCreate();
+    $('#newTitle').focus();
+  });
+  const picks = () => $$('#ideaList input[data-pick]').filter(c => c.checked).map(c => list[+c.dataset.pick]);
+  const sync = () => {
+    const n = picks().length, btn = $('#btnIdeaBatch');
+    if (!btn) return;
+    btn.disabled = !n;
+    btn.textContent = n ? `🚀 Làm ${n} video đã chọn` : '🚀 Làm các video đã chọn';
+    $('#ideaPickAll').checked = !!n && n === list.length;
+  };
+  $$('#ideaList input[data-pick]').forEach(c => c.onchange = () => {
+    c.closest('.idea').classList.toggle('picked', c.checked); sync();
+  });
+  if ($('#ideaPickAll')) $('#ideaPickAll').onchange = e => {
+    $$('#ideaList input[data-pick]').forEach(c => { c.checked = e.target.checked; c.closest('.idea').classList.toggle('picked', c.checked); });
+    sync();
+  };
+  if ($('#btnIdeaBatch')) $('#btnIdeaBatch').onclick = () => makeIdeas(picks());
+}
+// "🚀 Làm N video đã chọn": tạo N video (thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo gần nhất),
+// bắt đầu viết content cho cả N cùng lúc, mỗi video mở ở 1 tab mới (/?p=<id>)
+async function makeIdeas(sel) {
+  if (!sel.length) return;
+  if (!confirm(`Tạo ${sel.length} video và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
+               + 'Mỗi video mở ở 1 tab mới. Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất.')) return;
+  // mở sẵn các tab ngay lúc bấm (trình duyệt chỉ cho mở tab trong lúc bấm; mở sau khi chờ sẽ bị chặn)
+  const wins = sel.map(() => { try { return window.open('', '_blank'); } catch { return null; } });
+  wins.forEach(w => { try { if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">⏳ Đang tạo video...</p>'); } catch {} });
+  const msg = $('#ideaBatchMsg'), btn = $('#btnIdeaBatch');
+  btn.disabled = true;
+  const made = [];
+  for (const [i, x] of sel.entries()) {
+    msg.textContent = `⏳ Đang tạo video ${i + 1}/${sel.length}: ${x.title}`;
+    try {
+      fillFromIdea(x);
+      const body = createPayload();
+      if (!body) break;
+      body.article = null;
+      const p = await api('/api/projects', {method: 'POST', json: body});
+      await api(`/api/projects/${p.id}/script`, {method: 'POST', json: {}});
+      made.push({id: p.id, title: x.title, win: wins[i]});
+      if (wins[i]) wins[i].location.href = `/?p=${encodeURIComponent(p.id)}`;
+    } catch (e) {
+      if (wins[i]) wins[i].close();
+    }
+  }
+  $('#newTitle').value = ''; $('#newTopic').value = '';
+  loadList();
+  const blocked = made.filter(m => !m.win);
+  msg.innerHTML = `✅ Đã tạo ${made.length}/${sel.length} video, đang viết content.`
+    + (blocked.length ? ` Trình duyệt đã chặn mở ${blocked.length} tab – bấm để mở (hoặc cho phép pop-up cho trang này ở thanh địa chỉ để lần sau tự mở):<br>`
+      + blocked.map(m => `<a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">🔗 ${esc(m.title)}</a>`).join('<br>') : '');
+  $$('#ideaList input[data-pick]').forEach(c => { c.checked = false; c.closest('.idea').classList.remove('picked'); });
+  if ($('#ideaPickAll')) $('#ideaPickAll').checked = false;
+  btn.textContent = '🚀 Làm các video đã chọn'; btn.disabled = true;
+}
+// điền form "Tạo video mới" từ 1 ý tưởng (môn, kiểu video, thể loại, ngôn ngữ…)
+function fillFromIdea(x) {
+  {
     $('#newLang').value = $('#ideaLang').value;
     $('#newGenre').value = x.genre; toggleNewsBox();
     if (x.genre === 'ranking' && x.ranking_n) {
@@ -1229,9 +1300,7 @@ function renderIdeas(list) {
       || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
           : $('#ideaStory').value === 'incident' ? 'incident' : 'auto'));
     historyRatio();
-    openCreate();
-    $('#newTitle').focus();
-  });
+  }
 }
 // ---- tìm chuyện đời nhân vật
 const SPORT_IDS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'idol', 'kpop', 'owarai', 'history', 'other',
@@ -1454,6 +1523,10 @@ $('#btnVisTest').onclick = async () => {
 $('#btnCloseSettings').onclick = () => showOnly(P ? '#proj' : '#empty');
 
 loadList();
+{
+  const qp = new URLSearchParams(location.search).get('p');
+  if (qp) openProject(qp).catch(() => {});
+}
 api('/api/check').then(c => $('#checkBadge').textContent = (c.ffmpeg && c.claude && c.omnivoice && c.cuda) ? '✅ sẵn sàng' : '⚠️ xem cài đặt');
 
 // số phiên bản ở góc trái trên → biết đang chạy bản nào (cập nhật xong mà vẫn số cũ = đang mở tool cũ)

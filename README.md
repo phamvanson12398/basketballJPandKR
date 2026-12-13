@@ -153,6 +153,10 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
 Nút vàng ở góc trên bên trái. Chọn ngôn ngữ, thể loại, gõ ngách kênh (mặc định: bóng rổ Nhật – Hàn) → Claude tra cứu
 chủ đề đang hot và đưa ra 5–15 ý tưởng (title, lý do nên làm, 🔥 đang hot hay ♻️ không lỗi thời).
 Bấm **🎬 Làm video này** → form tạo video tự điền sẵn, chỉ cần bấm Tạo.
+**Làm nhiều video một lúc**: tích ô vuông bên trái các ý tưởng muốn làm (hoặc **Chọn tất cả**) → bấm **🚀 Làm N video đã chọn**.
+Tool tạo cả N video, bắt đầu viết content cho cả N cùng lúc và mở mỗi video ở 1 tab mới (đường dẫn `/?p=<mã video>`).
+Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất; môn và kiểu video lấy theo từng ý tưởng.
+Nếu trình duyệt chặn mở nhiều tab, tool hiện link để bấm mở; cho phép pop-up cho trang này (biểu tượng ở thanh địa chỉ) là lần sau tự mở đủ tab.
 
 ### 📰 Ý tưởng từ bài báo mới nhất
 Ở màn **💡 Gợi ý ý tưởng**, khung **📰 Ý tưởng từ bài báo mới nhất**: chọn **lĩnh vực**, **bài báo trong vòng** (24 giờ → 1 tháng)
