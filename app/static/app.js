@@ -512,6 +512,8 @@ function renderVoice() {
   $$('[data-vmode]').forEach(d => d.classList.toggle('hidden', d.dataset.vmode !== (v.mode || 'clone')));
   $('#autoInstruct').textContent = v.auto_instruct || '(viết content trước để AI đề xuất)';
   $('#speed').value = v.speed || 1; $('#speedVal').textContent = (+$('#speed').value).toFixed(2);
+  $('#autoSpeed').checked = v.auto_speed ?? P.audience !== '35plus';   // 35+ mặc định giữ 0.94
+  $('#speed').disabled = $('#autoSpeed').checked;   // tự chỉnh → thanh trượt chỉ hiện tốc độ đã chốt
   if (!voiceInfo.voices.length || $('#voiceSel').options.length <= 1) loadVoices(); else $('#voiceSel').value = v.voice || '';
   $('#voiceScenes').innerHTML = P.scenes.map(s => `
     <div class="vrow"><b>${s.id}</b><span class="t">${esc(plain(s))}</span>
@@ -523,7 +525,7 @@ function renderVoice() {
 function voiceFromUI() {
   const mode = $$('input[name=vmode]').find(r => r.checked)?.value || 'clone';
   const instruct = ['#dGender', '#dAge', '#dPitch', '#dStyle'].map(id => $(id).value).filter(Boolean).join(', ');
-  return {...P.voice, mode, voice: $('#voiceSel').value, instruct, speed: +$('#speed').value};
+  return {...P.voice, mode, voice: $('#voiceSel').value, instruct, speed: +$('#speed').value, auto_speed: $('#autoSpeed').checked};
 }
 async function saveVoice() {
   P.voice = voiceFromUI();
@@ -534,6 +536,7 @@ $$('input[name=vmode]').forEach(r => r.onchange = () => { P.voice = voiceFromUI(
 $('#voiceSel').onchange = () => { previewVoice(); saveVoice(); };
 $('#speed').oninput = () => $('#speedVal').textContent = (+$('#speed').value).toFixed(2);
 $('#speed').onchange = saveVoice;
+$('#autoSpeed').onchange = () => { $('#speed').disabled = $('#autoSpeed').checked; saveVoice(); };
 $('#btnVoiceUp').onclick = async () => {
   const file = $('#vFile').files[0], name = $('#vName').value.trim();
   if (!file || !name) return alert('Nhập tên và chọn file giọng');

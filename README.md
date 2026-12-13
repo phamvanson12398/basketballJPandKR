@@ -160,6 +160,9 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   bước đang làm + thanh tiến độ, tự cập nhật mỗi 4 giây. Lọc theo **trạng thái, quốc gia (🇯🇵 / 🇰🇷), môn / thể loại**, tìm theo title.
   Tích nhiều video → tự chạy / chạy thẳng / dừng / chạy lại cái lỗi / chép vào chờ đăng / đánh dấu đã đăng / xóa.
   Danh sách bên trái cũng lọc được theo quốc gia khi có video nhiều nước.
+- **⚡ Tự chỉnh tốc độ đọc** (bật sẵn, ô tích ở bước Giọng đọc): đọc 1.1x → tổng dưới 60s thì đọc lại 1.05x → vẫn dưới thì 1.0x,
+  1.0x được bao nhiêu lấy bấy nhiêu (nếu chắc chắn 1.05x vẫn dưới 60s thì xuống thẳng 1.0x cho đỡ đọc thừa). Tốc độ chốt được lưu lại,
+  đọc lại vài cảnh sau đó dùng đúng tốc độ đó. Bỏ tích để tự kéo tốc độ như cũ. Video khán giả 35+ mặc định tắt (giữ 0.94).
 - **🎙️ Chọn giọng khi làm nhiều video**: ⚙️ Cài đặt → 🎙️ Giọng mặc định — đặt 1 giọng cho 🇯🇵 và 1 cho 🇰🇷; video nào chưa chọn giọng
   tự dùng giọng đó (thư viện chỉ có 1 giọng thì tự dùng giọng đó; chọn giọng cho 1 video lần đầu cũng thành mặc định của nước đó).
   Muốn giọng khác thì chọn ở form Tạo video mới hoặc ô 🎙️ trên thanh 🚀 làm hàng loạt. Video đã lỗi vì thiếu giọng:
@@ -303,7 +306,7 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
 - **Đề tài & góc nhìn**: ưu tiên nhân vật / sự kiện / sản phẩm thời 1980–2000 (Showa cuối – Heisei; Hàn 80–2000),
   chuyện mới thì so với huyền thoại ngày xưa; cảm xúc "hoài niệm, sức nặng cuộc đời"; 1–2 câu gợi ký ức
   ("あの頃、テレビで見た…"). Không tiếng lóng, giọng kể chín chắn như phim tài liệu.
-- **Giọng đọc** tự chọn trung niên, trầm; **tốc độ 0.94** và mỗi cảnh ít chữ hơn → chữ hiện lâu hơn một chút.
+- **Giọng đọc** tự chọn trung niên, trầm; **tốc độ 0.94** (không tự chỉnh 1.1→1.0, tích ⚡ nếu muốn) và mỗi cảnh ít chữ hơn → chữ hiện lâu hơn một chút.
 - **Nhạc nền** piano / hoài niệm thay cho EDM, nhạc sôi động (lịch sử, sumo, đua ngựa vẫn giữ nhạc riêng).
 - **Tiêu đề & hashtag** kiểu #昭和 #平成 #懐かしい #あの頃 / #그시절 #추억 #레전드. **Gợi ý ý tưởng** có chọn khán giả 35+.
 - **Bước TikTok** có thêm: **bình luận ghim** (câu hỏi gợi ký ức: "1995年、あなたは何歳でしたか？"), **chữ ảnh bìa**

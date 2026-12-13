@@ -20,6 +20,8 @@ from .config import VOICES, load_settings
 
 SR = 24000
 PAUSE_SEC = 0.18  # nghỉ giữa các cảnh
+AUTO_SPEEDS = [1.1, 1.05, 1.0]   # ⚡ tự chỉnh tốc độ: thử lần lượt tới khi tổng ≥ AUTO_MIN_SEC
+AUTO_MIN_SEC = 60
 
 VOICE_DESIGN_OPTIONS = {
     "gender": ["male", "female"],
@@ -182,31 +184,58 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
             P.update(pid, lambda pp: pp["voice"].__setitem__("anchor_instruct", instruct))
 
     todo = [s for s in scenes if not only or s["id"] in only]
-    results = {}
-    for i, s in enumerate(todo):
-        text = MK.strip(s.get("tts") or "") or P.scene_plain_text(s)
-        log(f"Đọc cảnh {s['id']} ({i + 1}/{len(todo)}): {text[:30]}...", i / len(todo))
-        expect = LG.est_seconds(P.scene_plain_text(s)) / max(speed, 0.3)
-        best, best_bad = None, None
-        for attempt in range(3):   # đọc lỗi (im lặng / thiếu / mẫu hỏng) → tự đọc lại tối đa 2 lần
-            gen = model.generate(text=text, language=lang, speed=speed, num_step=num_step, **kwargs)
-            raw = np.asarray(gen[0], dtype=np.float32)
-            bad = AC.problem(raw, SR, expect)
-            cand = _trim(AC.clean(raw))
-            if best is None or (best_bad and not bad) or \
-                    (bad and AC.stats(cand, SR)["voiced_sec"] > AC.stats(best, SR)["voiced_sec"]):
-                best, best_bad = cand, bad
-            if not bad:
+
+    def read_all(speed: float, f0: float = 0.0, f1: float = 1.0) -> dict:
+        results = {}
+        for i, s in enumerate(todo):
+            text = MK.strip(s.get("tts") or "") or P.scene_plain_text(s)
+            log(f"Đọc cảnh {s['id']} ({i + 1}/{len(todo)}): {text[:30]}...", f0 + (f1 - f0) * i / len(todo))
+            expect = LG.est_seconds(P.scene_plain_text(s)) / max(speed, 0.3)
+            best, best_bad = None, None
+            for attempt in range(3):   # đọc lỗi (im lặng / thiếu / mẫu hỏng) → tự đọc lại tối đa 2 lần
+                gen = model.generate(text=text, language=lang, speed=speed, num_step=num_step, **kwargs)
+                raw = np.asarray(gen[0], dtype=np.float32)
+                bad = AC.problem(raw, SR, expect)
+                cand = _trim(AC.clean(raw))
+                if best is None or (best_bad and not bad) or \
+                        (bad and AC.stats(cand, SR)["voiced_sec"] > AC.stats(best, SR)["voiced_sec"]):
+                    best, best_bad = cand, bad
+                if not bad:
+                    break
+                log(f"  ⚠️ cảnh {s['id']}: {bad} → đọc lại (lần {attempt + 2})")
+            if best_bad:
+                log(f"  ⚠️ cảnh {s['id']} vẫn {best_bad} – hãy nghe lại cảnh này, nếu thiếu thì bấm đọc lại")
+            audio = AC.level(best, SR)   # cân bằng âm lượng theo giọng nói, không theo tiếng lách tách
+            audio = np.concatenate([audio, np.zeros(int(SR * PAUSE_SEC), dtype=np.float32)])
+            f = adir / f"{s['id']}.wav"
+            sf.write(f, audio, SR)
+            results[s["id"]] = {"audio": f"audio/{f.name}", "duration": round(len(audio) / SR, 3),
+                                "audio_text": text}
+        return results
+
+    # ⚡ Tự chỉnh tốc độ: đọc 1.1 → tổng dưới 60s thì đọc lại 1.05 → vẫn dưới thì 1.0 (dừng ở đó, được bao nhiêu lấy bấy nhiêu).
+    # Đọc lại 1 vài cảnh thì giữ đúng tốc độ đã chọn lần trước cho đồng đều.
+    if voice.get("auto_speed", p.get("audience") != "35plus") and not only:
+        last = len(AUTO_SPEEDS) - 1
+        idx = 0
+        while True:
+            sp = AUTO_SPEEDS[idx]
+            log(f"⚡ Đọc với tốc độ {sp:g}x", idx / (last + 1))
+            results = read_all(sp, idx / (last + 1), (idx + 1) / (last + 1))
+            total = sum(r["duration"] for r in results.values())
+            speed = sp
+            if total >= AUTO_MIN_SEC or idx == last:
                 break
-            log(f"  ⚠️ cảnh {s['id']}: {bad} → đọc lại (lần {attempt + 2})")
-        if best_bad:
-            log(f"  ⚠️ cảnh {s['id']} vẫn {best_bad} – hãy nghe lại cảnh này, nếu thiếu thì bấm đọc lại")
-        audio = AC.level(best, SR)   # cân bằng âm lượng theo giọng nói, không theo tiếng lách tách
-        audio = np.concatenate([audio, np.zeros(int(SR * PAUSE_SEC), dtype=np.float32)])
-        f = adir / f"{s['id']}.wav"
-        sf.write(f, audio, SR)
-        results[s["id"]] = {"audio": f"audio/{f.name}", "duration": round(len(audio) / SR, 3),
-                            "audio_text": text}
+            nxt = idx + 1
+            if nxt < last and total * sp / AUTO_SPEEDS[nxt] < AUTO_MIN_SEC - 2:
+                nxt = last   # mức kế tiếp chắc chắn vẫn dưới 60s → xuống thẳng 1.0 cho đỡ đọc thừa 1 lượt
+            log(f"⚡ Tổng {total:.1f}s < {AUTO_MIN_SEC}s ở {sp:g}x → đọc lại ở {AUTO_SPEEDS[nxt]:g}x")
+            idx = nxt
+        chosen = speed
+        P.update(pid, lambda pp: pp.setdefault("voice", {}).__setitem__("speed", chosen))
+        log(f"⚡ Chốt tốc độ {chosen:g}x (tổng {total:.1f}s)")
+    else:
+        results = read_all(speed)
 
     def apply(pp):
         for sc in pp["scenes"]:
