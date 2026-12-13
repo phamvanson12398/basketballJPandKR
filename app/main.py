@@ -67,6 +67,13 @@ def create_project(data: dict = Body(...)):
     preset = {k: data[k] for k in ("voice", "bgm", "layout", "screen") if isinstance(data.get(k), (dict, str)) and data.get(k)}
     if preset:
         p = P.update(p["id"], lambda pp: pp.update(preset))
+    if isinstance(data.get("voice_name"), str) and data["voice_name"]:      # 🎙️ giọng chọn khi tạo (lẻ / hàng loạt)
+        p = P.update(p["id"], lambda pp: pp["voice"].update(mode="clone", voice=data["voice_name"]))
+    if not (p.get("voice") or {}).get("voice") and (p.get("voice") or {}).get("mode", "clone") == "clone":
+        from .tts import default_voice
+        dv = default_voice(p.get("lang") or "ja")
+        if dv:
+            p = P.update(p["id"], lambda pp: pp["voice"].__setitem__("voice", dv))
     if data.get("auto") in ("review", "full"):           # 🤖 tự chạy hết các bước
         from . import pipeline
         p = pipeline.set_auto(p["id"], data["auto"])
@@ -128,6 +135,13 @@ def put_project(pid: str, data: dict = Body(...)):
                     ids.add(s["id"])
             p["scenes"] = new
     p = P.update(pid, apply)
+    vname = (data.get("voice") or {}).get("voice") if isinstance(data.get("voice"), dict) else ""
+    if vname:
+        s = load_settings()
+        dv = dict(s.get("default_voices") or {})
+        if not dv.get(p.get("lang") or "ja"):
+            dv[p.get("lang") or "ja"] = vname
+            save_settings({"default_voices": dv})
     if data.get("script_approved") and (p.get("auto") or {}).get("state") == "waiting":
         from . import pipeline
         pipeline.kick()
@@ -208,6 +222,21 @@ def board_bulk(data: dict = Body(...)):
                 pipeline.set_auto(pid, a)
             elif act == "export":
                 pipeline.export(pid)
+            elif act == "voice":        # 🎙️ đổi giọng cho nhiều video (đã đọc giọng cũ → đánh dấu cần đọc lại)
+                name = str(data.get("voice") or "")
+                from .tts import voice_file
+                if not voice_file(name):
+                    raise ValueError("chưa chọn giọng")
+
+                def setv(pp, name=name):
+                    v = pp.setdefault("voice", {})
+                    changed = v.get("voice") != name or v.get("mode", "clone") != "clone"
+                    v.update(mode="clone", voice=name)
+                    if changed:
+                        for s in pp.get("scenes") or []:
+                            if s.get("audio"):
+                                s["audio_stale"] = True
+                P.update(pid, setv)
             elif act == "posted":
                 P.update(pid, lambda pp: pp.__setitem__("posted", not pp.get("posted")))
             elif act == "delete":

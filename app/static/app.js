@@ -492,6 +492,7 @@ $('#pTitle').onchange = () => api(`/api/projects/${P.id}`, {method: 'PUT', json:
 // ------------------------------------------------------------- 2. GIỌNG
 async function loadVoices() {
   voiceInfo = await api('/api/voices');
+  VOICE_LIB = voiceInfo.voices || [];    // giọng mới upload → có luôn ở ô chọn giọng khi tạo / hàng loạt
   const v = P?.voice || {};
   $('#voiceSel').innerHTML = '<option value="">— chọn giọng mẫu —</option>' +
     voiceInfo.voices.map(x => `<option ${x.name === v.voice ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
@@ -1142,7 +1143,8 @@ function createPayload() {
   try { localStorage.setItem('shorts_auto', $('#newAuto').value); localStorage.setItem('shorts_preset', $('#newPreset').value); } catch {}
   return {title: $('#newTitle').value, topic: $('#newTopic').value, duration: dur, genre, video_pct, news, lang, ranking_n, sport, audience: $('#newAudience').value,
     story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto', article: ART,
-    auto: $('#newAuto').value !== 'off' ? $('#newAuto').value : undefined, ...PRESET_EXTRA};
+    auto: $('#newAuto').value !== 'off' ? $('#newAuto').value : undefined, ...PRESET_EXTRA,
+    voice_name: $('#newVoice').value || undefined};
 }
 $('#btnCreate').onclick = async () => {
   const body = createPayload();
@@ -1263,6 +1265,7 @@ function addBatch(sel, entries) {
   bar.className = 'idea-batch';
   bar.innerHTML = `<label><input type="checkbox" class="pick-all"> Chọn tất cả</label>
     <select class="batch-preset" title="Mẫu cài đặt theo kênh">${presetOptions($('#newPreset').value)}</select>
+    <select class="batch-voice voice-pick" title="Giọng đọc">${voiceOptions($('#newVoice').value)}</select>
     <select class="batch-auto" title="Sau khi tạo">
       <option value="off">Chỉ viết content</option>
       <option value="review">🤖 Tự chạy, dừng ở duyệt content</option>
@@ -1293,8 +1296,9 @@ function addBatch(sel, entries) {
   all.onchange = () => { checks.forEach(c => { c.checked = all.checked; }); sync(); };
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
+    const voice = bar.querySelector('.batch-voice').value;
     try { localStorage.setItem('shorts_batch_auto', auto); } catch {}
-    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset});
+    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice});
     checks.forEach(c => { c.checked = false; });
     sync();
   };
@@ -1319,6 +1323,7 @@ async function makeIdeas(sel, msg, btn, opt = {}) {
       if (!body) break;
       body.article = x.article || null;
       body.auto = opt.auto && opt.auto !== 'off' ? opt.auto : (opt.auto === 'off' ? undefined : body.auto);
+      if (opt.voice !== undefined) body.voice_name = opt.voice || undefined;
       const p = await api('/api/projects', {method: 'POST', json: body});
       if (!body.auto) await api(`/api/projects/${p.id}/script`, {method: 'POST', json: {}});
       made.push({id: p.id, title: x.title, win: wins[i]});
@@ -1509,6 +1514,9 @@ $('#lnkSettings').onclick = async e => {
   const s = await api('/api/settings');
   gLoginLabel();
   $('#sAudience').value = s.default_audience || '35plus';
+  await loadVoiceLib();
+  $('#sDefVoices').innerHTML = (LANGS.length ? LANGS : [{id: 'ja', vi: '🇯🇵 Tiếng Nhật'}, {id: 'ko', vi: '🇰🇷 Tiếng Hàn'}]).map(l =>
+    `<div><label>${esc(l.vi)}</label><select data-dv="${l.id}">${voiceOptions((s.default_voices || {})[l.id] || '', '— chưa đặt —')}</select></div>`).join('');
   $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sReadyDir').value = s.ready_dir || '';
   $('#sModel').value = s.claude_model; $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
@@ -1534,6 +1542,7 @@ async function saveSettings() {
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
     vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
     gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
+    default_voices: Object.fromEntries($$('#sDefVoices select[data-dv]').map(x => [x.dataset.dv, x.value]).filter(x => x[1])),
     auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), ready_dir: $('#sReadyDir').value.trim()}});
 }
 $('#btnSaveSettings').onclick = async () => { await saveSettings(); alert('Đã lưu');
@@ -1595,6 +1604,23 @@ $('#btnVisTest').onclick = async () => {
   } catch (e) { out.textContent = '❌ ' + e.message; }
 };
 $('#btnCloseSettings').onclick = () => showOnly(P ? '#proj' : '#empty');
+
+// ------------------------------------------------------------- 🎙️ chọn giọng khi tạo (lẻ / hàng loạt) & đổi giọng hàng loạt
+let VOICE_LIB = [];
+function voiceOptions(cur, emptyLabel = '🎙️ Giọng mặc định của từng nước') {
+  return `<option value="">${emptyLabel}</option>` + VOICE_LIB.map(v =>
+    `<option value="${esc(v.name)}" ${v.name === cur ? 'selected' : ''}>🎙️ ${esc(v.name)}</option>`).join('');
+}
+async function loadVoiceLib() {
+  try { VOICE_LIB = (await api('/api/voices')).voices || []; } catch { VOICE_LIB = []; }
+  let cur = '';
+  try { cur = localStorage.getItem('shorts_voice') || ''; } catch {}
+  $('#newVoice').innerHTML = voiceOptions(cur);
+  $$('.batch-voice').forEach(sel => { const v = sel.value; sel.innerHTML = voiceOptions(v); });
+  $('#boardVoice').innerHTML = voiceOptions('', '— chọn giọng —');
+}
+$('#newVoice').onchange = () => { try { localStorage.setItem('shorts_voice', $('#newVoice').value); } catch {} };
+loadVoiceLib();
 
 // ------------------------------------------------------------- 📋 mẫu cài đặt theo kênh
 let PRESETS = [], PRESET_EXTRA = {};
@@ -1770,7 +1796,8 @@ $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   if (!ids.length) return alert('Tích chọn video trước nhé');
   const act = b.dataset.bulk;
   if (BULK_ASK[act] && !confirm(BULK_ASK[act](ids.length))) return;
-  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act}});
+  if (act === 'voice' && !$('#boardVoice').value) return alert('Chọn giọng ở ô bên cạnh trước nhé');
+  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, voice: $('#boardVoice').value}});
   $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
   if (act === 'delete') { BOARD_SEL.clear(); if (P && ids.includes(P.id)) P = null; }
   await loadBoard(); loadList();

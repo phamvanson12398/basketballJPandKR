@@ -136,6 +136,7 @@
       <div class="grid2">
         <div><label>📋 Mẫu cài đặt theo kênh <span class="opt">(thời lượng, tỉ lệ, khán giả, giọng, nhạc nền, bố cục)</span></label>
           <select id="newPreset"><option value="">— Không dùng mẫu —</option></select></div>
+        <div><label>🎙️ Giọng đọc</label><select id="newVoice" class="voice-pick"></select></div>
         <div><label>🤖 Sau khi tạo</label>
           <select id="newAuto">
             <option value="off">Chỉ viết content (như cũ)</option>
@@ -497,6 +498,7 @@
       <button data-bulk="retry" class="ghost">↻ Chạy lại cái lỗi</button>
       <button data-bulk="export" class="ghost">📦 Chép vào chờ đăng</button>
       <button data-bulk="posted" class="ghost">📤 Đánh dấu đã đăng</button>
+      <span class="bulk-voice"><select id="boardVoice" title="Giọng mẫu"></select><button data-bulk="voice" class="ghost">🎙️ Đổi giọng</button></span>
       <button data-bulk="delete" class="ghost danger">🗑 Xóa</button>
     </div>
     <div id="boardMsg" class="hint"></div>
@@ -580,6 +582,8 @@
     </div>
     <div class="panel">
       <h3>🤖 Tự chạy &amp; thư mục chờ đăng</h3>
+      <label>🎙️ Giọng mặc định <span class="opt">(video chưa chọn giọng – VD tạo hàng loạt, tự chạy – dùng giọng này; chọn giọng ở 1 video lần đầu cũng tự thành mặc định)</span></label>
+      <div class="grid2" id="sDefVoices"></div>
       <div class="grid2">
         <div><label>Số video dùng Claude cùng lúc <span class="opt">(viết content, title/hashtag; nhiều quá dễ chạm giới hạn lượt)</span></label>
           <input id="sSlotC" type="number" min="1" max="6"></div>

@@ -70,6 +70,7 @@ DEFAULT_SETTINGS = {
     "auto_media_slots": 2,
     "ready_dir": "",             # thư mục "chờ đăng" (để trống = library/ready)
     # 🌅 gợi ý ý tưởng mỗi ngày: bật/tắt, giờ chạy, các ngách đã lưu [{label, niche, lang, genre, story, audience, count}]
+    "default_voices": {},        # 🎙️ giọng mẫu mặc định theo ngôn ngữ {"ja": "tên giọng", "ko": "..."} (video chưa chọn giọng dùng giọng này)
     "daily_ideas": False,
     "daily_time": "07:00",
     "daily_niches": [],  # hoặc đường dẫn file cookies.txt (xuất bằng tiện ích "Get cookies.txt LOCALLY")  # khán giả chọn sẵn khi tạo video / gợi ý ý tưởng: all | 35plus

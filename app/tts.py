@@ -65,6 +65,15 @@ def list_voices() -> list[dict]:
     return out
 
 
+def default_voice(lang: str) -> str:
+    """Giọng mặc định của ngôn ngữ (Cài đặt); chưa đặt mà thư viện chỉ có 1 giọng → dùng giọng đó."""
+    names = [v["name"] for v in list_voices()]
+    d = (load_settings().get("default_voices") or {}).get(lang or "ja") or ""
+    if d in names:
+        return d
+    return names[0] if len(names) == 1 else ""
+
+
 def voice_file(name: str) -> Path | None:
     for v in list_voices():
         if v["name"] == name:
@@ -137,8 +146,16 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
     kwargs: dict = {}
     if mode == "clone":
         vf = voice_file(voice.get("voice", ""))
+        if not vf:      # video chưa chọn giọng (VD tạo hàng loạt) → dùng giọng mặc định của ngôn ngữ đó
+            dv = default_voice(p.get("lang") or "ja")
+            vf = voice_file(dv) if dv else None
+            if vf:
+                log(f"🎙️ Video chưa chọn giọng → dùng giọng mặc định: {dv}")
+                voice = dict(voice, voice=dv)
+                P.update(pid, lambda pp: pp.setdefault("voice", {}).__setitem__("voice", dv))
         if not vf:
-            raise RuntimeError("Chưa chọn giọng mẫu. Hãy upload giọng mẫu ở bước Giọng đọc.")
+            raise RuntimeError("Chưa chọn giọng mẫu. Đặt giọng mặc định ở ⚙️ Cài đặt → 🎙️ Giọng mặc định, hoặc ở 📋 Tổng quan "
+                               "tích video → 🎙️ Đổi giọng, rồi bấm ↻ Chạy lại cái lỗi.")
         ref_txt = vf.with_suffix(".txt")
         kwargs["voice_clone_prompt"] = _prompt_for_clone(
             model, vf, ref_txt.read_text(encoding="utf-8") if ref_txt.exists() else "",
