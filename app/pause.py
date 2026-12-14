@@ -34,9 +34,22 @@ def status() -> dict:
             "frozen": len(_frozen), "can_freeze": psutil is not None}
 
 
-def checkpoint() -> None:
-    """Gọi trong lúc làm việc: đang tạm dừng thì đứng chờ ở đây tới khi bấm tiếp tục."""
-    _run.wait()
+def checkpoint(stop=None) -> None:
+    """Gọi trong lúc làm việc: đang tạm dừng thì đứng chờ ở đây tới khi bấm tiếp tục
+    (hoặc tới khi `stop()` báo việc này bị ⏹ dừng hẳn / xóa)."""
+    if stop is None:
+        _run.wait()
+        return
+    while not _run.wait(0.5):
+        if stop():
+            return
+
+
+def forget(pids) -> None:
+    """Chương trình con đã bị tắt hẳn → bỏ khỏi danh sách đóng băng."""
+    with _lock:
+        for p in pids:
+            _frozen.pop(p, None)
 
 
 def paused_during(started: float) -> bool:

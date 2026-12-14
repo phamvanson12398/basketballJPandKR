@@ -1195,7 +1195,9 @@ $('#btnCreate').onclick = async () => {
   else if (!P.job || P.job.status !== 'running') startPoll();
 };
 $('#btnDelete').onclick = async () => {
-  if (!confirm('Xóa video này? Video vào 🗑️ Thùng rác (📋 Tổng quan → 🗑️ Thùng rác), khôi phục được trong 30 ngày.')) return;
+  if (!confirm('Xóa video này? Video vào 🗑️ Thùng rác (📋 Tổng quan → 🗑️ Thùng rác), khôi phục được trong 30 ngày.'
+    + (P.job && P.job.status === 'running' ? '\nVideo đang chạy → tool dừng hẳn việc đang làm rồi mới xóa.' : ''))) return;
+  clearInterval(pollTimer);
   await api(`/api/projects/${P.id}`, {method: 'DELETE'});
   P = null; $('#proj').classList.add('hidden'); $('#empty').classList.remove('hidden'); loadList();
 };
@@ -1925,6 +1927,21 @@ async function setPause(on) {
   renderPause(await api('/api/pause', {method: 'POST', json: {on}}));
 }
 $('#btnPause').onclick = () => setPause(!PAUSED);
+// ⏹ Dừng hẳn tất cả: tắt mọi việc đang chạy + bỏ hàng đợi tự chạy (khác ⏸: không chạy tiếp được)
+async function stopAll() {
+  if (!confirm('⏹ Dừng HẲN mọi việc đang chạy?\n- Tắt ngay việc đang làm (viết content, đọc giọng, tìm ảnh, xuất video).\n'
+    + '- Bỏ mọi video khỏi hàng đợi tự chạy, autopilot tin tức không tạo thêm video trong lượt đang chạy.\n'
+    + 'Sau đó bạn xóa được các video đó. Muốn chạy lại video nào: 📋 Tổng quan → tích → 🤖 Tự chạy / 🚀 Chạy thẳng.')) return;
+  const r = await api('/api/stop_all', {method: 'POST'});
+  pollPause();
+  alert(`⏹ Đã dừng: ${r.jobs} việc đang chạy, bỏ ${r.queue} video khỏi hàng đợi tự chạy.`
+    + (r.still ? `\n${r.still} việc đang tắt nốt, vài giây nữa là xong.` : '') + '\nGiờ bạn có thể xóa các video đó.');
+  if (!$('#board').classList.contains('hidden')) loadBoard();
+  loadList();
+  if (P) { try { const q = await api(`/api/projects/${P.id}`); P = Object.assign(q, {job: q.job || P.job}); } catch {} }
+}
+$('#btnStopAll').onclick = stopAll;
+$('#btnStopAll2').onclick = stopAll;
 $('#btnResume').onclick = () => setPause(false);
 async function pollPause() { try { renderPause(await api('/api/pause')); } catch (e) { /* server tắt */ } }
 pollPause(); setInterval(pollPause, 3000);
@@ -1932,7 +1949,8 @@ pollPause(); setInterval(pollPause, 3000);
 $('#btnBoard').onclick = () => { showOnly('#board'); $$('#projList li').forEach(li => li.classList.remove('active')); loadBoard(); };
 $('#btnBoardClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 $('#btnReadyOpen').onclick = async () => { const r = await api('/api/ready/open', {method: 'POST'}); $('#boardMsg').textContent = '📂 ' + r.path; };
-const BULK_ASK = {delete: n => `Xóa ${n} video? Các video vào 🗑️ Thùng rác, khôi phục được trong 30 ngày.`,
+const BULK_ASK = {delete: n => `Xóa ${n} video? Các video vào 🗑️ Thùng rác, khôi phục được trong 30 ngày.\nVideo nào đang chạy → tool dừng hẳn việc đang làm rồi mới xóa.`,
+  stop: n => `⏹ Dừng hẳn ${n} video? Bỏ khỏi hàng đợi tự chạy và tắt luôn bước đang chạy.`,
   full: n => `Cho ${n} video chạy thẳng ra video (tự duyệt content, không chờ bạn đọc)?`,
   fiximg: n => `🩺 Kiểm tra & sửa ảnh ${n} video?\n- Ảnh trùng / không thấy rõ mặt → thay ảnh khác, cảnh thiếu ảnh → tìm lại (cảnh bạn tự chọn ảnh giữ nguyên).\n- Video đã xuất mà chưa đánh dấu đã đăng → xuất lại (ảnh cắt theo mặt) và chép đè vào thư mục chờ đăng.\nChạy lần lượt theo hàng đợi, có thể mất khá lâu.`};
 $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
@@ -1944,6 +1962,7 @@ $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   const value = act === 'layout' ? $('#boardLayout').value : act === 'bg' ? $('#boardBg').value : undefined;
   const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, value, voice: $('#boardVoice').value, volume: Math.min(60, Math.max(0, +$('#boardVol').value || 0)) / 100}});
   $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.rerender ? ` · ${r.rerender} video đã xuất đang được xuất lại (chép đè vào thư mục chờ đăng)` : '')
+    + (r.later ? ` · ${r.later} video đang tắt nốt, sẽ tự vào thùng rác sau vài giây` : '')
     + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
   if (act === 'delete') { BOARD_SEL.clear(); if (P && ids.includes(P.id)) P = null; }
   await loadBoard(); loadList();

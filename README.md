@@ -208,6 +208,10 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   bị đóng băng; đọc giọng dừng sau cảnh đang đọc; hàng đợi tự chạy và 🌅 ý tưởng mỗi ngày không bắt đầu việc mới. Có thanh đỏ báo đang dừng.
   Bấm **▶ Tiếp tục** → chạy tiếp đúng chỗ đó. Dừng lâu mà bước nào bị lỗi quá giờ chờ thì video tự chạy tự làm lại bước đó.
   (Cần thư viện psutil – `run.bat` tự cài; thiếu thì chương trình đang chạy làm nốt phần dở rồi mới đứng.)
+- **⏹ Dừng hẳn tất cả** (nút cạnh ⏸): tắt ngay mọi việc đang chạy (kể cả việc đang đứng yên vì ⏸), bỏ mọi video khỏi
+  hàng đợi tự chạy, autopilot tin tức không tạo thêm video trong lượt đang chạy. Không chạy tiếp được như ⏸ — sau đó xóa video tùy ý.
+  **🗑 Xóa** video đang chạy giờ cũng được: tool dừng hẳn việc của video đó rồi mới chuyển vào thùng rác.
+  Ở 📋 Tổng quan, **⏹ Dừng hẳn** các video đã chọn cũng tắt luôn bước đang chạy. Muốn bỏ hẳn 1 lĩnh vực của autopilot tin tức: bấm ✕ ở lĩnh vực đó.
 - **🎵 Nhạc nền của bạn**: ⚙️ Cài đặt → 🎵 Nhạc nền mặc định → chọn file (được nhiều bài một lúc) → bấm 💾 Lưu cài đặt.
   Chọn **📁 Nhạc của tôi** (mỗi video 1 bài ngẫu nhiên trong nhạc bạn upload, xuất lại vẫn cùng bài) hoặc **Luôn dùng** 1 bài cố định.
   Mọi video để “🎵 Tự chọn” (tạo mới, hàng loạt, tự chạy) dùng theo cài đặt này; muốn nhạc tool soạn thì chọn 🎼. Ở bước Xuất video

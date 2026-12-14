@@ -14,9 +14,11 @@
   <button class="primary" id="btnNew">＋ Video mới</button>
   <button id="btnIdeasOpen" class="soft">💡 Gợi ý ý tưởng</button>
   <button id="btnPause" class="soft" title="Dừng khẩn cấp mọi thứ đang chạy (viết content, đọc giọng, tìm ảnh, xuất video, tự chạy). Bấm lại để tiếp tục đúng chỗ đó">⏸ Tạm dừng tất cả</button>
+  <button id="btnStopAll" class="soft" title="Dừng HẲN mọi việc đang chạy và bỏ mọi video khỏi hàng đợi tự chạy (không chạy tiếp được như ⏸). Sau đó xóa được các video đó">⏹ Dừng hẳn tất cả</button>
   <button id="btnBoard" class="soft" title="Xem mọi video: đang ở bước nào, lọc theo trạng thái / quốc gia / môn, làm hàng loạt">📋 Tổng quan</button>
   <div id="pauseBanner" class="pause-banner hidden">⏸ <b>ĐANG TẠM DỪNG</b> – mọi việc đang chạy đứng yên, không bắt đầu việc mới.
-    <button id="btnResume" class="primary">▶ Tiếp tục</button></div>
+    <button id="btnResume" class="primary">▶ Tiếp tục</button>
+    <button id="btnStopAll2" class="ghost danger">⏹ Dừng hẳn (không chạy tiếp)</button></div>
   <span class="grow"></span>
   <span id="checkBadge" class="badge-status"></span>
   <button id="btnNotify" class="soft" title="Thông báo khi tool làm xong việc">🔔 Bật thông báo</button>
@@ -555,7 +557,7 @@
       <label class="chk"><input type="checkbox" id="boardAll"> Chọn tất cả (<span id="boardSelN">0</span>)</label>
       <button data-bulk="review">🤖 Tự chạy (dừng ở duyệt)</button>
       <button data-bulk="full">🚀 Chạy thẳng ra video</button>
-      <button data-bulk="stop" class="ghost">⏹ Dừng tự chạy</button>
+      <button data-bulk="stop" class="ghost" title="Bỏ khỏi hàng đợi tự chạy và tắt luôn bước đang chạy của các video đã chọn">⏹ Dừng hẳn</button>
       <button data-bulk="retry" class="ghost">↻ Chạy lại cái lỗi</button>
       <button data-bulk="fiximg" class="ghost" title="Ảnh trùng, ảnh không thấy rõ mặt, cảnh thiếu ảnh → thay bằng ảnh khác / tìm lại. Video đã xuất (chưa đăng) được xuất lại với ảnh cắt theo mặt và chép đè vào thư mục chờ đăng">🩺 Sửa ảnh</button>
       <button data-bulk="export" class="ghost">📦 Chép vào chờ đăng</button>

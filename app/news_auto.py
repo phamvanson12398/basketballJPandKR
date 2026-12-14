@@ -19,6 +19,7 @@ from .config import LIBRARY, load_settings
 
 STATE_FILE = LIBRARY / "news_auto.json"
 _running = threading.Lock()
+_stop = threading.Event()        # ⏹ Dừng tất cả → không tạo thêm video nào trong lượt đang chạy
 
 
 def state() -> dict:
@@ -87,6 +88,7 @@ def _create(job: dict, art: dict, idea: dict) -> dict:
 def run(jobs: list[dict]) -> dict:
     if not _running.acquire(blocking=False):
         return state()
+    _stop.clear()
     try:
         from .extras import article_ideas
         from .script_gen import SPORTS
@@ -95,6 +97,8 @@ def run(jobs: list[dict]) -> dict:
         _save(d)
         used = {_norm_url(u) for u in d.get("used_urls") or []}
         for job in jobs:
+            if _stop.is_set():
+                break
             count = max(1, min(5, int(job.get("count") or 1)))
             sp = job.get("sport") or "other"
             r = {"label": job.get("label") or f"{(SPORTS.get(sp) or {}).get('vi', sp)}", "lang": job.get("lang") or "ja",
@@ -106,6 +110,9 @@ def run(jobs: list[dict]) -> dict:
                 if not picks:
                     r["error"] = "Không có bài báo mới (hoặc bài mới đều đã làm rồi)."
                 for art, idea in picks:
+                    if _stop.is_set():
+                        r["error"] = "⏹ Đã dừng tất cả"
+                        break
                     try:
                         p = _create(job, art, idea)
                         r["made"].append({"id": p["id"], "title": p.get("title", ""), "url": art.get("url", ""),
@@ -119,7 +126,7 @@ def run(jobs: list[dict]) -> dict:
                 r["error"] = str(e)[:300]
             d["runs"].append(r)
             _save(d)
-        d.update(status="done", finished=time.time())
+        d.update(status="stopped" if _stop.is_set() else "done", finished=time.time())
         _save(d)
         return d
     finally:

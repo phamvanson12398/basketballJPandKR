@@ -190,6 +190,55 @@ def set_auto(pid: str, mode: str | None) -> dict:
     return p
 
 
+def stop_all() -> dict:
+    """⏹ Dừng hẳn tất cả: bỏ mọi video khỏi hàng đợi tự chạy, tắt luôn các việc đang chạy
+    (cả việc đang đứng yên vì ⏸ tạm dừng), autopilot tin tức không tạo thêm video trong lượt đang chạy."""
+    from . import news_auto
+    news_auto._stop.set()
+    n_auto = 0
+    with _lock:
+        for f in P.PROJECTS.glob("*/project.json"):
+            try:
+                p = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            if (p.get("auto") or {}).get("state") in ("queued", "running", "waiting"):
+                try:
+                    P.update(p["id"], lambda pp: pp["auto"].__setitem__("state", "stopped"))
+                    n_auto += 1
+                except Exception:  # noqa: BLE001
+                    pass
+    ids = jobs.running_ids()
+    for pid in ids:
+        jobs.cancel(pid)
+    stopped = sum(jobs.wait(pid, 8) for pid in ids)
+    if pause.paused():
+        pause.resume()          # mọi việc đã dừng hẳn → bỏ trạng thái tạm dừng (hàng đợi đã trống)
+    return {"queue": n_auto, "jobs": len(ids), "still": len(ids) - stopped}
+
+
+def remove(pid: str, wait: float = 8) -> str:
+    """🗑️ Xóa 1 video, kể cả khi đang chạy: dừng hẳn việc đang làm rồi chuyển vào thùng rác.
+    Trả về "now" (đã xóa) hoặc "later" (việc đang chạy chưa dừng kịp → tự xóa ngay khi nó dừng)."""
+    from . import trash
+    try:
+        if (P.load(pid).get("auto") or {}).get("state") in ("queued", "running", "waiting"):
+            set_auto(pid, None)
+    except Exception:  # noqa: BLE001
+        pass
+    if jobs.running(pid):
+        jobs.cancel(pid)
+        jobs.wait(pid, wait)
+    if jobs.running(pid):
+        def later():
+            if (P.PROJECTS / pid).exists():
+                trash.move(pid)
+        jobs.cancel(pid, then=later)
+        return "later"
+    trash.move(pid)
+    return "now"
+
+
 def _mark(pid: str, **kw):
     def apply(p):
         a = p.setdefault("auto", {})

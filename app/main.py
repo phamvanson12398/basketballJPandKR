@@ -240,13 +240,14 @@ def board_bulk(data: dict = Body(...)):
     """Thao tác hàng loạt trên bảng tổng quan."""
     from . import pipeline
     ids, act = [str(x) for x in (data.get("ids") or [])], data.get("action")
-    done, errs, rer = [], [], []
+    done, errs, rer, pending = [], [], [], []
     for pid in ids:
         try:
             if act in ("review", "full"):
                 pipeline.set_auto(pid, act)
-            elif act == "stop":
+            elif act == "stop":         # ⏹ bỏ khỏi hàng đợi + tắt luôn bước đang chạy
                 pipeline.set_auto(pid, None)
+                jobs.cancel(pid)
             elif act == "retry":
                 a = (P.load(pid).get("auto") or {}).get("mode") or "review"
                 pipeline.set_auto(pid, a)
@@ -282,17 +283,31 @@ def board_bulk(data: dict = Body(...)):
                 P.update(pid, setv)
             elif act == "posted":
                 P.update(pid, lambda pp: pp.__setitem__("posted", not pp.get("posted")))
-            elif act == "delete":
+            elif act == "delete":        # 🗑️ vào thùng rác; video đang chạy → dừng hẳn rồi xóa
                 if jobs.running(pid):
-                    raise RuntimeError("đang chạy, dừng xong mới xóa được")
-                from . import trash
-                trash.move(pid)          # 🗑️ vào thùng rác (giữ 30 ngày, khôi phục được)
+                    jobs.cancel(pid)     # tắt trước, xóa sau (các video sau không phải chờ lần lượt)
+                pending.append(pid)
             else:
                 raise ValueError("thao tác không hợp lệ")
             done.append(pid)
         except Exception as e:  # noqa: BLE001
             errs.append(f"{pid}: {e}")
-    return {"ok": len(done), "errors": errs, "rerender": len(rer)}
+    later = 0
+    for pid in pending:
+        try:
+            later += pipeline.remove(pid) == "later"
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{pid}: {e}")
+            if pid in done:
+                done.remove(pid)
+    return {"ok": len(done), "errors": errs, "rerender": len(rer), "later": later}
+
+
+@app.post("/api/stop_all")
+def stop_all():
+    """⏹ Dừng hẳn tất cả việc đang chạy / đang xếp hàng tự chạy."""
+    from . import pipeline
+    return pipeline.stop_all()
 
 
 @app.post("/api/ready/open")
@@ -412,11 +427,9 @@ def daily_run():
 
 @app.delete("/api/projects/{pid}")
 def delete_project(pid: str):
-    from . import trash
-    if jobs.running(pid):
-        _err(RuntimeError("Video đang chạy, bấm dừng trước rồi mới xóa được"))
-    trash.move(pid)              # 🗑️ vào thùng rác (giữ 30 ngày, khôi phục được)
-    return {"ok": True}
+    from . import pipeline
+    # 🗑️ vào thùng rác (giữ 30 ngày, khôi phục được); video đang chạy → dừng hẳn rồi xóa
+    return {"ok": True, "when": pipeline.remove(pid)}
 
 
 # ---------------------------------------------------------------- 🗑️ thùng rác
