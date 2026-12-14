@@ -1193,7 +1193,7 @@ $('#btnCreate').onclick = async () => {
   else if (!P.job || P.job.status !== 'running') startPoll();
 };
 $('#btnDelete').onclick = async () => {
-  if (!confirm('Xóa video này (cả file đã tải)?')) return;
+  if (!confirm('Xóa video này? Video vào 🗑️ Thùng rác (📋 Tổng quan → 🗑️ Thùng rác), khôi phục được trong 30 ngày.')) return;
   await api(`/api/projects/${P.id}`, {method: 'DELETE'});
   P = null; $('#proj').classList.add('hidden'); $('#empty').classList.remove('hidden'); loadList();
 };
@@ -1911,7 +1911,7 @@ pollPause(); setInterval(pollPause, 3000);
 $('#btnBoard').onclick = () => { showOnly('#board'); $$('#projList li').forEach(li => li.classList.remove('active')); loadBoard(); };
 $('#btnBoardClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 $('#btnReadyOpen').onclick = async () => { const r = await api('/api/ready/open', {method: 'POST'}); $('#boardMsg').textContent = '📂 ' + r.path; };
-const BULK_ASK = {delete: n => `Xóa ${n} video (cả file đã tải)? Không lấy lại được.`,
+const BULK_ASK = {delete: n => `Xóa ${n} video? Các video vào 🗑️ Thùng rác, khôi phục được trong 30 ngày.`,
   full: n => `Cho ${n} video chạy thẳng ra video (tự duyệt content, không chờ bạn đọc)?`,
   fiximg: n => `🩺 Kiểm tra & sửa ảnh ${n} video?\n- Ảnh trùng / không thấy rõ mặt → thay ảnh khác, cảnh thiếu ảnh → tìm lại (cảnh bạn tự chọn ảnh giữ nguyên).\n- Video đã xuất mà chưa đánh dấu đã đăng → xuất lại (ảnh cắt theo mặt) và chép đè vào thư mục chờ đăng.\nChạy lần lượt theo hàng đợi, có thể mất khá lâu.`};
 $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
@@ -1985,3 +1985,44 @@ api('/api/check').then(c => $('#checkBadge').textContent = (c.ffmpeg && c.claude
 
 // số phiên bản ở góc trái trên → biết đang chạy bản nào (cập nhật xong mà vẫn số cũ = đang mở tool cũ)
 api('/api/version').then(v => { $('#appVersion').textContent = 'bản ' + v.version; }).catch(() => {});
+
+// ---- 🗑️ thùng rác: video đã xóa (giữ 30 ngày), khôi phục / xóa hẳn
+async function loadTrash() {
+  const d = await api('/api/trash');
+  const it = d.items || [];
+  $('#btnTrash').textContent = `🗑️ Thùng rác${it.length ? ' (' + it.length + ')' : ''}`;
+  $('#trashAll').checked = false;
+  $('#trashList').innerHTML = it.length ? it.map(x => `<label class="trash-row"><input type="checkbox" data-tid="${esc(x.id)}">
+      <span class="ptag lang">${langFlag(x.lang)}</span> <b>${esc(x.title)}</b>
+      <span class="muted">· xóa ${new Date(x.deleted_at * 1000).toLocaleString('vi-VN')} · còn ${x.days_left} ngày${x.has_video ? ' · đã có video xuất' : ''}</span></label>`).join('')
+    : '<p class="muted">Thùng rác trống.</p>';
+}
+const trashPicked = () => $$('#trashList input[data-tid]:checked').map(c => c.dataset.tid);
+$('#btnTrash').onclick = async () => {
+  const box = $('#trashBox');
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) { $('#trashMsg').textContent = ''; await loadTrash(); }
+};
+$('#trashAll').onchange = () => $$('#trashList input[data-tid]').forEach(c => { c.checked = $('#trashAll').checked; });
+$('#btnTrashRestore').onclick = async () => {
+  const ids = trashPicked();
+  if (!ids.length) return alert('Tích chọn video cần khôi phục trước nhé');
+  const r = await api('/api/trash/restore', {method: 'POST', json: {ids}});
+  $('#trashMsg').textContent = `↩️ Đã khôi phục ${r.restored.length}/${ids.length} video` + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
+  await loadTrash(); loadList(); if (typeof loadBoard === 'function') loadBoard();
+};
+$('#btnTrashRemove').onclick = async () => {
+  const ids = trashPicked();
+  if (!ids.length) return alert('Tích chọn video cần xóa hẳn trước nhé');
+  if (!confirm(`Xóa HẲN ${ids.length} video? Không lấy lại được nữa.`)) return;
+  await api('/api/trash/remove', {method: 'POST', json: {ids}});
+  $('#trashMsg').textContent = `Đã xóa hẳn ${ids.length} video.`;
+  loadTrash();
+};
+$('#btnTrashEmpty').onclick = async () => {
+  if (!confirm('Dọn sạch thùng rác? Mọi video trong thùng rác bị xóa HẲN, không lấy lại được.')) return;
+  const r = await api('/api/trash/remove', {method: 'POST', json: {all: true}});
+  $('#trashMsg').textContent = `Đã dọn sạch ${r.removed} video.`;
+  loadTrash();
+};
+api('/api/trash').then(d => { const n = (d.items || []).length; if (n) $('#btnTrash').textContent = `🗑️ Thùng rác (${n})`; }).catch(() => {});

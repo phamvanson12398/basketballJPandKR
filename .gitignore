@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 projects/
+trash/
 library/voices/*
 library/bgm/*
 !library/voices/.gitkeep

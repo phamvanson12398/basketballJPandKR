@@ -131,6 +131,11 @@ Chọn tay ở ô 🎨 Bố cục → "Toàn màn hình – Shorts Nhật" (Boxi
 (〈vàng〉 〔đỏ〕) nhưng **không có thẻ tiêu đề 3 dòng** – cảnh 1 hiện sub như các cảnh khác. AI viết mở đầu theo kiểu thường của thể loại,
 hợp với mọi nước (Anh, Pháp, Đức, Mỹ…). Đặt sẵn cho cả kênh: lưu vào 📦 Mẫu cài đặt theo kênh.
 
+### 🗑️ Thùng rác (xóa nhầm vẫn lấy lại được)
+Xóa video (nút 🗑 ở trang video hoặc 🗑 Xóa hàng loạt ở 📋 Tổng quan) giờ chỉ **chuyển vào thùng rác**, giữ **30 ngày** rồi mới
+tự xóa hẳn. 📋 Tổng quan → **🗑️ Thùng rác**: tích video → **↩️ Khôi phục** (về lại danh sách, đủ content / ảnh / giọng / video đã xuất),
+hoặc **Xóa hẳn** / **Dọn sạch thùng rác** khi cần giải phóng ổ đĩa. Thư mục thùng rác: `trash/` cạnh `projects/`.
+
 ### 🌫️ Nền mờ cho bố cục Bóng chày
 Ở trang video, ô **Nền** (cạnh 🎨 Bố cục, chỉ hiện khi video dùng bố cục Bóng chày): ⬜ **Trắng** (như cũ, mặc định) hoặc
 🌫️ **Mờ** – phía sau khung ảnh / video là chính ảnh / video đó phóng kín màn hình, làm mờ và tối nhẹ; sub vẫn chữ đen nhưng có

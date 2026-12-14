@@ -493,7 +493,18 @@
       <h2>📋 Tổng quan mọi video</h2>
       <span class="grow"></span>
       <button id="btnReadyOpen" class="soft">📂 Mở thư mục chờ đăng</button>
+      <button id="btnTrash" class="soft" title="Video đã xóa (giữ 30 ngày) – khôi phục được">🗑️ Thùng rác</button>
       <button id="btnBoardClose" class="ghost">✕ Đóng</button>
+    </div>
+    <div id="trashBox" class="panel hidden">
+      <div class="trash-head"><b>🗑️ Thùng rác</b> <span class="muted">video đã xóa được giữ 30 ngày rồi tự xóa hẳn</span>
+        <span class="grow"></span>
+        <label class="chk"><input type="checkbox" id="trashAll"> Chọn tất cả</label>
+        <button id="btnTrashRestore" class="primary">↩️ Khôi phục đã chọn</button>
+        <button id="btnTrashRemove" class="ghost danger">Xóa hẳn đã chọn</button>
+        <button id="btnTrashEmpty" class="ghost danger">Dọn sạch thùng rác</button></div>
+      <div id="trashList"></div>
+      <div id="trashMsg" class="hint"></div>
     </div>
     <div class="panel board-filters">
       <input id="boardSearch" class="search" placeholder="🔍 Tìm theo title...">

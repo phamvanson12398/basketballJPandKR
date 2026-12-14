@@ -274,7 +274,8 @@ def board_bulk(data: dict = Body(...)):
             elif act == "delete":
                 if jobs.running(pid):
                     raise RuntimeError("đang chạy, dừng xong mới xóa được")
-                shutil.rmtree(P.pdir(pid), ignore_errors=True)
+                from . import trash
+                trash.move(pid)          # 🗑️ vào thùng rác (giữ 30 ngày, khôi phục được)
             else:
                 raise ValueError("thao tác không hợp lệ")
             done.append(pid)
@@ -347,8 +348,39 @@ def daily_run():
 
 @app.delete("/api/projects/{pid}")
 def delete_project(pid: str):
-    shutil.rmtree(P.pdir(pid), ignore_errors=True)
+    from . import trash
+    if jobs.running(pid):
+        _err(RuntimeError("Video đang chạy, bấm dừng trước rồi mới xóa được"))
+    trash.move(pid)              # 🗑️ vào thùng rác (giữ 30 ngày, khôi phục được)
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- 🗑️ thùng rác
+@app.get("/api/trash")
+def trash_list():
+    from . import trash
+    return {"items": trash.items(), "keep_days": trash.KEEP_DAYS}
+
+
+@app.post("/api/trash/restore")
+def trash_restore(data: dict = Body(...)):
+    from . import trash
+    done, errs = [], []
+    for pid in data.get("ids") or []:
+        try:
+            done.append(trash.restore(str(pid)))
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{pid}: {e}")
+    return {"restored": done, "errors": errs}
+
+
+@app.post("/api/trash/remove")
+def trash_remove(data: dict = Body(...)):
+    """Xóa hẳn (không lấy lại được): ids = [...] hoặc all = true (dọn sạch thùng rác)."""
+    from . import trash
+    if data.get("all"):
+        return {"removed": trash.remove()}
+    return {"removed": sum(trash.remove(str(pid)) for pid in data.get("ids") or [])}
 
 
 @app.post("/api/projects/{pid}/rebalance")
