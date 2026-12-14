@@ -327,7 +327,7 @@ def _wiki_info(host: str, files: list[tuple[str, str]]) -> list[dict]:
 
 def wiki(query: str, n: int = 40, recent: str | None = None) -> list[dict]:
     """Ảnh trong các bài Wikipedia (tiếng Nhật / tiếng Hàn) khớp từ khóa + tìm trên Wikimedia Commons."""
-    host = "ko.wikipedia.org" if _hangul(query) else "ja.wikipedia.org"
+    host = "ko.wikipedia.org" if _hangul(query) else "en.wikipedia.org" if _latin(query) else "ja.wikipedia.org"
     files: list[tuple[str, str]] = []
     data = _wiki_api(host, {"action": "query", "generator": "search", "gsrsearch": query, "gsrlimit": 3,
                             "prop": "images", "imlimit": 40})

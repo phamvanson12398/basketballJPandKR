@@ -223,6 +223,8 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   (chính tả Mỹ / Anh, *vous* tiếng Pháp, *du* tiếng Đức, cách ghi số tiền), hashtag, báo nguồn (ESPN, BBC Sport, L'Équipe, Kicker…),
   chữ trên màn hình (BREAKING / URGENT / EILMELDUNG, #1 / N°1 / Platz 1). Sub chữ Latin tối đa 13 ký tự / dòng, ngắt giữa các từ.
   Giọng 🤖 tự chọn / ✍️ mô tả: 🇺🇸 đọc giọng Mỹ, 🇬🇧 giọng Anh. Giọng 🎙️ mẫu: nên upload giọng mẫu đúng tiếng của nước đó.
+  Tìm ảnh cho 4 nước này: bỏ Naver, Yahoo Japan, ảnh báo Yahoo!ニュース (gần như không có ảnh hợp, chỉ tốn thời gian), thêm
+  Wikipedia tiếng Anh / Wikimedia Commons; Google / Bing tìm bản tiếng Anh.
 - **🌍 Gợi ý cho kênh Âu – Mỹ**: nhóm nút ngách mới *Kênh Âu – Mỹ* (⚽ Premier League 🇬🇧, 🏀 NBA 🇺🇸, 🏈 NFL 🇺🇸, ⚾ MLB 🇺🇸,
   ⚽ Bundesliga 🇩🇪, ⚽ Ligue 1 🇫🇷, 🚴 Tour de France 🇫🇷, 🏏 Cricket 🇬🇧, 🏎️ F1 🇬🇧, 🎾 Grand Slam 🇺🇸, 💼 Tỷ phú Mỹ 🇺🇸) – bấm là tự chọn
   đúng nước, thể loại và môn. 3 môn mới: **🏈 Bóng bầu dục Mỹ (NFL)**, **🏏 Cricket**, **🚴 Đua xe đạp** (có luật viết, nhạc nền,

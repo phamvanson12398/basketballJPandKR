@@ -29,7 +29,7 @@ def is_16_9(w: int, h: int) -> bool:
     return h > 0 and abs((w / h) / IMAGE_RATIO - 1) <= IMAGE_RATIO_TOL
 
 
-def search_images(query: str, log=None, recent: str | None = None, history: str = "") -> list[dict]:
+def search_images(query: str, log=None, recent: str | None = None, history: str = "", lang: str = "") -> list[dict]:
     """history="main": ảnh nhân vật/sử liệu của video lịch sử → thêm Wikipedia/Commons, bỏ ảnh báo (toàn ảnh thời nay).
     history="object": ảnh minh họa đồ vật của video lịch sử → bỏ ảnh báo."""
     from .image_sources import search_all
@@ -43,6 +43,13 @@ def search_images(query: str, log=None, recent: str | None = None, history: str 
     if history:
         sources = (["wiki"] if history == "main" else []) + [s for s in sources if s not in ("news", "wiki")]
         recent = None
+    from .languages import get as _lang
+    if lang and _lang(lang).get("latin"):
+        # 🇺🇸 🇬🇧 🇫🇷 🇩🇪: Naver (Hàn), Yahoo Japan, ảnh báo (Yahoo!ニュース) gần như không có ảnh hợp → bỏ cho nhanh;
+        # thêm Wikipedia / Wikimedia Commons (ảnh vận động viên, người nổi tiếng chất lượng cao, miễn phí)
+        sources = [s for s in sources if s not in ("naver", "yahoo", "news")] or sources
+        if "wiki" not in sources:
+            sources = sources + ["wiki"]
     out = search_all(query, sources, log, recent)
     if recent and len(out) < 15:   # tin mới mà ít ảnh → lấy thêm ảnh không lọc thời gian
         out += search_all(query, sources, log)
@@ -384,7 +391,7 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             log(f"    ít ảnh đúng → thử từ khóa dự phòng “{qq}”")
         tried = 0
         qnames = names or (query_names(qq) if hist else [])
-        found = search_images(qq, log, recent, history="main" if hist else "")
+        found = search_images(qq, log, recent, history="main" if hist else "", lang=proj.get("lang") or "")
         stat["found"] += len(found)
         for res in rank_by_names(found, qnames):
             if res["url"] in used or len(cands) >= want:
@@ -475,7 +482,7 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
     # ảnh "đồ vật / cảnh" của câu chuyện (VD: ふじりんご, ギネスビール) xen kẽ với ảnh nhân vật – kiểu video đua ngựa mẫu
     if scene.get("image_query2") and not scene.get("split"):
         c2 = []
-        for res in search_images(scene["image_query2"], log, recent, history="object" if hist else ""):
+        for res in search_images(scene["image_query2"], log, recent, history="object" if hist else "", lang=proj.get("lang") or ""):
             if res["url"] in used or len(c2) >= 6:
                 continue
             if hist and modern(res):
@@ -499,7 +506,7 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
     if scene.get("split") and scene.get("image_query2"):
         q2 = scene["image_query2"]
         c2 = []
-        for res in search_images(q2, log, recent):
+        for res in search_images(q2, log, recent, lang=proj.get("lang") or ""):
             if res["url"] in used:
                 continue
             f = d / f"c2_{len(c2) + 1}_{tok}.jpg"
@@ -1068,7 +1075,7 @@ def reference_photo(pid: str, scene: dict, log) -> Path | None:
         return f
     try:
         names = names_of({"who": who})
-        for r in search_images(who, None):
+        for r in search_images(who, None, lang=P.load(pid).get("lang") or ""):
             if relevance(r, names) == 2 and download_image(r["url"], f, loose=True):
                 return f
     except Exception:  # noqa: BLE001
