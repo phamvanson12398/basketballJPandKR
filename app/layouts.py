@@ -635,6 +635,11 @@ def build_ass(name: str, p: dict, scenes: list, starts: list, total: float, out:
         scene_flash(e, starts, g)
     BUILDERS[name](e, p, scenes, starts, total, g)
     font = load_settings().get("subtitle_font") or "Noto Sans CJK JP Black"
+    lf, scale = LG.sub_font(p.get("lang"))          # 🔤 video tiếng Anh / Pháp / Đức: Montserrat Black
+    if lf:
+        font = lf
+        e.rows = [re.sub(r"\\fs(\d+)", lambda m: f"\\fs{round(int(m.group(1)) * scale)}", r) for r in e.rows]
+        e.rows = [r.replace("\\fnNoto Sans CJK JP Black", "\\fn" + lf) for r in e.rows]
     out.write_text(HEAD.format(W=W, H=H, font=font) + "\n".join(e.rows) + "\n", encoding="utf-8")
 
 

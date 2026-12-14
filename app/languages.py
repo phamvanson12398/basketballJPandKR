@@ -215,6 +215,41 @@ def label(code: str | None, key: str, **kw) -> str:
     return get(code)["labels"][key].format(**kw)
 
 
+LATIN_FONT_FILE = "Montserrat-Black.ttf"
+LATIN_FONT = "Montserrat Black"
+LATIN_FONT_SCALE = 0.9        # Montserrat rộng hơn Noto ~8% → chữ nhỏ lại 10% để 13 ký tự / dòng vẫn vừa khung
+_LATIN_URLS = ("https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Black.ttf",
+               "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Black.ttf")
+
+
+def sub_font(code: str | None, log=None) -> tuple[str | None, float]:
+    """Font sub riêng cho chữ Latin: (tên font, hệ số cỡ chữ) hoặc (None, 1.0) = dùng font mặc định trong Cài đặt.
+    Chưa có file font → tự tải 1 lần (không tải được thì dùng font mặc định)."""
+    from .config import FONTS, load_settings
+    if not get(code).get("latin") or not load_settings().get("latin_sub_font", True):
+        return None, 1.0
+    f = FONTS / LATIN_FONT_FILE
+    if not (f.exists() and f.stat().st_size > 200_000):
+        import urllib.request
+        for u in _LATIN_URLS:
+            try:
+                tmp = f.with_suffix(".part")
+                urllib.request.urlretrieve(u, tmp)
+                if tmp.stat().st_size > 200_000:
+                    tmp.replace(f)
+                    if log:
+                        log("🔤 Đã tải font Montserrat Black cho sub tiếng Anh / Pháp / Đức")
+                    break
+                tmp.unlink(missing_ok=True)
+            except Exception:  # noqa: BLE001
+                continue
+    if not (f.exists() and f.stat().st_size > 200_000):
+        if log:
+            log("⚠️ Không tải được font Montserrat Black → sub dùng font mặc định")
+        return None, 1.0
+    return LATIN_FONT, LATIN_FONT_SCALE
+
+
 def flag(code: str | None) -> str:
     return get(code).get("flag", "")
 

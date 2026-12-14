@@ -62,6 +62,7 @@ DEFAULT_SETTINGS = {
     "gemini_model": "gemini-2.5-flash",
     "retention_edit": True,        # biên tập giữ chân người xem sau khi viết (thi 5 hook, sửa cảnh yếu)            # tự kiểm tra sự thật sau khi viết content (thêm ~2–5 phút)      # Claude xem ảnh ứng viên, chọn ảnh hợp nội dung (chậm hơn ~15–30s/cảnh ảnh)   # Claude xem hình xác nhận video có ĐÚNG nhân vật (chậm hơn ~20–40s/cảnh video)     # tìm thêm video công khai trên Facebook (qua công cụ tìm kiếm, không cần đăng nhập)
     "image_zoom": True,          # zoom / lia nhẹ ảnh cho sinh động
+    "latin_sub_font": True,        # video tiếng Anh / Pháp / Đức: sub dùng font Montserrat Black (kiểu Shorts Âu – Mỹ)
     "default_audience": "all",     # khán giả mặc định: mọi lứa tuổi
     "audience_all_v1": False,      # đã chuyển 1 lần cài đặt cũ (35+) sang mọi lứa tuổi
     "youtube_cookies": "auto",   # cookie YouTube cho yt-dlp: auto (cửa sổ Chrome của tool) / firefox / chrome / edge / off

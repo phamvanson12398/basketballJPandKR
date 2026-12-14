@@ -419,10 +419,12 @@ def auto_wrap(chunk: str, maxlen: int = 11) -> str:
 
 
 def build_ass(scenes: list[dict], starts: list[float], out: Path, extra_rows: list | None = None,
-              style: dict | None = None, outline: int = 0) -> None:
+              style: dict | None = None, outline: int = 0, font_override: tuple | None = None) -> None:
     """style (đua ngựa): cỡ chữ / vị trí riêng + chữ ĐỎ / TO theo ký hiệu 〔〕【】《》."""
     st = load_settings()
     font, size = st.get("subtitle_font"), int(st.get("subtitle_size", 124))
+    if font_override and font_override[0]:      # 🔤 sub chữ Latin: Montserrat Black, nhỏ hơn chút
+        font, size = font_override[0], int(size * font_override[1])
     lh = size * SUB_LINE_SPACING
     L = layout()
     big = int(size * 1.3)
@@ -647,7 +649,8 @@ def render(pid: str, log) -> None:
         if sport not in ("history", "horse"):
             extra = extra + LAY.era_rows(scenes, starts, total, g)   # nhãn năm to ở cảnh đầu
         build_ass(scenes, starts, rdir / "subs.ass", extra, LAY.SUB_STYLES.get(sport),
-                  outline=7 if g.get("blur") else 0)     # nền mờ: chữ đen viền trắng cho dễ đọc
+                  outline=7 if g.get("blur") else 0,     # nền mờ: chữ đen viền trắng cho dễ đọc
+                  font_override=LG.sub_font(p.get("lang"), log))
     else:
         LAY.build_ass(lay, p, scenes, starts, total, rdir / "subs.ass")
 
