@@ -146,7 +146,8 @@ def synth(pid: str, log, only: list[str] | None = None) -> None:
     """Đọc giọng. Nếu tab khác đang đọc giọng thì chờ tới lượt (tránh tràn bộ nhớ GPU / hỏng âm thanh)."""
     if not _synth_lock.acquire(blocking=False):
         log("⏳ Video khác (tab khác) đang đọc giọng → chờ xong rồi tự đọc tiếp...")
-        _synth_lock.acquire()
+        from . import jobs as _jobs
+        _jobs.acquire(_synth_lock)      # ⏹ dừng hẳn trong lúc chờ → thôi luôn
     try:
         _synth(pid, log, only)
     finally:

@@ -91,6 +91,8 @@ def run(jobs: list[dict]) -> dict:
     if not _running.acquire(blocking=False):
         return state()
     _stop.clear()
+    from . import jobs as _jobs
+    _jobs.bind("__news_auto__")
     try:
         from .extras import article_ideas
         from .script_gen import SPORTS
@@ -131,5 +133,10 @@ def run(jobs: list[dict]) -> dict:
         d.update(status="stopped" if _stop.is_set() else "done", finished=time.time())
         _save(d)
         return d
+    except _jobs.Cancelled:
+        d.update(status="stopped", finished=time.time())
+        _save(d)
+        return d
     finally:
+        _jobs.unbind()
         _running.release()

@@ -620,6 +620,8 @@ def _yt(opts: dict, refresh: bool = False) -> dict:
     mode = st.get("youtube_cookies") or "auto"
     path = (st.get("youtube_cookies_file") or "").strip().strip('"')
     out = dict(opts)
+    from . import jobs as _jobs
+    out["progress_hooks"] = list(out.get("progress_hooks") or []) + [lambda d: _jobs.check()]   # ⏹ dừng hẳn → ngừng tải
     if path and Path(path).exists():
         out["cookiefile"] = path
     elif mode in ("firefox", "chrome", "edge") and not BROWSER_COOKIE_BROKEN["why"]:

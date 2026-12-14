@@ -412,10 +412,16 @@ class _Browser:
             if not (self.thread and self.thread.is_alive()):
                 self.thread = threading.Thread(target=self._run, daemon=True)
                 self.thread.start()
+        from . import jobs as _jobs
         box: dict = {}
         done = threading.Event()
         self.q.put((fn, args, box, done))
-        if not done.wait(timeout):
+        try:
+            ok = _jobs.wait_event(done, timeout)
+        except BaseException:
+            box["cancel"] = True        # ⏹ dừng hẳn → cửa sổ Chrome bỏ qua việc này nếu chưa làm tới
+            raise
+        if not ok:
             raise RuntimeError("Google không phản hồi")
         if "error" in box:
             raise box["error"]
@@ -437,6 +443,9 @@ class _Browser:
                         _save_cookies(ctx)
                         ctx.close()
                         ctx = None
+                    continue
+                if box.get("cancel"):
+                    done.set()
                     continue
                 try:
                     if ctx is None or not ctx.pages and not _alive(ctx):

@@ -14,6 +14,8 @@ import re
 import threading
 import time
 
+from . import jobs as _jobs
+
 import requests
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -419,7 +421,7 @@ def wait_available(sources: list[str], query: str = "", log=None, max_wait: floa
     if wait > 0:
         if log:
             log(f"    ⏳ mọi nguồn tìm ảnh đang tạm nghỉ vì bị chặn ({describe_paused(names)}) → chờ {max(1, round(wait))} giây rồi tìm tiếp")
-        time.sleep(wait)
+        _jobs.sleep(wait)
         with _lock:     # hết giờ chờ → cho nguồn sớm nhất thử lại luôn
             first = min(ps, key=ps.get)
             _paused_until[first] = min(_paused_until.get(first, 0), time.time())
@@ -442,7 +444,7 @@ def search_all(query: str, sources: list[str], log=None, recent: str | None = No
                 gap = gap_seconds()      # Google: 4–8 giây ngẫu nhiên, giãn thêm nếu vừa bị chặn (403)
             wait = _last_call.get(name, 0) + gap - time.time()
         if wait > 0:
-            time.sleep(wait)
+            _jobs.sleep(wait)
         try:
             res = fn(query, recent=recent, log=log) if name == "google" else fn(query, recent=recent)
             with _lock:

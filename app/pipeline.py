@@ -190,11 +190,17 @@ def set_auto(pid: str, mode: str | None) -> dict:
     return p
 
 
+_daily_stop = threading.Event()
+
+
 def stop_all() -> dict:
     """⏹ Dừng hẳn tất cả: bỏ mọi video khỏi hàng đợi tự chạy, tắt luôn các việc đang chạy
     (cả việc đang đứng yên vì ⏸ tạm dừng), autopilot tin tức không tạo thêm video trong lượt đang chạy."""
     from . import news_auto
     news_auto._stop.set()
+    _daily_stop.set()
+    jobs.cancel_bg("__news_auto__")      # tắt Claude đang đọc báo / viết ý tưởng
+    jobs.cancel_bg("__daily__")
     n_auto = 0
     with _lock:
         for f in P.PROJECTS.glob("*/project.json"):
@@ -489,7 +495,11 @@ def run_daily(niches: list[dict]) -> dict:
         today = _dt.date.today().isoformat()
         d = {"date": today, "groups": [], "status": "running", "started": time.time()}
         _save_daily(d)
+        jobs.bind("__daily__")
+        _daily_stop.clear()
         for n in niches:
+            if _daily_stop.is_set():
+                break
             g = {"label": n.get("label") or n.get("niche", "")[:40], "niche": n.get("niche", ""),
                  "lang": n.get("lang") or "ja", "story": n.get("story") or "any", "ideas": [], "error": "",
                  "sport": n.get("sport") or ""}
@@ -503,9 +513,14 @@ def run_daily(niches: list[dict]) -> dict:
                 g["error"] = str(e)
             d["groups"].append(g)
             _save_daily(d)
-        d["status"] = "done"
+        d["status"] = "stopped" if _daily_stop.is_set() else "done"
         d["finished"] = time.time()
         _save_daily(d)
         return d
+    except jobs.Cancelled:
+        d["status"] = "stopped"
+        _save_daily(d)
+        return d
     finally:
+        jobs.unbind()
         _daily_running.release()

@@ -29,18 +29,78 @@ class Cancelled(BaseException):
 _orig_popen_init = subprocess.Popen.__init__
 
 
+_flags: set[str] = set()            # việc nền (không phải video) đã bị ⏹ dừng hẳn
+
+
+def _is_cancelled(pid) -> bool:
+    return bool(pid) and (pid in _flags or bool((_jobs.get(pid) or {}).get("cancel")))
+
+
 def _popen_init(self, *a, **k):
     _orig_popen_init(self, *a, **k)
     pid = getattr(_tl, "pid", None)
     if pid:
         with _lock:
             _procs.setdefault(pid, []).append(self)
-            if (_jobs.get(pid) or {}).get("cancel"):
-                kill = True
-            else:
-                kill = False
+            kill = _is_cancelled(pid)
         if kill:
             _kill(self)
+
+
+def check() -> None:
+    """Gọi ở chỗ chờ lâu / vòng tải: việc của luồng này đã bị ⏹ dừng hẳn → dừng luôn."""
+    if _is_cancelled(getattr(_tl, "pid", None)):
+        raise Cancelled()
+
+
+def sleep(sec: float) -> None:
+    """time.sleep nhưng dừng ngay khi bị ⏹ dừng hẳn."""
+    end = time.time() + max(0.0, sec)
+    while True:
+        check()
+        left = end - time.time()
+        if left <= 0:
+            return
+        time.sleep(min(0.5, left))
+
+
+def wait_event(ev: threading.Event, timeout: float) -> bool:
+    """ev.wait(timeout) nhưng dừng ngay khi bị ⏹ dừng hẳn."""
+    end = time.time() + timeout
+    while not ev.wait(min(0.5, max(0.0, end - time.time()))):
+        check()
+        if time.time() >= end:
+            return False
+    return True
+
+
+def acquire(lock, label_log=None) -> None:
+    """lock.acquire() nhưng dừng ngay khi bị ⏹ dừng hẳn (VD đang chờ video khác đọc giọng xong)."""
+    while not lock.acquire(timeout=0.5):
+        check()
+
+
+def bind(key: str) -> None:
+    """Luồng nền (không phải video) đăng ký tên để ⏹ Dừng hẳn tất cả tắt được chương trình con của nó."""
+    with _lock:
+        _flags.discard(key)
+    _tl.pid = key
+
+
+def unbind() -> None:
+    key = getattr(_tl, "pid", None)
+    _tl.pid = None
+    with _lock:
+        _procs.pop(key, None)
+
+
+def cancel_bg(key: str) -> None:
+    """⏹ dừng hẳn 1 luồng nền đã bind: tắt chương trình con (Claude…) nó đang chạy."""
+    with _lock:
+        _flags.add(key)
+        procs = list(_procs.get(key, []))
+    for pr in procs:
+        _kill(pr)
 
 
 subprocess.Popen.__init__ = _popen_init
