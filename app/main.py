@@ -339,6 +339,26 @@ def presets_delete(name: str):
     return pipeline.delete_preset(name)
 
 
+@app.get("/api/news_auto")
+def news_auto_get():
+    from . import news_auto
+    return news_auto.state()
+
+
+@app.post("/api/news_auto/run")
+def news_auto_run():
+    """📰 Chạy ngay (không chờ tới giờ hẹn)."""
+    import threading
+    from . import news_auto
+    jobs = load_settings().get("news_auto_jobs") or []
+    if not jobs:
+        _err(ValueError("Chưa thêm lĩnh vực nào cho 📰 Tự làm video từ báo"))
+    if news_auto._running.locked():
+        _err(RuntimeError("Đang chạy rồi"))
+    threading.Thread(target=news_auto.run, args=(jobs,), daemon=True).start()
+    return {"ok": True}
+
+
 @app.get("/api/daily")
 def daily_get():
     from . import pipeline

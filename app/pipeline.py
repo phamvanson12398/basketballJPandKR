@@ -303,6 +303,8 @@ def _loop():
             try:
                 if not pause.paused():
                     daily_check()
+                    from . import news_auto
+                    news_auto.check()          # 📰 tự làm video từ báo mỗi sáng
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
         time.sleep(3)

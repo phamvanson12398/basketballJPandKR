@@ -2046,3 +2046,52 @@ api('/api/trash').then(d => { const n = (d.items || []).length; if (n) $('#btnTr
   $('#newLayout').addEventListener('change', save);
   $('#newBg').addEventListener('change', save);
 })();
+
+// ---- 📰 tự làm video từ báo mỗi sáng
+let NA_JOBS = [];
+async function loadNewsAuto() {
+  if (!$('#naSport').options.length) {
+    $('#naSport').innerHTML = $('#artSport').innerHTML;
+    $('#naLang').innerHTML = $('#ideaLang').innerHTML;
+  }
+  $('#naPreset').innerHTML = '<option value="">— Không dùng mẫu kênh —</option>'
+    + (PRESETS || []).map(p => `<option value="${esc(p.name)}">📋 ${esc(p.name)}</option>`).join('');
+  try {
+    const s = await api('/api/settings');
+    NA_JOBS = s.news_auto_jobs || [];
+    $('#naOn').checked = !!s.news_auto; $('#naTime').value = s.news_auto_time || '06:30';
+  } catch {}
+  const spName = id => ($('#naSport').querySelector(`option[value="${id}"]`) || {}).textContent || id;
+  $('#naJobs').innerHTML = NA_JOBS.map((j, i) => `<span class="dn">${langFlag(j.lang)} ${esc(spName(j.sport))} · ${j.count} video
+    · ${j.mode === 'full' ? '🚀' : '🤖'}${j.preset ? ' · 📋 ' + esc(j.preset) : ''}
+    <button class="x" data-nadel="${i}" title="Bỏ">✕</button></span>`).join('') || '<span class="muted">Chưa thêm lĩnh vực nào.</span>';
+  $$('#naJobs button[data-nadel]').forEach(b => b.onclick = async () => {
+    NA_JOBS.splice(+b.dataset.nadel, 1);
+    await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}}); loadNewsAuto();
+  });
+  let d = {};
+  try { d = await api('/api/news_auto'); } catch {}
+  const today = new Date().toISOString().slice(0, 10);
+  $('#naStatus').textContent = d.status === 'running' ? `⏳ Đang đọc báo và tạo video (${(d.runs || []).length}/${NA_JOBS.length} lĩnh vực, mỗi lĩnh vực 3–6 phút)...`
+    : d.date ? `Lần chạy gần nhất: ${d.date}${d.date === today ? ' (hôm nay)' : ''}` : '';
+  $('#naRuns').innerHTML = (d.runs || []).map(r => `<div class="na-run"><b>${langFlag(r.lang)} ${esc(spName(r.sport))}</b>
+    ${r.made.map(m => `<div>🎬 <a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">${esc(m.title)}</a>
+      <a class="src-link" href="${esc(m.url)}" target="_blank" rel="noopener">🔗 ${esc(m.source || 'bài báo')}</a></div>`).join('')}
+    ${r.error ? `<div class="auto-err">${esc(r.error)}</div>` : ''}</div>`).join('');
+  if (d.status === 'running') setTimeout(() => { if (!$('#ideas').classList.contains('hidden')) loadNewsAuto(); }, 15000);
+}
+$('#btnNaAdd').onclick = async () => {
+  NA_JOBS.push({sport: $('#naSport').value, lang: $('#naLang').value, count: +$('#naCount').value,
+                mode: $('#naMode').value, preset: $('#naPreset').value || undefined, days: 1});
+  await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
+  loadNewsAuto();
+};
+$('#naOn').onchange = () => api('/api/settings', {method: 'PUT', json: {news_auto: $('#naOn').checked}});
+$('#naTime').onchange = () => api('/api/settings', {method: 'PUT', json: {news_auto_time: $('#naTime').value || '06:30'}});
+$('#btnNaRun').onclick = async () => {
+  if (!NA_JOBS.length) return alert('Thêm ít nhất 1 lĩnh vực trước nhé');
+  if (!confirm(`Đọc báo và tạo video ngay cho ${NA_JOBS.length} lĩnh vực? (mỗi lĩnh vực 3–6 phút)`)) return;
+  await api('/api/news_auto/run', {method: 'POST'});
+  setTimeout(loadNewsAuto, 1500);
+};
+$('#btnIdeasOpen').addEventListener('click', loadNewsAuto);

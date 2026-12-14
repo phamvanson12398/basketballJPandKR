@@ -75,6 +75,9 @@ DEFAULT_SETTINGS = {
     "default_bgm_volume": 0.15,  # 🔊 âm lượng nhạc nền cho video tạo mới (0–0.6)
     "default_bgm": "auto",       # 🎵 video để "Tự chọn": "auto" = nhạc tool theo thể loại · "mine" = ngẫu nhiên trong nhạc bạn upload · hoặc tên 1 bài
     "default_voices": {},        # 🎙️ giọng mẫu mặc định theo ngôn ngữ {"ja": "tên giọng", "ko": "..."} (video chưa chọn giọng dùng giọng này)
+    "news_auto": False,            # 📰 mỗi sáng tự tìm bài báo mới nhất rồi tự làm video
+    "news_auto_time": "06:30",
+    "news_auto_jobs": [],          # [{sport, lang, count, mode: review|full, preset, voice, days}]
     "daily_ideas": False,
     "daily_time": "07:00",
     "daily_niches": [],  # hoặc đường dẫn file cookies.txt (xuất bằng tiện ích "Get cookies.txt LOCALLY")  # khán giả chọn sẵn khi tạo video / gợi ý ý tưởng: all | 35plus

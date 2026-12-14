@@ -1,0 +1,126 @@
+"""📰 Tự làm video từ bài báo mới nhất mỗi sáng.
+
+Cài đặt (⚙ lưu trong settings.json):
+  news_auto       – bật / tắt
+  news_auto_time  – giờ chạy (mặc định 06:30; mở tool muộn hơn thì chạy ngay khi mở)
+  news_auto_jobs  – danh sách: {sport, lang, count (số video / ngày), mode (review | full), preset (tên mẫu kênh), days}
+
+Mỗi việc: Claude quét bài báo mới nhất của lĩnh vực đó (giống 📰 Ý tưởng từ bài báo) → mỗi bài lấy ý tưởng điểm cao nhất →
+tạo video viết theo đúng bài báo → cho vào hàng đợi tự chạy (dừng ở duyệt content, hoặc chạy thẳng ra video).
+Bài báo đã làm rồi (theo link) không làm lại.
+"""
+import datetime as _dt
+import json
+import threading
+import time
+import traceback
+
+from .config import LIBRARY, load_settings
+
+STATE_FILE = LIBRARY / "news_auto.json"
+_running = threading.Lock()
+
+
+def state() -> dict:
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {"date": "", "status": "", "runs": [], "used_urls": []}
+
+
+def _save(d: dict) -> None:
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    d["used_urls"] = (d.get("used_urls") or [])[-800:]
+    STATE_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _norm_url(u: str) -> str:
+    return (u or "").split("#")[0].split("?")[0].rstrip("/").lower()
+
+
+def check(now=None) -> bool:
+    """Đến giờ mà hôm nay chưa chạy → chạy (gọi mỗi phút từ vòng lặp tự chạy)."""
+    s = load_settings()
+    jobs = s.get("news_auto_jobs") or []
+    if not s.get("news_auto") or not jobs:
+        return False
+    now = now or _dt.datetime.now()
+    hh, mm = (str(s.get("news_auto_time") or "06:30").split(":") + ["0"])[:2]
+    try:
+        due = now.replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+    except ValueError:
+        due = now.replace(hour=6, minute=30, second=0, microsecond=0)
+    if now < due or state().get("date") == now.date().isoformat() or _running.locked():
+        return False
+    threading.Thread(target=run, args=(jobs,), daemon=True, name="news-auto").start()
+    return True
+
+
+def _pick(articles: list[dict], used: set, count: int) -> list[tuple[dict, dict]]:
+    """Mỗi bài báo chưa làm → ý tưởng điểm cao nhất; xếp theo điểm, lấy `count` bài."""
+    best = []
+    for a in articles:
+        if _norm_url(a.get("url")) in used or not a.get("ideas"):
+            continue
+        x = max(a["ideas"], key=lambda i: float(i.get("score") or 0))
+        best.append((a, x))
+    best.sort(key=lambda t: -float(t[1].get("score") or 0))
+    return best[:count]
+
+
+def _create(job: dict, art: dict, idea: dict) -> dict:
+    from . import pipeline
+    from .main import create_project
+    preset = next((x for x in pipeline.presets() if x.get("name") == job.get("preset")), {}) if job.get("preset") else {}
+    data = {k: v for k, v in preset.items() if k != "name"}
+    a = {k: art.get(k, "") for k in ("title", "title_vi", "source", "date", "url", "summary", "summary_vi")}
+    data.update(title=idea.get("title", ""), topic=idea.get("topic", ""), genre=idea.get("genre") or "sports",
+                sport=job.get("sport") or "other", lang=job.get("lang") or "ja", article=a,
+                story_type=idea.get("story_type") or "auto", auto=job.get("mode") if job.get("mode") in ("review", "full") else "review")
+    if idea.get("genre") == "ranking" and idea.get("ranking_n"):
+        data["ranking_n"] = idea["ranking_n"]
+    if job.get("voice"):
+        data["voice_name"] = job["voice"]
+    return create_project(data)
+
+
+def run(jobs: list[dict]) -> dict:
+    if not _running.acquire(blocking=False):
+        return state()
+    try:
+        from .extras import article_ideas
+        from .script_gen import SPORTS
+        d = state()
+        d.update(date=_dt.date.today().isoformat(), status="running", started=time.time(), runs=[])
+        _save(d)
+        used = {_norm_url(u) for u in d.get("used_urls") or []}
+        for job in jobs:
+            count = max(1, min(5, int(job.get("count") or 1)))
+            sp = job.get("sport") or "other"
+            r = {"label": job.get("label") or f"{(SPORTS.get(sp) or {}).get('vi', sp)}", "lang": job.get("lang") or "ja",
+                 "sport": sp, "made": [], "error": ""}
+            try:
+                res = article_ideas(r["lang"], sp, int(job.get("days") or 1), n_articles=min(12, count + 3),
+                                    audience=job.get("audience") or "all")
+                picks = _pick(res.get("articles") or [], used, count)
+                if not picks:
+                    r["error"] = "Không có bài báo mới (hoặc bài mới đều đã làm rồi)."
+                for art, idea in picks:
+                    try:
+                        p = _create(job, art, idea)
+                        r["made"].append({"id": p["id"], "title": p.get("title", ""), "url": art.get("url", ""),
+                                          "source": art.get("source", "")})
+                        used.add(_norm_url(art.get("url")))
+                        d.setdefault("used_urls", []).append(art.get("url", ""))
+                    except Exception as e:  # noqa: BLE001
+                        r["error"] = f"tạo video lỗi: {str(e)[:200]}"
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                r["error"] = str(e)[:300]
+            d["runs"].append(r)
+            _save(d)
+        d.update(status="done", finished=time.time())
+        _save(d)
+        return d
+    finally:
+        _running.release()

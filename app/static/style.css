@@ -408,3 +408,8 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .trash-row:last-child { border-bottom: 0; }
 
 .presets-sep { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--muted, #666); margin-top: 6px; }
+
+/* 📰 tự làm video từ báo */
+.na-add { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.na-add select { width: auto; }
+.na-run { margin: 8px 0; padding: 8px 10px; background: #f8fafc; border-radius: 8px; }

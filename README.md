@@ -253,6 +253,14 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   Mỗi ngày tool tự gợi ý cho từng ngách (mở tool muộn hơn giờ đó thì chạy ngay khi mở); kết quả hiện ngay dưới, có ô tích để làm hàng loạt.
   Bấm **▶ Chạy ngay** để chạy lúc nào cũng được. Tool phải đang mở thì mới tự chạy.
 
+### 📰 Tự làm video từ báo mỗi sáng
+💡 Gợi ý ý tưởng → khung **📰 Tự làm video từ báo mỗi sáng**: chọn lĩnh vực + nước + số video / ngày (1–5) + sau khi tạo
+(🤖 dừng ở duyệt content / 🚀 chạy thẳng ra video) + 📋 mẫu kênh (giọng, nhạc, bố cục, nền, thời lượng) → **＋ Thêm** (thêm được nhiều
+dòng, VD 🇯🇵 bóng chày 2 video + 🇬🇧 Premier League 1 video). Tích **Bật**, đặt giờ (mặc định 06:30).
+Mỗi sáng tool đọc báo mới nhất (trong 24 giờ) của từng lĩnh vực → mỗi bài lấy ý tưởng điểm cao nhất → tạo video **viết theo đúng
+bài báo** → xếp hàng tự chạy (xem ở 📋 Tổng quan, xong thì vào thư mục chờ đăng). Bài báo đã làm rồi (theo link) không làm lại.
+Máy phải bật và mở tool; mở muộn hơn giờ đặt thì chạy ngay khi mở. **▶ Chạy ngay** để thử không cần chờ sáng.
+
 ### 💡 Chưa biết làm gì? Bấm "Gợi ý ý tưởng video"
 Nút vàng ở góc trên bên trái. Chọn ngôn ngữ, thể loại, gõ ngách kênh (mặc định: bóng rổ Nhật – Hàn) → Claude tra cứu
 chủ đề đang hot và đưa ra 5–15 ý tưởng (title, lý do nên làm, 🔥 đang hot hay ♻️ không lỗi thời).
