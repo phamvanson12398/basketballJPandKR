@@ -142,6 +142,12 @@ hoặc **Xóa hẳn** / **Dọn sạch thùng rác** khi cần giải phóng ổ
 viền trắng dày để dễ đọc. Dùng được cho Sumo / Bóng đá / Đua ngựa trên bố cục này (Lịch sử luôn nền trắng). Đổi xong bấm xuất lại
 video. Lưu vào 📦 Mẫu cài đặt theo kênh để mọi video của kênh dùng nền mờ.
 
+### 🎨 Chọn bố cục / nền khi tạo video và đổi hàng loạt
+- Form **Tạo video mới** (mục 4) có ô **🎨 Bố cục** và **Nền** – chọn trước khi tạo (dùng cả cho 🚀 làm hàng loạt). Tool nhớ lựa chọn
+  cho lần sau; chọn 📋 mẫu kênh thì 2 ô này theo mẫu.
+- **📋 Tổng quan**: tích video → chọn bố cục → **🎨 Đổi bố cục**, hoặc chọn nền → **Đổi nền**. Video **đã xuất mà chưa đăng** được
+  tự xuất lại qua hàng đợi và chép đè vào thư mục chờ đăng; video đã đăng chỉ đổi cài đặt, không xuất lại.
+
 ### 🥊 Boxing
 Chọn **Lĩnh vực = 🥊 Boxing** (hoặc bấm preset 🥊 Boxing ở Gợi ý ý tưởng). **Bố cục giống video bóng chày** (nền trắng, ảnh/video 16:9 giữa, sub đen trên/dưới khung; video tiếng Hàn dùng bố cục Hàn Quốc như bóng chày tiếng Hàn), tỉ lệ ảnh/video mặc định như các môn khác. Muốn kiểu toàn màn hình thì chọn ở ô 🎨 Bố cục. AI dùng đúng thuật ngữ (hạng cân, WBA/WBC/IBF/WBO,
 bảo vệ đai, KO/TKO/thắng điểm, thành tích 〇戦〇勝〇KO), tra số liệu ở BoxRec / JBC / báo lớn, tên võ sĩ có cách đọc,

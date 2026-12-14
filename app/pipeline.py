@@ -79,6 +79,23 @@ def start_fix(pid: str) -> dict:
     return P.load(pid)
 
 
+def start_rerender(pid: str) -> bool:
+    """Đổi bố cục / nền cho video ĐÃ XUẤT (chưa đăng) → xuất lại qua hàng đợi, chép đè file cũ trong thư mục chờ đăng.
+    Trả về True nếu đã xếp hàng xuất lại."""
+    p = P.load(pid)
+    if not p.get("output") or p.get("posted"):
+        return False
+
+    def apply(pp):
+        pp["exported_prev"] = pp.get("exported") or pp.get("exported_prev", "")
+        pp["exported"] = ""
+        pp["output"] = ""
+        pp["auto"] = {"mode": "full", "state": "queued", "step": "", "error": "", "queued": time.time(), "did": []}
+    P.update(pid, apply)
+    kick()
+    return True
+
+
 def missing_media(p: dict) -> list[str]:
     return [s["id"] for s in p.get("scenes") or [] if not s.get("items")]
 

@@ -240,7 +240,7 @@ def board_bulk(data: dict = Body(...)):
     """Thao tác hàng loạt trên bảng tổng quan."""
     from . import pipeline
     ids, act = [str(x) for x in (data.get("ids") or [])], data.get("action")
-    done, errs = [], []
+    done, errs, rer = [], [], []
     for pid in ids:
         try:
             if act in ("review", "full"):
@@ -254,6 +254,17 @@ def board_bulk(data: dict = Body(...)):
                 pipeline.export(pid)
             elif act == "fiximg":       # 🩺 kiểm tra & sửa ảnh (video đã xuất, chưa đăng → xuất lại)
                 pipeline.start_fix(pid)
+            elif act in ("layout", "bg"):     # 🎨 đổi bố cục / 🌫️ nền cho nhiều video; đã xuất (chưa đăng) → tự xuất lại
+                from .layouts import LAYOUTS
+                val = str(data.get("value") or "")
+                if act == "layout" and val not in ("auto", *LAYOUTS):
+                    raise ValueError("bố cục không hợp lệ")
+                if act == "bg" and val not in ("white", "blur"):
+                    raise ValueError("nền không hợp lệ")
+                old = P.load(pid).get(act) or ("auto" if act == "layout" else "white")
+                P.update(pid, lambda pp, k=act, v=val: pp.__setitem__(k, v))
+                if old != val and pipeline.start_rerender(pid):
+                    rer.append(pid)
             elif act == "bgm_volume":   # 🔊 đổi âm lượng nhạc nền cho nhiều video (video đã xuất → xuất lại mới có hiệu lực)
                 vol = min(0.6, max(0.0, float(data.get("volume", 0.15))))
                 P.update(pid, lambda pp, vol=vol: pp.setdefault("bgm", {"file": "__auto__"}).__setitem__("volume", vol))
@@ -281,7 +292,7 @@ def board_bulk(data: dict = Body(...)):
             done.append(pid)
         except Exception as e:  # noqa: BLE001
             errs.append(f"{pid}: {e}")
-    return {"ok": len(done), "errors": errs}
+    return {"ok": len(done), "errors": errs, "rerender": len(rer)}
 
 
 @app.post("/api/ready/open")

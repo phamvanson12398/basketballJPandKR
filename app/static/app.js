@@ -1178,6 +1178,8 @@ function createPayload() {
   return {title: $('#newTitle').value, topic: $('#newTopic').value, duration: dur, genre, video_pct, news, lang, ranking_n, sport, audience: $('#newAudience').value,
     story_type: STORY_OPTS[sport] ? $('#newStory').value : 'auto', article: ART,
     auto: $('#newAuto').value !== 'off' ? $('#newAuto').value : undefined, ...PRESET_EXTRA,
+    layout: $('#newLayout').value !== 'auto' ? $('#newLayout').value : undefined,
+    bg: $('#newBg').value === 'blur' ? 'blur' : undefined,
     voice_name: $('#newVoice').value || undefined};
 }
 $('#btnCreate').onclick = async () => {
@@ -1757,7 +1759,9 @@ function applyPreset(name) {
   }
   if (pr.video_pct !== undefined) { $('#newRatio').value = pr.video_pct; newRatioLabel(); }
   if (pr.audience) $('#newAudience').value = pr.audience;
-  for (const k of ['voice', 'bgm', 'layout', 'bg', 'screen', 'writer']) if (pr[k]) PRESET_EXTRA[k] = pr[k];
+  for (const k of ['voice', 'bgm', 'screen', 'writer']) if (pr[k]) PRESET_EXTRA[k] = pr[k];
+  $('#newLayout').value = pr.layout && [...$('#newLayout').options].some(o => o.value === pr.layout) ? pr.layout : 'auto';
+  $('#newBg').value = pr.bg === 'blur' ? 'blur' : 'white';
   refreshChips();
 }
 $('#newPreset').onchange = () => {
@@ -1923,8 +1927,10 @@ $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   const act = b.dataset.bulk;
   if (BULK_ASK[act] && !confirm(BULK_ASK[act](ids.length))) return;
   if (act === 'voice' && !$('#boardVoice').value) return alert('Chọn giọng ở ô bên cạnh trước nhé');
-  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, voice: $('#boardVoice').value, volume: Math.min(60, Math.max(0, +$('#boardVol').value || 0)) / 100}});
-  $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
+  const value = act === 'layout' ? $('#boardLayout').value : act === 'bg' ? $('#boardBg').value : undefined;
+  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, value, voice: $('#boardVoice').value, volume: Math.min(60, Math.max(0, +$('#boardVol').value || 0)) / 100}});
+  $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.rerender ? ` · ${r.rerender} video đã xuất đang được xuất lại (chép đè vào thư mục chờ đăng)` : '')
+    + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
   if (act === 'delete') { BOARD_SEL.clear(); if (P && ids.includes(P.id)) P = null; }
   await loadBoard(); loadList();
 });
@@ -2029,3 +2035,14 @@ $('#btnTrashEmpty').onclick = async () => {
   loadTrash();
 };
 api('/api/trash').then(d => { const n = (d.items || []).length; if (n) $('#btnTrash').textContent = `🗑️ Thùng rác (${n})`; }).catch(() => {});
+
+// ---- 🎨 ô chọn bố cục ở form tạo video & 📋 Tổng quan (lấy đúng danh sách của ô bố cục trong trang video)
+(function initLayoutPickers() {
+  const opts = $('#pLayout').innerHTML;
+  $('#newLayout').innerHTML = opts;
+  $('#boardLayout').innerHTML = opts;
+  try { const d = JSON.parse(localStorage.getItem('shorts_layout_pick') || '{}'); if (d.layout) $('#newLayout').value = d.layout; if (d.bg) $('#newBg').value = d.bg; } catch {}
+  const save = () => { try { localStorage.setItem('shorts_layout_pick', JSON.stringify({layout: $('#newLayout').value, bg: $('#newBg').value})); } catch {} };
+  $('#newLayout').addEventListener('change', save);
+  $('#newBg').addEventListener('change', save);
+})();
