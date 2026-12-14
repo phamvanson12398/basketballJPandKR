@@ -8,6 +8,7 @@
 
 Kích thước chữ: ASS size ≈ 1.45 × cỡ chữ thật (px) với font Noto CJK.
 """
+from . import languages as LG
 import re
 
 from . import markup as MK
@@ -283,7 +284,7 @@ def news(e: Ev, p, scenes, starts, total, g):
             blink = "\\t(300,450,\\alpha&HFF&)\\t(450,600,\\alpha&H00&)\\t(600,750,\\alpha&HFF&)\\t(750,900,\\alpha&H00&)"
             e.shape(a + 0.3, total, 850, yb + 12, rrect(180, 48, 8), WHITE, layer=2, extra=blink)
             e.add(a + 0.3, total, f"\\an5\\pos(940,{yb + 36})\\fs{38 * K:.0f}\\c{RED}{blink}",
-                  "速報" if (p.get("lang") or "ja") == "ja" else "속보", 3)
+                  LG.label(p.get("lang"), "breaking"), 3)
         # ô tiêu đề trắng mở xuống, chữ trồi lên
         e.shape(a, b, 0, ybox, rect(1080, 220), LIGHT_PANEL if g.get("light") else WHITE, layer=1,
                 extra="\\fscy0\\t(0,250,\\fscy100)" if idx == 0 else "")
@@ -293,17 +294,17 @@ def news(e: Ev, p, scenes, starts, total, g):
             e.text(a + 0.35, b, 540, ybox + 118, story["subhead"], 60, "&H55413A&", layer=2, extra="\\fad(150,0)")
         if story.get("source"):
             e.add(a + 0.6, b, f"\\an3\\pos(1060,{mb - 12})\\fs{28 * K:.0f}\\c{WHITE}\\bord8\\3c{BLACK}\\3a&H60&\\fad(200,0)",
-                  esc(("出典: " if (p.get("lang") or "ja") == "ja" else "출처: ") + story["source"]), 3)
+                  esc(LG.label(p.get("lang"), "source") + story["source"]), 3)
     captions(e, scenes, starts, mb + 40, BLACK, box=LIGHT_PANEL if g.get("light") else WHITE)
 
 
 # ------------------------------------------------------------------ 🏆 TOP
 def rank_word(n, lang):
-    return f"{n}위" if lang == "ko" else f"第{n}位"
+    return LG.label(lang, "rank", n=n)
 
 
 def rank_badge(n, lang):
-    return f"{n}위" if lang == "ko" else f"{n}位"
+    return LG.label(lang, "rank_short", n=n)
 
 
 def ranking(e: Ev, p, scenes, starts, total, g):

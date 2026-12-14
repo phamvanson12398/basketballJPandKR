@@ -417,7 +417,7 @@ def news_regions():
     from .script_gen import NEWS_REGIONS, NEWS_CATEGORIES, SPORTS
     return {"regions": NEWS_REGIONS, "categories": NEWS_CATEGORIES,
             "sports": [{"id": k, "vi": v["vi"]} for k, v in SPORTS.items()],
-            "langs": [{"id": k, "vi": v["vi"]} for k, v in LANGS.items()]}
+            "langs": [{"id": k, "vi": v["vi"], "flag": v.get("flag", "")} for k, v in LANGS.items()]}
 
 
 @app.post("/api/news/suggest")

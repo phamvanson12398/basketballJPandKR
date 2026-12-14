@@ -558,10 +558,11 @@ def _search_on(page, url: str, n: int, log, retry: bool = True):
     return res
 
 
-def search(query: str, n: int = 80, recent: str | None = None, korean: bool = False, log=None) -> list[dict]:
+def search(query: str, n: int = 80, recent: str | None = None, korean: bool = False, log=None,
+           latin: bool = False) -> list[dict]:
     tbs = ",".join(x for x in ({"day": "qdr:d", "week": "qdr:w", "month": "qdr:m"}.get(recent or "", ""),) if x)
-    url = SEARCH_URL.format(tld="co.kr" if korean else "co.jp", q=urllib.parse.quote(query),
-                            hl="ko" if korean else "ja", gl="kr" if korean else "jp", tbs=urllib.parse.quote(tbs))
+    tld, hl, gl = ("co.kr", "ko", "kr") if korean else ("com", "en", "us") if latin else ("co.jp", "ja", "jp")
+    url = SEARCH_URL.format(tld=tld, q=urllib.parse.quote(query), hl=hl, gl=gl, tbs=urllib.parse.quote(tbs))
     return BROWSER.call(_search_on, url, n, log)
 
 

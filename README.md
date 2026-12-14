@@ -203,6 +203,11 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   mọi ý tưởng (làm lẻ hay 🚀 hàng loạt) mang đúng môn của nút đó; 🔥 *[môn] đang hot* và 📰 *bài báo mới* lấy môn của nút /
   ô môn đã chọn; ngách lưu cho 🌅 gợi ý mỗi ngày cũng nhớ môn. Gõ tay ngách riêng (không bấm nút) thì AI tự ghi môn cho từng
   ý tưởng, không đoán được thì để 🏅 Khác – không còn tự thành 🏀 bóng rổ.
+- **🌏 6 ngôn ngữ / nước**: 🇯🇵 Nhật, 🇰🇷 Hàn, 🇺🇸 Anh (Mỹ), 🇬🇧 Anh (Anh), 🇫🇷 Pháp, 🇩🇪 Đức – ở form tạo video, gợi ý ý tưởng,
+  🚀 làm hàng loạt (*Mỗi ý tưởng làm đủ 6 nước*), 🌐 Tạo bản nước khác, giọng mặc định trong Cài đặt. Mỗi nước có cách viết riêng
+  (chính tả Mỹ / Anh, *vous* tiếng Pháp, *du* tiếng Đức, cách ghi số tiền), hashtag, báo nguồn (ESPN, BBC Sport, L'Équipe, Kicker…),
+  chữ trên màn hình (BREAKING / URGENT / EILMELDUNG, #1 / N°1 / Platz 1). Sub chữ Latin tối đa 13 ký tự / dòng, ngắt giữa các từ.
+  Giọng 🤖 tự chọn / ✍️ mô tả: 🇺🇸 đọc giọng Mỹ, 🇬🇧 giọng Anh. Giọng 🎙️ mẫu: nên upload giọng mẫu đúng tiếng của nước đó.
 - **👥 Khán giả mặc định = Mọi lứa tuổi**: form tạo video, gợi ý ý tưởng, làm hàng loạt đều chọn sẵn *Mọi lứa tuổi*
   (cài đặt 35+ cũ được đổi 1 lần khi mở tool). Muốn 35+ cho video nào thì chọn tay ở video đó.
 - **🎙️ Chọn giọng khi làm nhiều video**: ⚙️ Cài đặt → 🎙️ Giọng mặc định — đặt 1 giọng cho 🇯🇵 và 1 cho 🇰🇷; video nào chưa chọn giọng

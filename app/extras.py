@@ -673,7 +673,11 @@ TREND_PROMPT = """今日は{date}です。あなたは{country}のTikTok / YouTu
 """
 
 NEWS_SITES = {"ja": "Yahoo!ニュース（スポーツ・エンタメ・国内・海外）、NHK、スポーツ報知・日刊スポーツ・スポニチ・サンスポ、ORICON NEWS",
-              "ko": "네이버 뉴스（스포츠・연예・사회）、다음 뉴스、연합뉴스、스포츠조선・스포츠서울・OSEN・엑스포츠뉴스"}
+              "ko": "네이버 뉴스（스포츠・연예・사회）、다음 뉴스、연합뉴스、스포츠조선・스포츠서울・OSEN・엑스포츠뉴스",
+              "en": "ESPN、The Athletic、Yahoo Sports、CBS Sports、AP News、CNN、USA Today、People",
+              "en_gb": "BBC Sport、BBC News、Sky Sports、The Guardian、The Times、Daily Mail、The Independent",
+              "fr": "L'Équipe、Le Parisien、Le Monde、BFMTV、RMC Sport、20 Minutes、France Info",
+              "de": "Kicker、Sport1、Bild、Der Spiegel、tagesschau.de、Süddeutsche Zeitung、Sportschau"}
 
 
 def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all") -> dict:

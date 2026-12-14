@@ -68,8 +68,132 @@ LANGS = {
     },
 }
 
+# ---- tiếng Anh (Mỹ / Anh), Pháp, Đức: chữ Latin → đếm ký tự CÓ dấu cách, sub ngắt theo từ
+_LATIN_NOTE = """- このプロンプト内の文字数の目安（「1行最大10文字」「最大12文字の見出し」など）は日本語の全角文字の基準。
+  {name}では同じ秒数・同じ画面幅に合わせて、目安の文字数を約2倍（スペース込みの半角文字数）に読み替える。
+  ただし字幕1行は必ず最大{line_max}文字（2〜4語）まで。語の途中で改行しない。
+- ナレーションの長さの目安「約N文字」はスペース込みの文字数として扱う。
+- 金額・数字はその国の書き方（{num}）。"""
+
+_EN_ANCHOR = """- あなたは{country}のニュースキャスター（{tv}のような）。{country}に住む視聴者に英語で「こんなことが起きています」と伝える。
+- 落ち着いた報道口調。煽り・スラング・感嘆の多用はしない。ただし1文目は短く印象的に。
+- 海外のニュースは、{country}の視聴者が予備知識なしで分かるように補足する。
+- 金額は現地通貨に加えて{cur}の目安を添える。時刻は必要なら{country}の時間で伝える。
+- 可能なら{country}の視聴者にとっての意味を1シーン入れる（無理に結び付けない）。
+- 日付は具体的に書く（「yesterday」「today」は使わない）。"""
+
+LANGS.update({
+    "en": {
+        "vi": "🇺🇸 Tiếng Anh (Mỹ)",
+        "flag": "🇺🇸",
+        "name": "英語（アメリカ英語）",
+        "country": "アメリカ",
+        "people": "アメリカ人",
+        "tts": "en",
+        "accent": "american accent",     # OmniVoice: giọng Mỹ khi tạo giọng theo mô tả
+        "cps": 14.5,          # chữ Latin: ký tự / giây, TÍNH CẢ dấu cách
+        "line_max": 13,
+        "latin": True,
+        "query_lang": "英語",
+        "rules": """- 出力（字幕・tts・タイトル）はすべて英語（アメリカ英語）。日本語では書かないこと。
+  このプロンプト内の例は日本語だが、同じ雰囲気・構成で、アメリカのShorts/TikTokで自然な英語にする（直訳調にしない）。
+- 綴り・言い回しはアメリカ式（color, center, favorite, soccer, apartment）。単位はアメリカで分かる形（feet/inches, lbs, mph）を主にする。
+- スラング・ネットミーム（no cap, bussin, fr fr）の多用はしない。誰でも分かる自然な話し言葉。
+- 日本・韓国などの人名・地名・団体名は英語メディアで一般的な表記（Shohei Ohtani, Yomiuri Giants）にする。
+""" + _LATIN_NOTE.format(name="英語", line_max=13, num="$1.2 million, 3,000"),
+        "tts_rule": "数字・略語・記号は読み上げる形の英単語に直す"
+                    "（例: $1.2M→one point two million dollars、NBA→N B A、172cm→one hundred seventy-two centimeters、1997→nineteen ninety-seven）",
+        "anchor": _EN_ANCHOR.format(country="アメリカ", tv="NBC・CBS・ABCのニュース番組", cur="米ドル"),
+        "discover": "#fyp #foryou",
+        "labels": {"breaking": "BREAKING", "source": "Source: ", "rank": "#{n}", "rank_short": "#{n}"},
+    },
+    "en_gb": {
+        "vi": "🇬🇧 Tiếng Anh (Anh)",
+        "flag": "🇬🇧",
+        "name": "英語（イギリス英語）",
+        "country": "イギリス",
+        "people": "イギリス人",
+        "tts": "en",
+        "accent": "british accent",
+        "cps": 14.0,
+        "line_max": 13,
+        "latin": True,
+        "query_lang": "英語",
+        "rules": """- 出力（字幕・tts・タイトル）はすべて英語（イギリス英語）。日本語では書かないこと。
+  このプロンプト内の例は日本語だが、同じ雰囲気・構成で、イギリスのShorts/TikTokで自然な英語にする（直訳調にしない）。
+- 綴り・言い回しはイギリス式（colour, centre, favourite, football, flat, mum）。単位はイギリスで分かる形（metres, kg, stone/mph）。
+- スラングの多用はしない。誰でも分かる自然な話し言葉。
+- 日本・韓国などの人名・地名・団体名は英語メディアで一般的な表記にする。
+""" + _LATIN_NOTE.format(name="英語", line_max=13, num="£1.2 million, 3,000"),
+        "tts_rule": "数字・略語・記号は読み上げる形の英単語に直す"
+                    "（例: £1.2m→one point two million pounds、NBA→N B A、172cm→one hundred and seventy-two centimetres）",
+        "anchor": _EN_ANCHOR.format(country="イギリス", tv="BBC・Sky News・ITVのニュース番組", cur="英ポンド"),
+        "discover": "#fyp #foryou #uk",
+        "labels": {"breaking": "BREAKING", "source": "Source: ", "rank": "#{n}", "rank_short": "#{n}"},
+    },
+    "fr": {
+        "vi": "🇫🇷 Tiếng Pháp",
+        "flag": "🇫🇷",
+        "name": "フランス語",
+        "country": "フランス",
+        "people": "フランス人",
+        "tts": "fr",
+        "cps": 14.0,
+        "line_max": 13,
+        "latin": True,
+        "query_lang": "フランス語",
+        "rules": """- 出力（字幕・tts・タイトル）はすべてフランス語。日本語では書かないこと。
+  このプロンプト内の例は日本語だが、同じ雰囲気・構成で、フランスのShorts/TikTokで自然なフランス語にする（直訳調にしない）。
+- 標準フランス語。視聴者への呼びかけは vous で統一（tu と混ぜない）。スラング・verlan の多用はしない。
+- アクサン（é, è, à, ç, ô…）を正しく付ける。「?」「!」「:」の前には半角スペース（フランス式）。
+- 日本・韓国などの人名・地名はフランスのメディアで一般的な表記にする。
+""" + _LATIN_NOTE.format(name="フランス語", line_max=13, num="1,2 million d'euros, 3 000"),
+        "tts_rule": "数字・略語・記号は読み上げる形のフランス語に直す"
+                    "（例: 1,2 M€→un virgule deux million d'euros、NBA→N B A、172 cm→cent soixante-douze centimètres）",
+        "anchor": """- あなたはフランスのニュースキャスター（TF1・France 2の20時のニュースのような）。フランスに住む視聴者にフランス語で伝える。
+- 落ち着いた報道口調（vous）。煽り・感嘆の多用はしない。ただし1文目は短く印象的に。
+- 海外のニュースは、フランスの視聴者が予備知識なしで分かるように補足する。
+- 金額は現地通貨に加えてユーロの目安を添える。時刻は必要ならフランス時間（heure de Paris）で伝える。
+- 可能ならフランスの視聴者にとっての意味を1シーン入れる（無理に結び付けない）。
+- 日付は具体的に書く（「hier」「aujourd'hui」は使わない）。""",
+        "discover": "#pourtoi #fyp",
+        "labels": {"breaking": "URGENT", "source": "Source : ", "rank": "N°{n}", "rank_short": "N°{n}"},
+    },
+    "de": {
+        "vi": "🇩🇪 Tiếng Đức",
+        "flag": "🇩🇪",
+        "name": "ドイツ語",
+        "country": "ドイツ",
+        "people": "ドイツ人",
+        "tts": "de",
+        "cps": 13.5,
+        "line_max": 13,
+        "latin": True,
+        "query_lang": "ドイツ語",
+        "rules": """- 出力（字幕・tts・タイトル）はすべてドイツ語。日本語では書かないこと。
+  このプロンプト内の例は日本語だが、同じ雰囲気・構成で、ドイツのShorts/TikTokで自然なドイツ語にする（直訳調にしない）。
+- 標準ドイツ語（Hochdeutsch）。視聴者への呼びかけは du で統一（SNS向け。Sie と混ぜない）。方言・スラングの多用はしない。
+- ウムラウト・ß（ä, ö, ü, ß）を正しく使う。名詞は大文字で始める。長い複合語は字幕1行に収まらなければ言い換える。
+- 日本・韓国などの人名・地名はドイツのメディアで一般的な表記にする。
+""" + _LATIN_NOTE.format(name="ドイツ語", line_max=13, num="1,2 Millionen Euro, 3.000"),
+        "tts_rule": "数字・略語・記号は読み上げる形のドイツ語に直す"
+                    "（例: 1,2 Mio. €→eins Komma zwei Millionen Euro、NBA→N B A、172 cm→hundertzweiundsiebzig Zentimeter）",
+        "anchor": """- あなたはドイツのニュースキャスター（ARDのTagesschau・ZDFのheuteのような）。ドイツに住む視聴者にドイツ語で伝える。
+- 落ち着いた報道口調。煽り・感嘆の多用はしない。ただし1文目は短く印象的に。
+- 海外のニュースは、ドイツの視聴者が予備知識なしで分かるように補足する。
+- 金額は現地通貨に加えてユーロの目安を添える。時刻は必要ならドイツ時間で伝える。
+- 可能ならドイツの視聴者にとっての意味を1シーン入れる（無理に結び付けない）。
+- 日付は具体的に書く（「gestern」「heute」は使わない）。""",
+        "discover": "#fürdich #fyp",
+        "labels": {"breaking": "EILMELDUNG", "source": "Quelle: ", "rank": "Platz {n}", "rank_short": "Platz {n}"},
+    },
+})
+LANGS["ja"].update(flag="🇯🇵", labels={"breaking": "速報", "source": "出典: ", "rank": "第{n}位", "rank_short": "{n}位"})
+LANGS["ko"].update(flag="🇰🇷", labels={"breaking": "속보", "source": "출처: ", "rank": "{n}위", "rank_short": "{n}위"})
+
 DEFAULT = "ja"
 _HANGUL = re.compile(r"[가-힣]")
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3\uff66-\uff9f]")
 
 
 def get(code: str | None) -> dict:
@@ -80,9 +204,26 @@ def is_korean(text: str) -> bool:
     return bool(_HANGUL.search(text or ""))
 
 
+def is_latin(text: str) -> bool:
+    """Chữ Latin (Anh / Pháp / Đức…): có chữ cái a–z và không có chữ Nhật / Hàn / Hán."""
+    text = text or ""
+    return bool(re.search(r"[A-Za-zÀ-ÿ]", text)) and not _CJK.search(text)
+
+
+def label(code: str | None, key: str, **kw) -> str:
+    """Chữ cố định trên màn hình theo ngôn ngữ (速報 / BREAKING, 出典 / Source, 第1位 / #1…)."""
+    return get(code)["labels"][key].format(**kw)
+
+
+def flag(code: str | None) -> str:
+    return get(code).get("flag", "")
+
+
 def est_seconds(text: str) -> float:
     """Ước tính thời lượng đọc theo chữ hiển thị (tự nhận ra tiếng Hàn)."""
     text = text or ""
     if is_korean(text):
         return len(text.replace(" ", "")) / LANGS["ko"]["cps"]
+    if is_latin(text):
+        return len(text) / 14.0          # Anh / Pháp / Đức: ~14 ký tự (kể cả dấu cách) mỗi giây
     return len(text) / LANGS["ja"]["cps"]

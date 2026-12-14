@@ -196,6 +196,9 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
         log(f"Nhân bản giọng từ: {vf.name}")
     else:
         instruct = clean_instruct(voice.get("instruct") if mode == "design" else voice.get("auto_instruct"))
+        acc = LG.get(p.get("lang")).get("accent")
+        if acc and instruct and "accent" not in instruct and "whisper" not in instruct:
+            instruct = f"{instruct}, {acc}"      # 🇺🇸 / 🇬🇧: đọc đúng giọng Mỹ / giọng Anh
         anchor = P.pdir(pid) / "audio" / "_voice_anchor.wav"
         anchor_txt = anchor.with_suffix(".txt")
         if anchor.exists() and voice.get("anchor_instruct") == instruct and only:

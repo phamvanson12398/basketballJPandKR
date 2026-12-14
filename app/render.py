@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 from . import project as P
+from . import languages as LG
 from .config import (FONTS, FPS, H, ROOT, SUB_LINE_SPACING, W, ffmpeg_bin, ffprobe_bin,
                      layout, load_settings, BGM)
 from . import layouts as LAY
@@ -368,6 +369,23 @@ def ass_escape(s: str) -> str:
 def auto_wrap(chunk: str, maxlen: int = 11) -> str:
     """Tự xuống dòng nếu chunk chưa có dấu xuống dòng.
     Tiếng Hàn (có dấu cách): ngắt giữa các từ. Tiếng Nhật: ngắt theo số ký tự."""
+    if LG.is_latin(MK.strip(chunk)):       # Anh / Pháp / Đức: ~13 ký tự (≈900px ở cỡ 124), luôn ngắt giữa các từ
+        lim = 13
+        out = []
+        for line in chunk.split("\n"):
+            if len(MK.strip(line)) <= lim:
+                out.append(line)
+                continue
+            cur = ""
+            for word in line.split():
+                if cur and len(MK.strip(cur)) + 1 + len(MK.strip(word)) > lim:
+                    out.append(cur)
+                    cur = word
+                else:
+                    cur = f"{cur} {word}".strip()
+            if cur:
+                out.append(cur)
+        return "\n".join(out)
     if "\n" in chunk or len(MK.strip(chunk)) <= maxlen:
         return chunk
     if " " in chunk.strip():

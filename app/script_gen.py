@@ -978,7 +978,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
         lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype not in ("sumo_money", "sumo_then") else "")
         + (BASEBALL_PACING if baseball and btype == "zatsugaku"
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
-        line_max=10 if korea_layout or btype == "incident" else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
                      SCREEN_RULES.get(p.get("genre"), "") or
@@ -1383,7 +1383,8 @@ GENRE_NAMES_JA = {"sports": "スポーツ", "biography": "有名人の人生ス�
 
 
 # Khán giả 35+: KHÔNG dùng tag đại trà (#おすすめ #fyp đẩy video vào luồng đề xuất chung, phần lớn người trẻ)
-MASS_TAGS = ("#おすすめ", "#fyp", "#fypシ", "#foryou", "#foryoupage", "#추천", "#viral", "#バズれ", "#トレンド")
+MASS_TAGS = ("#おすすめ", "#fyp", "#fypシ", "#foryou", "#foryoupage", "#추천", "#viral", "#バズれ", "#トレンド",
+             "#pourtoi", "#fürdich", "#fy", "#trending")
 ERA_TAGS = {
     ("ja", "baseball"): "#昭和プロ野球 #平成プロ野球 #懐かしの名選手 #プロ野球OB",
     ("ko", "baseball"): "#추억의야구 #레전드 #KBO레전드 #그시절",
@@ -1391,6 +1392,10 @@ ERA_TAGS = {
     ("ko", "boxing"): "#복싱레전드 #추억의복싱 #그시절 #명승부",
     ("ja", ""): "#昭和 #平成 #懐かしい #あの頃",
     ("ko", ""): "#그시절 #추억 #레전드 #옛날",
+    ("en", ""): "#throwback #legends #oldschool #classic",
+    ("en_gb", ""): "#throwback #legends #nostalgia #classic",
+    ("fr", ""): "#nostalgie #légende #souvenirs #rétro",
+    ("de", ""): "#nostalgie #legende #früher #kindheitserinnerungen",
 }
 
 
@@ -1426,6 +1431,42 @@ FIXED_TAGS = {
         "boxing":     ("#복싱", ("#프로복싱",)),
         "horse":      ("#경마", ("#프로경마",)),
         "esports":    ("#e스포츠", ("#프로게이머",)),
+    },
+    "en": {
+        "baseball":   ("#baseball", ("#mlb",)),
+        "basketball": ("#basketball", ("#nba",)),
+        "soccer":     ("#soccer", ("#football",)),
+        "sumo":       ("#sumo", ("#sumowrestling",)),
+        "boxing":     ("#boxing", ("#proboxing",)),
+        "horse":      ("#horseracing", ("#racing",)),
+        "esports":    ("#esports", ("#progamer",)),
+    },
+    "en_gb": {
+        "baseball":   ("#baseball", ("#mlb",)),
+        "basketball": ("#basketball", ("#nba",)),
+        "soccer":     ("#football", ("#premierleague",)),
+        "sumo":       ("#sumo", ("#sumowrestling",)),
+        "boxing":     ("#boxing", ("#proboxing",)),
+        "horse":      ("#horseracing", ("#racing",)),
+        "esports":    ("#esports", ("#progamer",)),
+    },
+    "fr": {
+        "baseball":   ("#baseball", ("#mlb",)),
+        "basketball": ("#basket", ("#nba",)),
+        "soccer":     ("#football", ("#foot",)),
+        "sumo":       ("#sumo", ("#lutte",)),
+        "boxing":     ("#boxe", ("#boxeanglaise",)),
+        "horse":      ("#courseshippiques", ("#turf",)),
+        "esports":    ("#esport", ("#gaming",)),
+    },
+    "de": {
+        "baseball":   ("#baseball", ("#mlb",)),
+        "basketball": ("#basketball", ("#nba",)),
+        "soccer":     ("#fußball", ("#bundesliga",)),
+        "sumo":       ("#sumo", ("#sumoringen",)),
+        "boxing":     ("#boxen", ("#profiboxen",)),
+        "horse":      ("#pferderennen", ("#galopp",)),
+        "esports":    ("#esports", ("#gaming",)),
     },
 }
 

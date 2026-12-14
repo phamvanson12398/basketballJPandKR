@@ -280,7 +280,11 @@ def query_ladder(queries: list[str], scene: dict, proj: dict, limit: int = 5) ->
     if who:
         words = SPORT_WORDS.get(sport) or ()
         ko = proj.get("lang") == "ko"
-        sw = next((w for w in words if bool(re.search(r"[\uac00-\ud7a3]", w)) == ko), "")
+        from .languages import get as _lg, is_latin
+        if _lg(proj.get("lang")).get("latin"):     # Anh / Pháp / Đức: từ khóa Latin (NBA, MLB…), không trộn chữ Nhật
+            sw = next((w for w in words if is_latin(w)), "")
+        else:
+            sw = next((w for w in words if bool(re.search(r"[\uac00-\ud7a3]", w)) == ko), "")
         if sw:
             add(f"{who[0]} {sw}")
         parts = re.split(r"[\s　・]+", who[0])
@@ -1017,7 +1021,7 @@ def fetch_subs(url: str, sources: Path, log=None) -> list[tuple[float, float, st
     found = list(sources.glob(f"{key}*.vtt"))
     if not found and not (sources / f"{key}.nosubs").exists():
         opts = {"quiet": True, "skip_download": True, "writesubtitles": True, "writeautomaticsub": True,
-                "subtitleslangs": ["ja", "ko", "ja-orig", "ko-orig"], "subtitlesformat": "vtt",
+                "subtitleslangs": ["ja", "ko", "en", "fr", "de", "ja-orig", "ko-orig", "en-orig", "fr-orig", "de-orig"], "subtitlesformat": "vtt",
                 "outtmpl": str(sources / f"{key}.%(ext)s"), "noplaylist": True}
         try:
             _ydl_run(opts, lambda ydl: ydl.download([url]))

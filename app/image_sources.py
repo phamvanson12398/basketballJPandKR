@@ -77,6 +77,11 @@ def duckduckgo(query: str, n: int = 80, recent: str | None = None) -> list[dict]
             raise RuntimeError(f"{first} | ddgs: {second}") from second
 
 
+def _latin(q: str) -> bool:
+    from .languages import is_latin
+    return is_latin(q)
+
+
 def bing(query: str, n: int = 70, recent: str | None = None) -> list[dict]:
     out = []
     age = {"day": "+filterui:age-lt1440", "week": "+filterui:age-lt10080",
@@ -84,7 +89,8 @@ def bing(query: str, n: int = 70, recent: str | None = None) -> list[dict]:
     for first in (0, 35):
         r = requests.get("https://www.bing.com/images/async", headers=HEADERS, timeout=20, params={
             "q": query, "first": first, "count": 35, "mmasync": 1,
-            **({"setlang": "ko", "cc": "KR"} if re.search(r"[\uac00-\ud7a3]", query) else {"setlang": "ja", "cc": "JP"}),
+            **({"setlang": "ko", "cc": "KR"} if re.search(r"[\uac00-\ud7a3]", query)
+               else {"setlang": "en", "cc": "US"} if _latin(query) else {"setlang": "ja", "cc": "JP"}),
             "qft": "+filterui:aspect-wide+filterui:imagesize-large" + age})
         for m in re.findall(r'\sm="([^"]+)"', r.text):
             try:
@@ -353,7 +359,7 @@ def wiki(query: str, n: int = 40, recent: str | None = None) -> list[dict]:
 
 def google(query: str, n: int = 80, recent: str | None = None, log=None) -> list[dict]:
     from .google_images import search
-    return search(query, n, recent, korean=_hangul(query), log=log)
+    return search(query, n, recent, korean=_hangul(query), log=log, latin=_latin(query))
 
 
 SOURCES = {"google": google, "duckduckgo": duckduckgo, "bing": bing, "yahoo": yahoo_japan, "naver": naver,

@@ -63,7 +63,7 @@ function projTags(p) {
   else if (sp) tags.push(`<span class="ptag" style="background:${sp[1]};color:${sp[2]}">${sp[0]}</span>`);
   if (p.genre === 'biography' || p.genre === 'ranking') tags.push(`<span class="ptag">${TAG_GENRE[p.genre]}</span>`);
   if (TAG_KIND[p.kind]) tags.push(`<span class="ptag kind">${TAG_KIND[p.kind]}</span>`);
-  tags.push(`<span class="ptag lang">${p.lang === 'ko' ? '🇰🇷' : '🇯🇵'}</span>`);
+  tags.push(`<span class="ptag lang">${langFlag(p.lang)}</span>`);
   return tags.join('');
 }
 let LIST_FILTER = '', LIST_LANG = '';
@@ -1293,6 +1293,10 @@ function renderIdeaCards(sel, list, before) {
 // (gợi ý ý tưởng, lĩnh vực đang hot, ý tưởng từ bài báo, chuyện đời nhân vật).
 // entries[k] ứng với khung .idea thứ k trong danh sách: {title, fill() điền form tạo video, article (bài báo gốc, nếu có)}
 // 🌏 ngôn ngữ khi làm hàng loạt: "" = theo ngôn ngữ lúc tìm ý tưởng · mã nước · "all" = mỗi ý tưởng làm đủ các nước
+function langFlag(id) {   // cờ nước của ngôn ngữ video
+  const l = LANGS.find(x => x.id === id);
+  return (l && l.flag) || {ja: '🇯🇵', ko: '🇰🇷', en: '🇺🇸', en_gb: '🇬🇧', fr: '🇫🇷', de: '🇩🇪'}[id] || '🇯🇵';
+}
 function batchLangOptions() {
   const ls = LANGS.length ? LANGS : [{id: 'ja', vi: '🇯🇵 Tiếng Nhật'}, {id: 'ko', vi: '🇰🇷 Tiếng Hàn'}];
   const src = ($('#ideaLang') && $('#ideaLang').value) || 'ja';
@@ -1631,7 +1635,7 @@ $('#btnSaveSettings').onclick = async () => { await saveSettings(); alert('Đã 
 async function loadRefs() {
   const list = await api('/api/refs');
   $('#refList').innerHTML = list.length ? list.map(r => `<details class="ref"><summary><b>${esc(r.title)}</b>
-      <span class="muted">· ${r.lang === 'ko' ? '🇰🇷' : '🇯🇵'} ${GENRE_VI[r.genre] || r.genre}${r.views ? ' · ' + esc(r.views) + ' view' : ''} · ${r.text.length} chữ</span>
+      <span class="muted">· ${langFlag(r.lang)} ${GENRE_VI[r.genre] || r.genre}${r.views ? ' · ' + esc(r.views) + ' view' : ''} · ${r.text.length} chữ</span>
       <button class="ghost small" data-del="${r.id}" title="Xóa">🗑</button></summary>
       ${r.note ? `<p class="hint">${esc(r.note)}</p>` : ''}<p class="ref-text">${esc(r.text)}</p></details>`).join('')
     : '<p class="muted">Chưa có kịch bản mẫu.</p>';
