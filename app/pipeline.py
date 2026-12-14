@@ -350,7 +350,7 @@ def export(pid: str) -> dict:
 
 
 # ------------------------------------------------------------------ mẫu cài đặt theo kênh
-PRESET_KEYS = ("lang", "genre", "sport", "audience", "duration", "video_pct", "voice", "bgm", "layout", "screen", "writer")
+PRESET_KEYS = ("lang", "genre", "sport", "audience", "duration", "video_pct", "voice", "bgm", "layout", "bg", "screen", "writer")
 
 
 def presets() -> list[dict]:

@@ -45,6 +45,11 @@ def resolve(p: dict) -> str:
     return g if g in LAYOUTS else "sports"
 
 
+def blur_bg(p: dict, lay: str) -> bool:
+    """🌫️ Nền mờ (ô Nền): chỉ cho bố cục bóng chày (và sumo / bóng đá / đua ngựa trên bố cục đó); lịch sử giữ nền trắng."""
+    return p.get("bg") == "blur" and lay == "sports" and sport_variant(p, lay) != "history"
+
+
 def sport_variant(p: dict, lay: str) -> str | None:
     """Bố cục bóng chày + nhãn riêng của môn: chỉ cho sumo / bóng đá."""
     if lay == "sports" and p.get("sport") in ("sumo", "soccer", "horse"):

@@ -131,6 +131,12 @@ Chọn tay ở ô 🎨 Bố cục → "Toàn màn hình – Shorts Nhật" (Boxi
 (〈vàng〉 〔đỏ〕) nhưng **không có thẻ tiêu đề 3 dòng** – cảnh 1 hiện sub như các cảnh khác. AI viết mở đầu theo kiểu thường của thể loại,
 hợp với mọi nước (Anh, Pháp, Đức, Mỹ…). Đặt sẵn cho cả kênh: lưu vào 📦 Mẫu cài đặt theo kênh.
 
+### 🌫️ Nền mờ cho bố cục Bóng chày
+Ở trang video, ô **Nền** (cạnh 🎨 Bố cục, chỉ hiện khi video dùng bố cục Bóng chày): ⬜ **Trắng** (như cũ, mặc định) hoặc
+🌫️ **Mờ** – phía sau khung ảnh / video là chính ảnh / video đó phóng kín màn hình, làm mờ và tối nhẹ; sub vẫn chữ đen nhưng có
+viền trắng dày để dễ đọc. Dùng được cho Sumo / Bóng đá / Đua ngựa trên bố cục này (Lịch sử luôn nền trắng). Đổi xong bấm xuất lại
+video. Lưu vào 📦 Mẫu cài đặt theo kênh để mọi video của kênh dùng nền mờ.
+
 ### 🥊 Boxing
 Chọn **Lĩnh vực = 🥊 Boxing** (hoặc bấm preset 🥊 Boxing ở Gợi ý ý tưởng). **Bố cục giống video bóng chày** (nền trắng, ảnh/video 16:9 giữa, sub đen trên/dưới khung; video tiếng Hàn dùng bố cục Hàn Quốc như bóng chày tiếng Hàn), tỉ lệ ảnh/video mặc định như các môn khác. Muốn kiểu toàn màn hình thì chọn ở ô 🎨 Bố cục. AI dùng đúng thuật ngữ (hạng cân, WBA/WBC/IBF/WBO,
 bảo vệ đai, KO/TKO/thắng điểm, thành tích 〇戦〇勝〇KO), tra số liệu ở BoxRec / JBC / báo lớn, tên võ sĩ có cách đọc,

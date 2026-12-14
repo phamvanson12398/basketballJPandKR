@@ -275,6 +275,8 @@ function renderScript() {
   renderSources();
   renderScreenBox();
   $('#pLayout').value = P.layout || 'auto';
+  $('#pBg').value = P.bg === 'blur' ? 'blur' : 'white';
+  $('#pBgBox').classList.toggle('hidden', !(effLayout() === 'sports' && P.genre !== 'history' && P.sport !== 'history'));
   $('#subHint').innerHTML = effLayout() === 'drama'
     ? 'Kiểu ⚡ kịch tính trên sân: mỗi dòng trong ô sub = 1 cụm hiện PHÍA TRÊN khung, chữ xám đậm dần theo giọng đọc (karaoke). Ô "Khoanh" của từng cảnh: circle (vòng tròn vàng) / arrow (mũi tên đỏ) / question (dấu ? đỏ) / none + "Khoanh cái gì" – AI xem ảnh sẽ tự tìm đúng chỗ ở bước Ảnh & video.'
     : effLayout() === 'fullscreen'
@@ -465,6 +467,11 @@ $('#pSport').onchange = async () => {
 $('#pLayout').onchange = async () => {
   P.layout = $('#pLayout').value;
   await saveScript({layout: P.layout});
+  $('#pBgBox').classList.toggle('hidden', !(effLayout() === 'sports' && P.genre !== 'history' && P.sport !== 'history'));
+};
+$('#pBg').onchange = async () => {      // 🌫️ nền mờ / ⬜ nền trắng (bố cục bóng chày) – có hiệu lực khi xuất lại video
+  P.bg = $('#pBg').value;
+  await saveScript({bg: P.bg});
 };
 $('#pGenre').onchange = async () => {
   P.genre = $('#pGenre').value;
@@ -1747,7 +1754,7 @@ function applyPreset(name) {
   }
   if (pr.video_pct !== undefined) { $('#newRatio').value = pr.video_pct; newRatioLabel(); }
   if (pr.audience) $('#newAudience').value = pr.audience;
-  for (const k of ['voice', 'bgm', 'layout', 'screen', 'writer']) if (pr[k]) PRESET_EXTRA[k] = pr[k];
+  for (const k of ['voice', 'bgm', 'layout', 'bg', 'screen', 'writer']) if (pr[k]) PRESET_EXTRA[k] = pr[k];
   refreshChips();
 }
 $('#newPreset').onchange = () => {

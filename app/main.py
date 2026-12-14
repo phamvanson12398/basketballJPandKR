@@ -64,7 +64,7 @@ def create_project(data: dict = Body(...)):
     if data.get("story_type") and data["story_type"] != "auto":   # kiểu video bóng chày
         p = P.update(p["id"], lambda pp: pp.__setitem__("story_type", data["story_type"]))
     # 📋 mẫu cài đặt theo kênh: giọng, nhạc nền, bố cục…
-    preset = {k: data[k] for k in ("voice", "bgm", "layout", "screen") if isinstance(data.get(k), (dict, str)) and data.get(k)}
+    preset = {k: data[k] for k in ("voice", "bgm", "layout", "bg", "screen") if isinstance(data.get(k), (dict, str)) and data.get(k)}
     if preset:
         p = P.update(p["id"], lambda pp: pp.update(preset))
     choice = data.get("voice_name") if isinstance(data.get("voice_name"), str) else ""
@@ -108,7 +108,7 @@ def put_project(pid: str, data: dict = Body(...)):
     """Lưu chỉnh sửa content / giọng / nhạc nền từ giao diện."""
     def apply(p):
         for k in ("title", "topic", "duration", "voice", "bgm", "script_approved", "genre", "video_pct", "news", "tiktok", "lang", "ranking_n",
-                  "screen", "layout", "sport", "audience", "story_type", "writer", "article"):
+                  "screen", "layout", "bg", "sport", "audience", "story_type", "writer", "article"):
             if k in data:
                 p[k] = data[k]
         # vừa đổi sang Lịch sử (thể loại hoặc lĩnh vực) → 100% ảnh

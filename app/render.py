@@ -179,6 +179,10 @@ def compose(g: dict, n: int) -> str:
         ypos = f"'{y}-28*max(0,1-t/0.35)'"
     else:
         ypos = str(y)
+    if g.get("blur"):     # 🌫️ nền mờ: phóng chính khung media kín 1080×1920, làm mờ + tối nhẹ
+        pre += (f"[{lab}]split[mk][mb];[mb]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                f"boxblur=28:3,eq=brightness=-0.06:saturation=0.9,setsar=1[bg];")
+        return pre + f"[bg][mk]overlay={x}:{ypos}:shortest=1:eval=frame,format=yuv420p[v]"
     return (pre + f"color={g['bg']}:s={W}x{H}:r={FPS}:d={n / FPS + 1:.3f}[bg];"
             f"[bg][{lab}]overlay={x}:{ypos}:shortest=1:eval=frame,format=yuv420p[v]")
 
@@ -415,7 +419,7 @@ def auto_wrap(chunk: str, maxlen: int = 11) -> str:
 
 
 def build_ass(scenes: list[dict], starts: list[float], out: Path, extra_rows: list | None = None,
-              style: dict | None = None) -> None:
+              style: dict | None = None, outline: int = 0) -> None:
     """style (đua ngựa): cỡ chữ / vị trí riêng + chữ ĐỎ / TO theo ký hiệu 〔〕【】《》."""
     st = load_settings()
     font, size = st.get("subtitle_font"), int(st.get("subtitle_size", 124))
@@ -439,8 +443,8 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Top,{font},{size},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,2,0,1,0,0,2,20,20,0,1
-Style: Bottom,{font},{size},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,2,0,1,0,0,8,20,20,0,1
+Style: Top,{font},{size},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,2,0,1,{outline},0,2,20,20,0,1
+Style: Bottom,{font},{size},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,2,0,1,{outline},0,8,20,20,0,1
 {LAY.STYLE_D.format(font=font)}
 
 [Events]
@@ -518,6 +522,9 @@ def render(pid: str, log) -> None:
     if LAY.is_light(p):
         log("Idol / K-pop → dùng nền trắng")
     g = LAY.geometry(lay, sport, light=LAY.is_light(p))
+    if LAY.blur_bg(p, lay):
+        g["blur"] = True
+        log("🌫️ Nền mờ (thay cho nền trắng)")
     log(f"Bộ mã hóa video: {encoder()} · bố cục: {lay}")
 
     # 1) ghép giọng đọc
@@ -639,7 +646,8 @@ def render(pid: str, log) -> None:
         extra = LAY.sport_rows(sport, p, scenes, starts, total, g) if sport else []
         if sport not in ("history", "horse"):
             extra = extra + LAY.era_rows(scenes, starts, total, g)   # nhãn năm to ở cảnh đầu
-        build_ass(scenes, starts, rdir / "subs.ass", extra, LAY.SUB_STYLES.get(sport))
+        build_ass(scenes, starts, rdir / "subs.ass", extra, LAY.SUB_STYLES.get(sport),
+                  outline=7 if g.get("blur") else 0)     # nền mờ: chữ đen viền trắng cho dễ đọc
     else:
         LAY.build_ass(lay, p, scenes, starts, total, rdir / "subs.ass")
 
