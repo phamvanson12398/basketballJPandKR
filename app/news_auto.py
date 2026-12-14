@@ -82,6 +82,8 @@ def _create(job: dict, art: dict, idea: dict) -> dict:
         data["ranking_n"] = idea["ranking_n"]
     if job.get("voice"):
         data["voice_name"] = job["voice"]
+    if job.get("video_pct") not in (None, ""):          # 🖼️ tỉ lệ ảnh/video chọn riêng cho lĩnh vực này (thắng mẫu kênh)
+        data["video_pct"] = max(0, min(100, int(job["video_pct"])))
     return create_project(data)
 
 

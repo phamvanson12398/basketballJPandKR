@@ -2086,6 +2086,7 @@ async function loadNewsAuto() {
   if (!$('#naSport').options.length) {
     $('#naSport').innerHTML = $('#artSport').innerHTML;
     $('#naLang').innerHTML = $('#ideaLang').innerHTML;
+    $('#naRatio').innerHTML = batchRatioOptions();
   }
   $('#naPreset').innerHTML = '<option value="">— Không dùng mẫu kênh —</option>'
     + (PRESETS || []).map(p => `<option value="${esc(p.name)}">📋 ${esc(p.name)}</option>`).join('');
@@ -2097,7 +2098,16 @@ async function loadNewsAuto() {
   const spName = id => ($('#naSport').querySelector(`option[value="${id}"]`) || {}).textContent || id;
   $('#naJobs').innerHTML = NA_JOBS.map((j, i) => `<span class="dn">${langFlag(j.lang)} ${esc(spName(j.sport))} · ${j.count} video
     · ${j.mode === 'full' ? '🚀' : '🤖'}${j.preset ? ' · 📋 ' + esc(j.preset) : ''}
+    · <select class="na-ratio" data-naratio="${i}" title="Tỉ lệ ảnh / video (đổi được bất cứ lúc nào)">${batchRatioOptions()}</select>
     <button class="x" data-nadel="${i}" title="Bỏ">✕</button></span>`).join('') || '<span class="muted">Chưa thêm lĩnh vực nào.</span>';
+  $$('#naJobs select[data-naratio]').forEach(sel => {
+    const j = NA_JOBS[+sel.dataset.naratio];
+    sel.value = j.video_pct === undefined || j.video_pct === null ? '' : String(j.video_pct);
+    sel.onchange = async () => {
+      if (sel.value === '') delete j.video_pct; else j.video_pct = +sel.value;
+      await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
+    };
+  });
   $$('#naJobs button[data-nadel]').forEach(b => b.onclick = async () => {
     NA_JOBS.splice(+b.dataset.nadel, 1);
     await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}}); loadNewsAuto();
@@ -2115,7 +2125,8 @@ async function loadNewsAuto() {
 }
 $('#btnNaAdd').onclick = async () => {
   NA_JOBS.push({sport: $('#naSport').value, lang: $('#naLang').value, count: +$('#naCount').value,
-                mode: $('#naMode').value, preset: $('#naPreset').value || undefined, days: 1});
+                mode: $('#naMode').value, preset: $('#naPreset').value || undefined, days: 1,
+                video_pct: $('#naRatio').value === '' ? undefined : +$('#naRatio').value});
   await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
   loadNewsAuto();
 };

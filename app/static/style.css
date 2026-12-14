@@ -415,3 +415,5 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .na-run { margin: 8px 0; padding: 8px 10px; background: #f8fafc; border-radius: 8px; }
 
 .btn-file { display: inline-block; cursor: pointer; padding: 8px 14px; border-radius: 10px; border: 1px solid #ddd; font-weight: 600; }
+
+.daily-niches .na-ratio { font-size: 12px; padding: 1px 4px; max-width: 190px; }
