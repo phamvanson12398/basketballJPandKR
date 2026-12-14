@@ -223,6 +223,10 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   (chính tả Mỹ / Anh, *vous* tiếng Pháp, *du* tiếng Đức, cách ghi số tiền), hashtag, báo nguồn (ESPN, BBC Sport, L'Équipe, Kicker…),
   chữ trên màn hình (BREAKING / URGENT / EILMELDUNG, #1 / N°1 / Platz 1). Sub chữ Latin tối đa 13 ký tự / dòng, ngắt giữa các từ.
   Giọng 🤖 tự chọn / ✍️ mô tả: 🇺🇸 đọc giọng Mỹ, 🇬🇧 giọng Anh. Giọng 🎙️ mẫu: nên upload giọng mẫu đúng tiếng của nước đó.
+- **🌍 Gợi ý cho kênh Âu – Mỹ**: nhóm nút ngách mới *Kênh Âu – Mỹ* (⚽ Premier League 🇬🇧, 🏀 NBA 🇺🇸, 🏈 NFL 🇺🇸, ⚾ MLB 🇺🇸,
+  ⚽ Bundesliga 🇩🇪, ⚽ Ligue 1 🇫🇷, 🚴 Tour de France 🇫🇷, 🏏 Cricket 🇬🇧, 🏎️ F1 🇬🇧, 🎾 Grand Slam 🇺🇸, 💼 Tỷ phú Mỹ 🇺🇸) – bấm là tự chọn
+  đúng nước, thể loại và môn. 3 môn mới: **🏈 Bóng bầu dục Mỹ (NFL)**, **🏏 Cricket**, **🚴 Đua xe đạp** (có luật viết, nhạc nền,
+  🔥 đang hot). Hashtag cố định tiếng Anh / Pháp / Đức cho mọi môn và lĩnh vực (golf, tennis, F1, tỷ phú…).
 - **👥 Khán giả mặc định = Mọi lứa tuổi**: form tạo video, gợi ý ý tưởng, làm hàng loạt đều chọn sẵn *Mọi lứa tuổi*
   (cài đặt 35+ cũ được đổi 1 lần khi mở tool). Muốn 35+ cho video nào thì chọn tay ở video đó.
 - **🎙️ Chọn giọng khi làm nhiều video**: ⚙️ Cài đặt → 🎙️ Giọng mặc định — đặt 1 giọng cho 🇯🇵 và 1 cho 🇰🇷; video nào chưa chọn giọng

@@ -186,6 +186,35 @@ NSX・スカイラインGT-R・初代シビック など。韓国語の動画で
   video_query は「昭和 + 物・場面 + 映像 / ニュース映像 / 記録映画」。"""},
 }
 
+# ------------------------------------------------------------------ môn cho kênh Âu – Mỹ (🇺🇸 🇬🇧 🇫🇷 🇩🇪)
+NEW_FIELDS.update({
+    "nfl": {"vi": "🏈 Bóng bầu dục Mỹ (NFL)", "ja": "アメリカンフットボール", "rule": """## 競技: アメリカンフットボール（NFL・スーパーボウル・カレッジフットボール）
+- 用語を正確に: タッチダウン・フィールドゴール・クォーターバック（QB）・インターセプト・サック・ドラフト・プレーオフ・スーパーボウル・MVP。
+- 成績・契約金・ドラフト順位は NFL公式・ESPN・大手報道で確認する。金額は米ドルと{country}の通貨の目安を添える。
+- 人気の切り口: ドラフト下位から伝説になった選手、巨額契約の裏側、スーパーボウルの劇的な逆転、引退後の人生、家族・恩師。
+""" + _PEOPLE_RULE + """
+- who には選手名（チームが主役ならチーム名）。uniform にはユニフォームの色と背番号（例:「チーフス 赤 背番号15」）。
+- action: タッチダウン・逆転のプレー・優勝の瞬間=高、契約の説明=低。
+- image_query は「選手名 + チーム + 年 + touchdown / Super Bowl」、video_query は「選手名 + 試合 + 年 + highlights」。"""},
+    "cricket": {"vi": "🏏 Cricket", "ja": "クリケット", "rule": """## 競技: クリケット（テスト・ODI・T20・IPL・The Ashes・ワールドカップ）
+- 用語を正確に: ラン・ウィケット・センチュリー（100ラン）・オーバー・ボウラー・バッター・キャプテン・The Ashes。
+- 記録・成績は ICC・ESPNcricinfo・大手報道で確認する。ルールを知らない視聴者にも分かるよう、数字の意味を一言で補足する。
+- 人気の切り口: 伝説の記録（サチン・テンドルカールの100センチュリーなど）、IPLの巨額契約、宿敵対決（イングランド対オーストラリア）、逆転劇。
+""" + _PEOPLE_RULE + """
+- who には選手名。uniform にはユニフォームの色（例:「イングランド 白のテストユニフォーム」）。
+- action: ウィケットを奪う瞬間・6ラン・優勝の瞬間=高、記録の説明=低。
+- image_query は「選手名 + 大会 + 年 + century / wicket」、video_query は「選手名 + 試合 + 年 + highlights」。"""},
+    "cycling": {"vi": "🚴 Đua xe đạp (Tour de France)", "ja": "自転車ロードレース", "rule": """## 競技: 自転車ロードレース（ツール・ド・フランス・ジロ・デ・イタリア・ブエルタ・世界選手権・五輪）
+- 用語を正確に: マイヨ・ジョーヌ（総合首位）・ステージ優勝・山岳賞・ポイント賞・アシスト（ドメスティーク）・アタック・タイムトライアル。
+- 記録・成績は大会公式・UCI・大手報道で確認する。ドーピング問題は確定した事実（公式の処分）だけ、断定的な非難はしない。
+- 人気の切り口: 山岳ステージの死闘、チームのために勝利を譲ったアシスト、大事故からの復帰、伝説の選手（メルクス、イノー、ポガチャル）。
+""" + _PEOPLE_RULE + """
+- who には選手名。uniform にはジャージの色（例:「黄色のマイヨ・ジョーヌ」「UAEの白いジャージ」）。
+- action: ゴールスプリント・山岳でのアタック・落車=高、ルールの説明=低。
+- image_query は「選手名 + Tour de France + 年 + stage」、video_query は「選手名 + レース + 年 + highlights / final km」。"""},
+})
+SPORT_FIELDS = SPORT_FIELDS + ("nfl", "cricket", "cycling")
+
 # Từ khóa lọc ảnh lạc đề (ảnh nói về môn khác mà không nhắc tên người của cảnh → bỏ)
 WORDS = {
     "golf": ("ゴルフ", "PGA", "LPGA", "JLPGA", "マスターズ", "バーディー", "골프", "KLPGA"),
@@ -234,6 +263,53 @@ TAGS = {
     },
 }
 
+WORDS.update({
+    "nfl": ("NFL", "Super Bowl", "touchdown", "アメフト", "スーパーボウル", "미식축구", "슈퍼볼"),
+    "cricket": ("cricket", "IPL", "Ashes", "クリケット", "크리켓"),
+    "cycling": ("Tour de France", "Giro", "Vuelta", "cycling", "ツール・ド・フランス", "自転車", "사이클"),
+})
+TAGS["ja"].update({"nfl": ("#アメフト", ("#NFL",)), "cricket": ("#クリケット", ("#IPL",)),
+                   "cycling": ("#自転車ロードレース", ("#ツールドフランス",))})
+TAGS["ko"].update({"nfl": ("#미식축구", ("#NFL",)), "cricket": ("#크리켓", ("#IPL",)),
+                   "cycling": ("#사이클", ("#투르드프랑스",))})
+# 🇺🇸 🇬🇧 🇫🇷 🇩🇪: tag 1 = tên lĩnh vực, tag 2 = giải / bản chuyên nghiệp
+_EN = {
+    "golf": ("#golf", ("#pgatour",)), "volleyball": ("#volleyball", ("#provolleyball",)),
+    "figure": ("#figureskating", ("#iceskating",)), "tabletennis": ("#tabletennis", ("#pingpong",)),
+    "tennis": ("#tennis", ("#atp",)), "rugby": ("#rugby", ("#rugbyunion",)),
+    "ekiden": ("#marathon", ("#running",)), "motorsport": ("#f1", ("#formula1",)),
+    "tycoon": ("#billionaire", ("#ceo",)), "showa_star": ("#throwback", ("#legends",)),
+    "country": ("#didyouknow", ("#facts",)), "jp_tech": ("#japan", ("#engineering",)),
+    "train_car": ("#trains", ("#classiccars",)), "showa_life": ("#japan", ("#retro",)),
+    "nfl": ("#nfl", ("#americanfootball",)), "cricket": ("#cricket", ("#ipl",)),
+    "cycling": ("#cycling", ("#tourdefrance",)),
+}
+TAGS["en"] = dict(_EN)
+TAGS["en_gb"] = dict(_EN, rugby=("#rugby", ("#premiershiprugby",)), nfl=("#nfl", ("#nfluk",)),
+                     cricket=("#cricket", ("#theashes",)), ekiden=("#marathon", ("#londonmarathon",)))
+TAGS["fr"] = {
+    "golf": ("#golf", ("#golfpro",)), "volleyball": ("#volley", ("#volleyball",)),
+    "figure": ("#patinageartistique", ("#patinage",)), "tabletennis": ("#tennisdetable", ("#pingpong",)),
+    "tennis": ("#tennis", ("#rolandgarros",)), "rugby": ("#rugby", ("#top14",)),
+    "ekiden": ("#marathon", ("#course",)), "motorsport": ("#f1", ("#formule1",)),
+    "tycoon": ("#milliardaire", ("#entrepreneur",)), "showa_star": ("#nostalgie", ("#légende",)),
+    "country": ("#lesaviezvous", ("#culturegénérale",)), "jp_tech": ("#japon", ("#technologie",)),
+    "train_car": ("#train", ("#voituresanciennes",)), "showa_life": ("#japon", ("#rétro",)),
+    "nfl": ("#nfl", ("#footus",)), "cricket": ("#cricket", ("#ipl",)),
+    "cycling": ("#cyclisme", ("#tourdefrance",)),
+}
+TAGS["de"] = {
+    "golf": ("#golf", ("#golfprofi",)), "volleyball": ("#volleyball", ("#bundesligavolleyball",)),
+    "figure": ("#eiskunstlauf", ("#eislaufen",)), "tabletennis": ("#tischtennis", ("#tischtennisbundesliga",)),
+    "tennis": ("#tennis", ("#atp",)), "rugby": ("#rugby", ("#rugbyunion",)),
+    "ekiden": ("#marathon", ("#laufen",)), "motorsport": ("#f1", ("#formel1",)),
+    "tycoon": ("#milliardär", ("#unternehmer",)), "showa_star": ("#nostalgie", ("#legende",)),
+    "country": ("#wusstestdu", ("#fakten",)), "jp_tech": ("#japan", ("#technik",)),
+    "train_car": ("#eisenbahn", ("#oldtimer",)), "showa_life": ("#japan", ("#retro",)),
+    "nfl": ("#nfl", ("#footballde",)), "cricket": ("#cricket", ("#ipl",)),
+    "cycling": ("#radsport", ("#tourdefrance",)),
+}
+
 # Nhạc nền: dùng lại bài có sẵn của tool (không cần soạn thêm)
 BGM = {
     "golf": ("Tiểu sử - Truyền cảm hứng (tool).m4a", "Thương hiệu - Hoài niệm (tool).m4a"),
@@ -250,6 +326,9 @@ BGM = {
     "jp_tech": ("Thương hiệu - Khởi nghiệp (tool).m4a", "Chủ đề chung - Tò mò (tool).m4a"),
     "train_car": ("Thương hiệu - Hoài niệm (tool).m4a", "Chủ đề chung - Lo-fi (tool).m4a"),
     "showa_life": ("Thương hiệu - Hoài niệm (tool).m4a", "Chủ đề chung - Lo-fi (tool).m4a"),
+    "nfl": ("Bóng đá - Hào hùng (tool).m4a", "Thể thao - Kịch tính (tool).m4a"),
+    "cricket": ("Thể thao - Sôi động (tool).m4a", "Tiểu sử - Truyền cảm hứng (tool).m4a"),
+    "cycling": ("Tiểu sử - Truyền cảm hứng (tool).m4a", "Thể thao - Kịch tính (tool).m4a"),
 }
 
 # Gợi ý cho "kiểu tiền" (Gợi ý ý tưởng → chỉ lương, gia đình & chuyện đời)

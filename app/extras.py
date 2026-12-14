@@ -372,7 +372,9 @@ LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "b�
               "축구", "boxing", "ボクシング", "복싱", "권투", "esports", "eスポーツ", "e스포츠", "faker", "lck", "valorant",
               "golf", "ゴルフ", "골프", "bóng chuyền", "バレー", "배구", "trượt băng", "フィギュア", "피겨", "bóng bàn", "卓球", "탁구",
               "tennis", "テニス", "테니스", "rugby", "ラグビー", "럭비", "marathon", "ekiden", "駅伝", "マラソン", "마라톤",
-              "f1", "đua xe", "モータースポーツ", "레이싱")
+              "f1", "đua xe", "モータースポーツ", "레이싱",
+              "premier league", "bundesliga", "ligue 1", "nfl", "super bowl", "bóng bầu dục", "cricket", "tour de france",
+              "đua xe đạp", "cycling", "grand slam")
 LIFE_IDEAS = """
 ## この競技でも伸びる型: 選手本人が明かした「お金・家族・生い立ち・人間関係・人生」の話（企画の3〜4割をこの型に）
 - 実例（野球）:「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」。同じ型をこの競技の選手で作る。

@@ -406,3 +406,5 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .trash-head .grow { flex: 1; }
 .trash-row { display: block; padding: 6px 4px; border-bottom: 1px solid #eee; cursor: pointer; }
 .trash-row:last-child { border-bottom: 0; }
+
+.presets-sep { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--muted, #666); margin-top: 6px; }

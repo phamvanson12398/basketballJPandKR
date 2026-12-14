@@ -1250,7 +1250,8 @@ const INCIDENT_RE = new RegExp(['bóng chày', '野球', 'npb', 'kbo', 'mlb', '�
   'b\\.league', 'kbl', '농구', 'bóng đá', 'サッカー', 'j리그', 'jリーグ', 'k league', '축구', 'boxing', 'ボクシング', '복싱', '권투',
   'esports', 'eスポーツ', 'e스포츠', 'faker', 'lck', 'valorant', 'golf', 'ゴルフ', '골프', 'bóng chuyền', 'バレー', '배구',
   'trượt băng', 'フィギュア', '피겨', 'bóng bàn', '卓球', '탁구', 'tennis', 'テニス', '테니스', 'rugby', 'ラグビー', '럭비',
-  'marathon', 'ekiden', '駅伝', 'マラソン', '마라톤', 'f1', 'đua xe', 'モータースポーツ', '레이싱'].join('|'));
+  'marathon', 'ekiden', '駅伝', 'マラソン', '마라톤', 'f1', 'đua xe', 'モータースポーツ', '레이싱',
+  'premier league', 'bundesliga', 'ligue 1', 'nfl', 'super bowl', 'bóng bầu dục', 'cricket', 'tour de france', 'đua xe đạp', 'grand slam'].join('|'));
 function ideaStoryOpts() {
   const n = $('#ideaNiche').value.toLowerCase();
   const ok = INCIDENT_RE.test(n) && !/sumo|相撲|力士|横綱|스모|씨름/.test(n);
@@ -1275,7 +1276,9 @@ function fieldFromNiche(n) {
     ['jp_tech', /công nghệ nhật|日本の技術|일본 기술/], ['train_car', /tàu hỏa|xe cổ|鉄道|旧車|철도|클래식카/],
     ['golf', /golf|ゴルフ|골프/], ['volleyball', /bóng chuyền|バレー|배구/], ['figure', /trượt băng|フィギュア|피겨/],
     ['tabletennis', /bóng bàn|卓球|탁구/], ['tennis', /tennis|テニス|테니스/], ['rugby', /rugby|ラグビー|럭비/],
-    ['ekiden', /ekiden|marathon|駅伝|マラソン|마라톤/], ['motorsport', /\bf1\b|đua xe|モータースポーツ|레이싱/]];
+    ['ekiden', /ekiden|marathon|駅伝|マラソン|마라톤/], ['nfl', /\bnfl\b|super bowl|bóng bầu dục|american football|アメフト|미식축구/],
+    ['cricket', /cricket|\bipl\b|the ashes|クリケット|크리켓/], ['cycling', /tour de france|đua xe đạp|cycling|cyclisme|radsport|ツール・ド・フランス|사이클/],
+    ['motorsport', /\bf1\b|đua xe|モータースポーツ|레이싱/]];
   const hit = R.find(([, re]) => re.test(n));
   return hit ? hit[0] : null;
 }
