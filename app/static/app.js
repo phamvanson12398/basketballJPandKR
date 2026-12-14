@@ -1320,6 +1320,12 @@ function batchLangOptions() {
     + ls.map(l => `<option value="${l.id}">${esc(l.vi)}</option>`).join('')
     + `<option value="all">🌏 Mỗi ý tưởng làm đủ ${ls.length} nước</option>`;
 }
+// 🖼️ tỉ lệ ảnh/video khi làm hàng loạt: "" = theo mẫu kênh / lần tạo gần nhất · số = % video
+function batchRatioOptions() {
+  let o = '<option value="">🖼️ Tỉ lệ ảnh/video: theo mẫu / lần trước</option>';
+  for (let v = 0; v <= 100; v += 10) o += `<option value="${v}">🖼️ Ảnh ${100 - v}% · 🎬 Video ${v}%</option>`;
+  return o;
+}
 function addBatch(sel, entries) {
   const box = $(sel);
   const cards = $$(sel + ' .idea');
@@ -1330,6 +1336,7 @@ function addBatch(sel, entries) {
     <select class="batch-preset" title="Mẫu cài đặt theo kênh">${presetOptions($('#newPreset').value)}</select>
     <select class="batch-lang" title="Làm video tiếng nước nào">${batchLangOptions()}</select>
     <select class="batch-voice voice-pick" title="Giọng đọc">${voiceOptions($('#newVoice').value)}</select>
+    <select class="batch-ratio" title="Tỉ lệ ảnh / video trong mỗi video">${batchRatioOptions()}</select>
     <select class="batch-auto" title="Sau khi tạo">
       <option value="off">Chỉ viết content</option>
       <option value="review">🤖 Tự chạy, dừng ở duyệt content</option>
@@ -1339,6 +1346,8 @@ function addBatch(sel, entries) {
     <div class="hint batch-msg"></div>`;
   box.prepend(bar);
   bar.querySelector('.batch-auto').value = (() => { try { return localStorage.getItem('shorts_batch_auto') || 'review'; } catch { return 'review'; } })();
+  const br = bar.querySelector('.batch-ratio');
+  try { const v = localStorage.getItem('shorts_batch_ratio') || ''; if ([...br.options].some(o => o.value === v)) br.value = v; } catch {}
   const bl = bar.querySelector('.batch-lang');
   try { const v = localStorage.getItem('shorts_batch_lang') || ''; if ([...bl.options].some(o => o.value === v)) bl.value = v; } catch {}
   const checks = cards.map((card, k) => {
@@ -1363,20 +1372,23 @@ function addBatch(sel, entries) {
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
     const voice = bar.querySelector('.batch-voice').value, lang = bar.querySelector('.batch-lang').value;
-    try { localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); } catch {}
-    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang});
+    const ratio = br.value;
+    try { localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
+    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang, ratio});
     checks.forEach(c => { c.checked = false; });
     sync();
   };
 }
-// "🚀 Làm N video đã chọn": tạo N video (thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo gần nhất),
+// "🚀 Làm N video đã chọn": tạo N video (thời lượng, khán giả lấy theo mẫu / lần tạo gần nhất; tỉ lệ ảnh/video chọn ở thanh),
 // bắt đầu viết content cho cả N cùng lúc, mỗi video mở ở 1 tab mới (/?p=<id>)
 async function makeIdeas(sel0, msg, btn, opt = {}) {
   if (!sel0.length) return;
   const langIds = opt.lang === 'all' ? (LANGS.length ? LANGS.map(l => l.id) : ['ja', 'ko']) : [opt.lang || ''];
   const sel = sel0.flatMap(x => langIds.map(l => ({...x, lang: l})));
   if (!confirm(`Tạo ${sel.length} video${langIds.length > 1 ? ` (${sel0.length} ý tưởng × ${langIds.length} nước)` : ''} và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
-               + 'Mỗi video mở ở 1 tab mới. Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất.')) return;
+               + 'Mỗi video mở ở 1 tab mới. Thời lượng, khán giả lấy theo mẫu / lần tạo video gần nhất'
+               + (opt.ratio ? `; tỉ lệ ảnh ${100 - opt.ratio}% · video ${opt.ratio}%.` : ', tỉ lệ ảnh/video cũng vậy.'))) return;
+  const ratioBefore = $('#newRatio').value;
   // mở sẵn các tab ngay lúc bấm (trình duyệt chỉ cho mở tab trong lúc bấm; mở sau khi chờ sẽ bị chặn)
   const wins = sel.map(() => { try { return window.open('', '_blank'); } catch { return null; } });
   wins.forEach(w => { try { if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">⏳ Đang tạo video...</p>'); } catch {} });
@@ -1387,6 +1399,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
     try {
       if (opt.preset !== undefined) applyPreset(opt.preset);
       x.fill();
+      if (opt.ratio !== undefined && opt.ratio !== '') { $('#newRatio').value = opt.ratio; newRatioLabel(); }
       const srcLang = $('#newLang').value;
       if (x.lang && x.lang !== srcLang) {
         // 🌏 làm bằng tiếng nước khác ý tưởng: title gốc → chủ đề, để AI tự viết title bằng tiếng nước đó
@@ -1409,6 +1422,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
     }
   }
   $('#newTitle').value = ''; $('#newTopic').value = '';
+  if (opt.ratio !== undefined && opt.ratio !== '') { $('#newRatio').value = ratioBefore; newRatioLabel(); }
   loadList();
   const blocked = made.filter(m => !m.win);
   msg.innerHTML = `✅ Đã tạo ${made.length}/${sel.length} video, ${opt.auto && opt.auto !== 'off' ? 'đã xếp hàng tự chạy (xem ở 📋 Tổng quan)' : 'đang viết content'}.`
