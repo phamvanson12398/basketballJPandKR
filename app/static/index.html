@@ -668,6 +668,23 @@
     </div>
     <button class="primary big" id="btnSaveSettings">💾 Lưu cài đặt</button>
     <div class="panel">
+      <h3>📦 Sao lưu &amp; chuyển sang máy khác</h3>
+      <p class="hint"><b>Máy cũ:</b> bấm <b>Tạo file sao lưu</b> → tải file .zip về (chép qua USB / Google Drive).
+        <b>Máy mới:</b> cài tool như bình thường → ⚙️ Cài đặt → <b>Khôi phục từ file sao lưu</b> → chọn file .zip đó.
+        Máy mới nhớ hết video đã làm, ý tưởng đã gợi ý, bài báo đã làm → <b>không gợi ý lại content cũ</b>; giữ luôn cài đặt, mẫu kênh,
+        giọng mẫu, nhạc nền, thư viện kịch bản mẫu. Khôi phục chỉ <b>thêm vào</b>, không xóa / ghi đè video đang có trên máy mới.
+        Không sao lưu đăng nhập Google / YouTube (máy mới đăng nhập lại).</p>
+      <div class="daily-row">
+        <label class="chk"><input type="radio" name="bkKind" value="light" checked> Nhẹ – lịch sử + content + cài đặt (vài MB)</label>
+        <label class="chk"><input type="radio" name="bkKind" value="full"> Đầy đủ – thêm ảnh / video / giọng đọc / video đã xuất (rất nặng)</label>
+      </div>
+      <div class="daily-row" style="margin-top:8px">
+        <button id="btnBackup" class="primary">📦 Tạo file sao lưu</button>
+        <label class="soft btn-file">📥 Khôi phục từ file sao lưu <input id="bkFile" type="file" accept=".zip" hidden></label>
+      </div>
+      <div id="bkMsg" class="hint"></div>
+    </div>
+    <div class="panel">
       <h3>📚 Thư viện kịch bản mẫu</h3>
       <p class="hint">Dán kịch bản (lời đọc / phụ đề) của video nhiều view. Khi viết content Thể thao / Tiểu sử, AI đọc 3 kịch bản
         gần nhất (cùng thể loại, môn, ngôn ngữ) để học <b>bố cục, cách mở đầu, đảo chiều, câu kết</b> – không chép câu chữ.</p>

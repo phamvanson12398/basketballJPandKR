@@ -21,3 +21,6 @@ library/youtube_cookies.txt
 library/presets.json
 library/daily_ideas.json
 library/ready/
+library/backups/
+library/made_history.json
+library/news_auto.json

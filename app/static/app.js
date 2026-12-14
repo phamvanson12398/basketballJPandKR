@@ -2095,3 +2095,29 @@ $('#btnNaRun').onclick = async () => {
   setTimeout(loadNewsAuto, 1500);
 };
 $('#btnIdeasOpen').addEventListener('click', loadNewsAuto);
+
+// ---- 📦 sao lưu & chuyển máy
+$('#btnBackup').onclick = async () => {
+  const full = (document.querySelector('input[name="bkKind"]:checked') || {}).value === 'full';
+  const b = $('#btnBackup'); b.disabled = true; b.textContent = full ? '⏳ Đang gói (có thể vài phút)...' : '⏳ Đang gói...';
+  try {
+    const r = await api('/api/backup', {method: 'POST', json: {full}});
+    const mb = (r.size / 1048576).toFixed(r.size > 10485760 ? 0 : 1);
+    $('#bkMsg').innerHTML = `✅ Đã tạo <b>${esc(r.name)}</b> (${mb} MB) – trình duyệt đang tải về. Bản sao cũng nằm ở: <code>${esc(r.path)}</code>`;
+    const a = document.createElement('a'); a.href = '/api/backup/download/' + encodeURIComponent(r.name); a.download = r.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  } finally { b.disabled = false; b.textContent = '📦 Tạo file sao lưu'; }
+};
+$('#bkFile').onchange = async () => {
+  const f = $('#bkFile').files[0];
+  if (!f) return;
+  if (!confirm(`Khôi phục từ ${f.name}?\nVideo, lịch sử, mẫu kênh, giọng mẫu, nhạc nền được THÊM vào máy này (không xóa gì). Cài đặt lấy theo máy cũ.`)) { $('#bkFile').value = ''; return; }
+  $('#bkMsg').textContent = '⏳ Đang khôi phục...';
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    const r = await api('/api/backup/restore', {method: 'POST', body: fd});
+    $('#bkMsg').innerHTML = `✅ Đã khôi phục: ${r.projects} video${r.projects_skipped ? ` (bỏ qua ${r.projects_skipped} video đã có)` : ''}, `
+      + `${r.voices} giọng mẫu, ${r.bgm} bài nhạc nền, ${r.history} mục lịch sử${r.settings ? ', cài đặt' : ''}. Tải lại trang để thấy hết.`;
+    loadList();
+  } finally { $('#bkFile').value = ''; }
+};

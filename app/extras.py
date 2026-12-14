@@ -225,12 +225,50 @@ def _similar(a: str, b: str) -> bool:
     return bool(ga and gb) and len(ga & gb) / len(ga | gb) >= 0.45
 
 
+def made_history() -> list[dict]:
+    """📚 Sổ các video ĐÃ LÀM (lưu vĩnh viễn ở library/made_history.json): đồng bộ từ projects/ và thùng rác mỗi lần gọi,
+    nên video đã xóa (kể cả xóa hẳn) vẫn được nhớ → không gợi ý lại; mang sang máy khác bằng 💾 Sao lưu."""
+    from .config import LIBRARY, PROJECTS, ROOT
+    f = LIBRARY / "made_history.json"
+    try:
+        hist = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    except Exception:  # noqa: BLE001
+        hist = []
+    by_id = {h.get("id"): h for h in hist}
+    changed = False
+    for pj in list(PROJECTS.glob("*/project.json")) + list((ROOT / "trash").glob("*/project.json")):
+        try:
+            p = json.loads(pj.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        subs = []
+        for s in (p.get("scenes") or [])[:3]:
+            w = (s.get("who") or "").split("、")[0].split(",")[0].strip()
+            if w and w not in subs:
+                subs.append(w)
+        rec = {"id": p.get("id") or pj.parent.name, "title": p.get("title") or "", "topic": (p.get("topic") or "")[:200],
+               "subjects": subs, "lang": p.get("lang") or "ja", "sport": p.get("sport") or "",
+               "url": (p.get("article") or {}).get("url", ""), "date": (p.get("id") or "")[:8]}
+        old = by_id.get(rec["id"])
+        if old is None:
+            hist.append(rec)
+            by_id[rec["id"]] = rec
+            changed = True
+        elif any(old.get(k) != rec[k] for k in ("title", "topic", "subjects", "url")):
+            old.update(rec)
+            changed = True
+    if changed:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(hist, ensure_ascii=False, indent=1), encoding="utf-8")
+    return hist
+
+
 def used_material() -> tuple[list[str], list[str]]:
-    """(tiêu đề / chủ đề đã dùng, nhân vật đã dùng) từ các video đã làm + ý tưởng đã gợi ý gần đây."""
+    """(tiêu đề / chủ đề đã dùng, nhân vật đã dùng) từ các video đã làm (cả đã xóa) + ý tưởng đã gợi ý gần đây."""
     titles, subjects = [], []
-    for p in P.list_all() if hasattr(P, "list_all") else []:
-        titles += [p.get("title") or "", p.get("topic") or ""]
-        subjects += [s.get("who", "").split("、")[0] for s in (p.get("scenes") or [])[:3] if s.get("who")]
+    for h in sorted(made_history(), key=lambda h: str(h.get("id") or "")):    # cũ → mới (mới nhất ở cuối)
+        titles += [h.get("title") or "", h.get("topic") or ""]
+        subjects += h.get("subjects") or []
     for h in _load_history()[-200:]:
         titles.append(h.get("title", ""))
         if h.get("subject"):

@@ -611,6 +611,23 @@ Chỉ áp dụng cho video **bóng chày**:
 - **Cỡ chữ / font sub**, số bước tạo giọng (16 = nhanh, 32 = hay).
 - **Zoom nhẹ ảnh**: mặc định tắt (bật thì ảnh sẽ bị che mất một chút mép).
 
+## 3b. 📦 Sao lưu & chuyển sang máy khác
+
+Để máy mới **không làm lại content cũ**, phải mang theo lịch sử của máy cũ:
+
+1. **Máy cũ:** ⚙️ Cài đặt → 📦 Sao lưu & chuyển sang máy khác → chọn **Nhẹ** → **Tạo file sao lưu**.
+   Trình duyệt tải về `shorts-backup-….zip` (bản sao cũng nằm trong `library/backups/`). Chép file qua USB / Google Drive.
+2. **Máy mới:** cài tool như mục 1 → mở tool → ⚙️ Cài đặt → **📥 Khôi phục từ file sao lưu** → chọn file .zip.
+
+File sao lưu gồm: sổ video đã làm (`library/made_history.json` – nhớ cả video **đã xóa**, chủ đề và nhân vật đã dùng),
+lịch sử ý tưởng đã gợi ý, bài báo đã làm của autopilot tin tức, kịch bản các video, mẫu kênh, thư viện kịch bản mẫu,
+giọng mẫu, nhạc nền và cài đặt. Bản **Đầy đủ** thêm ảnh / video / giọng đọc / video đã xuất (rất nặng).
+
+Khôi phục chỉ **thêm vào**: video đã có trên máy mới không bị ghi đè, lịch sử được gộp. Không sao lưu đăng nhập
+Google / YouTube, cookie, thùng rác và font – máy mới đăng nhập lại, font tự tải.
+
+Cách khác: chép nguyên thư mục tool (`projects/`, `library/`, `settings.json`) sang máy mới.
+
 ## 4. Lỗi thường gặp
 | Lỗi | Cách sửa |
 |---|---|

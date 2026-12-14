@@ -339,6 +339,39 @@ def presets_delete(name: str):
     return pipeline.delete_preset(name)
 
 
+# ---------------------------------------------------------------- 💾 sao lưu & chuyển máy
+@app.post("/api/backup")
+def backup_create(data: dict = Body(default={})):
+    from . import backup
+    f = backup.create(bool(data.get("full")), log=lambda *a: None)
+    return {"name": f.name, "size": f.stat().st_size, "path": str(f)}
+
+
+@app.get("/api/backup/download/{name}")
+def backup_download(name: str):
+    from . import backup
+    f = backup.BACKUPS / Path(name).name
+    if not f.exists() or f.suffix != ".zip":
+        _err(FileNotFoundError("Không thấy file sao lưu"))
+    return FileResponse(f, filename=f.name, media_type="application/zip")
+
+
+@app.post("/api/backup/restore")
+async def backup_restore(file: UploadFile = File(...)):
+    import shutil as _sh
+    from . import backup
+    backup.BACKUPS.mkdir(parents=True, exist_ok=True)
+    tmp = backup.BACKUPS / "_restore_upload.zip"
+    with tmp.open("wb") as out:
+        _sh.copyfileobj(file.file, out, 1024 * 1024)
+    try:
+        return backup.restore(tmp)
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 @app.get("/api/news_auto")
 def news_auto_get():
     from . import news_auto
