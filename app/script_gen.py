@@ -943,6 +943,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
     korea_layout = resolve_layout(p) == "korea"
     # bố cục toàn màn hình (Shorts Nhật): cấu trúc riêng cho câu chuyện (không dùng cho tin tức / top)
     fullscreen = resolve_layout(p) == "fullscreen" and p.get("genre") in ("sports", "biography", "general", None)
+    fs_plain = resolve_layout(p) == "fullscreen_plain"     # toàn màn hình KHÔNG tiêu đề 3 dòng: viết như thường, sub ngắn
     typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     btype = story_type(p) if typed else None
     if btype and (fullscreen or korea_layout) and btype != "money":
@@ -978,9 +979,9 @@ def generate(pid: str, log, feedback: str = "") -> None:
         lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype not in ("sumo_money", "sumo_then") else "")
         + (BASEBALL_PACING if baseball and btype == "zatsugaku"
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
-        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
-        screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
+        screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else "" if fs_plain else
                      SCREEN_RULES.get(p.get("genre"), "") or
                      (SPORT_SCREEN_RULES.get(p.get("sport"), "") if (p.get("genre") or "sports") == "sports" else ""))
                     + ("\n" + ERA_RULE.format(era_need=(

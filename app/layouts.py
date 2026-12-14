@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .config import FONTS, H, W, layout as frame_layout, load_settings
 
-LAYOUTS = ["sports", "news", "ranking", "biography", "general", "korea", "fullscreen", "drama"]
+LAYOUTS = ["sports", "news", "ranking", "biography", "general", "korea", "fullscreen", "fullscreen_plain", "drama"]
 K = 1.45          # đổi cỡ chữ px → cỡ ASS
 FPS_FLASH = 0.12  # chớp chuyển cảnh (giây)
 
@@ -99,7 +99,7 @@ def geometry(name: str, sport: str | None = None, light: bool = False) -> dict:
     if name == "drama":
         # đo từ video mẫu (1080×1920): nền kem #EAE8C7, khung video 1080×810 từ y=605
         g.update(bg="0xEAE8C7", x=0, y=DR_MEDIA_Y, w=W, h=DR_MEDIA_H)
-    if name == "fullscreen":
+    if name in ("fullscreen", "fullscreen_plain"):
         # kiểu Shorts Nhật (video mẫu 井上尚弥): ảnh / video phủ KÍN màn hình dọc
         g.update(bg="black", x=0, y=0, w=W, h=H)
     if name == "korea":
@@ -503,14 +503,15 @@ def _marked_timing(scene: dict, t0: float):
     return out
 
 
-def fullscreen(e: Ev, p, scenes, starts, total, g):
+def fullscreen(e: Ev, p, scenes, starts, total, g, title: bool = True):
+    """title=False (bố cục "fullscreen_plain"): ảnh phủ kín + sub giữa, KHÔNG có thẻ tiêu đề 3 dòng ở cảnh đầu."""
     scr = p.get("screen") or {}
     title_font = "Noto Serif CJK JP Black" if (FONTS / "NotoSerifCJKjp-Black.otf").exists() else ""
     # 1) thẻ tiêu đề (cảnh đầu): 3 dòng to – tên (vàng cam) / chuyện gì (trắng) / kết cục sốc (đỏ)
     lines = [str(scr.get(k) or "").strip() for k in ("title1", "title2", "title3")]
     if not any(lines) and scenes:
         lines = [MK.strip(x) for x in "\n".join(scenes[0].get("chunks", [])).split("\n") if x.strip()][:3]
-    lines = [x for x in lines if x][:3]
+    lines = [x for x in lines if x][:3] if title else []
     t_end = starts[1] if len(starts) > 1 else total
     if lines:
         ys = FS_TITLE_Y if len(lines) == 3 else ((980, 1172) if len(lines) == 2 else (1077,))
@@ -618,13 +619,14 @@ def drama(e: Ev, p, scenes, starts, total, g):
 
 
 BUILDERS = {"news": news, "ranking": ranking, "biography": biography, "general": general, "korea": korea,
-            "fullscreen": fullscreen, "drama": drama}
+            "fullscreen": fullscreen, "drama": drama,
+            "fullscreen_plain": lambda *a: fullscreen(*a, title=False)}
 
 
 def build_ass(name: str, p: dict, scenes: list, starts: list, total: float, out: Path) -> None:
     g = geometry(name, light=is_light(p))
     e = Ev()
-    if name not in ("korea", "fullscreen", "drama"):   # kiểu Hàn / toàn màn hình / kịch tính: cắt cảnh thẳng
+    if name not in ("korea", "fullscreen", "fullscreen_plain", "drama"):   # kiểu Hàn / toàn màn hình / kịch tính: cắt cảnh thẳng
         scene_flash(e, starts, g)
     BUILDERS[name](e, p, scenes, starts, total, g)
     font = load_settings().get("subtitle_font") or "Noto Sans CJK JP Black"

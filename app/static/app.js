@@ -183,7 +183,7 @@ function renderSources() {
     `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.date || '')} · ${esc(s.title || s.url)}</a>`).join('');
 }
 // ---- bố cục & chữ trên màn hình
-const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'drama'];
+const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama'];
 function effLayout() {
   if (P.layout && P.layout !== 'auto') return P.layout;
   if (P.story_type === 'incident') return 'drama';
@@ -197,8 +197,9 @@ function renderScreenBox() {
   P.screen = P.screen || {};
   const S = P.screen;
   const sportV = lay === 'sports' && ['sumo', 'soccer'].includes(P.sport) ? P.sport : null;
-  box.classList.toggle('hidden', lay === 'sports' && !sportV);
-  if (lay === 'sports' && !sportV) return;
+  const noBox = (lay === 'sports' && !sportV) || lay === 'fullscreen_plain';   // toàn màn hình không tiêu đề: không có chữ cố định
+  box.classList.toggle('hidden', noBox);
+  if (noBox) return;
   const inp = (k, label, ph = '') => `<div><label>${label}</label><input data-s="${k}" value="${esc(S[k] || '')}" placeholder="${esc(ph)}"></div>`;
   let html = '<h3>🖥️ Chữ trên màn hình (tiêu đề cố định, nhãn…)</h3>';
   if (lay === 'fullscreen') {
@@ -278,6 +279,8 @@ function renderScript() {
     ? 'Kiểu ⚡ kịch tính trên sân: mỗi dòng trong ô sub = 1 cụm hiện PHÍA TRÊN khung, chữ xám đậm dần theo giọng đọc (karaoke). Ô "Khoanh" của từng cảnh: circle (vòng tròn vàng) / arrow (mũi tên đỏ) / question (dấu ? đỏ) / none + "Khoanh cái gì" – AI xem ảnh sẽ tự tìm đúng chỗ ở bước Ảnh & video.'
     : effLayout() === 'fullscreen'
     ? 'Kiểu Shorts Nhật toàn màn hình: cảnh 1 = tiêu đề 3 dòng to (sửa ở 🖥️ Chữ trên màn hình: title1 vàng / title2 trắng / title3 đỏ). Các cảnh sau: mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình. <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
+    : effLayout() === 'fullscreen_plain'
+    ? 'Toàn màn hình, không tiêu đề 3 dòng: ảnh / video phủ kín màn hình, mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình (cả cảnh 1). <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'korea'
     ? 'Kiểu Shorts Hàn: mỗi dòng trong ô sub = 1 cụm ngắn hiện giữa ảnh (chữ trắng viền đen). Dùng dấu <code>/</code> để chia nhỏ thêm.'
     : effLayout() === 'sports'
@@ -647,11 +650,11 @@ async function openCrop(sid, file, isCropped, video = null) {
   if (['sports', 'general'].includes(lay0) && (P.genre === 'history' || P.sport === 'history')) CROP.ratio = 1080 / 824;   // bố cục lịch sử
   else if (lay0 === 'sports' && P.sport === 'horse') CROP.ratio = 1080 / 724;   // bố cục đua ngựa
   // toàn màn hình (boxing / Shorts Nhật): khung cắt đúng tỉ lệ video xuất ra 9:16 → bạn tự chọn chỗ có nhân vật
-  const fs = lay0 === 'fullscreen';
+  const fs = lay0 === 'fullscreen' || lay0 === 'fullscreen_plain';
   if (fs) { CROP.ratio = 1080 / 1920; $('#cropLock').checked = true; }
   const sc0 = P.scenes.find(x => x.id === sid);
   $('#cropGuide').classList.toggle('hidden', !fs);
-  $('#cropGuide').classList.toggle('title', fs && P.scenes[0] === sc0);
+  $('#cropGuide').classList.toggle('title', lay0 === 'fullscreen' && P.scenes[0] === sc0);
   $('#cropHint').textContent = fs
     ? 'Khung = đúng màn hình video xuất ra (dọc 9:16). Kéo khung tới chỗ có nhân vật · kéo 4 góc để phóng to / thu nhỏ. '
       + 'Vùng gạch chéo ở giữa là chỗ hiện chữ (tiêu đề / phụ đề) – tránh để mặt nhân vật nằm dưới chữ.'
