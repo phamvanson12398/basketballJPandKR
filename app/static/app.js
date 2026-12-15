@@ -15,6 +15,11 @@ async function api(url, opt = {}) {
   const r = await fetch(url, opt);
   const t = await r.text();
   let d; try { d = JSON.parse(t); } catch { d = t; }
+  if (!r.ok && String(url).startsWith('/api/') && (r.status === 405 || (r.status === 404 && d.detail === 'Not Found'))) {
+    // chức năng mới chưa có trên server → tool vừa cập nhật nhưng cửa sổ run.bat vẫn chạy code cũ
+    const m = 'Tool vừa được cập nhật nhưng chương trình đang chạy vẫn là bản cũ.\n→ Tắt cửa sổ đen run.bat rồi mở lại run.bat, sau đó tải lại trang (F5).';
+    alert('⚠️ ' + m); throw new Error(m);
+  }
   if (!r.ok) { alert('⚠️ ' + (d.detail || t)); throw new Error(d.detail || t); }
   return d;
 }
