@@ -423,6 +423,7 @@
         <a data-sp="showa_life" data-g="general" data-l="ja" data-n="Đời sống thời Showa (昭和の暮らし): giá cả ngày xưa, đồ dùng đã biến mất (điện thoại quay số, tiệm kẹo 駄菓子屋, nhà tắm công cộng), trường học và cơm trưa, đồ chơi, TV – cho khán giả 35+">📺 Đời sống Showa</a>
         <a data-sp="showa_life" data-g="general" data-l="ko" data-n="Đời sống Hàn Quốc thập niên 1970–90 (응답하라 1988): giá cả ngày xưa, 연탄, 삐삐, 다방, 국민학교, đồ chơi và TV ngày xưa – cho khán giả 35+">📺 Đời sống Hàn xưa</a>
         <a data-sp="other" data-g="brand" data-n="Thương hiệu và doanh nghiệp Nhật / Hàn: khởi nguồn bất ngờ, nguồn gốc tên và logo, sản phẩm ra đời do tình cờ, suýt phá sản rồi lội ngược dòng (Nintendo, Toyota, Sony, Uniqlo, Samsung, Hyundai, Nongshim…)">🏢 Thương hiệu</a>
+        <span id="countryChips" class="country-chips"></span>
         <span class="presets-sep">🌍 Kênh Âu – Mỹ:</span>
         <a data-sp="soccer" data-g="sports" data-l="en_gb" data-n="Premier League (Anh): Haaland, Salah, Saka, Mitoma Kaoru, Son Heung-min; Man United, Liverpool, Arsenal, Man City – kỷ lục, chuyển nhượng, lương, chuyện đời cầu thủ, huyền thoại thập niên 90–2000 (Beckham, Henry, Rooney)">⚽ Premier League 🇬🇧</a>
         <a data-sp="basketball" data-g="sports" data-l="en" data-n="NBA: LeBron, Curry, Wembanyama, Kawamura Yuki, Hachimura Rui; kỷ lục, hợp đồng, draft, chuyện đời cầu thủ, huyền thoại (Jordan, Kobe, Shaq)">🏀 NBA 🇺🇸</a>
@@ -447,6 +448,14 @@
         <div><label>Kiểu ý tưởng</label><select id="ideaStory"><option value="any">🎲 Trộn nhiều kiểu</option><option value="money">💴 Chỉ lương, gia đình &amp; chuyện đời</option><option value="incident">⚡ Chỉ sự cố / kịch tính trên sân</option></select></div>
       </div>
       <button class="primary big" id="btnIdeas">✨ Gợi ý ngay</button>
+      <div class="idea-request">
+        <label>✍️ Hoặc tự nhập yêu cầu <span class="opt">(viết tiếng Việt thoải mái – tool tìm đúng ý tưởng theo yêu cầu, dùng chung ô Nước / ngôn ngữ,
+          Thể loại, Khán giả, Số ý tưởng ở trên)</span></label>
+        <textarea id="ideaRequest" rows="3" placeholder="VD: Những cầu thủ bóng chày từng làm nghề khác (thợ xây, tài xế…) trước khi nổi tiếng, cho khán giả Mỹ
+VD: 5 cầu thủ Nhật ở Premier League bị đánh giá thấp nhưng thành công, giọng hài hước
+VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
+        <button class="primary" id="btnIdeaReq">🔎 Tìm ý tưởng theo yêu cầu</button>
+      </div>
       <p class="hint center">Claude tra cứu chủ đề đang hot gần đây, mất khoảng 1–2 phút. Tool nhớ các ý tưởng đã gợi ý và các video
         bạn đã làm → lần sau không gợi ý lại; mỗi ý tưởng là một nhân vật khác nhau.</p>
     </div>

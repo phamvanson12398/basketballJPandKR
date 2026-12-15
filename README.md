@@ -276,6 +276,28 @@ Tool tạo cả N video, bắt đầu viết content cho cả N cùng lúc và m
 Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất; môn và kiểu video lấy theo từng ý tưởng.
 Nếu trình duyệt chặn mở nhiều tab, tool hiện link để bấm mở; cho phép pop-up cho trang này (biểu tượng ở thanh địa chỉ) là lần sau tự mở đủ tab.
 
+### ✍️ Tự nhập yêu cầu tìm ý tưởng
+Ở màn **💡 Gợi ý ý tưởng**, dưới nút ✨ Gợi ý ngay có ô **✍️ Hoặc tự nhập yêu cầu**: gõ tiếng Việt thoải mái điều bạn muốn
+(VD «cầu thủ bóng chày từng làm thợ xây trước khi nổi tiếng, cho khán giả Mỹ», «5 cầu thủ Nhật ở Premier League bị đánh giá thấp»)
+→ **🔎 Tìm ý tưởng theo yêu cầu**. Claude làm đúng theo yêu cầu (người, thời kỳ, góc kể, số lượng…), dùng chung ô Nước / ngôn ngữ,
+Thể loại, Khán giả, Số ý tưởng, Kiểu ý tưởng ở trên. Vẫn không gợi lại ý tưởng / video đã làm.
+
+### 🌍 Gợi ý ý tưởng đúng gu Mỹ / Anh / Pháp / Đức
+Chọn 🇺🇸 / 🇬🇧 / 🇫🇷 / 🇩🇪 ở ô Nước / ngôn ngữ:
+- Hiện thêm hàng **nút ngách gợi sẵn cho nước đó** (Mỹ: NFL, NBA, MLB, NHL, March Madness, UFC…; Anh: Premier League, đội tuyển,
+  darts & snooker, hoàng gia…; Pháp: Les Bleus, PSG, Wembanyama, Roland-Garros, lịch sử Pháp…; Đức: Bundesliga, 2006 / 2014,
+  Schumacher, Becker & Graf, Handball…). Mỗi nước có nút **💴 Tiền & gia đình**, **🇯🇵🇰🇷 Nhật & Hàn kể cho người nước đó**, **🏢 Thương hiệu**.
+- Claude dùng **kiểu video ăn khách của chính nước đó** (Mỹ: untold story, hợp đồng điên rồ, draft bust, phá sản; Anh: where are
+  they now, chuyển nhượng hụt, non-league lên Premier League; Pháp: «l'histoire vraie derrière…», banlieue lên ngôi sao;
+  Đức: «Was wurde aus…?», 2 anh em Adidas – Puma) thay cho ví dụ Nhật / Hàn.
+- **💴 Lương, gia đình & chuyện đời** có bản riêng từng nước (đơn vị $ / £ lương tuần / €).
+- **🇯🇵🇰🇷 Nhật & Hàn kể cho người phương Tây**: Ohtani, Inoue, Mitoma, Son Heung-min… với góc «Why Japan…?» – lợi thế của tool.
+- **Khán giả 35+** theo từng nước (Mỹ: Bulls của Jordan, 1998; Anh: Euro 96, Premier League thập niên 90; Pháp: France 98;
+  Đức: Becker – Graf, Sommermärchen 2006).
+- **Luật an toàn riêng** (áp dụng cả khi gợi ý lẫn khi viết content): Đức – tuyệt đối không nội dung / biểu tượng Quốc xã;
+  Anh – luật phỉ báng nặng, không nói ai phạm tội khi chưa có phán quyết; Pháp – quyền riêng tư; cả 4 nước – không cổ vũ cá cược.
+Nội dung nằm ở `app/western.py` (sửa / thêm ví dụ ở đó).
+
 ### 📰 Ý tưởng từ bài báo mới nhất
 Ở màn **💡 Gợi ý ý tưởng**, khung **📰 Ý tưởng từ bài báo mới nhất**: chọn **lĩnh vực**, **bài báo trong vòng** (24 giờ → 1 tháng)
 và **số bài báo**, bấm **📰 Tìm bài báo mới nhất**. Claude tìm và đọc các bài báo mới nhất của lĩnh vực đó (Yahoo!ニュース, báo thể thao,

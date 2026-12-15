@@ -237,6 +237,8 @@ def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
     titles, subjects = used_material()
     prompt = HOT_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
                                field=f"{f.get('ja') or sport}（{f.get('vi', '')}）", heads=heads, avoid=_avoid_block(titles, subjects))
+    from . import western as W
+    prompt += W.addon(lang)
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
     if not isinstance(data, dict):
         return {"worth": False, "reason_vi": "Claude không trả lời đúng dạng"}

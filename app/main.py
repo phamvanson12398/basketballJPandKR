@@ -599,8 +599,10 @@ def ideas(data: dict = Body(...)):
     """Claude gợi ý ý tưởng video (mất khoảng 1–2 phút)."""
     from .extras import suggest_ideas
     try:
-        return suggest_ideas(data.get("lang") or "ja", data.get("niche") or "", data.get("genre") or "any",
-                             int(data.get("count") or 10), data.get("audience") or "all", data.get("story") or "any")
+        req = str(data.get("request") or "").strip()
+        return suggest_ideas(data.get("lang") or "ja", data.get("niche") or req, data.get("genre") or "any",
+                             int(data.get("count") or 10), data.get("audience") or "all", data.get("story") or "any",
+                             request=req)
     except Exception as e:  # noqa: BLE001
         _err(e)
 

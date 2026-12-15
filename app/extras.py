@@ -455,20 +455,37 @@ def incident_ok(niche: str) -> bool:
     return any(w in n for w in BASEBALL_WORDS + LIFE_WORDS) and not any(w in n for w in SUMO_WORDS)
 
 
+REQUEST_BLOCK = """
+## ユーザーの要望（最優先。ベトナム語などで書かれていることがある。意味を正確にくみ取る）
+{request}
+- 企画はすべてこの要望に合うものにする。要望に本数以外の指定（人物・時代・題材・切り口・対象・長さ・雰囲気）があれば必ず守る。
+- 要望が下の条件や例と食い違う時は、事実確認・安全のルール以外は要望を優先する。
+- 要望が曖昧な時は、要望の意図に一番近い解釈で、切り口をばらけさせる。
+"""
+
+
 def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all",
-                  story: str = "any") -> list[dict]:
+                  story: str = "any", request: str = "") -> list[dict]:
     import random as _random
+    from . import western as W
     L = LG.get(lang)
     titles, subjects = used_material()
     variety = "- 今回は特に: " + " / ".join(_random.sample(VARIETY, 3)) if story != "money" else ""
     if audience == "35plus":
-        niche = (niche or "") + ("（視聴者は35歳以上の大人。1980〜2000年代の名選手・名場面・商品・出来事など、"
+        niche = (niche or "") + (W.nostalgia(lang) or
+                                 "（視聴者は35歳以上の大人。1980〜2000年代の名選手・名場面・商品・出来事など、"
                                  "この世代が懐かしく感じ、自分の人生と重ねられる企画を中心に。旬の話題も、昔の名選手・出来事と比べる切り口で）")
     prompt = IDEA_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"],
                                 lang_name=L["name"], niche=niche or "スポーツ・エンタメ全般",
                                 sport_ids=" / ".join(k for k in __import__("app.script_gen", fromlist=["SPORTS"]).SPORTS),
                                 genre_rule=GENRE_RULE.get(genre, GENRE_RULE["any"]), count=count + 4,
                                 variety=variety, avoid=_avoid_block(titles, subjects))
+    if request:                                    # ✍️ ô tự nhập yêu cầu
+        prompt = prompt.replace("## 条件", REQUEST_BLOCK.format(request=request.strip()[:1500]) + "\n## 条件", 1)
+    if W.is_west(lang):                            # 🌍 gu riêng của Mỹ / Anh / Pháp / Đức
+        prompt += W.HITS[lang]
+    if W.is_cross(niche) or (request and W.is_west(lang) and W.is_cross(request)):
+        prompt += W.CROSS.format(country=L["country"])
     if any(w in (niche or "").lower() for w in BASEBALL_WORDS) and genre in ("any", "sports", "biography"):
         prompt += BASEBALL_HIT
     if any(w in (niche or "").lower() for w in SUMO_WORDS) and genre in ("any", "sports", "biography"):
@@ -488,11 +505,14 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         if not sumo and LIFE_IDEAS not in prompt and BASEBALL_HIT not in prompt:
             prompt += LIFE_IDEAS
         prompt += MONEY_ONLY_SUMO if sumo else MONEY_ONLY
+        if W.is_west(lang) and not sumo:
+            prompt += W.MONEY[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
     elif story == "incident" and incident_ok(niche):   # bạn chọn "⚡ Chỉ sự cố / kịch tính trên sân"
         prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
         prompt += INCIDENT_ONLY
     elif LIFE_IDEAS in prompt and incident_ok(niche):   # 🎲 trộn: bóng đá, bóng rổ, boxing… cũng có ý tưởng ⚡
         prompt += INCIDENT_MIX
+    prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
@@ -628,6 +648,8 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
     prompt = ARTICLE_PROMPT.format(date=today_ja(), country=L["country"], lang_name=L["name"], field=field,
                                    days=ARTICLE_DAYS[days], n_articles=n_articles, audience=aud,
                                    news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]), avoid=_avoid_block(titles, []))
+    from . import western as W
+    prompt += W.addon(lang, audience)
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
@@ -732,6 +754,8 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
     prompt = TREND_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
                                  field=field, count=count + 3, audience=aud, news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]),
                                  avoid=_avoid_block(titles, subjects))
+    from . import western as W
+    prompt += W.addon(lang, audience)
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
@@ -810,6 +834,8 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
     aud = ("視聴者は35歳以上の大人が中心。昔の名場面・名選手・出来事とつなぐ企画を多めに。" if audience == "35plus" else "")
     prompt = CAL_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"], field=field,
                                count=count + 2, audience=aud, focus=focus, avoid=_avoid_block(titles, subjects))
+    from . import western as W
+    prompt += W.addon(lang, audience)
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())

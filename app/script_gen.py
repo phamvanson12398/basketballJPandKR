@@ -976,7 +976,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
                                kind=btype if (baseball or (btype and btype != "zatsugaku")) else None,
                                layout=resolve_layout(p)),
-        lang_rules=L["rules"] + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype not in ("sumo_money", "sumo_then") else "")
+        lang_rules=L["rules"] + __import__("app.western", fromlist=["SAFETY"]).SAFETY.get(p.get("lang") or "ja", "") + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype not in ("sumo_money", "sumo_then") else "")
         + (BASEBALL_PACING if baseball and btype == "zatsugaku"
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
         line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],

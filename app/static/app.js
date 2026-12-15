@@ -1108,6 +1108,7 @@ async function initNews() {
   $('#newStory').addEventListener('change', historyRatio);
   const langOpts = d.langs.map(l => `<option value="${l.id}">${l.vi}</option>`).join('');
   $('#newLang').innerHTML = langOpts; $('#pLang').innerHTML = langOpts; $('#ideaLang').innerHTML = langOpts;
+  try { renderCountryChips(); } catch {}
   if (P) renderTwinBtns();
   try { const dl = JSON.parse(localStorage.getItem('shorts_defaults') || '{}').lang; if (dl) $('#newLang').value = dl; } catch {}
   chipify('newLang');
@@ -1239,16 +1240,70 @@ $('#btnIdeasOpen').onclick = () => {
 $('#btnIdeasClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 // môn của nút ngách đang chọn → mọi ý tưởng gợi ý ra đều thuộc môn đó (gõ tay ngách khác → bỏ, để AI tự ghi môn)
 let IDEA_SP = '';
+// 🌍 nút ngách gợi sẵn theo nước đang chọn (Mỹ / Anh / Pháp / Đức)
+const COUNTRY_CHIPS = {
+  en: [['🏈 NFL', 'nfl', 'sports', 'NFL: hợp đồng kỷ lục, draft bust / steal, Super Bowl, cầu thủ phá sản, chuyện đời (Brady, Mahomes, Kelce)'],
+       ['🏀 NBA', 'basketball', 'sports', 'NBA: hợp đồng, draft, cầu thủ phá sản, untold story, huyền thoại (Jordan, Kobe, Shaq, LeBron)'],
+       ['⚾ MLB', 'baseball', 'sports', 'MLB: hợp đồng kỳ lạ (Bobby Bonilla), Ohtani, Judge, huyền thoại (Babe Ruth, Jeter), cầu thủ Nhật ở MLB'],
+       ['🏒 NHL', 'other', 'sports', 'NHL (khúc côn cầu): Gretzky, Ovechkin, McDavid; kỷ lục, đánh nhau trên sân, chuyện đời'],
+       ['🎓 March Madness', 'basketball', 'sports', 'Bóng rổ đại học Mỹ (March Madness, NCAA): đội lót đường thắng sốc, ngôi sao trước khi lên NBA'],
+       ['🥊 UFC', 'boxing', 'sports', 'UFC / MMA cho khán giả Mỹ: Conor McGregor, Jon Jones, Ronda Rousey; tiền thưởng, lội ngược dòng'],
+       ['💴 Tiền & gia đình 🇺🇸', 'other', 'sports', 'Vận động viên Mỹ: hợp đồng đầu tiên mua gì cho bố mẹ, từ nghèo khó lên triệu đô, phá sản sau khi giải nghệ', 'money'],
+       ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Mỹ', 'other', 'any', 'Nhật & Hàn kể cho người Mỹ: Ohtani, Inoue Naoya, Yamamoto, Son Heung-min, Faker; Why Japan…? văn hóa thể thao Nhật / Hàn khác Mỹ thế nào'],
+       ['🏢 Thương hiệu Mỹ', 'other', 'brand', 'Thương hiệu Mỹ: khởi nguồn bất ngờ (Nike, Coca-Cola, McDonald\'s, Apple, Disney), suýt phá sản rồi lội ngược dòng']],
+  en_gb: [['⚽ Premier League', 'soccer', 'sports', 'Premier League: where are they now (thập niên 90–2000), chuyển nhượng hụt, bom xịt đắt nhất, non-league lên Premier League'],
+          ['🏴 Đội tuyển Anh', 'soccer', 'sports', 'Đội tuyển Anh: Euro 96, Gazza, Beckham, những lần đá luân lưu, Football\'s coming home'],
+          ['🎯 Darts & Snooker', 'other', 'sports', 'Phi tiêu (darts) và bi-a snooker ở Anh: Phil Taylor, Luke Littler, Ronnie O\'Sullivan; tiền thưởng, chuyện đời'],
+          ['🏉 Rugby', 'rugby', 'sports', 'Rugby Anh / Six Nations: huyền thoại, trận kinh điển, chuyện đời cầu thủ'],
+          ['👑 Hoàng gia & lịch sử Anh', 'history', 'history', 'Hoàng gia và lịch sử Anh: luật lạ của hoàng gia, nhà Tudor, thời Victoria – sự thật ít ai biết'],
+          ['💴 Tiền & gia đình 🇬🇧', 'soccer', 'sports', 'Cầu thủ Anh: lương tuần từ vài trăm bảng lên vài trăm nghìn bảng, từng làm công nhân, phá sản, báo đáp CLB quê nhà', 'money'],
+          ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Anh', 'other', 'any', 'Nhật & Hàn kể cho người Anh: Mitoma, Endo, Son Heung-min, Tomiyasu; văn hóa bóng đá Nhật / Hàn khác Anh thế nào'],
+          ['🏢 Thương hiệu Anh', 'other', 'brand', 'Thương hiệu Anh: Rolls-Royce, Cadbury, Burberry, Aston Martin – khởi nguồn bất ngờ, suýt phá sản']],
+  fr: [['⚽ Les Bleus', 'soccer', 'sports', 'Đội tuyển Pháp: World Cup 1998 và 2018, Zidane, Henry, Mbappé – chuyện hậu trường'],
+       ['⚽ Ligue 1 & PSG', 'soccer', 'sports', 'Ligue 1, PSG, Marseille: chuyển nhượng điên rồ, lương, ngôi sao trước khi nổi tiếng'],
+       ['🏀 NBA Pháp', 'basketball', 'sports', 'Cầu thủ Pháp ở NBA: Wembanyama, Tony Parker, Gobert – chuyện đời, hợp đồng, kỷ lục'],
+       ['🎾 Roland-Garros', 'tennis', 'sports', 'Roland-Garros và tennis Pháp: Nadal ở Paris, Noah, huyền thoại, tiền thưởng'],
+       ['🏉 Rugby Top 14', 'rugby', 'sports', 'Rugby Pháp: Top 14, XV de France, Antoine Dupont – chuyện đời, trận kinh điển'],
+       ['👑 Lịch sử Pháp', 'history', 'history', 'Lịch sử Pháp: Napoléon, Versailles, Marie-Antoinette, Cách mạng – sự thật ít ai biết'],
+       ['💴 Tiền & gia đình 🇫🇷', 'soccer', 'sports', 'Cầu thủ Pháp: từ khu banlieue lên ngôi sao thế giới, lương đầu tiên làm gì cho mẹ, mất hết tài sản', 'money'],
+       ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Pháp', 'other', 'any', 'Nhật & Hàn kể cho người Pháp: Ohtani, Inoue, Son Heung-min, Ito Junya, Minamino; văn hóa Nhật / Hàn khác Pháp thế nào'],
+       ['🏢 Thương hiệu Pháp', 'other', 'brand', 'Thương hiệu Pháp: Louis Vuitton, Chanel, Michelin, Renault, Peugeot – khởi nguồn bất ngờ']],
+  de: [['⚽ Bundesliga', 'soccer', 'sports', 'Bundesliga: Bayern, Dortmund, Leverkusen – chuyển nhượng điên rồ, Was wurde aus…?, từ Kreisliga lên ngôi sao'],
+       ['🏆 Đội tuyển Đức', 'soccer', 'sports', 'Đội tuyển Đức: Sommermärchen 2006, vô địch 2014, 7-1 với Brazil, huyền thoại (Beckenbauer, Klose, Müller)'],
+       ['🏎️ F1 & Schumacher', 'motorsport', 'sports', 'F1 ở Đức: Michael Schumacher, Vettel, Nico Rosberg – kỷ lục, lương, chuyện đời'],
+       ['🎾 Becker & Graf', 'tennis', 'sports', 'Tennis Đức: Boris Becker vô địch Wimbledon năm 17 tuổi, Steffi Graf Golden Slam – tiền, gia đình, chuyện đời'],
+       ['🤾 Handball', 'other', 'sports', 'Bóng ném Đức (Handball): huyền thoại, trận kinh điển, chuyện đời cầu thủ'],
+       ['💴 Tiền & gia đình 🇩🇪', 'soccer', 'sports', 'Cầu thủ Đức: vừa đi làm vừa đá ở Kreisliga, phá sản, chọn trung thành với CLB quê nhà', 'money'],
+       ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Đức', 'other', 'any', 'Nhật & Hàn kể cho người Đức: Kagawa ở Dortmund, Endo, Itakura, Son Heung-min ở Hamburg / Leverkusen; văn hóa Nhật / Hàn khác Đức thế nào'],
+       ['🏢 Thương hiệu Đức', 'other', 'brand', 'Thương hiệu Đức: Adidas và Puma (2 anh em thù nhau), Haribo, BMW, Porsche, Aldi – khởi nguồn bất ngờ']],
+};
+function renderCountryChips() {
+  const lang = $('#ideaLang').value, list = COUNTRY_CHIPS[lang] || [];
+  $('#countryChips').innerHTML = list.length ? `<span class="presets-sep">${langFlag(lang)} Gợi sẵn cho nước này:</span>`
+    + list.map(([label, sp, g, n, story]) => `<a data-sp="${sp}" data-g="${g}" data-l="${lang}" data-n="${esc(n)}"${story ? ` data-story="${story}"` : ''}>${esc(label)}</a>`).join('') : '';
+  $$('#countryChips a').forEach(a => a.onclick = () => pickChip(a));
+}
+function pickChip(a) {
+  $('#ideaNiche').value = a.dataset.n;
+  IDEA_SP = a.dataset.sp === 'other' ? '' : (a.dataset.sp || '');
+  if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;
+  if (a.dataset.l) $('#ideaLang').value = a.dataset.l;
+  $('#ideaStory').value = a.dataset.story || 'any';
+  ideaStoryOpts();
+  refreshChips();
+  $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
+}
 $$('.presets a').forEach(a => a.onclick = () => {
   $('#ideaNiche').value = a.dataset.n;
   IDEA_SP = a.dataset.sp || '';
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;     // VD 🏯 Lịch sử → thể loại Lịch sử
-  if (a.dataset.l) $('#ideaLang').value = a.dataset.l;      // Lịch sử Hàn → tiếng Hàn
+  if (a.dataset.l && $('#ideaLang').value !== a.dataset.l) { $('#ideaLang').value = a.dataset.l; renderCountryChips(); }   // Lịch sử Hàn → tiếng Hàn
   $('#ideaStory').value = a.dataset.story || 'any';           // 💴 … lương, gia đình & chuyện đời → chỉ kiểu đó
   ideaStoryOpts();
   refreshChips();
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 });
+$('#ideaLang').addEventListener('change', renderCountryChips);
 // ⚡ sự cố chỉ có cho các môn thể thao (không có cho sumo, tỷ phú, ngôi sao Showa, lịch sử…) – giống incident_ok ở extras.py
 const INCIDENT_RE = new RegExp(['bóng chày', '野球', 'npb', 'kbo', 'mlb', '야구', 'baseball', '甲子園', 'bóng rổ', 'バスケ', 'nba',
   'b\\.league', 'kbl', '농구', 'bóng đá', 'サッカー', 'j리그', 'jリーグ', 'k league', '축구', 'boxing', 'ボクシング', '복싱', '권투',
@@ -1671,6 +1726,22 @@ $('#btnArticles').onclick = async () => {
     $('#articleList').scrollIntoView({behavior: 'smooth'});
   } finally { b.disabled = false; b.textContent = '📰 Tìm bài báo mới nhất'; }
 };
+// ✍️ tự nhập yêu cầu → Claude tìm ý tưởng đúng theo yêu cầu
+$('#btnIdeaReq').onclick = async () => {
+  const req = $('#ideaRequest').value.trim();
+  if (!req) return alert('Nhập yêu cầu trước nhé (VD: cầu thủ từng làm nghề khác trước khi nổi tiếng)');
+  const b = $('#btnIdeaReq'); b.disabled = true; b.textContent = '⏳ Claude đang tìm theo yêu cầu (1–3 phút)...';
+  try { localStorage.setItem('shorts_idea_req', req); } catch {}
+  try {
+    const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: '', request: req,
+      genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value, story: $('#ideaStory').value}});
+    try { localStorage.setItem('shorts_ideas', JSON.stringify(list)); } catch {}
+    notify('✍️', `Đã có ${list.length} ý tưởng theo yêu cầu`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    renderIdeas(list);
+    $('#ideaList').scrollIntoView({behavior: 'smooth'});
+  } finally { b.disabled = false; b.textContent = '🔎 Tìm ý tưởng theo yêu cầu'; }
+};
+try { const r = localStorage.getItem('shorts_idea_req'); if (r) $('#ideaRequest').value = r; } catch {}
 $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (1–2 phút)...';
   try {

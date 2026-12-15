@@ -428,3 +428,7 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .hotness { margin-top: 6px; font-size: 13px; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.04); }
 .hotness.hi { background: rgba(255,120,40,.13); }
 .hotness.lo { background: rgba(80,140,220,.10); }
+.country-chips { display: contents; }
+.idea-request { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.idea-request textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #ddd; }
+.idea-request button { align-self: flex-start; }
