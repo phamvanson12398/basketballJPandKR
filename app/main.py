@@ -387,6 +387,27 @@ async def backup_restore(file: UploadFile = File(...)):
         tmp.unlink(missing_ok=True)
 
 
+@app.get("/api/hot_news")
+def hot_news_get():
+    from . import hot_news
+    d = hot_news.state()
+    d["running"] = hot_news._running.locked()
+    return d
+
+
+@app.post("/api/hot_news/run")
+def hot_news_run():
+    """⚡ Quét tin nóng ngay (không chờ tới lượt)."""
+    import threading
+    from . import hot_news
+    if not (load_settings().get("news_auto_jobs") or []):
+        _err(ValueError("Chưa thêm lĩnh vực nào ở 📰 Tự làm video từ báo"))
+    if hot_news._running.locked():
+        _err(RuntimeError("Đang quét tin nóng rồi, đợi chút nhé"))
+    threading.Thread(target=hot_news.run, kwargs={"force": True}, daemon=True).start()
+    return {"ok": True}
+
+
 @app.get("/api/news_auto")
 def news_auto_get():
     from . import news_auto
@@ -582,6 +603,32 @@ def articles(data: dict = Body(...)):
     try:
         return article_ideas(data.get("lang") or "ja", data.get("sport") or "basketball", int(data.get("days") or 3),
                              int(data.get("count") or 6), data.get("audience") or "all")
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/hotness")
+def hotness_api(data: dict = Body(...)):
+    """🌡️ Chấm độ hot cho danh sách ý tưởng (tin 48h, Google Trends, YouTube tuần này)."""
+    from . import hotness
+    items = [x for x in (data.get("items") or []) if isinstance(x, dict)]
+    return {"results": hotness.score(items, data.get("lang") or "ja")}
+
+
+@app.get("/api/calendar")
+def calendar_list(lang: str = "ja", sport: str = "baseball", days: int = 30):
+    """📅 Dịp sắp tới của lĩnh vực + nước (lịch có sẵn, trả về ngay)."""
+    from .calendar_events import upcoming
+    return {"events": upcoming(lang, sport, days=max(7, min(90, days)))}
+
+
+@app.post("/api/calendar/ideas")
+def calendar_ideas_api(data: dict = Body(...)):
+    """📅 Ý tưởng cho 1 dịp (event) hoặc mọi dịp sắp tới + 🎂 ngày này năm xưa (Claude, 2–4 phút)."""
+    from .extras import calendar_ideas
+    try:
+        return calendar_ideas(data.get("lang") or "ja", data.get("sport") or "baseball", data.get("event") or None,
+                              int(data.get("count") or 8), data.get("audience") or "all")
     except Exception as e:  # noqa: BLE001
         _err(e)
 

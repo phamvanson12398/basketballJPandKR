@@ -19,7 +19,7 @@ from .config import LIBRARY, PROJECTS, ROOT, SETTINGS_FILE
 BACKUPS = LIBRARY / "backups"
 # file trong library/ được sao lưu (json lịch sử / cài đặt)
 LIB_FILES = ("made_history.json", "idea_history.json", "presets.json", "reference_scripts.json",
-             "reference_scripts_deleted.json", "daily_ideas.json", "news_auto.json")
+             "reference_scripts_deleted.json", "daily_ideas.json", "news_auto.json", "hot_news.json")
 LIB_DIRS = ("voices", "bgm")
 SKIP_SETTINGS = ()        # (cài đặt được giữ nguyên hết; đường dẫn thư mục chờ đăng xử lý khi khôi phục)
 HEAVY_SKIP = ("render",)  # thư mục tạm khi xuất video – không cần

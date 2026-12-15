@@ -77,9 +77,16 @@ DEFAULT_SETTINGS = {
     "default_voices": {},        # 🎙️ giọng mẫu mặc định theo ngôn ngữ {"ja": "tên giọng", "ko": "..."} (video chưa chọn giọng dùng giọng này)
     "news_auto": False,            # 📰 mỗi sáng tự tìm bài báo mới nhất rồi tự làm video
     "news_auto_time": "06:30",
-    "news_auto_jobs": [],          # [{sport, lang, count, mode: review|full, preset, voice, days}]
+    "news_auto_jobs": [],
+    "news_hot": False,             # ⚡ tin nóng giữa ngày: quét tiêu đề báo vài tiếng / lần, tin nhiều báo cùng đưa → tự làm video
+    "news_hot_every": 120,         # phút
+    "news_hot_from": "07:00",
+    "news_hot_to": "23:00",
+    "news_hot_max": 3,             # tối đa video tin nóng / ngày
+    "news_hot_min": 3,             # tối thiểu số báo cùng đưa tin          # [{sport, lang, count, mode: review|full, preset, voice, days}]
     "daily_ideas": False,
     "daily_time": "07:00",
+    "daily_calendar": True,         # 🌅 ý tưởng mỗi ngày kèm 📅 dịp sắp tới & 🎂 ngày này năm xưa
     "daily_niches": [],  # hoặc đường dẫn file cookies.txt (xuất bằng tiện ích "Get cookies.txt LOCALLY")  # khán giả chọn sẵn khi tạo video / gợi ý ý tưởng: all | 35plus
 }
 

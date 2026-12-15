@@ -201,6 +201,9 @@ def stop_all() -> dict:
     _daily_stop.set()
     jobs.cancel_bg("__news_auto__")      # tắt Claude đang đọc báo / viết ý tưởng
     jobs.cancel_bg("__daily__")
+    from . import hot_news
+    hot_news._stop.set()
+    jobs.cancel_bg("__hot_news__")
     n_auto = 0
     with _lock:
         for f in P.PROJECTS.glob("*/project.json"):
@@ -360,6 +363,8 @@ def _loop():
                     daily_check()
                     from . import news_auto
                     news_auto.check()          # 📰 tự làm video từ báo mỗi sáng
+                    from . import hot_news
+                    hot_news.check()           # ⚡ tin nóng giữa ngày
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
         time.sleep(3)
@@ -513,6 +518,21 @@ def run_daily(niches: list[dict]) -> dict:
                 g["error"] = str(e)
             d["groups"].append(g)
             _save_daily(d)
+        if load_settings().get("daily_calendar") and not _daily_stop.is_set():
+            # 📅 kèm ý tưởng theo dịp sắp tới + 🎂 ngày này năm xưa cho từng (nước, lĩnh vực) đã lưu (tối đa 3)
+            from .extras import calendar_ideas
+            pairs = list(dict.fromkeys((n.get("lang") or "ja", n.get("sport")) for n in niches if n.get("sport")))[:3]
+            for lang, sp in pairs:
+                if _daily_stop.is_set():
+                    break
+                g = {"label": "📅 Dịp sắp tới & ngày này năm xưa", "niche": "", "lang": lang, "story": "any", "ideas": [],
+                     "error": "", "sport": sp}
+                try:
+                    g["ideas"] = calendar_ideas(lang, sp, None, 6)["ideas"]
+                except Exception as e:  # noqa: BLE001
+                    g["error"] = str(e)
+                d["groups"].append(g)
+                _save_daily(d)
         d["status"] = "stopped" if _daily_stop.is_set() else "done"
         d["finished"] = time.time()
         _save_daily(d)

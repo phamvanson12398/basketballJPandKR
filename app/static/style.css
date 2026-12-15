@@ -417,3 +417,14 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .btn-file { display: inline-block; cursor: pointer; padding: 8px 14px; border-radius: 10px; border: 1px solid #ddd; font-weight: 600; }
 
 .daily-niches .na-ratio { font-size: 12px; padding: 1px 4px; max-width: 190px; }
+.cal-events { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.cal-ev { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(0,0,0,.03); }
+.cal-ev.now { background: rgba(40,180,90,.09); }
+.cal-ev .when { font-size: 12px; min-width: 110px; }
+.cal-ev button { margin-left: auto; }
+.hot-news { margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(0,0,0,.15); }
+.hot-news h4 { margin: 0 0 4px; }
+.daily-niches .na-hot { font-size: 12px; cursor: pointer; }
+.hotness { margin-top: 6px; font-size: 13px; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.04); }
+.hotness.hi { background: rgba(255,120,40,.13); }
+.hotness.lo { background: rgba(80,140,220,.10); }

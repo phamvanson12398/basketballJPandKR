@@ -459,6 +459,7 @@
         <label class="chk">Giờ chạy <input type="time" id="dailyTime" value="07:00"></label>
         <button id="btnDailyAdd" class="soft">📌 Thêm ngách đang chọn ở trên</button>
         <button id="btnDailyRun" class="ghost">▶ Chạy ngay</button>
+        <label class="chk" title="Mỗi sáng thêm 1 nhóm ý tưởng theo dịp sắp tới và ngày kỷ niệm cho từng lĩnh vực đã lưu (tối đa 3)"><input type="checkbox" id="dailyCal"> Kèm 📅 dịp sắp tới &amp; 🎂 ngày này năm xưa</label>
       </div>
       <div id="dailyNiches" class="daily-niches"></div>
       <div id="dailyStatus" class="hint"></div>
@@ -488,6 +489,22 @@
       <div id="naJobs" class="daily-niches"></div>
       <div id="naStatus" class="hint"></div>
       <div id="naRuns"></div>
+      <div class="hot-news">
+        <h4>⚡ Tin nóng giữa ngày</h4>
+        <p class="hint">Cứ vài tiếng tool đọc tiêu đề báo (Google News – không tốn lượt Claude) của các lĩnh vực ở trên. Chuyện nào được
+          <b>nhiều báo cùng đưa</b> trong vài giờ qua = tin nóng → Claude đọc bài gốc, kiểm tra, bỏ qua tin không đáng làm → <b>tự tạo video
+          theo đúng bài đó</b> với cài đặt của lĩnh vực (mẫu kênh, tỉ lệ, chạy thẳng / dừng ở duyệt). Bỏ tích ⚡ ở lĩnh vực nào thì lĩnh vực đó không quét.</p>
+        <div class="daily-row">
+          <label class="chk"><input type="checkbox" id="nhOn"> Bật</label>
+          <label class="chk">Quét mỗi <select id="nhEvery"><option value="60">1 tiếng</option><option value="120" selected>2 tiếng</option><option value="180">3 tiếng</option></select></label>
+          <label class="chk">từ <input type="time" id="nhFrom" value="07:00"> đến <input type="time" id="nhTo" value="23:00"></label>
+          <label class="chk">tối đa <select id="nhMax"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select> video / ngày</label>
+          <label class="chk">khi ≥ <select id="nhMin"><option>2</option><option selected>3</option><option>4</option><option>5</option></select> báo cùng đưa</label>
+          <button id="btnNhRun" class="ghost">⚡ Quét ngay</button>
+        </div>
+        <div id="nhStatus" class="hint"></div>
+        <div id="nhRuns"></div>
+      </div>
     </div>
 
     <div class="panel" style="margin-top:14px">
@@ -498,6 +515,20 @@
       <div id="hotChips" class="presets hotchips"></div>
     </div>
     <div id="ideaList"></div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3>📅 Dịp sắp tới &amp; 🎂 ngày này năm xưa</h3>
+      <p class="hint">Lịch các giải đấu / sự kiện / lễ trao giải theo mùa của lĩnh vực và nước bạn chọn (ngày gần đúng, Claude kiểm tra lại ngày
+        chính xác năm nay). Làm video <b>trước vài ngày</b> → đăng đúng lúc mọi người đang tìm. Mỗi ý tưởng có <b>📅 ngày nên đăng</b>.
+        Dùng chung ô Nước / ngôn ngữ, Khán giả, Số ý tưởng ở trên.</p>
+      <div class="daily-row">
+        <select id="calSport" title="Lĩnh vực"></select>
+        <button id="btnCalAll" class="primary">🎂 Ý tưởng cho mọi dịp sắp tới + ngày này năm xưa</button>
+      </div>
+      <div id="calEvents" class="cal-events"></div>
+      <div id="calHot"></div>
+      <div id="calList"></div>
+    </div>
 
     <div class="panel" style="margin-top:22px">
       <h3>📰 Ý tưởng từ bài báo mới nhất</h3>

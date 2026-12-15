@@ -293,6 +293,38 @@ sự kiện 2 tuần tới (VD tháng 12: mùa gia hạn hợp đồng 契約更
   kiểu kể (chuyện ít ai biết / lương & gia đình / so sánh với chuyện xưa / "vì sao?") – tránh kiểu tóm tắt tin chóng cũ.
 Bấm **🎬 Làm video này** → form tạo video chọn sẵn đúng lĩnh vực và kiểu video. Dùng chung ô Nước / ngôn ngữ, Khán giả, Số ý tưởng.
 
+### 📅 Dịp sắp tới & 🎂 ngày này năm xưa (làm video trước, đăng đúng lúc)
+Ở màn **💡 Gợi ý ý tưởng**, khung **📅 Dịp sắp tới & 🎂 ngày này năm xưa**: chọn lĩnh vực → tool hiện ngay các dịp **đang diễn ra /
+sắp tới trong 30 ngày** của lĩnh vực và nước đang chọn (VD bóng chày Nhật tháng 12: đàm phán lương 契約更改, FA, posting sang MLB,
+tổng kết năm; sumo: ngày công bố bảng xếp hạng và 6 giải; K-pop: MAMA, đại nhạc hội cuối năm; bóng đá Anh: Boxing Day…).
+- **💡 Gợi ý ý tưởng cho dịp này**: Claude kiểm tra ngày chính xác năm nay rồi đưa ý tưởng bám vào đúng dịp đó.
+- **🎂 Ý tưởng cho mọi dịp sắp tới + ngày này năm xưa**: thêm cả các **ngày kỷ niệm** trong 10 ngày tới (sinh nhật, giải nghệ, kỷ lục,
+  chức vô địch… ưu tiên tròn 10 / 20 / 25 / 30 / 40 / 50 năm).
+- Mỗi ý tưởng có nhãn **📅 đăng dd/mm (còn N ngày)** = ngày đăng dễ nổi nhất → làm video trước vài ngày.
+- 🌅 Ý tưởng mỗi ngày: tích **Kèm 📅 dịp sắp tới & 🎂 ngày này năm xưa** → mỗi sáng có thêm 1 nhóm ý tưởng theo lịch cho từng
+  lĩnh vực đã lưu (tối đa 3; ngách lưu từ nút môn mới có lĩnh vực).
+Ngày trong lịch là ngày gần đúng hằng năm – lịch nằm ở `app/calendar_events.py`, thêm / sửa dịp ở đó.
+
+### ⚡ Tin nóng giữa ngày (tự làm video khi nhiều báo cùng đưa 1 tin)
+Trong khung **📰 Tự làm video từ báo mỗi sáng** → phần **⚡ Tin nóng giữa ngày**: bật, chọn quét mỗi 1 / 2 / 3 tiếng, khung giờ,
+tối đa bao nhiêu video / ngày, và bao nhiêu báo cùng đưa thì tính là nóng (mặc định 3).
+- Mỗi lượt quét đọc **tiêu đề báo** (Google News) của các lĩnh vực đã thêm ở trên – không tốn lượt Claude.
+- Tin được nhiều báo khác nhau cùng đưa trong vài giờ qua (có từ như 速報 / 移籍 / 引退 / 年俸 / record… được cộng điểm) →
+  Claude mở bài gốc, kiểm tra, bỏ qua tin không đáng làm (chỉ kết quả trận, tai nạn, chính trị, tin đồn) → tự tạo video theo đúng
+  bài đó với cài đặt của lĩnh vực (mẫu kênh, tỉ lệ ảnh/video, chạy thẳng / dừng ở duyệt).
+- Tin đã làm thì không làm lại; bài đã làm cũng được ghi vào autopilot buổi sáng để sáng hôm sau không làm lại.
+- Bỏ tích **⚡** ở lĩnh vực nào thì lĩnh vực đó không quét tin nóng. **⚡ Quét ngay** để thử ngay không cần chờ.
+- ⏹ Dừng hẳn tất cả cũng dừng luôn lượt quét đang chạy.
+
+### 🌡️ Chấm độ hot cho ý tưởng
+Ở mọi danh sách ý tưởng (gợi ý, lĩnh vực đang hot, dịp sắp tới, bài báo, chuyện đời) có nút **🌡️ Chấm độ hot** cạnh 🚀 Làm các video
+đã chọn. Mỗi ý tưởng (theo nhân vật / chủ đề chính) được đo, không tốn lượt Claude, khoảng 10–30 giây:
+- 📰 bao nhiêu bài / bao nhiêu báo nhắc tới trong **48 giờ** qua · 📈 có trong **Google Trends** của nước đó không ·
+  ▶️ tuần này **YouTube** đã có bao nhiêu video về nó.
+- Điểm 0–100 và nhãn: **🔥 đang lên**, 🌤️ có tin, ♻️ không có tin mới (nội dung lâu dài – vẫn làm được),
+  **🧊 nhiều kênh đã làm tuần này** (khó nổi), **✨ ít kênh làm – nên làm ngay**.
+- Danh sách tự xếp ý tưởng hot nhất lên đầu. Kết quả nhớ 2 tiếng (bấm lại không phải đo lại).
+
 ### 🏆 Top / Xếp hạng
 Chọn thể loại Top, chọn Top 3 / 5 / 7 / 10. AI đếm ngược từ hạng cuối lên hạng 1, có số liệu cho từng hạng,
 và giữ lại hạng 1 tới cuối video.

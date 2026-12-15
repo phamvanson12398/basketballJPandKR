@@ -750,3 +750,82 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
     ideas = dedupe(ideas, titles, subjects)[:count]
     _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja()} for x in ideas])
     return {"hot": hot, "ideas": ideas, "sport": sport}
+
+
+# ---------------------------------------------------------------- 📅 LỊCH SỰ KIỆN & 🎂 NGÀY NÀY NĂM XƯA
+CAL_PROMPT = """今日は{date}です。あなたは{country}のTikTok / YouTube Shorts チャンネルのリサーチャー兼プロデューサーです。
+分野「{field}」で、**これから数日〜数週間のうちに{country}の視聴者（{people}）が検索したくなる「時期もの」**の
+縦型ショート動画（60〜90秒）の企画を{count}本出してください。投稿する日に合わせて先に作っておくための企画です。{audience}
+
+{focus}
+
+## 共通ルール（必ず WebSearch / WebFetch で確認する。記憶だけで日付・数字を書かない）
+- 日付は今年の正確な日付を公式発表・報道で確認する（上のカレンダーはおおよその時期）。確認できない出来事は使わない。
+- 企画は必ず上のどれかの「時期」につながること（hot に時期・記念日の名前を書く）。1つの時期から最大3本。
+- 各企画に "post_date"（いちばん伸びる投稿日 YYYY-MM-DD。大会なら開幕の1〜3日前や当日、記念日ならその日か前日）と
+  "deadline_vi"（VD: «đăng 2–3 ngày trước khai mạc», «đăng đúng ngày 20/12»）を書く。
+- 切り口（ばらけさせる）: その時期の「お金」（賞金・年俸・契約金・チケット代）/ 知られていない裏話 / 過去の名場面・記録との比較 /
+  「〇年前の今日」/ 初めて見る人向けの「なぜ？」。結果の予想だけ・速報だけの企画は避ける。
+- 命日・事故・災害を扱う時は敬意を持って。笑いのネタにしない。未確認の噂・誹謗中傷・政治対立は入れない。
+- タイトルは{lang_name}で、最初の15文字で気になるように。{count}本はすべて別の主役にする。
+{avoid}
+## 出力（JSONのみ）
+```json
+{{"hot": [{{"topic": "時期・記念日（{lang_name}）", "topic_vi": "Dịp / ngày kỷ niệm (tiếng Việt)", "why_vi": "Chuyện gì, vì sao mọi người sẽ tìm (1–2 câu tiếng Việt)",
+            "date": "YYYY-MM-DD（今年の正確な日付）", "sources": [{{"title": "出典の見出し", "url": "https://..."}}]}}],
+ "ideas": [{{"title": "{lang_name}のタイトル", "title_vi": "Tiêu đề tiếng Việt", "genre": "sports / biography / general / ranking / brand / history のどれか",
+             "subject": "主役の正式名", "hot": "つながる時期（hot の topic と同じ文字列）", "story_type": "zatsugaku か money",
+             "ranking_n": null, "topic": "台本作成AIへのメモ（{lang_name}。時期とのつながり・正確な日付・重要な事実・数字・出典）",
+             "why_vi": "Vì sao nên làm (1 câu tiếng Việt)", "post_date": "YYYY-MM-DD", "deadline_vi": "Nên đăng khi nào",
+             "timely": true, "score": 8}}]}}
+```
+"""
+
+CAL_FOCUS_EVENT = """## 今回の時期（これだけに絞る）
+- 「{event}」（おおよその時期: {start}〜{end}）。今年の正確な日程・出場者・話題を調べ、この時期に見たくなる企画にする。"""
+
+CAL_FOCUS_ALL = """## 今回の時期（両方から選ぶ）
+1. これからの大会・行事（おおよその時期。今年の正確な日付は確認する）:
+{events}
+2. 🎂「〇年前の今日」: 今日から{anniv_days}日以内に記念日を迎えるこの分野の人物・出来事
+   （誕生日・引退・デビュー・記録達成・優勝・移籍・事件の日。区切りのよい年 = 10・20・25・30・40・50・60年 を優先）。
+   日付は必ず出典で確認し、hot の date にその日を書く。企画の4割ほどはこちらにする。"""
+
+
+def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int = 8, audience: str = "all",
+                   anniv_days: int = 10) -> dict:
+    """📅 Ý tưởng theo dịp sắp tới (1 dịp cụ thể, hoặc tất cả dịp sắp tới + 🎂 ngày này năm xưa)."""
+    from .calendar_events import upcoming
+    from .script_gen import SPORTS
+    L = LG.get(lang)
+    f = SPORTS.get(sport) or SPORTS["other"]
+    field = f"{f.get('ja') or sport}（{f.get('vi', '')}）"
+    titles, subjects = used_material()
+    if event and event.get("name"):
+        focus = CAL_FOCUS_EVENT.format(event=event["name"], start=event.get("start", ""), end=event.get("end", ""))
+    else:
+        evs = upcoming(lang, sport, days=30)
+        lines = "\n".join(f"   - {e['name']}（{e['start']}〜{e['end']}）" for e in evs) or "   - （特になし。記念日を中心に）"
+        focus = CAL_FOCUS_ALL.format(events=lines, anniv_days=anniv_days)
+    aud = ("視聴者は35歳以上の大人が中心。昔の名場面・名選手・出来事とつなぐ企画を多めに。" if audience == "35plus" else "")
+    prompt = CAL_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"], field=field,
+                               count=count + 2, audience=aud, focus=focus, avoid=_avoid_block(titles, subjects))
+    if sport == "sumo":
+        prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
+                   "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
+    data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
+    if isinstance(data, list):
+        data = {"hot": [], "ideas": data}
+    hot = [h for h in (data.get("hot") or []) if isinstance(h, dict) and h.get("topic")]
+    ideas = []
+    for x in data.get("ideas") or []:
+        if isinstance(x, dict) and x.get("title"):
+            if x.get("genre") not in GENRES:
+                x["genre"] = "general"
+            x["sport"] = sport
+            x["timely"] = True
+            ideas.append(x)
+    ideas = dedupe(ideas, titles, subjects)[:count]
+    ideas.sort(key=lambda x: str(x.get("post_date") or "9999"))       # dịp gần nhất lên trước
+    _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja()} for x in ideas])
+    return {"hot": hot, "ideas": ideas, "sport": sport}

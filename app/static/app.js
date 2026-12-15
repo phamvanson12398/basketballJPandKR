@@ -1286,6 +1286,11 @@ function fieldFromNiche(n) {
   const hit = R.find(([, re]) => re.test(n));
   return hit ? hit[0] : null;
 }
+function fmtPostDate(s) {   // 2026-12-20 → 20/12 (hôm nay / mai / còn N ngày)
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); if (!m) return s;
+  const d = Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - new Date(new Date().toDateString())) / 864e5);
+  return `${+m[3]}/${+m[2]}` + (d === 0 ? ' (hôm nay)' : d === 1 ? ' (mai)' : d > 1 ? ` (còn ${d} ngày)` : ' (đã qua)');
+}
 function renderIdeas(list) { renderIdeaCards('#ideaList', list); }
 function renderIdeaCards(sel, list, before) {
   $(sel).innerHTML = list.map((x, i) => `<div class="idea">
@@ -1294,7 +1299,7 @@ function renderIdeaCards(sel, list, before) {
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
       <div class="meta"><span class="badge">${GENRE_VI[x.genre] || x.genre}${x.genre === 'ranking' && x.ranking_n ? ' ' + x.ranking_n : ''}</span>
         ${x.timely ? '<span class="badge hot">🔥 đang hot</span>' : '<span class="badge">♻️ không lỗi thời</span>'}
-        ${x.hot ? `<span class="badge">📌 ${esc(x.hot)}</span>` : ''}${x.deadline_vi ? `<span class="badge">⏰ ${esc(x.deadline_vi)}</span>` : ''}
+        ${x.hot ? `<span class="badge">📌 ${esc(x.hot)}</span>` : ''}${x.post_date ? `<span class="badge hot">📅 đăng ${esc(fmtPostDate(x.post_date))}</span>` : ''}${x.deadline_vi ? `<span class="badge">⏰ ${esc(x.deadline_vi)}</span>` : ''}
         điểm ${x.score ?? '-'}/10</div>
     </div>
     <button class="primary" data-i="${i}">🎬 Làm video này</button></div>`).join('') || '<p class="muted">Không có gợi ý nào.</p>';
@@ -1304,7 +1309,7 @@ function renderIdeaCards(sel, list, before) {
     openCreate();
     $('#newTitle').focus();
   });
-  addBatch(sel, list.map(x => ({title: x.title, fill: () => { if (before) before(); fillFromIdea(x); }})));
+  addBatch(sel, list.map(x => ({title: x.title, subject: x.subject, lang: x.lang, fill: () => { if (before) before(); fillFromIdea(x); }})));
 }
 // Ô tích + thanh "🚀 Làm N video đã chọn" cho MỌI danh sách có nút "Làm video này"
 // (gợi ý ý tưởng, lĩnh vực đang hot, ý tưởng từ bài báo, chuyện đời nhân vật).
@@ -1344,6 +1349,7 @@ function addBatch(sel, entries) {
       <option value="review">🤖 Tự chạy, dừng ở duyệt content</option>
       <option value="full">🚀 Chạy thẳng ra video</option></select>
     <button class="primary batch-go" disabled>🚀 Làm các video đã chọn</button>
+    <button class="ghost batch-hot" title="Đo mỗi ý tưởng: bao nhiêu báo nhắc tới trong 48 giờ, có trong xu hướng tìm kiếm Google không, tuần này YouTube đã có bao nhiêu video về nó (không tốn lượt Claude, khoảng 10–30 giây)">🌡️ Chấm độ hot</button>
     <span class="muted">Tích nhiều ý tưởng → tool tạo hết và viết content cùng lúc, mỗi video mở ở 1 tab mới.</span>
     <div class="hint batch-msg"></div>`;
   box.prepend(bar);
@@ -1370,6 +1376,7 @@ function addBatch(sel, entries) {
     all.checked = !!n && n === checks.length;
   };
   checks.forEach(c => c.onchange = sync);
+  bar.querySelector('.batch-hot').onclick = () => scoreHot(box, bar, cards, entries);
   all.onchange = () => { checks.forEach(c => { c.checked = all.checked; }); sync(); };
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
@@ -1380,6 +1387,33 @@ function addBatch(sel, entries) {
     checks.forEach(c => { c.checked = false; });
     sync();
   };
+}
+// 🌡️ chấm độ hot: gắn nhãn vào từng ý tưởng, danh sách phẳng thì xếp ý tưởng hot nhất lên đầu
+async function scoreHot(box, bar, cards, entries) {
+  const b = bar.querySelector('.batch-hot'), msg = bar.querySelector('.batch-msg');
+  b.disabled = true; b.textContent = '⏳ Đang đo độ hot...';
+  try {
+    const lang = $('#ideaLang').value;
+    const r = await api('/api/hotness', {method: 'POST', json: {lang, items: entries.map(e => ({title: e.title, subject: e.subject || ''}))}});
+    const res = r.results || [];
+    cards.forEach((card, k) => {
+      const x = res[k]; if (!x) return;
+      card.querySelectorAll('.hotness').forEach(e => e.remove());
+      const el = document.createElement('div');
+      el.className = 'hotness' + (x.score >= 60 ? ' hi' : x.score < 25 ? ' lo' : '');
+      el.innerHTML = x.error ? `🌡️ <span class="muted">${esc(x.error)}</span>`
+        : `🌡️ <b>${x.score}</b> · ${x.tags.map(esc).join(' · ')}
+           <span class="muted">· “${esc(x.subject)}”: ${x.news.items} tin / ${x.news.sources} báo trong 48h${x.trend ? ' · 📈 có trong Google Trends' : ''}
+           · ▶️ YouTube tuần này ${x.youtube.videos} video${x.youtube.views ? ' (' + x.youtube.views.toLocaleString('vi-VN') + ' lượt xem)' : ''}</span>`
+          + (x.warn ? ` <span class="muted" title="${esc(x.warn)}">⚠️</span>` : '');
+      (card.querySelector('.body') || card).appendChild(el);
+      card.dataset.hot = x.error ? -1 : x.score;
+    });
+    if (cards.every(c => c.parentElement === box)) {      // danh sách phẳng → hot nhất lên đầu
+      [...cards].sort((a, c) => (+c.dataset.hot) - (+a.dataset.hot)).forEach(c => box.appendChild(c));
+    }
+    msg.textContent = '🌡️ Đã chấm độ hot' + (cards.every(c => c.parentElement === box) ? ' – ý tưởng hot nhất đã xếp lên đầu.' : '.');
+  } finally { b.disabled = false; b.textContent = '🌡️ Chấm độ hot'; }
 }
 // "🚀 Làm N video đã chọn": tạo N video (thời lượng, khán giả lấy theo mẫu / lần tạo gần nhất; tỉ lệ ảnh/video chọn ở thanh),
 // bắt đầu viết content cho cả N cùng lúc, mỗi video mở ở 1 tab mới (/?p=<id>)
@@ -1474,7 +1508,7 @@ function renderStories(list) {
     openCreate();
     $('#newTitle').focus();
   });
-  addBatch('#storyList', list.map(x => ({title: x.title, fill: () => fillFromStory(x)})));
+  addBatch('#storyList', list.map(x => ({title: x.title, subject: x.subject || x.person || $('#storyPerson')?.value, fill: () => fillFromStory(x)})));
 }
 function fillFromStory(x) {
   {
@@ -1532,6 +1566,45 @@ async function runHot(a) {
     $('#ideaList').scrollIntoView({behavior: 'smooth'});
   } finally { a.textContent = old; $$('#hotChips a').forEach(x => x.classList.remove('busy')); }
 }
+// 📅 dịp sắp tới & 🎂 ngày này năm xưa
+async function loadCalendar() {
+  if (!$('#calSport').options.length) {
+    $('#calSport').innerHTML = $('#artSport').innerHTML;
+    try { const v = localStorage.getItem('shorts_cal_sport'); if (v && [...$('#calSport').options].some(o => o.value === v)) $('#calSport').value = v; } catch {}
+  }
+  let d = {events: []};
+  try { d = await api(`/api/calendar?lang=${encodeURIComponent($('#ideaLang').value)}&sport=${encodeURIComponent($('#calSport').value)}`); } catch {}
+  CAL_EVENTS = d.events || [];
+  $('#calEvents').innerHTML = CAL_EVENTS.map((e, i) => `<div class="cal-ev${e.now ? ' now' : ''}">
+      <span class="when">${e.now ? '🟢 đang diễn ra' : '⏳ ' + esc(e.label_vi)}</span>
+      <b>${esc(e.name_vi)}</b> <span class="muted">${esc(e.start.slice(5).split('-').reverse().join('/'))}–${esc(e.end.slice(5).split('-').reverse().join('/'))}</span>
+      <button class="soft small" data-cal="${i}">💡 Gợi ý ý tưởng cho dịp này</button></div>`).join('')
+    || '<p class="muted">30 ngày tới chưa có dịp nào trong lịch cho lĩnh vực này – bấm 🎂 để tìm ngày kỷ niệm.</p>';
+  $$('#calEvents button[data-cal]').forEach(b => b.onclick = () => runCal(b, CAL_EVENTS[+b.dataset.cal]));
+}
+let CAL_EVENTS = [];
+async function runCal(btn, event) {
+  const all = [$('#btnCalAll'), ...$$('#calEvents button')];
+  all.forEach(x => { x.disabled = true; });
+  const old = btn.textContent; btn.textContent = '⏳ Claude đang tra lịch (2–4 phút)...';
+  const sport = $('#calSport').value;
+  try { localStorage.setItem('shorts_cal_sport', sport); } catch {}
+  try {
+    const d = await api('/api/calendar/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, sport, event: event || null,
+      count: +$('#ideaCount').value, audience: $('#ideaAudience').value}});
+    const name = event ? event.name_vi : 'dịp sắp tới & ngày này năm xưa';
+    notify('📅', `${name}: ${(d.ideas || []).length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    $('#calHot').innerHTML = `<div class="hotbox"><h4>📅 ${esc(name)}</h4>${(d.hot || []).map(h => `<div class="h"><b>${esc(h.topic_vi || h.topic)}</b>${h.date ? ` <span class="muted">(${esc(h.date)})</span>` : ''}
+      — ${esc(h.why_vi || '')} ${(h.sources || []).slice(0, 2).map(s => `<a class="src-link" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(s.title || 'nguồn')}</a>`).join(' ')}</div>`).join('')
+      || '<span class="muted">Không tìm được dịp nào.</span>'}</div>`;
+    renderIdeaCards('#calList', d.ideas || []);
+    $('#calHot').scrollIntoView({behavior: 'smooth'});
+  } finally { btn.textContent = old; all.forEach(x => { x.disabled = false; }); }
+}
+$('#calSport').onchange = loadCalendar;
+$('#ideaLang').addEventListener('change', loadCalendar);
+$('#btnCalAll').onclick = () => runCal($('#btnCalAll'), null);
+$('#btnIdeasOpen').addEventListener('click', loadCalendar);
 // 📰 ý tưởng từ bài báo mới nhất
 function renderArticles(d) {
   const arts = d.articles || [];
@@ -1555,7 +1628,7 @@ function renderArticles(d) {
   });
   addBatch('#articleList', arts.flatMap(a => (a.ideas || []).map(x => {
     const {ideas, ...art} = a;
-    return {title: x.title, fill: () => fillFromArticle(d, a, x), article: art};
+    return {title: x.title, subject: x.subject, fill: () => fillFromArticle(d, a, x), article: art};
   })));
 }
 // điền form tạo video từ 1 ý tưởng của bài báo → trả về bài báo gốc (để viết theo bài báo)
@@ -1976,6 +2049,7 @@ async function loadDaily() {
     const s = await api('/api/settings');
     DAILY_NICHES = s.daily_niches || [];
     $('#dailyOn').checked = !!s.daily_ideas; $('#dailyTime').value = s.daily_time || '07:00';
+    $('#dailyCal').checked = s.daily_calendar !== false;
   } catch {}
   $('#dailyNiches').innerHTML = DAILY_NICHES.map((n, i) => `<span class="dn">${esc(n.label)} <small>${langLabel(n.lang).split(' ')[0]}
     ${n.story && n.story !== 'any' ? (n.story === 'money' ? '💴' : n.story === 'incident' ? '⚡' : '') : ''}</small>
@@ -2010,6 +2084,7 @@ $('#btnDailyAdd').onclick = async () => {
   loadDaily();
 };
 $('#dailyOn').onchange = () => api('/api/settings', {method: 'PUT', json: {daily_ideas: $('#dailyOn').checked}});
+$('#dailyCal').onchange = () => api('/api/settings', {method: 'PUT', json: {daily_calendar: $('#dailyCal').checked}});
 $('#dailyTime').onchange = () => api('/api/settings', {method: 'PUT', json: {daily_time: $('#dailyTime').value || '07:00'}});
 $('#btnDailyRun').onclick = async () => {
   await api('/api/daily/run', {method: 'POST'});
@@ -2098,6 +2173,7 @@ async function loadNewsAuto() {
   const spName = id => ($('#naSport').querySelector(`option[value="${id}"]`) || {}).textContent || id;
   $('#naJobs').innerHTML = NA_JOBS.map((j, i) => `<span class="dn">${langFlag(j.lang)} ${esc(spName(j.sport))} · ${j.count} video
     · ${j.mode === 'full' ? '🚀' : '🤖'}${j.preset ? ' · 📋 ' + esc(j.preset) : ''}
+    · <label class="na-hot" title="Quét ⚡ tin nóng giữa ngày cho lĩnh vực này"><input type="checkbox" data-nahot="${i}"${j.hot === false ? '' : ' checked'}>⚡</label>
     · <select class="na-ratio" data-naratio="${i}" title="Tỉ lệ ảnh / video (đổi được bất cứ lúc nào)">${batchRatioOptions()}</select>
     <button class="x" data-nadel="${i}" title="Bỏ">✕</button></span>`).join('') || '<span class="muted">Chưa thêm lĩnh vực nào.</span>';
   $$('#naJobs select[data-naratio]').forEach(sel => {
@@ -2107,6 +2183,10 @@ async function loadNewsAuto() {
       if (sel.value === '') delete j.video_pct; else j.video_pct = +sel.value;
       await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
     };
+  });
+  $$('#naJobs input[data-nahot]').forEach(c => c.onchange = async () => {
+    NA_JOBS[+c.dataset.nahot].hot = c.checked;
+    await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
   });
   $$('#naJobs button[data-nadel]').forEach(b => b.onclick = async () => {
     NA_JOBS.splice(+b.dataset.nadel, 1);
@@ -2139,6 +2219,37 @@ $('#btnNaRun').onclick = async () => {
   setTimeout(loadNewsAuto, 1500);
 };
 $('#btnIdeasOpen').addEventListener('click', loadNewsAuto);
+// ⚡ tin nóng giữa ngày
+async function loadHotNews() {
+  try {
+    const s = await api('/api/settings');
+    $('#nhOn').checked = !!s.news_hot; $('#nhEvery').value = String(s.news_hot_every || 120);
+    $('#nhFrom').value = s.news_hot_from || '07:00'; $('#nhTo').value = s.news_hot_to || '23:00';
+    $('#nhMax').value = String(s.news_hot_max || 3); $('#nhMin').value = String(s.news_hot_min || 3);
+  } catch {}
+  let d = {};
+  try { d = await api('/api/hot_news'); } catch {}
+  const t = ts => new Date(ts * 1000).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'});
+  const today = new Date().toISOString().slice(0, 10);
+  $('#nhStatus').textContent = d.running ? '⏳ Đang quét tin nóng...'
+    : d.last_check ? `Lần quét gần nhất: ${t(d.last_check)} · hôm nay đã làm ${d.date === today ? d.made_today || 0 : 0} video tin nóng` : 'Chưa quét lần nào.';
+  $('#nhRuns').innerHTML = (d.runs || []).slice(-10).reverse().map(r => `<div class="na-run"><span class="muted">${t(r.at)}</span>
+    ${r.title ? `${langFlag(r.lang)} <b>${esc(r.title)}</b> <span class="muted">(${r.n} báo: ${esc((r.sources || []).join(', '))})</span>` : ''}
+    ${r.made ? `<div>🎬 <a href="/?p=${encodeURIComponent(r.made.id)}" target="_blank" rel="noopener">${esc(r.made.title)}</a>
+      <a class="src-link" href="${esc(r.made.url)}" target="_blank" rel="noopener">🔗 ${esc(r.made.source || 'bài báo')}</a></div>` : ''}
+    ${r.skip ? `<div class="muted">⏭️ Bỏ qua: ${esc(r.skip)}</div>` : ''}${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}
+    ${r.error ? `<div class="auto-err">${r.lang ? langFlag(r.lang) : ''} ${esc(r.error)}</div>` : ''}</div>`).join('');
+  if (d.running) setTimeout(() => { if (!$('#ideas').classList.contains('hidden')) loadHotNews(); }, 10000);
+}
+const saveHot = () => api('/api/settings', {method: 'PUT', json: {news_hot: $('#nhOn').checked, news_hot_every: +$('#nhEvery').value,
+  news_hot_from: $('#nhFrom').value || '07:00', news_hot_to: $('#nhTo').value || '23:00', news_hot_max: +$('#nhMax').value, news_hot_min: +$('#nhMin').value}});
+['#nhOn', '#nhEvery', '#nhFrom', '#nhTo', '#nhMax', '#nhMin'].forEach(id => { $(id).onchange = saveHot; });
+$('#btnNhRun').onclick = async () => {
+  if (!NA_JOBS.length) return alert('Thêm ít nhất 1 lĩnh vực ở trên trước nhé');
+  await api('/api/hot_news/run', {method: 'POST'});
+  setTimeout(loadHotNews, 1500);
+};
+$('#btnIdeasOpen').addEventListener('click', loadHotNews);
 
 // ---- 📦 sao lưu & chuyển máy
 $('#btnBackup').onclick = async () => {
