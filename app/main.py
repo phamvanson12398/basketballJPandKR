@@ -94,7 +94,7 @@ def create_project(data: dict = Body(...)):
         dv = default_voice(p.get("lang") or "ja")
         if dv:
             p = P.update(p["id"], lambda pp: pp["voice"].__setitem__("voice", dv))
-    if data.get("auto") in ("review", "full"):           # 🤖 tự chạy hết các bước
+    if data.get("auto") in ("review", "full", "voice"):           # 🤖 tự chạy hết các bước
         from . import pipeline
         p = pipeline.set_auto(p["id"], data["auto"])
     return p
@@ -172,7 +172,7 @@ def put_project(pid: str, data: dict = Body(...)):
 def project_auto(pid: str, data: dict = Body(default={})):
     """🤖 Bật tự chạy (mode: review = dừng ở bước duyệt content / full = chạy thẳng ra video) hoặc tắt (mode: off)."""
     from . import pipeline
-    return pipeline.set_auto(pid, data.get("mode") if data.get("mode") in ("review", "full") else None)
+    return pipeline.set_auto(pid, data.get("mode") if data.get("mode") in ("review", "full", "voice") else None)
 
 
 @app.post("/api/projects/{pid}/export")
@@ -252,7 +252,7 @@ def board_bulk(data: dict = Body(...)):
     done, errs, rer, pending = [], [], [], []
     for pid in ids:
         try:
-            if act in ("review", "full"):
+            if act in ("review", "full", "voice"):
                 pipeline.set_auto(pid, act)
             elif act == "stop":         # ⏹ bỏ khỏi hàng đợi + tắt luôn bước đang chạy
                 pipeline.set_auto(pid, None)

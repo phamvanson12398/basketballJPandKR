@@ -1,7 +1,7 @@
 """🤖 Tự chạy hết các bước + hàng đợi thông minh + thư mục "chờ đăng" + gợi ý ý tưởng mỗi ngày.
 
 Mỗi video bật tự chạy có trường "auto" trong project.json:
-    {"mode": "review" | "full", "state": "queued" | "running" | "waiting" | "done" | "error" | "stopped",
+    {"mode": "review" | "full" | "voice" (chỉ content + giọng đọc), "state": "queued" | "running" | "waiting" | "done" | "error" | "stopped",
      "step": bước đang / vừa chạy, "did": [các bước đã chạy xong], "error": "...", "queued": giờ xếp hàng}
 - review: viết content xong thì CHỜ bạn duyệt, duyệt xong tự làm tiếp tới hết.
 - full:   tự duyệt luôn, chạy thẳng tới video + title/hashtag.
@@ -154,7 +154,8 @@ def _next(p: dict) -> str:
         return "fiximg"
     if a.get("fix_only") and "fiximg" in did:
         return "done"           # video chưa xuất: chỉ sửa ảnh, không tự chạy tiếp
-    for st in ("tts", "media", "render", "tiktok", "export"):
+    steps = ("tts",) if a.get("mode") == "voice" else ("tts", "media", "render", "tiktok", "export")
+    for st in steps:
         if st not in did and stage_needs(p, st):
             return st
     return "done"
@@ -176,9 +177,9 @@ def stage_needs(p: dict, st: str) -> bool:
 
 
 def set_auto(pid: str, mode: str | None) -> dict:
-    """Bật (review / full) hoặc tắt (None) tự chạy cho 1 video."""
+    """Bật (review / full / voice) hoặc tắt (None) tự chạy cho 1 video."""
     def apply(p):
-        if mode in ("review", "full"):
+        if mode in ("review", "full", "voice"):
             old = p.get("auto") or {}
             p["auto"] = {"mode": mode, "state": "queued", "step": "", "error": "",
                          "did": [] if old.get("state") in (None, "done", "error", "stopped") else old.get("did", []),
@@ -313,7 +314,7 @@ def tick() -> None:
                         continue
             nxt = _next(p)
             if nxt == "approve":
-                if a.get("mode") == "full":
+                if a.get("mode") in ("full", "voice"):
                     p = P.update(pid, lambda pp: pp.__setitem__("script_approved", True))
                     nxt = _next(p)
                 else:

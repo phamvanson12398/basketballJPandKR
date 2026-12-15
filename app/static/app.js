@@ -1401,6 +1401,7 @@ function addBatch(sel, entries) {
     <select class="batch-ratio" title="Tỉ lệ ảnh / video trong mỗi video">${batchRatioOptions()}</select>
     <select class="batch-auto" title="Sau khi tạo">
       <option value="off">Chỉ viết content</option>
+      <option value="voice">🎙️ Chạy content + giọng đọc</option>
       <option value="review">🤖 Tự chạy, dừng ở duyệt content</option>
       <option value="full">🚀 Chạy thẳng ra video</option></select>
     <button class="primary batch-go" disabled>🚀 Làm các video đã chọn</button>
@@ -1954,7 +1955,7 @@ function renderAutoBar() {
   const a = P.auto || {}, on = ['queued', 'running', 'waiting'].includes(a.state);
   const head = AUTO_VI[a.state]
     ? `<b>${AUTO_VI[a.state]}</b>${a.step && a.state !== 'waiting' ? ' · ' + (STEP_VI[a.step] || a.step) : ''}
-       <span class="muted">(${a.mode === 'full' ? 'chạy thẳng ra video' : 'dừng ở bước duyệt content'})</span>
+       <span class="muted">(${a.mode === 'full' ? 'chạy thẳng ra video' : a.mode === 'voice' ? 'chỉ content + giọng đọc' : 'dừng ở bước duyệt content'})</span>
        ${a.state === 'waiting' ? '<span> → đọc content rồi bấm <b>✅ Duyệt</b>, tool tự làm tiếp tới hết</span>' : ''}
        ${a.state === 'error' && a.error ? `<div class="auto-err">${esc(a.error)}</div>` : ''}`
     : '<span class="muted">🤖 Tự làm các bước còn lại:</span>';
@@ -2047,7 +2048,7 @@ function drawBoard() {
   $('#boardBody').innerHTML = rows.map(x => `<tr class="${BOARD_SEL.has(x.id) ? 'sel' : ''}">
     <td><input type="checkbox" data-id="${x.id}" ${BOARD_SEL.has(x.id) ? 'checked' : ''}></td>
     <td><a href="#" data-open="${x.id}" class="b-title">${esc(x.title || '(chưa có title)')}</a><div class="ptags">${projTags(x)}</div></td>
-    <td><span class="bst ${x.status}">${BSTATUS[x.status] || x.status}</span>${x.auto && x.auto.mode && ['queued', 'running', 'waiting'].includes(x.auto.state) ? `<div class="muted tiny">🤖 ${x.auto.mode === 'full' ? 'chạy thẳng' : 'dừng ở duyệt'}</div>` : ''}</td>
+    <td><span class="bst ${x.status}">${BSTATUS[x.status] || x.status}</span>${x.auto && x.auto.mode && ['queued', 'running', 'waiting'].includes(x.auto.state) ? `<div class="muted tiny">🤖 ${x.auto.mode === 'full' ? 'chạy thẳng' : x.auto.mode === 'voice' ? 'content + giọng' : 'dừng ở duyệt'}</div>` : ''}</td>
     <td class="b-step">${stepCell(x)}</td>
     <td class="muted tiny">${when(x.created)}</td>
     <td><a href="/?p=${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Mở ở tab mới">↗</a></td></tr>`).join('')

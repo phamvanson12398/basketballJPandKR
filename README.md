@@ -175,6 +175,8 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   **Tự chạy, dừng ở bước duyệt content** (viết xong chờ bạn đọc, bấm ✅ Duyệt là tool tự đọc giọng → tìm ảnh/video → xuất video →
   title/hashtag → chép vào thư mục chờ đăng) hoặc **Chạy thẳng ra video** (tự duyệt luôn). Trong 1 video có thanh 🤖 ngay dưới title:
   bật / dừng tự chạy, xem đang ở bước nào, lỗi gì.
+- **🎙️ Chạy content + giọng đọc** (thanh 🚀 làm hàng loạt): chỉ viết content (tự duyệt) rồi đọc giọng xong là dừng – không tìm ảnh,
+  không xuất video. Muốn làm tiếp thì mở video bấm 🤖 Tự chạy / 🚀 Chạy thẳng ra video.
 - **Hàng đợi thông minh**: viết content / title-hashtag tối đa 2 video cùng lúc, tìm ảnh/video 2, đọc giọng và xuất video 1 video một lúc
   (card đồ họa). Video xếp hàng trước chạy trước. Đổi số này ở ⚙️ Cài đặt → 🤖 Tự chạy. Bước nào lỗi thì video đó dừng, báo lỗi; video khác vẫn chạy.
 - **📋 Tổng quan** (nút trên cùng): mọi video kèm trạng thái (⏳ đang chạy / 🕒 xếp hàng / 👀 cần duyệt / ❌ lỗi / ✅ chờ đăng / 📤 đã đăng),
