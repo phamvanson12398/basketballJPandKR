@@ -84,6 +84,7 @@ def _create(job: dict, art: dict, idea: dict) -> dict:
         data["voice_name"] = job["voice"]
     if job.get("video_pct") not in (None, ""):          # 🖼️ tỉ lệ ảnh/video chọn riêng cho lĩnh vực này (thắng mẫu kênh)
         data["video_pct"] = max(0, min(100, int(job["video_pct"])))
+        data["ratio_locked"] = True                    # bạn đã chọn tỉ lệ → giữ đúng, kể cả ý tưởng kiểu lịch sử
     return create_project(data)
 
 

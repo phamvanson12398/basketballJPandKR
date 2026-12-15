@@ -1446,6 +1446,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
       }
       const body = createPayload();
       if (!body) break;
+      if (opt.ratio !== undefined && opt.ratio !== '') body.ratio_locked = true;   // tỉ lệ bạn chọn ở thanh hàng loạt → giữ đúng
       body.article = x.article || null;
       body.auto = opt.auto && opt.auto !== 'off' ? opt.auto : (opt.auto === 'off' ? undefined : body.auto);
       if (opt.voice !== undefined) body.voice_name = opt.voice || undefined;
@@ -1465,6 +1466,12 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
     + (blocked.length ? ` Trình duyệt đã chặn mở ${blocked.length} tab – bấm để mở (hoặc cho phép pop-up cho trang này ở thanh địa chỉ để lần sau tự mở):<br>`
       + blocked.map(m => `<a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">🔗 ${esc(m.title)}</a>`).join('<br>') : '');
 }
+// Claude hay gắn "🏯 Lịch sử" cho chuyện thể thao ngày xưa → vẫn là video thể thao (không ép 100% ảnh, không dùng bố cục lịch sử)
+const REAL_SPORTS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'golf', 'volleyball', 'figure',
+  'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'nfl', 'cricket', 'cycling'];
+function sportsNotHistory(sp) {
+  if ($('#newGenre').value === 'history' && REAL_SPORTS.includes(sp)) { $('#newGenre').value = 'sports'; toggleNewsBox(); }
+}
 // điền form "Tạo video mới" từ 1 ý tưởng (môn, kiểu video, thể loại, ngôn ngữ…)
 function fillFromIdea(x) {
   {
@@ -1479,6 +1486,7 @@ function fillFromIdea(x) {
     const sp = (x.sport && SPORT_IDS.includes(x.sport) && x.sport)
       || detectSport([x.title, x.title_vi, x.topic, x.subject].filter(Boolean).join(' ').toLowerCase()) || 'other';
     $('#newSport').value = sp;
+    sportsNotHistory(sp);
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
       || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
@@ -1640,6 +1648,7 @@ function fillFromArticle(d, a, x) {
       const n = String(x.ranking_n); if ([...$('#rankN').options].some(o => o.value === n)) $('#rankN').value = n;
     }
     if (SPORT_IDS.includes(x.sport || d.sport)) $('#newSport').value = x.sport || d.sport;
+    sportsNotHistory($('#newSport').value);
     if ($('#newAudience')) $('#newAudience').value = $('#ideaAudience').value;
     $('#newTitle').value = x.title; $('#newTopic').value = x.topic || '';
     storyBoxToggle();

@@ -43,15 +43,24 @@ def projects():
     return out
 
 
+# môn thể thao thật: ý tưởng gắn thể loại "Lịch sử" vẫn là video thể thao (chuyện ngày xưa của môn đó)
+REAL_SPORTS = ("baseball", "basketball", "soccer", "sumo", "boxing", "horse", "esports", "golf", "volleyball", "figure",
+               "tabletennis", "tennis", "rugby", "ekiden", "motorsport", "nfl", "cricket", "cycling")
+
+
 @app.post("/api/projects")
 def create_project(data: dict = Body(...)):
     title, topic = data.get("title", ""), data.get("topic", "")
     genre = data.get("genre") or "sports"
     if genre != "news" and not title.strip() and not topic.strip():
         _err(ValueError("Nhập title hoặc chủ đề nhé"))
+    if genre == "history" and data.get("sport") in REAL_SPORTS:
+        # Claude hay gắn "Lịch sử" cho chuyện thể thao ngày xưa (VD cầu thủ thời Showa, "ngày này năm xưa") →
+        # đó vẫn là video thể thao: giữ bố cục & tỉ lệ ảnh/video của thể thao, không ép 100% ảnh
+        genre = "sports"
     vpct = int(data.get("video_pct") if data.get("video_pct") is not None else 30)
-    if genre == "history" or (genre not in ("news", "brand") and data.get("sport") == "history"):
-        vpct = 0   # lịch sử: khó tìm video → 100% ảnh (tranh cổ, chân dung, di tích)
+    if not data.get("ratio_locked") and (genre == "history" or (genre not in ("news", "brand") and data.get("sport") == "history")):
+        vpct = 0   # lịch sử (samurai, cổ đại…): khó tìm video → 100% ảnh (tranh cổ, chân dung, di tích)
     p = P.create(title, topic, int(data.get("duration") or 60), genre, vpct,
                  data.get("news") if genre == "news" else None, data.get("lang") or "ja",
                  data.get("ranking_n"), data.get("sport") or "other", data.get("audience") or "all")
