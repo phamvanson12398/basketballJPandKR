@@ -592,7 +592,7 @@ function renderMedia() {
       const key = c.kind === 'video' ? c.file + '@' + c.start : c.file;
       const idx = items.findIndex(x => (x.kind === 'video' ? x.file + '@' + x.start : x.file) === key);
       return `<div class="thumb ${sel.has(key) ? 'sel' : ''}" data-k="${k}">
-        <img loading="lazy" src="/files/${P.id}/${c.kind === 'video' ? c.thumb : c.file}"${c.kind !== 'video' ? thumbPos(c) : ''}>
+        <img loading="lazy" decoding="async" src="/thumb/${P.id}/${c.kind === 'video' ? c.thumb : c.file}"${c.kind !== 'video' ? thumbPos(c) : ''}>
         ${idx >= 0 ? `<span class="n">${idx + 1}</span>` : ''}
         <button class="crop-btn" data-crop="${esc(c.file)}" data-k="${k}" title="${c.kind === 'video' ? 'Cắt khung video (bỏ logo, chữ, viền đen…)' : 'Cắt ảnh (bỏ chữ, logo…)'}">✂️</button>
         ${c.cropped_from || c.crop ? '<span class="cut">đã cắt</span>' : ''}
@@ -2010,8 +2010,12 @@ let BF = {status: '', lang: '', topic: ''};
 try { BF = Object.assign(BF, JSON.parse(localStorage.getItem('shorts_board_f') || '{}')); } catch {}
 const BSTATUS = {running: '⏳ Đang chạy', queued: '🕒 Xếp hàng', review: '👀 Cần duyệt', error: '❌ Lỗi',
   ready: '✅ Chờ đăng', posted: '📤 Đã đăng', todo: '📝 Đang làm dở'};
+let BOARD_SIG = '';
 async function loadBoard() {
-  try { BOARD = await api('/api/board'); } catch { return; }
+  let nb; try { nb = await api('/api/board'); } catch { return; }
+  const sig = JSON.stringify(nb);
+  if (sig === BOARD_SIG) return;      // không đổi gì → khỏi vẽ lại cả bảng
+  BOARD_SIG = sig; BOARD = nb;
   const ids = new Set(BOARD.map(x => x.id));
   BOARD_SEL = new Set([...BOARD_SEL].filter(id => ids.has(id)));
   drawBoard();
@@ -2103,7 +2107,7 @@ $('#btnStopAll').onclick = stopAll;
 $('#btnStopAll2').onclick = stopAll;
 $('#btnResume').onclick = () => setPause(false);
 async function pollPause() { try { renderPause(await api('/api/pause')); } catch (e) { /* server tắt */ } }
-pollPause(); setInterval(pollPause, 3000);
+pollPause(); setInterval(() => { if (!document.hidden) pollPause(); }, 3000);
 
 $('#btnBoard').onclick = () => { showOnly('#board'); $$('#projList li').forEach(li => li.classList.remove('active')); loadBoard(); };
 $('#btnBoardClose').onclick = () => showOnly(P ? '#proj' : '#empty');
@@ -2126,7 +2130,7 @@ $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   if (act === 'delete') { BOARD_SEL.clear(); if (P && ids.includes(P.id)) P = null; }
   await loadBoard(); loadList();
 });
-setInterval(() => { if (!$('#board').classList.contains('hidden')) loadBoard(); }, 4000);
+setInterval(() => { if (!document.hidden && !$('#board').classList.contains('hidden')) loadBoard(); }, 4000);
 
 // ------------------------------------------------------------- 🌅 ý tưởng mỗi ngày
 let DAILY_NICHES = [];

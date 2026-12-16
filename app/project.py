@@ -83,17 +83,45 @@ def update(pid: str, fn) -> dict:
         return p
 
 
+_summ: dict = {}      # (đường dẫn, loại) → (mtime, size, giá trị)
+
+
+def summary(f: Path, kind: str, fn):
+    """Tóm tắt 1 project.json, chỉ đọc lại file khi file đã đổi (mỗi video ~300 KB: đọc hết vài trăm video
+    mỗi 3 giây làm tool ì, bấm gì trên giao diện cũng phải chờ). fn(p) → giá trị cần giữ; trả bản sao nông."""
+    st = f.stat()
+    k = (str(f), kind)
+    c = _summ.get(k)
+    if c is None or c[0] != st.st_mtime_ns or c[1] != st.st_size:
+        v = fn(json.loads(f.read_text(encoding="utf-8")))
+        _summ[k] = c = (st.st_mtime_ns, st.st_size, v)
+    v = c[2]
+    return dict(v) if isinstance(v, dict) else v
+
+
+def all_files() -> list[Path]:
+    fs = sorted(PROJECTS.glob("*/project.json"), reverse=True)
+    if len(_summ) > 4 * len(fs) + 50:           # video đã xóa → bỏ khỏi bộ nhớ đệm
+        live = {str(f) for f in fs}
+        for k in [k for k in _summ if k[0] not in live]:
+            _summ.pop(k, None)
+    return fs
+
+
+def _list_item(p: dict) -> dict:
+    return {"id": p["id"], "title": p.get("title") or p.get("topic", ""),
+            "duration": p.get("duration"), "output": p.get("output", ""),
+            # để hiện nhãn chủ đề ở danh sách bên trái
+            "genre": p.get("genre") or "sports", "sport": p.get("sport") or "other",
+            "lang": p.get("lang") or "ja", "topic": p.get("topic") or "",
+            "story_type": p.get("story_type") or "auto"}
+
+
 def list_all() -> list[dict]:
     out = []
-    for f in sorted(PROJECTS.glob("*/project.json"), reverse=True):
+    for f in all_files():
         try:
-            p = json.loads(f.read_text(encoding="utf-8"))
-            out.append({"id": p["id"], "title": p.get("title") or p.get("topic", ""),
-                        "duration": p.get("duration"), "output": p.get("output", ""),
-                        # để hiện nhãn chủ đề ở danh sách bên trái
-                        "genre": p.get("genre") or "sports", "sport": p.get("sport") or "other",
-                        "lang": p.get("lang") or "ja", "topic": p.get("topic") or "",
-                        "story_type": p.get("story_type") or "auto"})
+            out.append(summary(f, "list", _list_item))
         except Exception:
             continue
     return out

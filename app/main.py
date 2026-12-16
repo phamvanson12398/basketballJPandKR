@@ -188,17 +188,14 @@ def project_export(pid: str):
 @app.get("/api/board")
 def board():
     """📋 Bảng tổng quan: mọi video, đang ở bước nào, việc đang chạy, trạng thái tự chạy."""
-    from . import pipeline
     out = []
-    for f in sorted(PROJECTS.glob("*/project.json"), reverse=True):
+    for f in P.all_files():
         try:
-            import json as _json
-            p = _json.loads(f.read_text(encoding="utf-8"))
+            x = P.summary(f, "board", _board_item)
         except Exception:  # noqa: BLE001
             continue
-        j = jobs.get(p["id"])
-        a = p.get("auto") or {}
-        st = pipeline.stage(p)
+        j = jobs.get(x["id"])
+        a, st = x["auto"], x["stage"]
         if j.get("status") == "running":
             status = "running"
         elif a.get("state") in ("queued", "running"):
@@ -208,23 +205,31 @@ def board():
         elif st == "approve":
             status = "review"
         elif st in ("export", "done"):
-            status = "posted" if p.get("posted") else "ready"     # đã xuất video + title/hashtag → chờ đăng
+            status = "posted" if x["posted"] else "ready"     # đã xuất video + title/hashtag → chờ đăng
         else:
             status = "todo"
-        from .script_gen import STORY_TYPES_BY_SPORT, story_type
-        typed = (p.get("sport") or "other") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
-        out.append({"id": p["id"], "title": p.get("title") or p.get("topic", ""), "lang": p.get("lang") or "ja",
-                    "sport": p.get("sport") or "other", "genre": p.get("genre") or "sports",
-                    "story_type": p.get("story_type") or "auto", "duration": p.get("duration"),
-                    "kind": story_type(p) if typed else "",
-                    "created": p.get("created"), "stage": st, "status": status, "scenes": len(p.get("scenes") or []),
-                    "output": p.get("output", ""), "exported": p.get("exported", ""),
-                    "posted": bool(p.get("posted")), "auto": a,
-                    "missing": pipeline.missing_media(p) if st in ("render", "tiktok", "export", "done") or
-                    any(s.get("media_error") for s in p.get("scenes") or []) else [],
-                    "job": {"name": j.get("name"), "status": j.get("status"), "progress": j.get("progress", 0),
-                            "error": j.get("error", ""), "last": (j.get("log") or [""])[-1]}})
+        x["status"] = status
+        x["job"] = {"name": j.get("name"), "status": j.get("status"), "progress": j.get("progress", 0),
+                    "error": j.get("error", ""), "last": (j.get("log") or [""])[-1]}
+        out.append(x)
     return out
+
+
+def _board_item(p: dict) -> dict:
+    """Phần của 1 dòng bảng tổng quan chỉ phụ thuộc file project.json (giữ trong bộ nhớ đệm tới khi file đổi)."""
+    from . import pipeline
+    from .script_gen import STORY_TYPES_BY_SPORT, story_type
+    st = pipeline.stage(p)
+    typed = (p.get("sport") or "other") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
+    return {"id": p["id"], "title": p.get("title") or p.get("topic", ""), "lang": p.get("lang") or "ja",
+            "sport": p.get("sport") or "other", "genre": p.get("genre") or "sports",
+            "story_type": p.get("story_type") or "auto", "duration": p.get("duration"),
+            "kind": story_type(p) if typed else "",
+            "created": p.get("created"), "stage": st, "scenes": len(p.get("scenes") or []),
+            "output": p.get("output", ""), "exported": p.get("exported", ""),
+            "posted": bool(p.get("posted")), "auto": p.get("auto") or {},
+            "missing": pipeline.missing_media(p) if st in ("render", "tiktok", "export", "done") or
+            any(s.get("media_error") for s in p.get("scenes") or []) else []}
 
 
 @app.get("/api/pause")
@@ -1096,6 +1101,31 @@ def index_page():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     html = html.replace('src="app.js"', f'src="app.js?v={tag}"').replace('href="style.css"', f'href="style.css?v={tag}"')
     return HTMLResponse(html, headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
+
+
+@app.get("/thumb/{pid}/{path:path}")
+def thumb(pid: str, path: str):
+    """Ảnh nhỏ (rộng 360px) cho ô ứng viên ở bước Ảnh & video: ảnh gốc vài MB × hàng trăm ô làm trình duyệt rất nặng.
+    Tạo 1 lần, lưu ở projects/<id>/.thumbs/, ảnh gốc đổi (cắt lại…) thì tạo lại."""
+    import hashlib
+    from fastapi.responses import FileResponse
+    base = PROJECTS.resolve()
+    src = (PROJECTS / pid / path).resolve()
+    if base not in src.parents or not src.is_file():
+        raise HTTPException(404, "Không có ảnh")
+    dst = PROJECTS / pid / ".thumbs" / (hashlib.md5(path.encode()).hexdigest()[:16] + ".jpg")
+    try:
+        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+            from PIL import Image
+            dst.parent.mkdir(exist_ok=True)
+            with Image.open(src) as im:
+                im.thumbnail((360, 640))
+                tmp = dst.with_suffix(".tmp")
+                im.convert("RGB").save(tmp, "JPEG", quality=80)
+                tmp.replace(dst)
+    except Exception:  # noqa: BLE001
+        return FileResponse(src, headers={"Cache-Control": "no-cache"})     # không đọc được bằng PIL → gửi ảnh gốc
+    return FileResponse(dst, headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/files", NoCacheFiles(directory=PROJECTS), name="files")

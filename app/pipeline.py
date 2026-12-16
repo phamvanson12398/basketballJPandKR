@@ -280,8 +280,11 @@ def tick() -> None:
         return              # ⏸ tạm dừng khẩn cấp: không bắt đầu việc mới
     with _lock:
         autos = []
-        for f in P.PROJECTS.glob("*/project.json"):
+        for f in P.all_files():
             try:
+                # chỉ xem trạng thái tự chạy (có bộ nhớ đệm), video đang tự chạy mới đọc cả file
+                if P.summary(f, "auto", lambda p: (p.get("auto") or {}).get("state")) not in ("queued", "running", "waiting"):
+                    continue
                 p = json.loads(f.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 continue

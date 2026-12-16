@@ -22,7 +22,7 @@ LIB_FILES = ("made_history.json", "idea_history.json", "presets.json", "referenc
              "reference_scripts_deleted.json", "daily_ideas.json", "news_auto.json", "hot_news.json")
 LIB_DIRS = ("voices", "bgm")
 SKIP_SETTINGS = ()        # (cài đặt được giữ nguyên hết; đường dẫn thư mục chờ đăng xử lý khi khôi phục)
-HEAVY_SKIP = ("render",)  # thư mục tạm khi xuất video – không cần
+HEAVY_SKIP = ("render", ".thumbs")  # thư mục tạm khi xuất video, ảnh nhỏ xem trước (tự tạo lại) – không cần
 
 
 def _iter_files(full: bool):
