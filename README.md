@@ -275,7 +275,8 @@ Bấm **🎬 Làm video này** → form tạo video tự điền sẵn, chỉ c�
 📖 chuyện đời nhân vật): tích ô vuông bên trái các ý tưởng muốn làm (hoặc **Chọn tất cả**) → bấm **🚀 Làm N video đã chọn**.
 Ý tưởng từ bài báo vẫn được viết theo đúng bài báo gốc của nó.
 Tool tạo cả N video, bắt đầu viết content cho cả N cùng lúc và mở mỗi video ở 1 tab mới (đường dẫn `/?p=<mã video>`).
-Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất; môn và kiểu video lấy theo từng ý tưởng.
+**⏱️ Thời lượng** và **🖼️ tỉ lệ ảnh/video** chọn ngay trên thanh hàng loạt (áp dụng cho mọi video đã tích; để “theo mẫu / lần trước” thì
+lấy theo mẫu kênh / lần tạo gần nhất). Khán giả lấy theo lần tạo gần nhất; môn và kiểu video lấy theo từng ý tưởng.
 Nếu trình duyệt chặn mở nhiều tab, tool hiện link để bấm mở; cho phép pop-up cho trang này (biểu tượng ở thanh địa chỉ) là lần sau tự mở đủ tab.
 
 ### 🌏 Tab theo nước ở màn Gợi ý ý tưởng
@@ -352,7 +353,7 @@ tối đa bao nhiêu video / ngày, và bao nhiêu báo cùng đưa thì tính l
 - Mỗi lượt quét đọc **tiêu đề báo** (Google News) của các lĩnh vực đã thêm ở trên – không tốn lượt Claude.
 - Tin được nhiều báo khác nhau cùng đưa trong vài giờ qua (có từ như 速報 / 移籍 / 引退 / 年俸 / record… được cộng điểm) →
   Claude mở bài gốc, kiểm tra, bỏ qua tin không đáng làm (chỉ kết quả trận, tai nạn, chính trị, tin đồn) → tự tạo video theo đúng
-  bài đó với cài đặt của lĩnh vực (mẫu kênh, tỉ lệ ảnh/video, chạy thẳng / dừng ở duyệt).
+  bài đó với cài đặt của lĩnh vực (mẫu kênh, ⏱️ thời lượng, tỉ lệ ảnh/video, chạy thẳng / dừng ở duyệt).
 - Tin đã làm thì không làm lại; bài đã làm cũng được ghi vào autopilot buổi sáng để sáng hôm sau không làm lại.
 - Bỏ tích **⚡** ở lĩnh vực nào thì lĩnh vực đó không quét tin nóng. **⚡ Quét ngay** để thử ngay không cần chờ.
 - ⏹ Dừng hẳn tất cả cũng dừng luôn lượt quét đang chạy.

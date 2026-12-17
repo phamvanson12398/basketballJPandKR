@@ -1435,6 +1435,12 @@ function batchRatioOptions() {
   for (let v = 0; v <= 100; v += 10) o += `<option value="${v}">🖼️ Ảnh ${100 - v}% · 🎬 Video ${v}%</option>`;
   return o;
 }
+// ⏱️ thời lượng khi làm hàng loạt: "" = theo mẫu kênh / lần tạo gần nhất · số giây
+function batchDurOptions() {
+  return '<option value="">⏱️ Thời lượng: theo mẫu / lần trước</option>'
+    + [[30, '30 giây'], [45, '45 giây'], [60, '60 giây'], [75, '75 giây'], [90, '90 giây'], [120, '2 phút'], [180, '3 phút']]
+      .map(([v, t]) => `<option value="${v}">⏱️ ${t}</option>`).join('');
+}
 function addBatch(sel, entries) {
   const box = $(sel);
   const cards = $$(sel + ' .idea');
@@ -1445,6 +1451,7 @@ function addBatch(sel, entries) {
     <select class="batch-preset" title="Mẫu cài đặt theo kênh">${presetOptions($('#newPreset').value)}</select>
     <select class="batch-lang" title="Làm video tiếng nước nào">${batchLangOptions()}</select>
     <select class="batch-voice voice-pick" title="Giọng đọc">${voiceOptions($('#newVoice').value)}</select>
+    <select class="batch-dur" title="Mỗi video dài bao lâu">${batchDurOptions()}</select>
     <select class="batch-ratio" title="Tỉ lệ ảnh / video trong mỗi video">${batchRatioOptions()}</select>
     <select class="batch-auto" title="Sau khi tạo">
       <option value="off">Chỉ viết content</option>
@@ -1459,6 +1466,8 @@ function addBatch(sel, entries) {
   bar.querySelector('.batch-auto').value = (() => { try { return localStorage.getItem('shorts_batch_auto') || 'review'; } catch { return 'review'; } })();
   const br = bar.querySelector('.batch-ratio');
   try { const v = localStorage.getItem('shorts_batch_ratio') || ''; if ([...br.options].some(o => o.value === v)) br.value = v; } catch {}
+  const bd = bar.querySelector('.batch-dur');
+  try { const v = localStorage.getItem('shorts_batch_dur') || ''; if ([...bd.options].some(o => o.value === v)) bd.value = v; } catch {}
   const bl = bar.querySelector('.batch-lang');
   try { const v = localStorage.getItem('shorts_batch_lang') || ''; if ([...bl.options].some(o => o.value === v)) bl.value = v; } catch {}
   const checks = cards.map((card, k) => {
@@ -1484,9 +1493,9 @@ function addBatch(sel, entries) {
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
     const voice = bar.querySelector('.batch-voice').value, lang = bar.querySelector('.batch-lang').value;
-    const ratio = br.value;
-    try { localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
-    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang, ratio});
+    const ratio = br.value, dur = bd.value;
+    try { localStorage.setItem('shorts_batch_dur', dur); localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
+    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang, ratio, dur});
     checks.forEach(c => { c.checked = false; });
     sync();
   };
@@ -1525,7 +1534,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
   const langIds = opt.lang === 'all' ? (LANGS.length ? LANGS.map(l => l.id) : ['ja', 'ko']) : [opt.lang || ''];
   const sel = sel0.flatMap(x => langIds.map(l => ({...x, lang: l})));
   if (!confirm(`Tạo ${sel.length} video${langIds.length > 1 ? ` (${sel0.length} ý tưởng × ${langIds.length} nước)` : ''} và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
-               + 'Mỗi video mở ở 1 tab mới. Thời lượng, khán giả lấy theo mẫu / lần tạo video gần nhất'
+               + 'Mỗi video mở ở 1 tab mới. ' + (opt.dur ? `Mỗi video dài ${opt.dur} giây; khán giả` : 'Thời lượng, khán giả') + ' lấy theo mẫu / lần tạo video gần nhất'
                + (opt.ratio ? `; tỉ lệ ảnh ${100 - opt.ratio}% · video ${opt.ratio}%.` : ', tỉ lệ ảnh/video cũng vậy.'))) return;
   const ratioBefore = $('#newRatio').value;
   // mở sẵn các tab ngay lúc bấm (trình duyệt chỉ cho mở tab trong lúc bấm; mở sau khi chờ sẽ bị chặn)
@@ -1549,6 +1558,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
       }
       const body = createPayload();
       if (!body) break;
+      if (opt.dur) body.duration = +opt.dur;                                         // ⏱️ thời lượng chọn ở thanh hàng loạt
       if (opt.ratio !== undefined && opt.ratio !== '') body.ratio_locked = true;   // tỉ lệ bạn chọn ở thanh hàng loạt → giữ đúng
       body.article = x.article || null;
       body.auto = opt.auto && opt.auto !== 'off' ? opt.auto : (opt.auto === 'off' ? undefined : body.auto);
@@ -2296,6 +2306,7 @@ async function loadNewsAuto() {
     $('#naSport').innerHTML = $('#artSport').innerHTML;
     $('#naLang').innerHTML = $('#ideaLang').innerHTML;
     $('#naRatio').innerHTML = batchRatioOptions();
+    $('#naDur').innerHTML = batchDurOptions();
   }
   $('#naPreset').innerHTML = '<option value="">— Không dùng mẫu kênh —</option>'
     + (PRESETS || []).map(p => `<option value="${esc(p.name)}">📋 ${esc(p.name)}</option>`).join('');
@@ -2308,6 +2319,7 @@ async function loadNewsAuto() {
   $('#naJobs').innerHTML = NA_JOBS.map((j, i) => `<span class="dn">${langFlag(j.lang)} ${esc(spName(j.sport))} · ${j.count} video
     · ${j.mode === 'full' ? '🚀' : '🤖'}${j.preset ? ' · 📋 ' + esc(j.preset) : ''}
     · <label class="na-hot" title="Quét ⚡ tin nóng giữa ngày cho lĩnh vực này"><input type="checkbox" data-nahot="${i}"${j.hot === false ? '' : ' checked'}>⚡</label>
+    · <select class="na-dur" data-nadur="${i}" title="Mỗi video dài bao lâu (đổi được bất cứ lúc nào)">${batchDurOptions()}</select>
     · <select class="na-ratio" data-naratio="${i}" title="Tỉ lệ ảnh / video (đổi được bất cứ lúc nào)">${batchRatioOptions()}</select>
     <button class="x" data-nadel="${i}" title="Bỏ">✕</button></span>`).join('') || '<span class="muted">Chưa thêm lĩnh vực nào.</span>';
   $$('#naJobs select[data-naratio]').forEach(sel => {
@@ -2315,6 +2327,14 @@ async function loadNewsAuto() {
     sel.value = j.video_pct === undefined || j.video_pct === null ? '' : String(j.video_pct);
     sel.onchange = async () => {
       if (sel.value === '') delete j.video_pct; else j.video_pct = +sel.value;
+      await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
+    };
+  });
+  $$('#naJobs select[data-nadur]').forEach(sel => {
+    const j = NA_JOBS[+sel.dataset.nadur];
+    sel.value = j.duration ? String(j.duration) : '';
+    sel.onchange = async () => {
+      if (sel.value === '') delete j.duration; else j.duration = +sel.value;
       await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
     };
   });
@@ -2340,7 +2360,8 @@ async function loadNewsAuto() {
 $('#btnNaAdd').onclick = async () => {
   NA_JOBS.push({sport: $('#naSport').value, lang: $('#naLang').value, count: +$('#naCount').value,
                 mode: $('#naMode').value, preset: $('#naPreset').value || undefined, days: 1,
-                video_pct: $('#naRatio').value === '' ? undefined : +$('#naRatio').value});
+                video_pct: $('#naRatio').value === '' ? undefined : +$('#naRatio').value,
+                duration: $('#naDur').value === '' ? undefined : +$('#naDur').value});
   await api('/api/settings', {method: 'PUT', json: {news_auto_jobs: NA_JOBS}});
   loadNewsAuto();
 };

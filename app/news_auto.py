@@ -3,7 +3,7 @@
 Cài đặt (⚙ lưu trong settings.json):
   news_auto       – bật / tắt
   news_auto_time  – giờ chạy (mặc định 06:30; mở tool muộn hơn thì chạy ngay khi mở)
-  news_auto_jobs  – danh sách: {sport, lang, count (số video / ngày), mode (review | full), preset (tên mẫu kênh), days}
+  news_auto_jobs  – danh sách: {sport, lang, count (số video / ngày), mode (review | full), preset (tên mẫu kênh), days, duration?, video_pct?}
 
 Mỗi việc: Claude quét bài báo mới nhất của lĩnh vực đó (giống 📰 Ý tưởng từ bài báo) → mỗi bài lấy ý tưởng điểm cao nhất →
 tạo video viết theo đúng bài báo → cho vào hàng đợi tự chạy (dừng ở duyệt content, hoặc chạy thẳng ra video).
@@ -82,6 +82,8 @@ def _create(job: dict, art: dict, idea: dict) -> dict:
         data["ranking_n"] = idea["ranking_n"]
     if job.get("voice"):
         data["voice_name"] = job["voice"]
+    if job.get("duration"):                             # ⏱️ thời lượng chọn riêng cho lĩnh vực này (thắng mẫu kênh)
+        data["duration"] = max(10, min(600, int(job["duration"])))
     if job.get("video_pct") not in (None, ""):          # 🖼️ tỉ lệ ảnh/video chọn riêng cho lĩnh vực này (thắng mẫu kênh)
         data["video_pct"] = max(0, min(100, int(job["video_pct"])))
         data["ratio_locked"] = True                    # bạn đã chọn tỉ lệ → giữ đúng, kể cả ý tưởng kiểu lịch sử
