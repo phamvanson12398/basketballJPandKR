@@ -207,8 +207,10 @@ def stop_all() -> dict:
     jobs.cancel_bg("__hot_news__")
     n_auto = 0
     with _lock:
-        for f in P.PROJECTS.glob("*/project.json"):
+        for f in P.all_files():
             try:
+                if P.summary(f, "auto", lambda p: (p.get("auto") or {}).get("state")) not in ("queued", "running", "waiting"):
+                    continue
                 p = json.loads(f.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 continue

@@ -101,8 +101,8 @@ def summary(f: Path, kind: str, fn):
 
 def all_files() -> list[Path]:
     fs = sorted(PROJECTS.glob("*/project.json"), reverse=True)
-    if len(_summ) > 4 * len(fs) + 50:           # video đã xóa → bỏ khỏi bộ nhớ đệm
-        live = {str(f) for f in fs}
+    if len(_summ) > 6 * len(fs) + 400:          # video đã xóa hẳn → bỏ khỏi bộ nhớ đệm (giữ cả video trong thùng rác)
+        live = {str(f) for f in fs} | {str(f) for f in (PROJECTS.parent / "trash").glob("*/project.json")}
         for k in [k for k in _summ if k[0] not in live]:
             _summ.pop(k, None)
     return fs

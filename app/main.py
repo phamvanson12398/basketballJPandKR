@@ -20,6 +20,16 @@ app = FastAPI(title="Shorts Maker")
 def _start_autopilot():
     from . import pipeline
     pipeline.start()       # 🤖 hàng đợi tự chạy + 🌅 gợi ý ý tưởng mỗi ngày (luồng nền)
+    import threading
+
+    def warm():            # đọc sẵn tóm tắt các video lúc mở tool → danh sách / tổng quan hiện ngay lần đầu
+        for f in P.all_files():
+            try:
+                P.summary(f, "list", P._list_item)
+                P.summary(f, "board", _board_item)
+            except Exception:  # noqa: BLE001
+                pass
+    threading.Thread(target=warm, daemon=True, name="warm-cache").start()
 
 
 def _safe_name(name: str) -> str:
@@ -1119,6 +1129,7 @@ def thumb(pid: str, path: str):
             from PIL import Image
             dst.parent.mkdir(exist_ok=True)
             with Image.open(src) as im:
+                im.draft("RGB", (720, 1280))     # JPEG: giải mã sẵn ở cỡ nhỏ → nhanh hơn nhiều lần với ảnh lớn
                 im.thumbnail((360, 640))
                 tmp = dst.with_suffix(".tmp")
                 im.convert("RGB").save(tmp, "JPEG", quality=80)

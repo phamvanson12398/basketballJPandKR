@@ -236,19 +236,24 @@ def made_history() -> list[dict]:
         hist = []
     by_id = {h.get("id"): h for h in hist}
     changed = False
-    for pj in list(PROJECTS.glob("*/project.json")) + list((ROOT / "trash").glob("*/project.json")):
-        try:
-            p = json.loads(pj.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001
-            continue
+    from . import project as _P
+
+    def made_rec(p):
         subs = []
         for s in (p.get("scenes") or [])[:3]:
             w = (s.get("who") or "").split("、")[0].split(",")[0].strip()
             if w and w not in subs:
                 subs.append(w)
-        rec = {"id": p.get("id") or pj.parent.name, "title": p.get("title") or "", "topic": (p.get("topic") or "")[:200],
-               "subjects": subs, "lang": p.get("lang") or "ja", "sport": p.get("sport") or "",
-               "url": (p.get("article") or {}).get("url", ""), "date": (p.get("id") or "")[:8]}
+        return {"id": p.get("id") or "", "title": p.get("title") or "", "topic": (p.get("topic") or "")[:200],
+                "subjects": subs, "lang": p.get("lang") or "ja", "sport": p.get("sport") or "",
+                "url": (p.get("article") or {}).get("url", ""), "date": (p.get("id") or "")[:8]}
+    for pj in list(PROJECTS.glob("*/project.json")) + list((ROOT / "trash").glob("*/project.json")):
+        try:      # chỉ đọc lại file đã đổi (bộ nhớ đệm theo thời gian sửa file)
+            rec = _P.summary(pj, "made", made_rec)
+        except Exception:  # noqa: BLE001
+            continue
+        rec["id"] = rec["id"] or pj.parent.name
+        rec["subjects"] = list(rec["subjects"])
         old = by_id.get(rec["id"])
         if old is None:
             hist.append(rec)
