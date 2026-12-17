@@ -283,11 +283,12 @@ Các nút lĩnh vực chia thành tab **🇯🇵 Nhật · 🇰🇷 Hàn · 🇺
 ô Nước / ngôn ngữ; đổi ô Nước / ngôn ngữ thì tab cũng đổi theo. Nút dùng chung cho nhiều nước (VD 🌏 Vì sao nước X, các nút Nhật + Hàn)
 giữ nguyên nước đang chọn.
 
-**🇩🇪 Tab Đức (cho kênh TikTok Đức)** – 22 nút: 🔥 Đang nóng ở Đức, Bundesliga, đội tuyển Đức (HLV Klopp), ⚡ sự cố & trọng tài,
-📼 Was wurde aus…?, 💴 tiền & gia đình, 💸 chịu chơi, 🇯🇵🇰🇷 Nhật & Hàn ở Bundesliga, bóng rổ (vô địch thế giới 2023, châu Âu 2025),
+**🇩🇪 Tab Đức (cho kênh TikTok Đức)** – 24 nút: 🔥 Đang nóng ở Đức, Bundesliga, đội tuyển Đức (HLV Klopp), ⚡ sự cố & trọng tài,
+📼 Was wurde aus…?, 💴 tiền & gia đình, 💸 chịu chơi, 💶 Gehalt-Check, 🏟️ văn hóa sân cỏ, 🎉 khoảnh khắc lịch sử, bóng rổ (vô địch thế giới 2023, châu Âu 2025),
 bóng ném (World Cup 2027 trên sân nhà), darts, thể thao mùa đông, F1, tennis, boxing, NFL ở Đức, thương hiệu, tỷ phú, xe & tàu,
 Đức thập niên 80–90, chuyện lạ thời Trung cổ. Ý tưởng tiếng Đức theo kiểu **"Nice to know"** của TikTok Đức (giải thích + con số,
-không giật tít, 60–90 giây). Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
+không giật tít, 60–90 giây). **Chỉ chuyện trong nước Đức** – không chen chuyện Nhật / Hàn; xưng *du*, mở đầu bằng con số,
+kết bằng câu hỏi để người xem tranh luận; 💸 kể theo kiểu tò mò / bài học, không khoe của. Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
 📅 Dịp sắp tới có thêm: Darts-WM, Vierschanzentournee, World Cup bóng ném 2027 (13–31/1), Biathlon, tuyển Đức của Klopp.
 
 ### ✍️ Tự nhập yêu cầu tìm ý tưởng
