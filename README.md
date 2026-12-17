@@ -284,8 +284,9 @@ Các nút lĩnh vực chia thành tab **🇯🇵 Nhật · 🇰🇷 Hàn · 🇺
 ô Nước / ngôn ngữ; đổi ô Nước / ngôn ngữ thì tab cũng đổi theo. Nút dùng chung cho nhiều nước (VD 🌏 Vì sao nước X, các nút Nhật + Hàn)
 giữ nguyên nước đang chọn.
 
-**🇩🇪 Tab Đức (cho kênh TikTok Đức)** – 24 nút: 🔥 Đang nóng ở Đức, Bundesliga, đội tuyển Đức (HLV Klopp), ⚡ sự cố & trọng tài,
-📼 Was wurde aus…?, 💴 tiền & gia đình, 💸 chịu chơi, 💶 Gehalt-Check, 🏟️ văn hóa sân cỏ, 🎉 khoảnh khắc lịch sử, bóng rổ (vô địch thế giới 2023, châu Âu 2025),
+**🇩🇪 Tab Đức (cho kênh TikTok Đức)** – 30 nút: 🔥 Đang nóng ở Đức, Bundesliga, đội tuyển Đức (HLV Klopp), ⚡ sự cố & trọng tài,
+📼 Was wurde aus…?, 💴 tiền & gia đình, 💸 chịu chơi, 💶 Gehalt-Check, 🏟️ văn hóa sân cỏ, 🎉 khoảnh khắc lịch sử, ngách hẹp ít người làm (🤾 Handball cho người mới, 🏚️ đội truyền thống sa sút, 🇩🇩 thể thao Đông Đức,
+🪖 lính thể thao, 📏 luật lạ & trọng tài, 📀 tuổi thơ 2000er), bóng rổ (vô địch thế giới 2023, châu Âu 2025),
 bóng ném (World Cup 2027 trên sân nhà), darts, thể thao mùa đông, F1, tennis, boxing, NFL ở Đức, thương hiệu, tỷ phú, xe & tàu,
 Đức thập niên 80–90, chuyện lạ thời Trung cổ. Ý tưởng tiếng Đức theo kiểu **"Nice to know"** của TikTok Đức (giải thích + con số,
 không giật tít, 60–90 giây). **Chỉ chuyện trong nước Đức** – không chen chuyện Nhật / Hàn; xưng *du*, mở đầu bằng con số,
