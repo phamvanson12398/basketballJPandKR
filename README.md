@@ -255,7 +255,7 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   nhạc nền, bố cục, AI viết). Chọn mẫu ở form Tạo video mới hoặc ở thanh 🚀 làm hàng loạt.
 - **📦 Thư mục chờ đăng** (mặc định `library/ready`, đổi ở Cài đặt): video xong được chép vào đây, tên `ngày_JA_title.mp4`, kèm file `.txt`
   cùng tên có title, 5 hashtag, các title khác, bình luận ghim, chữ ảnh bìa. Nút **📂 Mở thư mục chờ đăng** ở màn Tổng quan.
-- **🌅 Ý tưởng mỗi ngày** (màn Gợi ý ý tưởng): chọn ngách ở trên → **📌 Thêm ngách đang chọn**, bật, đặt giờ (mặc định 07:00).
+- *(Đã bỏ khỏi giao diện, không tự chạy nữa)* **🌅 Ý tưởng mỗi ngày** (màn Gợi ý ý tưởng): chọn ngách ở trên → **📌 Thêm ngách đang chọn**, bật, đặt giờ (mặc định 07:00).
   Mỗi ngày tool tự gợi ý cho từng ngách (mở tool muộn hơn giờ đó thì chạy ngay khi mở); kết quả hiện ngay dưới, có ô tích để làm hàng loạt.
   Bấm **▶ Chạy ngay** để chạy lúc nào cũng được. Tool phải đang mở thì mới tự chạy.
 
@@ -312,7 +312,7 @@ Chọn 🇺🇸 / 🇬🇧 / 🇫🇷 / 🇩🇪 ở ô Nước / ngôn ngữ:
   Anh – luật phỉ báng nặng, không nói ai phạm tội khi chưa có phán quyết; Pháp – quyền riêng tư; cả 4 nước – không cổ vũ cá cược.
 Nội dung nằm ở `app/western.py` (sửa / thêm ví dụ ở đó).
 
-### 📰 Ý tưởng từ bài báo mới nhất
+### 📰 Ý tưởng từ bài báo mới nhất *(đã bỏ khỏi giao diện)*
 Ở màn **💡 Gợi ý ý tưởng**, khung **📰 Ý tưởng từ bài báo mới nhất**: chọn **lĩnh vực**, **bài báo trong vòng** (24 giờ → 1 tháng)
 và **số bài báo**, bấm **📰 Tìm bài báo mới nhất**. Claude tìm và đọc các bài báo mới nhất của lĩnh vực đó (Yahoo!ニュース, báo thể thao,
 Naver…), mỗi bài hiện tiêu đề, báo, ngày, tóm tắt tiếng Việt, link, kèm **2–3 ý tưởng video**.

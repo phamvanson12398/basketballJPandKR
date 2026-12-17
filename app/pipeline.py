@@ -364,7 +364,7 @@ def _loop():
             last_daily = time.time()
             try:
                 if not pause.paused():
-                    daily_check()
+                    # 🌅 Ý tưởng mỗi ngày đã bỏ khỏi giao diện → không tự chạy ngầm nữa (daily_check vẫn giữ để dùng lại sau)
                     from . import news_auto
                     news_auto.check()          # 📰 tự làm video từ báo mỗi sáng
                     from . import hot_news

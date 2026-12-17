@@ -1679,7 +1679,8 @@ async function runHot(a) {
 // 📅 dịp sắp tới & 🎂 ngày này năm xưa
 async function loadCalendar() {
   if (!$('#calSport').options.length) {
-    $('#calSport').innerHTML = $('#artSport').innerHTML;
+    $('#calSport').innerHTML = $('#artSport').innerHTML
+      + '<option value="other">🏅 Môn khác (darts, bóng ném, thể thao mùa đông…)</option>';
     try { const v = localStorage.getItem('shorts_cal_sport'); if (v && [...$('#calSport').options].some(o => o.value === v)) $('#calSport').value = v; } catch {}
   }
   let d = {events: []};
