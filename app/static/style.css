@@ -432,3 +432,12 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .idea-request { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
 .idea-request textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #ddd; }
 .idea-request button { align-self: flex-start; }
+
+/* 🌏 tab theo nước ở màn Gợi ý ý tưởng */
+.ctry-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; border-bottom: 2px solid var(--line, #e5e7eb); }
+.ctry-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 7px 12px;
+  font-size: 14px; font-weight: 700; color: var(--muted, #666); cursor: pointer; border-radius: 8px 8px 0 0; }
+.ctry-tabs button:hover { background: var(--pri-soft, #eef2ff); }
+.ctry-tabs button.on { color: var(--pri2, #4338ca); border-bottom-color: var(--pri2, #4338ca); background: var(--pri-soft, #eef2ff); }
+.ctry-tabs .n { font-weight: 600; font-size: 12px; opacity: .7; margin-left: 3px; }
+#nichePresets a.tab-off { display: none; }

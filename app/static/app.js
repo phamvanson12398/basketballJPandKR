@@ -1254,8 +1254,8 @@ const COUNTRY_CHIPS = {
        ['🏒 NHL', 'other', 'sports', 'NHL (khúc côn cầu): Gretzky, Ovechkin, McDavid; kỷ lục, đánh nhau trên sân, chuyện đời'],
        ['🎓 March Madness', 'basketball', 'sports', 'Bóng rổ đại học Mỹ (March Madness, NCAA): đội lót đường thắng sốc, ngôi sao trước khi lên NBA'],
        ['🥊 UFC', 'boxing', 'sports', 'UFC / MMA cho khán giả Mỹ: Conor McGregor, Jon Jones, Ronda Rousey; tiền thưởng, lội ngược dòng'],
-       ['💴 Tiền & gia đình 🇺🇸', 'other', 'sports', 'Vận động viên Mỹ: hợp đồng đầu tiên mua gì cho bố mẹ, từ nghèo khó lên triệu đô, phá sản sau khi giải nghệ', 'money'],
-       ['💸 Chịu chơi 🇺🇸', 'other', 'sports', 'Vận động viên Mỹ tiêu tiền chịu chơi: dinh thự, bộ sưu tập siêu xe, khao cả đội, mua nhà cho mẹ, tiêu hết hợp đồng rồi phá sản', 'spend'],
+       ['💴 Tiền & gia đình', 'other', 'sports', 'Vận động viên Mỹ: hợp đồng đầu tiên mua gì cho bố mẹ, từ nghèo khó lên triệu đô, phá sản sau khi giải nghệ', 'money'],
+       ['💸 Chịu chơi', 'other', 'sports', 'Vận động viên Mỹ tiêu tiền chịu chơi: dinh thự, bộ sưu tập siêu xe, khao cả đội, mua nhà cho mẹ, tiêu hết hợp đồng rồi phá sản', 'spend'],
        ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Mỹ', 'other', 'any', 'Nhật & Hàn kể cho người Mỹ: Ohtani, Inoue Naoya, Yamamoto, Son Heung-min, Faker; Why Japan…? văn hóa thể thao Nhật / Hàn khác Mỹ thế nào'],
        ['🏢 Thương hiệu Mỹ', 'other', 'brand', 'Thương hiệu Mỹ: khởi nguồn bất ngờ (Nike, Coca-Cola, McDonald\'s, Apple, Disney), suýt phá sản rồi lội ngược dòng']],
   en_gb: [['⚽ Premier League', 'soccer', 'sports', 'Premier League: where are they now (thập niên 90–2000), chuyển nhượng hụt, bom xịt đắt nhất, non-league lên Premier League'],
@@ -1263,8 +1263,8 @@ const COUNTRY_CHIPS = {
           ['🎯 Darts & Snooker', 'other', 'sports', 'Phi tiêu (darts) và bi-a snooker ở Anh: Phil Taylor, Luke Littler, Ronnie O\'Sullivan; tiền thưởng, chuyện đời'],
           ['🏉 Rugby', 'rugby', 'sports', 'Rugby Anh / Six Nations: huyền thoại, trận kinh điển, chuyện đời cầu thủ'],
           ['👑 Hoàng gia & lịch sử Anh', 'history', 'history', 'Hoàng gia và lịch sử Anh: luật lạ của hoàng gia, nhà Tudor, thời Victoria – sự thật ít ai biết'],
-          ['💴 Tiền & gia đình 🇬🇧', 'soccer', 'sports', 'Cầu thủ Anh: lương tuần từ vài trăm bảng lên vài trăm nghìn bảng, từng làm công nhân, phá sản, báo đáp CLB quê nhà', 'money'],
-          ['💸 Chịu chơi 🇬🇧', 'soccer', 'sports', 'Cầu thủ Anh tiêu tiền chịu chơi: lương tuần vài trăm nghìn bảng tiêu vào siêu xe, đồng hồ, tiệc, quà cho nhân viên CLB, phá sản', 'spend'],
+          ['💴 Tiền & gia đình', 'soccer', 'sports', 'Cầu thủ Anh: lương tuần từ vài trăm bảng lên vài trăm nghìn bảng, từng làm công nhân, phá sản, báo đáp CLB quê nhà', 'money'],
+          ['💸 Chịu chơi', 'soccer', 'sports', 'Cầu thủ Anh tiêu tiền chịu chơi: lương tuần vài trăm nghìn bảng tiêu vào siêu xe, đồng hồ, tiệc, quà cho nhân viên CLB, phá sản', 'spend'],
           ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Anh', 'other', 'any', 'Nhật & Hàn kể cho người Anh: Mitoma, Endo, Son Heung-min, Tomiyasu; văn hóa bóng đá Nhật / Hàn khác Anh thế nào'],
           ['🏢 Thương hiệu Anh', 'other', 'brand', 'Thương hiệu Anh: Rolls-Royce, Cadbury, Burberry, Aston Martin – khởi nguồn bất ngờ, suýt phá sản']],
   fr: [['⚽ Les Bleus', 'soccer', 'sports', 'Đội tuyển Pháp: World Cup 1998 và 2018, Zidane, Henry, Mbappé – chuyện hậu trường'],
@@ -1273,41 +1273,76 @@ const COUNTRY_CHIPS = {
        ['🎾 Roland-Garros', 'tennis', 'sports', 'Roland-Garros và tennis Pháp: Nadal ở Paris, Noah, huyền thoại, tiền thưởng'],
        ['🏉 Rugby Top 14', 'rugby', 'sports', 'Rugby Pháp: Top 14, XV de France, Antoine Dupont – chuyện đời, trận kinh điển'],
        ['👑 Lịch sử Pháp', 'history', 'history', 'Lịch sử Pháp: Napoléon, Versailles, Marie-Antoinette, Cách mạng – sự thật ít ai biết'],
-       ['💴 Tiền & gia đình 🇫🇷', 'soccer', 'sports', 'Cầu thủ Pháp: từ khu banlieue lên ngôi sao thế giới, lương đầu tiên làm gì cho mẹ, mất hết tài sản', 'money'],
-       ['💸 Chịu chơi 🇫🇷', 'soccer', 'sports', 'Cầu thủ Pháp tiêu tiền chịu chơi: siêu xe, nhà ở Paris / Côte d’Azur, mua nhà cho cả gia đình, xây trường ở quê, mất hết tài sản', 'spend'],
+       ['💴 Tiền & gia đình', 'soccer', 'sports', 'Cầu thủ Pháp: từ khu banlieue lên ngôi sao thế giới, lương đầu tiên làm gì cho mẹ, mất hết tài sản', 'money'],
+       ['💸 Chịu chơi', 'soccer', 'sports', 'Cầu thủ Pháp tiêu tiền chịu chơi: siêu xe, nhà ở Paris / Côte d’Azur, mua nhà cho cả gia đình, xây trường ở quê, mất hết tài sản', 'spend'],
        ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Pháp', 'other', 'any', 'Nhật & Hàn kể cho người Pháp: Ohtani, Inoue, Son Heung-min, Ito Junya, Minamino; văn hóa Nhật / Hàn khác Pháp thế nào'],
        ['🏢 Thương hiệu Pháp', 'other', 'brand', 'Thương hiệu Pháp: Louis Vuitton, Chanel, Michelin, Renault, Peugeot – khởi nguồn bất ngờ']],
-  de: [['⚽ Bundesliga', 'soccer', 'sports', 'Bundesliga: Bayern, Dortmund, Leverkusen – chuyển nhượng điên rồ, Was wurde aus…?, từ Kreisliga lên ngôi sao'],
-       ['🏆 Đội tuyển Đức', 'soccer', 'sports', 'Đội tuyển Đức: Sommermärchen 2006, vô địch 2014, 7-1 với Brazil, huyền thoại (Beckenbauer, Klose, Müller)'],
-       ['🏎️ F1 & Schumacher', 'motorsport', 'sports', 'F1 ở Đức: Michael Schumacher, Vettel, Nico Rosberg – kỷ lục, lương, chuyện đời'],
-       ['🎾 Becker & Graf', 'tennis', 'sports', 'Tennis Đức: Boris Becker vô địch Wimbledon năm 17 tuổi, Steffi Graf Golden Slam – tiền, gia đình, chuyện đời'],
-       ['🤾 Handball', 'other', 'sports', 'Bóng ném Đức (Handball): huyền thoại, trận kinh điển, chuyện đời cầu thủ'],
-       ['💴 Tiền & gia đình 🇩🇪', 'soccer', 'sports', 'Cầu thủ Đức: vừa đi làm vừa đá ở Kreisliga, phá sản, chọn trung thành với CLB quê nhà', 'money'],
-       ['💸 Chịu chơi 🇩🇪', 'soccer', 'sports', 'Cầu thủ Đức và tiền: bộ sưu tập siêu xe hay lương triệu euro mà vẫn đi xe cũ, đầu tư thất bại, phá sản', 'spend'],
-       ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Đức', 'other', 'any', 'Nhật & Hàn kể cho người Đức: Kagawa ở Dortmund, Endo, Itakura, Son Heung-min ở Hamburg / Leverkusen; văn hóa Nhật / Hàn khác Đức thế nào'],
-       ['🏢 Thương hiệu Đức', 'other', 'brand', 'Thương hiệu Đức: Adidas và Puma (2 anh em thù nhau), Haribo, BMW, Porsche, Aldi – khởi nguồn bất ngờ']],
+  de: [['🔥 Đang nóng ở Đức', 'soccer', 'any', 'Chuyện thể thao đang được người Đức bàn nhiều nhất tuần này (tra tin mới nhất: Bundesliga, tuyển Đức của HLV Klopp, bóng rổ, bóng ném, darts) – kể theo kiểu giải thích có con số'],
+       ['⚽ Bundesliga', 'soccer', 'sports', 'Bundesliga: Bayern, Dortmund, Leverkusen – chuyển nhượng điên rồ, Was wurde aus…?, từ Kreisliga lên ngôi sao, chuyện ít ai biết có con số'],
+       ['🏆 Đội tuyển Đức', 'soccer', 'sports', 'Đội tuyển Đức: Jürgen Klopp làm HLV tuyển (từ 8/2026), bị loại ở World Cup 2026 (thua Paraguay trên chấm luân lưu), Sommermärchen 2006, vô địch 2014, 7-1 với Brazil, huyền thoại (Beckenbauer, Klose, Müller, Kroos)'],
+       ['⚡ Sự cố & trọng tài', 'soccer', 'sports', 'Bundesliga và tuyển Đức: SỰ CỐ & KỊCH TÍNH có video – thẻ đỏ, VAR, phạt đền gây tranh cãi, trọng tài, ẩu đả, những trận thua sốc (Nhật thắng Đức 2-1 ở World Cup 2022)', 'incident'],
+       ['📼 Was wurde aus…?', 'soccer', 'sports', 'Was wurde aus…? cầu thủ Bundesliga và tuyển Đức thập niên 90–2000 giờ ra sao: nghề mới, tiền bạc, gia đình, cuộc sống sau giải nghệ'],
+       ['💴 Tiền & gia đình', 'soccer', 'sports', 'Cầu thủ Đức: vừa đi làm vừa đá ở Kreisliga, lương ngày xưa và bây giờ, phá sản, chọn trung thành với CLB quê nhà', 'money'],
+       ['💸 Chịu chơi', 'soccer', 'sports', 'Cầu thủ Đức và tiền: bộ sưu tập siêu xe hay lương triệu euro mà vẫn đi xe cũ, đầu tư thất bại, phá sản', 'spend'],
+       ['🇯🇵🇰🇷 Nhật & Hàn ở Bundesliga', 'soccer', 'any', 'Nhật & Hàn kể cho người Đức: cầu thủ Nhật ở Bundesliga (Kagawa ở Dortmund, Hasebe ở Frankfurt, Doan, Ito ở Bayern, Itakura), cầu thủ Hàn (Cha Bum-kun – huyền thoại Frankfurt, Son Heung-min ở Hamburg / Leverkusen, Kim Min-jae ở Bayern); Nhật thắng Đức 2-1 ở World Cup 2022 và 4-1 năm 2023; văn hóa bóng đá Nhật / Hàn khác Đức thế nào'],
+       ['🏀 Basketball', 'basketball', 'sports', 'Bóng rổ Đức: vô địch thế giới 2023, vô địch châu Âu 2025 (Dennis Schröder MVP), anh em Wagner ở NBA, Dirk Nowitzki – chuyện đời, tiền, kỷ lục'],
+       ['🤾 Handball', 'other', 'sports', 'Bóng ném Đức (Handball): World Cup bóng ném 2027 tổ chức tại Đức (13–31/1/2027, khai mạc ở München, chung kết ở Köln), vô địch thế giới 2007 trên sân nhà, huyền thoại, chuyện đời cầu thủ, lương cầu thủ bóng ném'],
+       ['🎯 Darts', 'other', 'sports', 'Phi tiêu (Darts) ở Đức: cơn sốt Darts-WM mỗi dịp cuối năm (Ally Pally), Gabriel Clemens, Martin Schindler, Luke Littler, Phil Taylor; tiền thưởng, chuyện đời, vì sao người Đức mê darts'],
+       ['⛷️ Thể thao mùa đông', 'other', 'sports', 'Thể thao mùa đông Đức: Biathlon (Franziska Preuß, Magdalena Neuner), nhảy cầu trượt tuyết Vierschanzentournee (cuối năm – đầu năm), xe trượt Bob / Rodel thống trị Olympic; tiền thưởng, chuyện đời'],
+       ['🏎️ F1 & Schumacher', 'motorsport', 'sports', 'F1 ở Đức: Michael Schumacher, Sebastian Vettel, Nico Rosberg, Nico Hülkenberg – kỷ lục, lương, chuyện đời'],
+       ['🎾 Tennis Đức', 'tennis', 'sports', 'Tennis Đức: Boris Becker vô địch Wimbledon năm 17 tuổi, Steffi Graf Golden Slam, Alexander Zverev – tiền thưởng, gia đình, chuyện đời'],
+       ['🥊 Boxen', 'boxing', 'sports', 'Quyền anh Đức: anh em Klitschko, Henry Maske, Regina Halmich, Arthur Abraham; tiền đấu, trận kinh điển, chuyện đời'],
+       ['🏈 NFL ở Đức', 'nfl', 'sports', 'NFL ở Đức: các trận NFL tổ chức ở München / Frankfurt / Berlin, Amon-Ra St. Brown (mẹ người Đức), Sebastian Vollmer, Björn Werner; vì sao người Đức mê NFL, lương cầu thủ'],
+       ['🏢 Thương hiệu Đức', 'other', 'brand', 'Thương hiệu Đức: Adidas và Puma (2 anh em thù nhau), Haribo, BMW, Porsche, Aldi, Nivea – khởi nguồn bất ngờ, nguồn gốc tên và logo'],
+       ['💼 Tỷ phú Đức', 'tycoon', 'biography', 'Tỷ phú, doanh nhân Đức: anh em Aldi (Albrecht), Dietmar Hopp (SAP, Hoffenheim), Reinhold Würth, Dieter Schwarz (Lidl); khởi nghiệp, tiền đầu tiên, cách tiêu tiền, chuyện gia đình', 'money'],
+       ['🚗 Xe & tàu Đức', 'other', 'general', 'Xe và tàu Đức huyền thoại: VW Käfer, Trabant, Porsche 911, Mercedes, ICE, Transrapid (chạy ở Thượng Hải): ra đời thế nào, giá ngày xưa, chuyện ít ai biết'],
+       ['📺 Đức thập niên 80–90', 'other', 'general', 'Đời sống ở Đức thập niên 80–90 (cả Tây và Đông Đức): giá cả ngày xưa (Mark), đồ ăn vặt, TV (Wetten, dass..?), Trabant, đồ dùng đã biến mất – kể vui, hoài niệm, không bàn chính trị'],
+       ['🏰 Chuyện lạ thời Trung cổ', 'history', 'history', 'Chuyện lạ thời Trung cổ ở Đức: luật lệ kỳ quặc, hình phạt, nghề đã biến mất, lâu đài, Oktoberfest và bia ra đời thế nào (không đụng tới thời 1933–1945)']],
 };
+// 🌏 tab theo nước: mỗi nút lĩnh vực thuộc 1 hay nhiều nước (data-t), bấm tab = đổi luôn ô Nước / ngôn ngữ
+const CTRY_TABS = [['ja', '🇯🇵 Nhật'], ['ko', '🇰🇷 Hàn'], ['en', '🇺🇸 Mỹ'], ['en_gb', '🇬🇧 Anh'], ['fr', '🇫🇷 Pháp'], ['de', '🇩🇪 Đức']];
+function chipTabs(a) { return (a.dataset.t || a.dataset.l || 'ja ko').split(' '); }
 function renderCountryChips() {
-  const lang = $('#ideaLang').value, list = COUNTRY_CHIPS[lang] || [];
-  $('#countryChips').innerHTML = list.length ? `<span class="presets-sep">${langFlag(lang)} Gợi sẵn cho nước này:</span>`
-    + list.map(([label, sp, g, n, story]) => `<a data-sp="${sp}" data-g="${g}" data-l="${lang}" data-n="${esc(n)}"${story ? ` data-story="${story}"` : ''}>${esc(label)}</a>`).join('') : '';
-  $$('#countryChips a').forEach(a => a.onclick = () => pickChip(a));
+  // nút gợi sẵn của các nước Âu – Mỹ: vẽ 1 lần cho tất cả các nước, tab sẽ ẩn / hiện
+  if (!$('#countryChips').dataset.done) {
+    $('#countryChips').innerHTML = Object.entries(COUNTRY_CHIPS).map(([lang, list]) => list.map(([label, sp, g, n, story]) =>
+      `<a data-t="${lang}" data-sp="${sp}" data-g="${g}" data-l="${lang}" data-n="${esc(n)}"${story ? ` data-story="${story}"` : ''}>${esc(label)}</a>`).join('')).join('');
+    $$('#countryChips a').forEach(a => a.onclick = () => pickChip(a));
+    $('#countryChips').dataset.done = '1';
+  }
+  const lang = $('#ideaLang').value, langs = [...$('#ideaLang').options].map(o => o.value);
+  const chips = $$('#nichePresets a');
+  $('#ctryTabs').innerHTML = CTRY_TABS.filter(([k]) => langs.includes(k)).map(([k, t]) =>
+    `<button type="button" data-tab="${k}" class="${k === lang ? 'on' : ''}">${t}<span class="n">${chips.filter(a => chipTabs(a).includes(k)).length}</span></button>`).join('');
+  $$('#ctryTabs button').forEach(b => b.onclick = () => {
+    if ($('#ideaLang').value === b.dataset.tab) return;
+    $('#ideaLang').value = b.dataset.tab;
+    $('#ideaLang').dispatchEvent(new Event('change'));
+    try { localStorage.setItem('shorts_idea_tab', b.dataset.tab); } catch {}
+  });
+  chips.forEach(a => a.classList.toggle('tab-off', !chipTabs(a).includes(lang)));
+}
+function chipLang(a) {      // nút dùng cho nhiều nước: giữ nước đang chọn; nút của 1 nước: chuyển sang nước đó
+  const tabs = chipTabs(a), cur = $('#ideaLang').value;
+  return tabs.includes(cur) ? cur : (a.dataset.l || tabs[0]);
 }
 function pickChip(a) {
   $('#ideaNiche').value = a.dataset.n;
   IDEA_SP = a.dataset.sp === 'other' ? '' : (a.dataset.sp || '');
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;
-  if (a.dataset.l) $('#ideaLang').value = a.dataset.l;
+  const lg = chipLang(a);
+  if ($('#ideaLang').value !== lg) { $('#ideaLang').value = lg; renderCountryChips(); }
   $('#ideaStory').value = a.dataset.story || 'any';
   ideaStoryOpts();
   refreshChips();
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 }
-$$('.presets a').forEach(a => a.onclick = () => {
+$$('#nichePresets > a').forEach(a => a.onclick = () => {
   $('#ideaNiche').value = a.dataset.n;
   IDEA_SP = a.dataset.sp || '';
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;     // VD 🏯 Lịch sử → thể loại Lịch sử
-  if (a.dataset.l && $('#ideaLang').value !== a.dataset.l) { $('#ideaLang').value = a.dataset.l; renderCountryChips(); }   // Lịch sử Hàn → tiếng Hàn
+  const lg = chipLang(a);     // Lịch sử Hàn → tiếng Hàn; nút chung (Vì sao nước X) → giữ nước đang chọn
+  if ($('#ideaLang').value !== lg) { $('#ideaLang').value = lg; renderCountryChips(); }
   $('#ideaStory').value = a.dataset.story || 'any';           // 💴 … lương, gia đình & chuyện đời → chỉ kiểu đó
   ideaStoryOpts();
   refreshChips();

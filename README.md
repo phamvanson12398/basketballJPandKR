@@ -278,6 +278,18 @@ Tool tạo cả N video, bắt đầu viết content cho cả N cùng lúc và m
 Thời lượng, tỉ lệ ảnh/video, khán giả lấy theo lần tạo video gần nhất; môn và kiểu video lấy theo từng ý tưởng.
 Nếu trình duyệt chặn mở nhiều tab, tool hiện link để bấm mở; cho phép pop-up cho trang này (biểu tượng ở thanh địa chỉ) là lần sau tự mở đủ tab.
 
+### 🌏 Tab theo nước ở màn Gợi ý ý tưởng
+Các nút lĩnh vực chia thành tab **🇯🇵 Nhật · 🇰🇷 Hàn · 🇺🇸 Mỹ · 🇬🇧 Anh · 🇫🇷 Pháp · 🇩🇪 Đức** (số bên cạnh = số nút). Bấm tab là đổi luôn
+ô Nước / ngôn ngữ; đổi ô Nước / ngôn ngữ thì tab cũng đổi theo. Nút dùng chung cho nhiều nước (VD 🌏 Vì sao nước X, các nút Nhật + Hàn)
+giữ nguyên nước đang chọn.
+
+**🇩🇪 Tab Đức (cho kênh TikTok Đức)** – 22 nút: 🔥 Đang nóng ở Đức, Bundesliga, đội tuyển Đức (HLV Klopp), ⚡ sự cố & trọng tài,
+📼 Was wurde aus…?, 💴 tiền & gia đình, 💸 chịu chơi, 🇯🇵🇰🇷 Nhật & Hàn ở Bundesliga, bóng rổ (vô địch thế giới 2023, châu Âu 2025),
+bóng ném (World Cup 2027 trên sân nhà), darts, thể thao mùa đông, F1, tennis, boxing, NFL ở Đức, thương hiệu, tỷ phú, xe & tàu,
+Đức thập niên 80–90, chuyện lạ thời Trung cổ. Ý tưởng tiếng Đức theo kiểu **"Nice to know"** của TikTok Đức (giải thích + con số,
+không giật tít, 60–90 giây). Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
+📅 Dịp sắp tới có thêm: Darts-WM, Vierschanzentournee, World Cup bóng ném 2027 (13–31/1), Biathlon, tuyển Đức của Klopp.
+
 ### ✍️ Tự nhập yêu cầu tìm ý tưởng
 Ở màn **💡 Gợi ý ý tưởng**, dưới nút ✨ Gợi ý ngay có ô **✍️ Hoặc tự nhập yêu cầu**: gõ tiếng Việt thoải mái điều bạn muốn
 (VD «cầu thủ bóng chày từng làm thợ xây trước khi nổi tiếng, cho khán giả Mỹ», «5 cầu thủ Nhật ở Premier League bị đánh giá thấp»)
