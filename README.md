@@ -290,7 +290,9 @@ bóng ném (World Cup 2027 trên sân nhà), darts, thể thao mùa đông, F1, 
 không giật tít, 60–90 giây). **Chỉ chuyện trong nước Đức** – không chen chuyện Nhật / Hàn; xưng *du*, mở đầu bằng con số,
 kết bằng câu hỏi để người xem tranh luận; 💸 kể theo kiểu tò mò / bài học, không khoe của.
 Kịch bản tiếng Đức được viết **như một TikToker người Đức gốc** kể cho người Đức nghe: văn nói tự nhiên (gibt's, halt, „Und jetzt kommt's:“),
-từ ngữ của fan bóng đá Đức (Ablöse, Elfer, Klassenerhalt…), so sánh tiền với lương người thường, không slang tuổi teen, không văn dịch. Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
+từ ngữ của fan bóng đá Đức (Ablöse, Elfer, Klassenerhalt…), so sánh tiền với lương người thường, không slang tuổi teen, không văn dịch.
+Chuyện người Đức đã quá quen → đưa chi tiết ít ai biết lên 3 cảnh đầu; cảnh „Der Clou“ phải nối vào mạch chính; chuyện còn tranh cãi
+không viết như sự thật; biệt danh / câu nói dùng đúng cách người Đức hay nói; ít đọc năm (chỉ giữ 1954, 2006, 2014…); ảnh không gợi ý sai sự thật. Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
 📅 Dịp sắp tới có thêm: Darts-WM, Vierschanzentournee, World Cup bóng ném 2027 (13–31/1), Biathlon, tuyển Đức của Klopp.
 
 ### ✍️ Tự nhập yêu cầu tìm ý tưởng
