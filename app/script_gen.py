@@ -172,13 +172,15 @@ HOOK_RULES = {"sports": HOOK_STORY, "biography": HOOK_STORY}
 # Bóng chày: KIỂU VIDEO (mỗi kiểu 1 cách kể + kịch bản mẫu riêng; chỉ gửi khối của đúng kiểu → đỡ tốn lượt Claude)
 STORY_TYPES_BY_SPORT = {
     "baseball": {"zatsugaku": "🔎 Chuyện ít ai biết (雑学・裏話)", "money": "💴 Lương, gia đình & chuyện đời",
+                 "spend": "💸 Tiêu phung phí chịu chơi",
                  "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ",
                  "incident": "⚡ Sự cố / kịch tính trên sân"},
     # Các môn khác: thêm kiểu "Lương, gia đình & chuyện đời" giống bóng chày (mặc định vẫn là cách viết cũ)
     **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
-            "incident": "⚡ Sự cố / kịch tính trên sân"}
+            "spend": "💸 Tiêu phung phí chịu chơi", "incident": "⚡ Sự cố / kịch tính trên sân"}
        for sp in ("basketball", "soccer", "boxing", "esports", "other", *FIELDS.SPORT_FIELDS)},
-    **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời"}
+    **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
+            "spend": "💸 Tiêu phung phí chịu chơi"}
        for sp in FIELDS.LIFE_FIELDS},
     # Sumo cho khán giả 35+ (fan truyền thống, quen xem NHK): 5 dạng theo góp ý của bạn
     "sumo": {"sumo_money": "💴 Tiền & hậu trường (懸賞・給料・賞金…)", "sumo_then": "⏳ Xưa & nay (tiền, con số thời Shōwa ↔ bây giờ)",
@@ -206,6 +208,12 @@ _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマ
                ("incident", ("退場", "乱闘", "報復", "復讐", "誤審", "審判", "因縁", "事件", "騒動", "死球", "ビーンボール",
                              "暴言", "抗議", "懲らしめ", "レッドカード", "一発退場", "VAR", "疑惑の", "反則", "失格",
                              "罰打", "ペナルティ", "フラグラント", "テクニカルファウル", "加撃", "ゴング後", "噛みつ", "頭突き", "ブーイング", "コードバイオレーション", "sự cố", "báo thù", "trọng tài", "퇴장", "난투", "보복", "판정", "심판")),
+               ("spend", ("散財", "浪費", "爆買い", "豪遊", "大盤振る舞い", "使い道がすごい", "豪邸", "高級車", "プライベートジェット",
+                          "金遣い", "お金の使い方", "おごっ", "奢っ", "買いまくっ", "総額", "破産",
+                          "phung phí", "chịu chơi", "ăn chơi", "tiêu tiền", "vung tiền", "xa xỉ", "siêu xe", "dinh thự",
+                          "탕진", "플렉스", "펑펑", "슈퍼카", "호화", "통 큰",
+                          "splurge", "spent", "spending", "lavish", "mansion", "private jet", "bankrupt", "broke",
+                          "dépens", "flambé", "verschwend", "luxus")),
                ("money", ("万円", "億円", "年俸", "契約金", "仕送り", "借金", "両親", "親に", "お金", "父", "母", "生い立ち",
                           "育て", "教え", "恩師", "家族", "妻", "少年時代", "ファイトマネー", "賞金", "使い道", "年収", "給料",
                           "tiền", "lương", "gia đình", "bố mẹ", "chuyện đời",
@@ -230,8 +238,29 @@ def story_type(p: dict) -> str:
 
 
 TYPE_RULES = {
+    "spend": """## 題材の範囲（最重要）: 豪快すぎるお金の使い方（散財・大盤振る舞いの話）
+- その人が稼いだお金を**何に・いくら・どう使ったか**だけを語る: 豪邸・高級車・時計・宝石・プライベートジェット・
+  ペット・趣味・パーティー・チームメイトへのおごり・家族や故郷への大盤振る舞い・ファンへのプレゼント・寄付・失敗した投資。
+- 見せたいのは「この人、ここまでやるか」という**スケールと痛快さ（チャラさではなく豪快さ・気前のよさ）**。
+  試合のプレー・成績の説明はしない（「稼いだ額」の根拠として年俸・賞金を1文だけ言うのはよい）。
+
+## 構成（最重要）: 金額のインパクト → 使い道の列挙で畳みかける → 意外な一面 → その後
+1. 冒頭2チャンク = 一番派手な使い方を金額つきで1文（「1本の電話で、」→「高級車を12台まとめて買った男。」/
+   「チームメイト全員に、」→「1個300万円の時計を配った。」）。
+2. 名前だけの体言止め（「〇〇の〇〇。」）→ 稼ぎの規模を1文（「年俸は〇億円。」）。
+3. 使い道を3〜5個、金額が大きくなる順に短文で畳みかける。数字は必ず具体的に（「〇〇万円の〜」「〇台」「〇日間で〇億円」）。
+   日常の物差しで換算すると強い（「一般的な会社員の生涯年収とほぼ同じ」「家が〇軒建つ額」）。
+   字幕は上段 = 前振り（「次に買ったのは、」「さらに驚くのは、」「その値段は、まさかの」）、下段 = 答え（物と金額）。
+4. 「しかし、」→ 意外な一面: 家族・故郷・恩人・ファンへの気前のよさ、本人なりの哲学（「お金は使ってこそ」など本人の実際の言葉）、
+   あるいは使いすぎた代償（破産・借金・売却）。報道や本人の発言で確認できるほうだけ。
+5. 締めは本人の実際の言葉、または「その後」の一文（今も同じ暮らしか・手放したか）。視聴者への説教・ナレーターの感想は付けない。
+- 語り口: 短い常体（1文10〜15文字）、テンポよく。驚き・痛快さで引っ張るが、見下す・からかう・嫉妬をあおる書き方はしない。
+- 事実の確認（最重要）: 金額・購入品・エピソードは本人がテレビ・YouTube・SNS・インタビュー・著書で語ったもの、
+  または大手メディアの報道で確認できたものだけ。推測や噂で金額を盛らない。出典（媒体・時期）を sources に入れる。
+- ギャンブル（賭博・違法な賭け）での散財は扱わない。借金・破産は本人が公に語ったか、裁判記録・大手報道で確認できる場合だけ。
+""",
     "money": """## 題材の範囲（最重要。この型は次の5つの話だけ）
-- 年俸・契約金・賞金・ファイトマネー・お金の使い道 / どんな家庭で育ったか（生い立ち・家計・故郷）/ 親の育て方・親から教わったこと /
+- 年俸・契約金・賞金・ファイトマネー・お金の使い道（豪快な使い方・大盤振る舞い・散財も。何にいくら使ったかを具体的に）/ どんな家庭で育ったか（生い立ち・家計・故郷）/ 親の育て方・親から教わったこと /
   周りの人との関係（親・兄弟・妻・子ども・恩師・監督・チームメイト・友人）/ その人の人生の出来事（挫折・決断・恩返し・別れ）。
 - 試合のプレー・成績・記録・タイトルの説明はしない（必要なら「プロ入り後」「一軍に定着した頃」程度の一言だけ）。
 
@@ -946,7 +975,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
     fs_plain = resolve_layout(p) == "fullscreen_plain"     # toàn màn hình KHÔNG tiêu đề 3 dòng: viết như thường, sub ngắn
     typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     btype = story_type(p) if typed else None
-    if btype and (fullscreen or korea_layout) and btype != "money":
+    if btype and (fullscreen or korea_layout) and btype not in ("money", "spend"):
         btype = None          # bố cục toàn màn hình / Hàn: giữ cách viết riêng của bố cục, trừ kiểu "lương, gia đình & chuyện đời"
     baseball = p.get("sport") == "baseball"
     if btype:
@@ -1136,6 +1165,9 @@ def retention_edit(pid: str, log) -> dict:
     elif p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "incident":
         genre += ("（試合中の事件ドラマ。衝撃の瞬間を先に見せる→時間を巻き戻して理不尽を積み上げる→山場をもう一度細かく→"
                   "2択の問いかけで答えを言わずに終わる、の流れを崩さない。最後の問いかけを消さない。mark / mark_target は変えない）")
+    elif p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "spend":
+        genre += ("（豪快なお金の使い方の話。派手な使い方を金額つきで先に→使い道を金額が大きくなる順に畳みかける→意外な一面・その後→"
+                  "本人の言葉で締める形を崩さない。金額は具体的なまま。試合の成績の説明に書き換えない。からかう書き方にしない）")
     elif p.get("sport") in STORY_TYPES_BY_SPORT and p.get("sport") != "baseball" and story_type(p) == "money":
         genre += ("（お金・家族・生い立ち・人間関係・人生の話。時系列の短文と本人や家族の実際の言葉、"
                   "本人がどこで語ったか、本人の言葉で締める形を崩さない。試合の成績の説明に書き換えない）")

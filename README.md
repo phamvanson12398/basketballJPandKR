@@ -497,6 +497,16 @@ hoặc chọn ô **Kiểu ý tưởng = 💴 Chỉ lương, gia đình & chuyệ
 tiền thưởng, gửi bố mẹ, xây nhà, trả nợ; phần còn lại là gia đình / tuổi thơ gắn với tiền) (dùng được cho mọi môn; sumo → kiểu
 Tiền & hậu trường). Bấm "Làm video này" là ô Kiểu video của video mới tự chọn đúng. **Sumo giữ nguyên 5 kiểu riêng**; đua ngựa, idol, K-pop, hài không đổi.
 
+💸 **Tiêu phung phí chịu chơi** (kiểu riêng, mọi môn trừ sumo) – chỉ kể tiền kiếm được **tiêu vào đâu, bao nhiêu**: siêu xe, dinh thự,
+đồng hồ, máy bay riêng, khao cả đội, báo hiếu bố mẹ / quê nhà, quà cho fan, đầu tư thất bại, tiêu quá tay rồi phá sản. Cách kể:
+mở bằng pha tiêu tiền "khủng" nhất kèm số tiền → tên + đang kiếm bao nhiêu → 3–5 món tiêu **tăng dần** số tiền, quy đổi cho dễ hình dung
+("bằng lương cả đời một nhân viên văn phòng") với phụ đề 2 dòng (dẫn / đáp) → "しかし" mặt bất ngờ (hào phóng với gia đình, triết lý tiêu tiền
+của chính người đó, hoặc cái giá phải trả) → kết bằng lời người đó / chuyện sau này. Giọng nhanh, sảng khoái – **không chế giễu, không kích đố kỵ**;
+số tiền chỉ lấy từ lời chính người đó hoặc báo lớn; không kể chuyện tiêu tiền vào cờ bạc.
+Chọn ở ô Kiểu video, hoặc ô **Kiểu ý tưởng = 💸 Chỉ tiêu phung phí chịu chơi**, hoặc nút **💸 Bóng chày / Bóng đá / Boxing: tiêu phung phí chịu chơi**
+(kênh Mỹ / Anh / Pháp / Đức có nút **💸 Chịu chơi** riêng). Để 🤖 Tự động thì title có 散財・豪邸・高級車・爆買い・おごっ・phung phí・chịu chơi・siêu xe・
+splurge・mansion… sẽ tự vào kiểu này. Kiểu 💴 Lương, gia đình cũng có thêm khoảng 2/10 ý tưởng về cách tiêu tiền.
+
 ### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)
 Mỗi kiểu có cách kể + kịch bản mẫu riêng (trong 📚 thư viện); chỉ gửi cho Claude quy tắc của đúng kiểu đó (đỡ tốn lượt).
 Để **🤖 Tự động** thì tool đoán theo title / chủ đề (引退・最後 → chia tay; よみがえ・復活 → hồi sinh; 万円・親・年俸 → tiền & gia đình).

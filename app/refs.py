@@ -252,6 +252,9 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str 
         # (VD bóng đá / boxing kiểu "lương, gia đình & chuyện đời" học từ mẫu 辰己 của bóng chày)
         same = sorted([x for x in items if x.get("kind") == kind],
                       key=lambda x: (x.get("sport") != sport, x.get("lang") != lang))
+        if not same and kind == "spend":     # 💸 chưa có mẫu riêng → học nhịp kể của mẫu 💴 (câu ngắn, phụ đề 2 dòng)
+            same = sorted([x for x in items if x.get("kind") == "money"],
+                          key=lambda x: (x.get("sport") != sport, x.get("lang") != lang))[:1]
         return same[:n]
     # môn có kiểu viết riêng (đua ngựa = tuyển tập chuyện vui): chỉ dùng mẫu cùng môn, môn khác không dùng mẫu này
     if sport in FORMAT_SPORTS and any(x.get("sport") == sport for x in items):

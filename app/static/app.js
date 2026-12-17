@@ -51,7 +51,7 @@ const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketba
   showa_life: ['📺 Đời sống Showa', '#fff7ed', '#7c2d12']};
 const TAG_GENRE = {biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức',
   ranking: '🏆 Top', general: '💡 Chung'};
-const TAG_KIND = {money: '💴 Lương & gia đình', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ', incident: '⚡ Sự cố',
+const TAG_KIND = {money: '💴 Lương & gia đình', spend: '💸 Chịu chơi', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ', incident: '⚡ Sự cố',
   sumo_money: '💴 Tiền & hậu trường', sumo_then: '⏳ Xưa & nay', sumo_judge: '⚖ Trọng tài', sumo_showa: '📺 Shōwa', sumo_life: '🎞 Chuyện đời', sumo_ritual: '⛩ Nghi lễ',
   sumo_chanko: '🍲 Chanko'};
 function projTopic(p) {     // nhóm để lọc: môn thể thao, hoặc thể loại (tin tức, lịch sử…)
@@ -440,13 +440,14 @@ $('#pStory').onchange = async () => {
 // kiểu video theo môn (mỗi kiểu 1 cách kể riêng)
 const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
-             ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
+             ['spend', '💸 Tiêu phung phí chịu chơi'], ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
   ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other', 'golf', 'volleyball', 'figure', 'tabletennis',
                          'tennis', 'rugby', 'ekiden', 'motorsport'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
-          ['incident', '⚡ Sự cố / kịch tính trên sân']]])),
+          ['spend', '💸 Tiêu phung phí chịu chơi'], ['incident', '⚡ Sự cố / kịch tính trên sân']]])),
   ...Object.fromEntries(['tycoon', 'showa_star'].map(sp =>
-    [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời']]])),
+    [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
+          ['spend', '💸 Tiêu phung phí chịu chơi']]])),
   sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_then', '⏳ Xưa & nay (tiền, con số thời Shōwa ↔ bây giờ)'],
          ['sumo_showa', '📺 Hoài niệm trận hay thời Shōwa'], ['sumo_life', '🎞 Chuyện đời đô vật (kiểu 朝ドラ, cả đô vật nước ngoài)'],
          ['sumo_judge', '⚖ Trọng tài & 物言い (kịch tính nhẹ nhàng)'],
@@ -1254,6 +1255,7 @@ const COUNTRY_CHIPS = {
        ['🎓 March Madness', 'basketball', 'sports', 'Bóng rổ đại học Mỹ (March Madness, NCAA): đội lót đường thắng sốc, ngôi sao trước khi lên NBA'],
        ['🥊 UFC', 'boxing', 'sports', 'UFC / MMA cho khán giả Mỹ: Conor McGregor, Jon Jones, Ronda Rousey; tiền thưởng, lội ngược dòng'],
        ['💴 Tiền & gia đình 🇺🇸', 'other', 'sports', 'Vận động viên Mỹ: hợp đồng đầu tiên mua gì cho bố mẹ, từ nghèo khó lên triệu đô, phá sản sau khi giải nghệ', 'money'],
+       ['💸 Chịu chơi 🇺🇸', 'other', 'sports', 'Vận động viên Mỹ tiêu tiền chịu chơi: dinh thự, bộ sưu tập siêu xe, khao cả đội, mua nhà cho mẹ, tiêu hết hợp đồng rồi phá sản', 'spend'],
        ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Mỹ', 'other', 'any', 'Nhật & Hàn kể cho người Mỹ: Ohtani, Inoue Naoya, Yamamoto, Son Heung-min, Faker; Why Japan…? văn hóa thể thao Nhật / Hàn khác Mỹ thế nào'],
        ['🏢 Thương hiệu Mỹ', 'other', 'brand', 'Thương hiệu Mỹ: khởi nguồn bất ngờ (Nike, Coca-Cola, McDonald\'s, Apple, Disney), suýt phá sản rồi lội ngược dòng']],
   en_gb: [['⚽ Premier League', 'soccer', 'sports', 'Premier League: where are they now (thập niên 90–2000), chuyển nhượng hụt, bom xịt đắt nhất, non-league lên Premier League'],
@@ -1262,6 +1264,7 @@ const COUNTRY_CHIPS = {
           ['🏉 Rugby', 'rugby', 'sports', 'Rugby Anh / Six Nations: huyền thoại, trận kinh điển, chuyện đời cầu thủ'],
           ['👑 Hoàng gia & lịch sử Anh', 'history', 'history', 'Hoàng gia và lịch sử Anh: luật lạ của hoàng gia, nhà Tudor, thời Victoria – sự thật ít ai biết'],
           ['💴 Tiền & gia đình 🇬🇧', 'soccer', 'sports', 'Cầu thủ Anh: lương tuần từ vài trăm bảng lên vài trăm nghìn bảng, từng làm công nhân, phá sản, báo đáp CLB quê nhà', 'money'],
+          ['💸 Chịu chơi 🇬🇧', 'soccer', 'sports', 'Cầu thủ Anh tiêu tiền chịu chơi: lương tuần vài trăm nghìn bảng tiêu vào siêu xe, đồng hồ, tiệc, quà cho nhân viên CLB, phá sản', 'spend'],
           ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Anh', 'other', 'any', 'Nhật & Hàn kể cho người Anh: Mitoma, Endo, Son Heung-min, Tomiyasu; văn hóa bóng đá Nhật / Hàn khác Anh thế nào'],
           ['🏢 Thương hiệu Anh', 'other', 'brand', 'Thương hiệu Anh: Rolls-Royce, Cadbury, Burberry, Aston Martin – khởi nguồn bất ngờ, suýt phá sản']],
   fr: [['⚽ Les Bleus', 'soccer', 'sports', 'Đội tuyển Pháp: World Cup 1998 và 2018, Zidane, Henry, Mbappé – chuyện hậu trường'],
@@ -1271,6 +1274,7 @@ const COUNTRY_CHIPS = {
        ['🏉 Rugby Top 14', 'rugby', 'sports', 'Rugby Pháp: Top 14, XV de France, Antoine Dupont – chuyện đời, trận kinh điển'],
        ['👑 Lịch sử Pháp', 'history', 'history', 'Lịch sử Pháp: Napoléon, Versailles, Marie-Antoinette, Cách mạng – sự thật ít ai biết'],
        ['💴 Tiền & gia đình 🇫🇷', 'soccer', 'sports', 'Cầu thủ Pháp: từ khu banlieue lên ngôi sao thế giới, lương đầu tiên làm gì cho mẹ, mất hết tài sản', 'money'],
+       ['💸 Chịu chơi 🇫🇷', 'soccer', 'sports', 'Cầu thủ Pháp tiêu tiền chịu chơi: siêu xe, nhà ở Paris / Côte d’Azur, mua nhà cho cả gia đình, xây trường ở quê, mất hết tài sản', 'spend'],
        ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Pháp', 'other', 'any', 'Nhật & Hàn kể cho người Pháp: Ohtani, Inoue, Son Heung-min, Ito Junya, Minamino; văn hóa Nhật / Hàn khác Pháp thế nào'],
        ['🏢 Thương hiệu Pháp', 'other', 'brand', 'Thương hiệu Pháp: Louis Vuitton, Chanel, Michelin, Renault, Peugeot – khởi nguồn bất ngờ']],
   de: [['⚽ Bundesliga', 'soccer', 'sports', 'Bundesliga: Bayern, Dortmund, Leverkusen – chuyển nhượng điên rồ, Was wurde aus…?, từ Kreisliga lên ngôi sao'],
@@ -1279,6 +1283,7 @@ const COUNTRY_CHIPS = {
        ['🎾 Becker & Graf', 'tennis', 'sports', 'Tennis Đức: Boris Becker vô địch Wimbledon năm 17 tuổi, Steffi Graf Golden Slam – tiền, gia đình, chuyện đời'],
        ['🤾 Handball', 'other', 'sports', 'Bóng ném Đức (Handball): huyền thoại, trận kinh điển, chuyện đời cầu thủ'],
        ['💴 Tiền & gia đình 🇩🇪', 'soccer', 'sports', 'Cầu thủ Đức: vừa đi làm vừa đá ở Kreisliga, phá sản, chọn trung thành với CLB quê nhà', 'money'],
+       ['💸 Chịu chơi 🇩🇪', 'soccer', 'sports', 'Cầu thủ Đức và tiền: bộ sưu tập siêu xe hay lương triệu euro mà vẫn đi xe cũ, đầu tư thất bại, phá sản', 'spend'],
        ['🇯🇵🇰🇷 Nhật & Hàn kể cho người Đức', 'other', 'any', 'Nhật & Hàn kể cho người Đức: Kagawa ở Dortmund, Endo, Itakura, Son Heung-min ở Hamburg / Leverkusen; văn hóa Nhật / Hàn khác Đức thế nào'],
        ['🏢 Thương hiệu Đức', 'other', 'brand', 'Thương hiệu Đức: Adidas và Puma (2 anh em thù nhau), Haribo, BMW, Porsche, Aldi – khởi nguồn bất ngờ']],
 };
@@ -1551,7 +1556,8 @@ function fillFromIdea(x) {
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
       || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
-          : $('#ideaStory').value === 'incident' ? 'incident' : 'auto'));
+          : $('#ideaStory').value === 'incident' ? 'incident'
+          : $('#ideaStory').value === 'spend' && $('#newSport').value !== 'sumo' ? 'spend' : 'auto'));
     historyRatio();
   }
 }
@@ -2142,7 +2148,7 @@ async function loadDaily() {
     $('#dailyCal').checked = s.daily_calendar !== false;
   } catch {}
   $('#dailyNiches').innerHTML = DAILY_NICHES.map((n, i) => `<span class="dn">${esc(n.label)} <small>${langLabel(n.lang).split(' ')[0]}
-    ${n.story && n.story !== 'any' ? (n.story === 'money' ? '💴' : n.story === 'incident' ? '⚡' : '') : ''}</small>
+    ${n.story && n.story !== 'any' ? (n.story === 'money' ? '💴' : n.story === 'spend' ? '💸' : n.story === 'incident' ? '⚡' : '') : ''}</small>
     <button class="x" data-del="${i}" title="Bỏ ngách này">✕</button></span>`).join('') || '<span class="muted">Chưa lưu ngách nào.</span>';
   $$('#dailyNiches button[data-del]').forEach(b => b.onclick = async () => {
     DAILY_NICHES.splice(+b.dataset.del, 1);

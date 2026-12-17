@@ -364,6 +364,7 @@ MONEY_ONLY = """
   「〇〇の瞬間」のような試合の状況の企画は1本も入れない。
 - 少なくとも7割は、タイトルに具体的な金額を入れる（円・万円・億円・ドル・ユーロ・ウォン）。
   例:「年俸〇億円を蹴って〇〇に残った男」「移籍金〇億円。その半分を親に渡した」「ファイトマネー〇億円の使い道」
+  「高級車〇台を一括購入」「チーム全員に〇百万円の時計を配った」（豪快なお金の使い方・散財も2割ほど）
   「月給〇万円の下積み時代」「親に建てた〇千万円の家」「〇百万円の借金を返し終えた日」。
 - 残りは、お金と結びついた家族・生い立ち・親の教え（例:「貧しかった家で父が言った一言」「仕送りを続けた母」）。
 - 金額・話の出どころは、本人が番組・YouTube・インタビュー・著書で語ったもの、または大手報道で確認できたものだけ。
@@ -371,6 +372,19 @@ MONEY_ONLY = """
 - 競技ごとの題材のヒント: サッカー（移籍金・年俸・欧州移籍・代表の手当）/ バスケ（NBA契約・Bリーグの年俸・
   2ウェイ契約）/ ボクシング（ファイトマネー・世界戦の報酬・ジム経営・引退後の生活）/ eスポーツ（大会賞金・年俸・
   チーム契約）/ 野球（年俸・契約金・FA・ポスティング）/ """ + FIELDS.MONEY_HINTS + """。
+- genre は sports か biography。"""
+SPEND_ONLY = """
+## 今回の指定（最優先。上の条件と食い違う時はこちらに従う）
+- 企画はすべて「豪快すぎるお金の使い方」（story_type: spend）: 稼いだお金を何に・いくら・どう使ったか。
+  豪邸・高級車・時計・宝石・プライベートジェット・趣味・パーティー・チームメイトへのおごり・家族や故郷への大盤振る舞い・
+  ファンへのプレゼント・寄付・失敗した投資・使いすぎた代償（破産・売却）。「この人、ここまでやるか」という痛快さと気前のよさ。
+- 試合のプレー・名場面・記録・戦術の企画は1本も入れない。
+- 少なくとも8割は、タイトルに具体的な金額か数（台・本・人・日）を入れる。
+  例:「高級車12台を一括購入。〇〇の金銭感覚」「チーム全員に300万円の時計を配った男」「1晩で〇千万円。伝説のおごり」
+  「年俸〇億円の使い道は、まさかの〇〇」「〇億円の豪邸を建てた3年後に手放した理由」「故郷の町に〇億円を配った男」。
+- 金額・エピソードの出どころは、本人がテレビ・YouTube・SNS・インタビュー・著書で語ったもの、または大手報道だけ。
+  topic に出典（媒体・時期）と具体的な金額・品物を書く。推測の金額は書かない。ギャンブルでの散財は扱わない。
+- 見下す・からかう・嫉妬をあおる切り口にしない（「豪快」「気前がいい」「金銭感覚が桁違い」の方向で）。
 - genre は sports か biography。"""
 INCIDENT_ONLY = """
 ## 今回の指定（最優先。上の条件と食い違う時はこちらに従う）
@@ -420,7 +434,7 @@ LIFE_IDEAS = """
   周りの人との関係（親・兄弟・妻・子ども・恩師・監督・チームメイト）/ 人生の出来事（挫折・決断・恩返し・別れ）。試合の成績の話にはしない。
 - タイトルの型:「【金額・数字】。【名前】が明かした【誰】との【何】」「【金額】を断った男」「父の〇〇という教え」など。
 - 出典は本人のテレビ出演・YouTube・インタビュー・著書で「本人が語った」話だけ。うわさ・推測・家族を責める書き方は避ける。
-- この型の企画には "story_type": "money" を付ける（それ以外は "zatsugaku"）。"""
+- この型の企画には "story_type": "money" を付ける（豪快なお金の使い方・散財の話は "spend"、それ以外は "zatsugaku"）。"""
 BASEBALL_WORDS = ("野球", "プロ野球", "npb", "mlb", "kbo", "bóng chày", "야구", "baseball", "甲子園")
 
 
@@ -470,7 +484,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     from . import western as W
     L = LG.get(lang)
     titles, subjects = used_material()
-    variety = "- 今回は特に: " + " / ".join(_random.sample(VARIETY, 3)) if story != "money" else ""
+    variety = "- 今回は特に: " + " / ".join(_random.sample(VARIETY, 3)) if story not in ("money", "spend") else ""
     if audience == "35plus":
         niche = (niche or "") + (W.nostalgia(lang) or
                                  "（視聴者は35歳以上の大人。1980〜2000年代の名選手・名場面・商品・出来事など、"
@@ -507,6 +521,13 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += MONEY_ONLY_SUMO if sumo else MONEY_ONLY
         if W.is_west(lang) and not sumo:
             prompt += W.MONEY[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
+    elif story == "spend" and not any(w in (niche or "").lower() for w in SUMO_WORDS):   # 💸 Chỉ tiêu phung phí chịu chơi
+        prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
+        prompt = prompt.replace("時代（昔〜最近）・分野・切り口の型（意外な過去 / 誕生秘話 / 逆転劇 / 名言の裏側 / 引き際 / ライバル / 素顔）もばらけさせる。",
+                                "使い道（家・車・時計・ジェット・趣味・おごり・家族や故郷・寄付・失敗した投資）と人物をばらけさせる。")
+        prompt += SPEND_ONLY
+        if W.is_west(lang):
+            prompt += W.SPEND[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
     elif story == "incident" and incident_ok(niche):   # bạn chọn "⚡ Chỉ sự cố / kịch tính trên sân"
         prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
         prompt += INCIDENT_ONLY
