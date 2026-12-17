@@ -288,7 +288,9 @@ giữ nguyên nước đang chọn.
 bóng ném (World Cup 2027 trên sân nhà), darts, thể thao mùa đông, F1, tennis, boxing, NFL ở Đức, thương hiệu, tỷ phú, xe & tàu,
 Đức thập niên 80–90, chuyện lạ thời Trung cổ. Ý tưởng tiếng Đức theo kiểu **"Nice to know"** của TikTok Đức (giải thích + con số,
 không giật tít, 60–90 giây). **Chỉ chuyện trong nước Đức** – không chen chuyện Nhật / Hàn; xưng *du*, mở đầu bằng con số,
-kết bằng câu hỏi để người xem tranh luận; 💸 kể theo kiểu tò mò / bài học, không khoe của. Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
+kết bằng câu hỏi để người xem tranh luận; 💸 kể theo kiểu tò mò / bài học, không khoe của.
+Kịch bản tiếng Đức được viết **như một TikToker người Đức gốc** kể cho người Đức nghe: văn nói tự nhiên (gibt's, halt, „Und jetzt kommt's:“),
+từ ngữ của fan bóng đá Đức (Ablöse, Elfer, Klassenerhalt…), so sánh tiền với lương người thường, không slang tuổi teen, không văn dịch. Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
 📅 Dịp sắp tới có thêm: Darts-WM, Vierschanzentournee, World Cup bóng ném 2027 (13–31/1), Biathlon, tuyển Đức của Klopp.
 
 ### ✍️ Tự nhập yêu cầu tìm ý tưởng
