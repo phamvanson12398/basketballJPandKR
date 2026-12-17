@@ -167,7 +167,7 @@ LANGS.update({
         "people": "ドイツ人",
         "tts": "de",
         "cps": 13.5,
-        "line_max": 13,
+        "line_max": 18,        # TikTok Đức: toàn màn hình, từ ghép dài → dòng sub rộng hơn
         "latin": True,
         "query_lang": "ドイツ語",
         "rules": """- 出力（字幕・tts・タイトル）はすべてドイツ語。日本語では書かないこと。
@@ -212,7 +212,7 @@ LANGS.update({
   （例: 両社の社員の混成チームの試合なのに「アディダス対プーマ」の試合に見える絵にしない。実在しない対決・場面を描かない）。
 - ウムラウト・ß（ä, ö, ü, ß）を正しく使う。名詞は大文字で始める。長い複合語は字幕1行に収まらなければ言い換える。
 - 日本・韓国などの人名・地名はドイツのメディアで一般的な表記にする。
-""" + _LATIN_NOTE.format(name="ドイツ語", line_max=13, num="1,2 Millionen Euro, 3.000"),
+""" + _LATIN_NOTE.format(name="ドイツ語", line_max=18, num="1,2 Millionen Euro, 3.000"),
         "tts_rule": "数字・略語・記号は読み上げる形のドイツ語に直す"
                     "（例: 1,2 Mio. €→eins Komma zwei Millionen Euro、NBA→N B A、172 cm→hundertzweiundsiebzig Zentimeter）",
         "anchor": """- あなたはドイツのニュースキャスター（ARDのTagesschau・ZDFのheuteのような）。ドイツに住む視聴者にドイツ語で伝える。

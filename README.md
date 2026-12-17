@@ -294,7 +294,10 @@ kết bằng câu hỏi để người xem tranh luận; 💸 kể theo kiểu t
 Kịch bản tiếng Đức được viết **như một TikToker người Đức gốc** kể cho người Đức nghe: văn nói tự nhiên (gibt's, halt, „Und jetzt kommt's:“),
 từ ngữ của fan bóng đá Đức (Ablöse, Elfer, Klassenerhalt…), so sánh tiền với lương người thường, không slang tuổi teen, không văn dịch.
 Chuyện người Đức đã quá quen → đưa chi tiết ít ai biết lên 3 cảnh đầu; cảnh „Der Clou“ phải nối vào mạch chính; chuyện còn tranh cãi
-không viết như sự thật; biệt danh / câu nói dùng đúng cách người Đức hay nói; ít đọc năm (chỉ giữ 1954, 2006, 2014…); ảnh không gợi ý sai sự thật. Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
+không viết như sự thật; biệt danh / câu nói dùng đúng cách người Đức hay nói; ít đọc năm (chỉ giữ 1954, 2006, 2014…); ảnh không gợi ý sai sự thật.
+**Bố cục video tiếng Đức** tự là **toàn màn hình, sub giữa, không thẻ tiêu đề** (kiểu TikTok Đức; ⚡ sự cố vẫn dùng bố cục kịch tính,
+tin tức / xếp hạng giữ bố cục riêng; chọn tay ở ô 🎨 Bố cục vẫn được). Sub tiếng Đức tối đa 18 ký tự / dòng cho từ ghép dài;
+bố cục kịch tính ngắt chữ Latin theo từ (không cắt giữa từ). Claude được nạp sẵn các chuyện đang nóng ở Đức (12/2026) và luôn tra lại tin mới nhất trước khi dùng.
 📅 Dịp sắp tới có thêm: Darts-WM, Vierschanzentournee, World Cup bóng ném 2027 (13–31/1), Biathlon, tuyển Đức của Klopp.
 
 ### ✍️ Tự nhập yêu cầu tìm ý tưởng

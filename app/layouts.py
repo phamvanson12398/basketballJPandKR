@@ -38,6 +38,9 @@ def resolve(p: dict) -> str:
         from .script_gen import STORY_TYPES_BY_SPORT, story_type
         if p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "incident":
             return "drama"
+    # 🇩🇪 video tiếng Đức → toàn màn hình, sub giữa, không thẻ tiêu đề (kiểu TikTok Đức; tin tức / xếp hạng giữ bố cục riêng)
+    if p.get("lang") == "de" and g not in ("news", "ranking"):
+        return "fullscreen_plain"
     # boxing dùng bố cục bóng chày như các môn khác; bố cục toàn màn hình chỉ khi chọn tay ở ô 🎨 Bố cục
     # video thể thao tiếng Hàn → bố cục kiểu Shorts Hàn (idol / K-pop vẫn giữ nền trắng)
     if g == "sports" and p.get("lang") == "ko" and p.get("sport") not in ("idol", "kpop"):
@@ -563,6 +566,18 @@ def _drama_lines(chunk: str) -> tuple[list[str], float, float]:
     """Ngắt dòng phụ đề kiểu kịch tính: gộp các dòng ngắn (≤10 chữ / dòng) để ít dòng nhất;
     quá 3 dòng thì chia đều thành 3 dòng và thu nhỏ chữ cho vừa (không cắt mất chữ). → (dòng, cỡ chữ, khoảng dòng)"""
     parts = [x.strip() for x in chunk.split("\n") if x.strip()] or [chunk.strip()]
+    if all(ord(ch) < 0x2E80 for ch in chunk):       # chữ Latin (Anh / Pháp / Đức): ngắt theo TỪ, không cắt giữa từ
+        words = " ".join(parts).split()
+        for px in (DR_PX, DR_PX * 0.85, DR_PX * 0.72, DR_PX * 0.6):
+            lines: list[str] = []
+            for w in words:
+                if lines and text_width(MK.strip(lines[-1] + " " + w), px) <= 1000:
+                    lines[-1] += " " + w
+                else:
+                    lines.append(w)
+            if len(lines) <= 3:
+                break
+        return lines, px, DR_PITCH * px / DR_PX
     lines: list[str] = []
     for ln in parts:
         if lines and len(lines[-1]) + len(ln) <= 10:
