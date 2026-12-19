@@ -440,7 +440,9 @@ LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "b�
               "tennis", "テニス", "테니스", "rugby", "ラグビー", "럭비", "marathon", "ekiden", "駅伝", "マラソン", "마라톤",
               "f1", "đua xe", "モータースポーツ", "레이싱",
               "premier league", "bundesliga", "ligue 1", "nfl", "super bowl", "bóng bầu dục", "cricket", "tour de france",
-              "đua xe đạp", "cycling", "grand slam")
+              "đua xe đạp", "cycling", "grand slam",
+              "cầu lông", "badminton", "バドミントン", "배드민턴", "bắn cung", "archery", "アーチェリー", "양궁",
+              "short track", "ショートトラック", "쇼트트랙")
 LIFE_IDEAS = """
 ## この競技でも伸びる型: 選手本人が明かした「お金・家族・生い立ち・人間関係・人生」の話（企画の3〜4割をこの型に）
 - 実例（野球）:「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」。同じ型をこの競技の選手で作る。
@@ -595,7 +597,7 @@ STORY_PROMPT = """今日は{date}です。あなたは{country}の人気ショ�
    "summary_vi": "Câu chuyện tóm tắt 2–3 câu tiếng Việt (có năm, con số, chi tiết cụ thể)",
    "era": "年代（例: 1995年 / 高校時代）",
    "genre": "sports / biography / history / brand のどれか",
-   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / golf / volleyball / figure（フィギュア） / tabletennis（卓球） / tennis / rugby / ekiden（マラソン・駅伝） / motorsport（F1など） / tycoon（経営者） / showa_star（昭和・平成のスター） / idol / kpop / owarai / history（歴史上の人物） / other）",
+   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / golf / volleyball / figure（フィギュア） / tabletennis（卓球） / badminton（バドミントン） / archery（アーチェリー） / shorttrack（ショートトラック） / tennis / rugby / ekiden（マラソン・駅伝） / motorsport（F1など） / tycoon（経営者） / showa_star（昭和・平成のスター） / idol / kpop / owarai / history（歴史上の人物） / other）",
    "topic": "台本作成AIへのメモ（{lang_name}。切り口・重要な事実・年・数字・確認できた発言とその出典）",
    "sources": [{{"title": "資料名", "url": "https://..."}}],
    "known": "あまり知られていない / ファンなら知っている / 有名",

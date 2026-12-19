@@ -284,6 +284,11 @@ Các nút lĩnh vực chia thành tab **🇯🇵 Nhật · 🇰🇷 Hàn · 🇺
 ô Nước / ngôn ngữ; đổi ô Nước / ngôn ngữ thì tab cũng đổi theo. Nút dùng chung cho nhiều nước (VD 🌏 Vì sao nước X, các nút Nhật + Hàn)
 giữ nguyên nước đang chọn.
 
+**🇰🇷 3 môn người Hàn rất tự hào** (nút ở tab Hàn, cũng có trong ô Lĩnh vực): **🏸 Cầu lông** (An Se-young…), **🏹 Bắn cung**
+(tuyển chọn quốc gia khó hơn Olympic), **⛸️ Trượt băng tốc độ ngắn** (short track). Có luật viết riêng, hashtag, nhạc nền, tin nóng,
+đủ kiểu video (💴 / 💸 / ⚡) và 📅 dịp: BWF World Tour Finals (tháng 12), All England (tháng 3), tuyển chọn bắn cung (tháng 3–4),
+short track World Tour (tháng 10–12) và giải vô địch thế giới (tháng 3).
+
 **🇩🇪 Tab Đức (cho kênh TikTok Đức)** – 30 nút: 🔥 Đang nóng ở Đức, Bundesliga, đội tuyển Đức (HLV Klopp), ⚡ sự cố & trọng tài,
 📼 Was wurde aus…?, 💴 tiền & gia đình, 💸 chịu chơi, 💶 Gehalt-Check, 🏟️ văn hóa sân cỏ, 🎉 khoảnh khắc lịch sử, ngách hẹp ít người làm (🤾 Handball cho người mới, 🏚️ đội truyền thống sa sút, 🇩🇩 thể thao Đông Đức,
 🪖 lính thể thao, 📏 luật lạ & trọng tài, 📀 tuổi thơ 2000er), bóng rổ (vô địch thế giới 2023, châu Âu 2025),

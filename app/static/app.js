@@ -44,7 +44,8 @@ const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketba
   horse: ['🏇 Đua ngựa', '#ecfccb', '#3f6212'], esports: ['🎮 eSports', '#ede9fe', '#5b21b6'], idol: ['🎤 Idol', '#fce7f3', '#9d174d'],
   kpop: ['🎶 K-pop', '#fae8ff', '#86198f'], owarai: ['😂 Hài', '#fef9c3', '#854d0e'], history: ['🏯 Lịch sử', '#f5f5f4', '#44403c'],
   golf: ['⛳ Golf', '#dcfce7', '#14532d'], volleyball: ['🏐 Bóng chuyền', '#fef3c7', '#78350f'], figure: ['⛸️ Trượt băng', '#e0f2fe', '#0c4a6e'],
-  tabletennis: ['🏓 Bóng bàn', '#ffe4e6', '#9f1239'], tennis: ['🎾 Tennis', '#ecfccb', '#365314'], rugby: ['🏉 Rugby', '#fee2e2', '#7f1d1d'],
+  tabletennis: ['🏓 Bóng bàn', '#ffe4e6', '#9f1239'], badminton: ['🏸 Cầu lông', '#f0fdf4', '#166534'],
+  archery: ['🏹 Bắn cung', '#fff7ed', '#9a3412'], shorttrack: ['⛸️ Short track', '#eff6ff', '#1d4ed8'], tennis: ['🎾 Tennis', '#ecfccb', '#365314'], rugby: ['🏉 Rugby', '#fee2e2', '#7f1d1d'],
   ekiden: ['🏃 Ekiden', '#e0e7ff', '#3730a3'], motorsport: ['🏎️ F1', '#fee2e2', '#991b1b'], tycoon: ['💼 Tỷ phú', '#f1f5f9', '#0f172a'],
   showa_star: ['🎤 Sao Showa', '#fdf4ff', '#701a75'], country: ['🌏 Vì sao nước X', '#ecfeff', '#155e75'],
   jp_tech: ['🚄 Công nghệ Nhật', '#eff6ff', '#1e3a8a'], train_car: ['🚂 Tàu & xe cổ', '#f5f5f4', '#292524'],
@@ -442,7 +443,7 @@ const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
              ['spend', '💸 Tiêu phung phí chịu chơi'], ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
   ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other', 'golf', 'volleyball', 'figure', 'tabletennis',
-                         'tennis', 'rugby', 'ekiden', 'motorsport'].map(sp =>
+                         'tennis', 'rugby', 'ekiden', 'motorsport', 'badminton', 'archery', 'shorttrack'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
           ['spend', '💸 Tiêu phung phí chịu chơi'], ['incident', '⚡ Sự cố / kịch tính trên sân']]])),
   ...Object.fromEntries(['tycoon', 'showa_star'].map(sp =>
@@ -1363,7 +1364,8 @@ const INCIDENT_RE = new RegExp(['bóng chày', '野球', 'npb', 'kbo', 'mlb', '�
   'esports', 'eスポーツ', 'e스포츠', 'faker', 'lck', 'valorant', 'golf', 'ゴルフ', '골프', 'bóng chuyền', 'バレー', '배구',
   'trượt băng', 'フィギュア', '피겨', 'bóng bàn', '卓球', '탁구', 'tennis', 'テニス', '테니스', 'rugby', 'ラグビー', '럭비',
   'marathon', 'ekiden', '駅伝', 'マラソン', '마라톤', 'f1', 'đua xe', 'モータースポーツ', '레이싱',
-  'premier league', 'bundesliga', 'ligue 1', 'nfl', 'super bowl', 'bóng bầu dục', 'cricket', 'tour de france', 'đua xe đạp', 'grand slam'].join('|'));
+  'premier league', 'bundesliga', 'ligue 1', 'nfl', 'super bowl', 'bóng bầu dục', 'cricket', 'tour de france', 'đua xe đạp', 'grand slam',
+  'cầu lông', 'バドミントン', '배드민턴', 'bắn cung', 'アーチェリー', '양궁', 'short track', 'ショートトラック', '쇼트트랙'].join('|'));
 function ideaStoryOpts() {
   const n = $('#ideaNiche').value.toLowerCase();
   const ok = INCIDENT_RE.test(n) && !/sumo|相撲|力士|横綱|스모|씨름/.test(n);
@@ -1386,6 +1388,8 @@ function fieldFromNiche(n) {
   const R = [['showa_life', /đời sống showa|昭和の暮らし|응답하라|1970〜90年代の韓国/], ['showa_star', /ngôi sao showa|スター|昭和歌謡|추억의 스타/],
     ['tycoon', /tỷ phú|ceo|経営者|大富豪|기업가|재벌/], ['country', /vì sao nước|世界の国|국가의 비밀/],
     ['jp_tech', /công nghệ nhật|日本の技術|일본 기술/], ['train_car', /tàu hỏa|xe cổ|鉄道|旧車|철도|클래식카/],
+    ['shorttrack', /short ?track|trượt băng tốc độ|ショートトラック|쇼트트랙/], ['badminton', /cầu lông|badminton|バドミントン|배드민턴/],
+    ['archery', /bắn cung|archery|アーチェリー|양궁/],
     ['golf', /golf|ゴルフ|골프/], ['volleyball', /bóng chuyền|バレー|배구/], ['figure', /trượt băng|フィギュア|피겨/],
     ['tabletennis', /bóng bàn|卓球|탁구/], ['tennis', /tennis|テニス|테니스/], ['rugby', /rugby|ラグビー|럭비/],
     ['ekiden', /ekiden|marathon|駅伝|マラソン|마라톤/], ['nfl', /\bnfl\b|super bowl|bóng bầu dục|american football|アメフト|미식축구/],
@@ -1587,7 +1591,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
 }
 // Claude hay gắn "🏯 Lịch sử" cho chuyện thể thao ngày xưa → vẫn là video thể thao (không ép 100% ảnh, không dùng bố cục lịch sử)
 const REAL_SPORTS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'golf', 'volleyball', 'figure',
-  'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'nfl', 'cricket', 'cycling'];
+  'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'nfl', 'cricket', 'cycling', 'badminton', 'archery', 'shorttrack'];
 function sportsNotHistory(sp) {
   if ($('#newGenre').value === 'history' && REAL_SPORTS.includes(sp)) { $('#newGenre').value = 'sports'; toggleNewsBox(); }
 }
@@ -1617,6 +1621,7 @@ function fillFromIdea(x) {
 // ---- tìm chuyện đời nhân vật
 const SPORT_IDS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'idol', 'kpop', 'owarai', 'history', 'other',
   'golf', 'volleyball', 'figure', 'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'tycoon', 'showa_star',
+  'badminton', 'archery', 'shorttrack', 'nfl', 'cricket', 'cycling',
   'country', 'jp_tech', 'train_car', 'showa_life'];
 function renderStories(list) {
   $('#storyList').innerHTML = list.map((x, i) => `<div class="idea">

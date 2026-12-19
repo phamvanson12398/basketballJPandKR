@@ -215,6 +215,40 @@ NEW_FIELDS.update({
 })
 SPORT_FIELDS = SPORT_FIELDS + ("nfl", "cricket", "cycling")
 
+# 🇰🇷 3 môn người Hàn rất tự hào: cầu lông, bắn cung, trượt băng tốc độ cự ly ngắn
+NEW_FIELDS.update({
+    "badminton": {"vi": "🏸 Cầu lông", "ja": "バドミントン", "rule": """## 競技: バドミントン（BWFワールドツアー・世界選手権・全英オープン・五輪・アジア大会 / 韓国代表・日本代表）
+- 用語を正確に: シングルス・ダブルス・混合ダブルス・スマッシュ・ヘアピン・ラリー・ゲームカウント・世界ランキング・BWFワールドツアーファイナル。
+- 成績・ランキング・賞金はBWF公式・各国協会・大手報道で確認する。
+- 選手名は tts で読みを（例: 안세영、이용대、桃田賢斗→ももたけんと、山口茜→やまぐちあかね、奥原希望→おくはらのぞみ）。
+- 人気の切り口: 天才少女・少年時代、けがとの闘い、代表チームの練習・待遇をめぐる本人の発言（本人が公に語った内容だけ）、
+  賞金とスポンサー、ライバル（中国・インドネシアの選手）、35歳以上向けなら 박주봉・방수현・이용대 の時代とつなげる。
+""" + _PEOPLE_RULE + """
+- who には選手名。uniform にはユニフォームの色（例:「韓国代表 赤」）。
+- action: スマッシュ・長いラリー・勝利の瞬間=高、ランキングの説明=低。
+- image_query は「選手名 + 大会名 + 年」、video_query は「選手名 + 対戦相手 + 大会 + ハイライト」。"""},
+    "archery": {"vi": "🏹 Bắn cung", "ja": "アーチェリー", "rule": """## 競技: アーチェリー（五輪・世界選手権・アジア大会 / 韓国は世界最強）
+- 用語を正確に: リカーブ・コンパウンド・個人戦・団体戦・混合団体・セット制・10点（X）・シュートオフ・国家代表選抜戦。
+- 韓国アーチェリーの強さ（女子団体の五輪連覇など）は大会公式・大韓アーチェリー協会・大手報道で数字を確認する。
+- 人気の切り口: 「五輪より代表選抜戦のほうが難しい」と言われる選抜制度（過去の実績に関係なく毎年選び直す）、
+  心臓の強さを鍛える特殊な訓練（本人・協会・大手報道で確認できたものだけ）、現代自動車グループの長年の支援、伝説の選手（김수녕 など）。
+""" + _PEOPLE_RULE + """
+- who には選手名。uniform にはユニフォームの色（例:「韓国代表 白」）。
+- action: 10点を射抜く瞬間・シュートオフ・金メダル決定=高、制度の説明=低。
+- image_query は「選手名 + 大会名 + 年 + アーチェリー」、video_query は「選手名 + 大会 + 決勝 + ハイライト」。"""},
+    "shorttrack": {"vi": "⛸️ Trượt băng tốc độ ngắn", "ja": "ショートトラック", "rule": """## 競技: ショートトラック・スピードスケート（五輪・世界選手権・ワールドツアー / 韓国の看板競技）
+- 用語を正確に: 500m・1000m・1500m・リレー・ペナルティ（失格）・インコース・追い抜き・スタートの反応・アンカー。
+- 成績・メダル数はISU・大会公式・大韓スケート連盟・大手報道で確認する。判定の争いは公式の判定と本人の発言だけを書き、審判や他国選手を非難しない。
+- 選手名は tts で読みを（例: 최민정、김길리、황대헌、전이경、김동성、진선유、안현수 / ヴィクトル・アン）。
+- 人気の切り口: 0.01秒差の逆転、リレーの劇的なタッチ、国家代表選抜戦の厳しさ、国籍を変えた選手の人生（本人が語った事実だけ）、
+  35歳以上向けなら 전이경・김동성 の時代とつなげる。
+""" + _PEOPLE_RULE + """
+- who には選手名。uniform にはスーツの色（例:「韓国代表 青のスーツ」）。
+- action: 最終周の追い抜き・ゴールの瞬間・転倒=高、ルールの説明=低。
+- image_query は「選手名 + 大会名 + 年 + ショートトラック」、video_query は「選手名 + 種目 + 大会 + 決勝」。"""},
+})
+SPORT_FIELDS = SPORT_FIELDS + ("badminton", "archery", "shorttrack")
+
 # Từ khóa lọc ảnh lạc đề (ảnh nói về môn khác mà không nhắc tên người của cảnh → bỏ)
 WORDS = {
     "golf": ("ゴルフ", "PGA", "LPGA", "JLPGA", "マスターズ", "バーディー", "골프", "KLPGA"),
@@ -272,6 +306,15 @@ TAGS["ja"].update({"nfl": ("#アメフト", ("#NFL",)), "cricket": ("#クリケ�
                    "cycling": ("#自転車ロードレース", ("#ツールドフランス",))})
 TAGS["ko"].update({"nfl": ("#미식축구", ("#NFL",)), "cricket": ("#크리켓", ("#IPL",)),
                    "cycling": ("#사이클", ("#투르드프랑스",))})
+WORDS.update({
+    "badminton": ("バドミントン", "BWF", "배드민턴", "badminton"),
+    "archery": ("アーチェリー", "양궁", "archery"),
+    "shorttrack": ("ショートトラック", "쇼트트랙", "short track"),
+})
+TAGS["ja"].update({"badminton": ("#バドミントン", ("#バドミントン選手",)), "archery": ("#アーチェリー", ("#アーチェリー選手",)),
+                   "shorttrack": ("#ショートトラック", ("#スピードスケート",))})
+TAGS["ko"].update({"badminton": ("#배드민턴", ("#배드민턴선수",)), "archery": ("#양궁", ("#양궁국가대표",)),
+                   "shorttrack": ("#쇼트트랙", ("#빙상",))})
 # 🇺🇸 🇬🇧 🇫🇷 🇩🇪: tag 1 = tên lĩnh vực, tag 2 = giải / bản chuyên nghiệp
 _EN = {
     "golf": ("#golf", ("#pgatour",)), "volleyball": ("#volleyball", ("#provolleyball",)),
@@ -283,6 +326,7 @@ _EN = {
     "train_car": ("#trains", ("#classiccars",)), "showa_life": ("#japan", ("#retro",)),
     "nfl": ("#nfl", ("#americanfootball",)), "cricket": ("#cricket", ("#ipl",)),
     "cycling": ("#cycling", ("#tourdefrance",)),
+    "badminton": ("#badminton", ("#bwf",)), "archery": ("#archery", ("#olympics",)), "shorttrack": ("#shorttrack", ("#speedskating",)),
 }
 TAGS["en"] = dict(_EN)
 TAGS["en_gb"] = dict(_EN, rugby=("#rugby", ("#premiershiprugby",)), nfl=("#nfl", ("#nfluk",)),
@@ -297,6 +341,7 @@ TAGS["fr"] = {
     "train_car": ("#train", ("#voituresanciennes",)), "showa_life": ("#japon", ("#rétro",)),
     "nfl": ("#nfl", ("#footus",)), "cricket": ("#cricket", ("#ipl",)),
     "cycling": ("#cyclisme", ("#tourdefrance",)),
+    "badminton": ("#badminton", ("#bwf",)), "archery": ("#tiralarc", ("#jeuxolympiques",)), "shorttrack": ("#shorttrack", ("#patinagedevitesse",)),
 }
 TAGS["de"] = {
     "golf": ("#golf", ("#golfprofi",)), "volleyball": ("#volleyball", ("#bundesligavolleyball",)),
@@ -308,6 +353,7 @@ TAGS["de"] = {
     "train_car": ("#eisenbahn", ("#oldtimer",)), "showa_life": ("#japan", ("#retro",)),
     "nfl": ("#nfl", ("#footballde",)), "cricket": ("#cricket", ("#ipl",)),
     "cycling": ("#radsport", ("#tourdefrance",)),
+    "badminton": ("#badminton", ("#bwf",)), "archery": ("#bogenschießen", ("#olympia",)), "shorttrack": ("#shorttrack", ("#eisschnelllauf",)),
 }
 
 # Nhạc nền: dùng lại bài có sẵn của tool (không cần soạn thêm)
@@ -329,6 +375,9 @@ BGM = {
     "nfl": ("Bóng đá - Hào hùng (tool).m4a", "Thể thao - Kịch tính (tool).m4a"),
     "cricket": ("Thể thao - Sôi động (tool).m4a", "Tiểu sử - Truyền cảm hứng (tool).m4a"),
     "cycling": ("Tiểu sử - Truyền cảm hứng (tool).m4a", "Thể thao - Kịch tính (tool).m4a"),
+    "badminton": ("Thể thao - Sôi động (tool).m4a", "Thể thao - Kịch tính (tool).m4a"),
+    "archery": ("Thể thao - Kịch tính (tool).m4a", "Tiểu sử - Truyền cảm hứng (tool).m4a"),
+    "shorttrack": ("Thể thao - Kịch tính (tool).m4a", "Thể thao - Sôi động (tool).m4a"),
 }
 
 # Gợi ý cho "kiểu tiền" (Gợi ý ý tưởng → chỉ lương, gia đình & chuyện đời)
