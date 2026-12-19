@@ -526,7 +526,8 @@ mở bằng pha tiêu tiền "khủng" nhất kèm số tiền → tên + đang 
 của chính người đó, hoặc cái giá phải trả) → kết bằng lời người đó / chuyện sau này. Giọng nhanh, sảng khoái – **không chế giễu, không kích đố kỵ**;
 số tiền chỉ lấy từ lời chính người đó hoặc báo lớn; không kể chuyện tiêu tiền vào cờ bạc.
 Chọn ở ô Kiểu video, hoặc ô **Kiểu ý tưởng = 💸 Chỉ tiêu phung phí chịu chơi**, hoặc nút **💸 Bóng chày / Bóng đá / Boxing: tiêu phung phí chịu chơi**
-(kênh Mỹ / Anh / Pháp / Đức có nút **💸 Chịu chơi** riêng). Để 🤖 Tự động thì title có 散財・豪邸・高級車・爆買い・おごっ・phung phí・chịu chơi・siêu xe・
+(kênh Mỹ / Anh / Pháp / Đức có nút **💸 Chịu chơi** riêng). **Bóng chày** tiếng Nhật chỉ kể cầu thủ Nhật (NPB / MLB),
+tiếng Hàn chỉ kể cầu thủ Hàn (KBO / MLB) – không lấy cầu thủ nước ngoài; các môn khác không giới hạn quốc tịch. Để 🤖 Tự động thì title có 散財・豪邸・高級車・爆買い・おごっ・phung phí・chịu chơi・siêu xe・
 splurge・mansion… sẽ tự vào kiểu này. Kiểu 💴 Lương, gia đình cũng có thêm khoảng 2/10 ý tưởng về cách tiêu tiền.
 
 ### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)

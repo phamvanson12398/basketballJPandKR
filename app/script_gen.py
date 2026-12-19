@@ -1167,7 +1167,9 @@ def retention_edit(pid: str, log) -> dict:
                   "2択の問いかけで答えを言わずに終わる、の流れを崩さない。最後の問いかけを消さない。mark / mark_target は変えない）")
     elif p.get("sport") in STORY_TYPES_BY_SPORT and story_type(p) == "spend":
         genre += ("（豪快なお金の使い方の話。派手な使い方を金額つきで先に→使い道を金額が大きくなる順に畳みかける→意外な一面・その後→"
-                  "本人の言葉で締める形を崩さない。金額は具体的なまま。試合の成績の説明に書き換えない。からかう書き方にしない）")
+                  "本人の言葉で締める形を崩さない。金額は具体的なまま。試合の成績の説明に書き換えない。からかう書き方にしない"
+                  + ({"ja": "。野球は日本人選手の話だけ（外国人選手の話にしない）", "ko": "。野球は韓国人選手の話だけ（外国人選手・日本人選手の話にしない）"}
+                     .get(p.get("lang") or "ja", "") if p.get("sport") == "baseball" else "") + "）")
     elif p.get("sport") in STORY_TYPES_BY_SPORT and p.get("sport") != "baseball" and story_type(p) == "money":
         genre += ("（お金・家族・生い立ち・人間関係・人生の話。時系列の短文と本人や家族の実際の言葉、"
                   "本人がどこで語ったか、本人の言葉で締める形を崩さない。試合の成績の説明に書き換えない）")

@@ -391,6 +391,15 @@ SPEND_ONLY = """
   topic に出典（媒体・時期）と具体的な金額・品物を書く。推測の金額は書かない。ギャンブルでの散財は扱わない。
 - 見下す・からかう・嫉妬をあおる切り口にしない（「豪快」「気前がいい」「金銭感覚が桁違い」の方向で）。
 - genre は sports か biography。"""
+# 💸 bóng chày tiếng Nhật / Hàn: chỉ cầu thủ của chính nước đó
+SPEND_BASEBALL_NAT = {
+    "ja": """- 【野球の人物（最重要）】取り上げるのは日本人の野球選手だけ（NPBの日本人選手・OB、MLBで活躍する／した日本人選手）。
+  外国人選手（助っ人外国人・MLBのアメリカ人など）や韓国人選手の話は1本も入れない。
+""",
+    "ko": """- 【野球の人物（最重要）】取り上げるのは韓国人の野球選手だけ（KBOの韓国人選手・OB、MLBで活躍する／した韓国人選手）。
+  外国人選手（KBOの外国人選手・MLBのアメリカ人など）や日本人選手の話は1本も入れない。
+""",
+}
 INCIDENT_ONLY = """
 ## 今回の指定（最優先。上の条件と食い違う時はこちらに従う）
 - 企画はすべて「試合中の事件・因縁のドラマ」（story_type: incident）: 映像が残っている実際の出来事
@@ -531,6 +540,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt = prompt.replace("時代（昔〜最近）・分野・切り口の型（意外な過去 / 誕生秘話 / 逆転劇 / 名言の裏側 / 引き際 / ライバル / 素顔）もばらけさせる。",
                                 "使い道（家・車・時計・ジェット・趣味・おごり・家族や故郷・寄付・失敗した投資）と人物をばらけさせる。")
         prompt += SPEND_ONLY
+        if lang in SPEND_BASEBALL_NAT and any(w in (niche or "").lower() for w in BASEBALL_WORDS):
+            prompt += SPEND_BASEBALL_NAT[lang]
         if W.is_west(lang):
             prompt += W.SPEND[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
     elif story == "incident" and incident_ok(niche):   # bạn chọn "⚡ Chỉ sự cố / kịch tính trên sân"
