@@ -1446,10 +1446,11 @@ function batchRatioOptions() {
   return o;
 }
 // ⏱️ thời lượng khi làm hàng loạt: "" = theo mẫu kênh / lần tạo gần nhất · số giây
-function batchDurOptions() {
+function batchDurOptions(custom = false) {
   return '<option value="">⏱️ Thời lượng: theo mẫu / lần trước</option>'
     + [[30, '30 giây'], [45, '45 giây'], [60, '60 giây'], [75, '75 giây'], [90, '90 giây'], [120, '2 phút'], [180, '3 phút']]
-      .map(([v, t]) => `<option value="${v}">⏱️ ${t}</option>`).join('');
+      .map(([v, t]) => `<option value="${v}">⏱️ ${t}</option>`).join('')
+    + (custom ? '<option value="custom">⏱️ Tự nhập số giây…</option>' : '');
 }
 function addBatch(sel, entries) {
   const box = $(sel);
@@ -1461,7 +1462,8 @@ function addBatch(sel, entries) {
     <select class="batch-preset" title="Mẫu cài đặt theo kênh">${presetOptions($('#newPreset').value)}</select>
     <select class="batch-lang" title="Làm video tiếng nước nào">${batchLangOptions()}</select>
     <select class="batch-voice voice-pick" title="Giọng đọc">${voiceOptions($('#newVoice').value)}</select>
-    <select class="batch-dur" title="Mỗi video dài bao lâu">${batchDurOptions()}</select>
+    <select class="batch-dur" title="Mỗi video dài bao lâu">${batchDurOptions(true)}</select>
+    <input type="number" class="batch-dur-custom hidden" min="10" max="600" step="1" placeholder="số giây" title="Mỗi video dài bao nhiêu giây (10–600)">
     <select class="batch-ratio" title="Tỉ lệ ảnh / video trong mỗi video">${batchRatioOptions()}</select>
     <select class="batch-auto" title="Sau khi tạo">
       <option value="off">Chỉ viết content</option>
@@ -1476,8 +1478,12 @@ function addBatch(sel, entries) {
   bar.querySelector('.batch-auto').value = (() => { try { return localStorage.getItem('shorts_batch_auto') || 'review'; } catch { return 'review'; } })();
   const br = bar.querySelector('.batch-ratio');
   try { const v = localStorage.getItem('shorts_batch_ratio') || ''; if ([...br.options].some(o => o.value === v)) br.value = v; } catch {}
-  const bd = bar.querySelector('.batch-dur');
-  try { const v = localStorage.getItem('shorts_batch_dur') || ''; if ([...bd.options].some(o => o.value === v)) bd.value = v; } catch {}
+  const bd = bar.querySelector('.batch-dur'), bdc = bar.querySelector('.batch-dur-custom');
+  try { const v = localStorage.getItem('shorts_batch_dur') || ''; if ([...bd.options].some(o => o.value === v)) bd.value = v;
+        bdc.value = localStorage.getItem('shorts_batch_dur_custom') || ''; } catch {}
+  const bdSync = () => bdc.classList.toggle('hidden', bd.value !== 'custom');
+  bd.onchange = () => { bdSync(); if (bd.value === 'custom') bdc.focus(); };
+  bdSync();
   const bl = bar.querySelector('.batch-lang');
   try { const v = localStorage.getItem('shorts_batch_lang') || ''; if ([...bl.options].some(o => o.value === v)) bl.value = v; } catch {}
   const checks = cards.map((card, k) => {
@@ -1503,8 +1509,15 @@ function addBatch(sel, entries) {
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
     const voice = bar.querySelector('.batch-voice').value, lang = bar.querySelector('.batch-lang').value;
-    const ratio = br.value, dur = bd.value;
-    try { localStorage.setItem('shorts_batch_dur', dur); localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
+    const ratio = br.value;
+    let dur = bd.value;
+    if (dur === 'custom') {
+      const s = Math.round(+bdc.value);
+      if (!(s >= 10 && s <= 600)) { alert('Nhập thời lượng từ 10 đến 600 giây'); bdc.focus(); return; }
+      dur = String(s);
+      try { localStorage.setItem('shorts_batch_dur_custom', dur); } catch {}
+    }
+    try { localStorage.setItem('shorts_batch_dur', bd.value); localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
     await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang, ratio, dur});
     checks.forEach(c => { c.checked = false; });
     sync();

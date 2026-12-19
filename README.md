@@ -275,7 +275,7 @@ Bấm **🎬 Làm video này** → form tạo video tự điền sẵn, chỉ c�
 📖 chuyện đời nhân vật): tích ô vuông bên trái các ý tưởng muốn làm (hoặc **Chọn tất cả**) → bấm **🚀 Làm N video đã chọn**.
 Ý tưởng từ bài báo vẫn được viết theo đúng bài báo gốc của nó.
 Tool tạo cả N video, bắt đầu viết content cho cả N cùng lúc và mở mỗi video ở 1 tab mới (đường dẫn `/?p=<mã video>`).
-**⏱️ Thời lượng** và **🖼️ tỉ lệ ảnh/video** chọn ngay trên thanh hàng loạt (áp dụng cho mọi video đã tích; để “theo mẫu / lần trước” thì
+**⏱️ Thời lượng** (có **Tự nhập số giây…**, 10–600 giây) và **🖼️ tỉ lệ ảnh/video** chọn ngay trên thanh hàng loạt (áp dụng cho mọi video đã tích; để “theo mẫu / lần trước” thì
 lấy theo mẫu kênh / lần tạo gần nhất). Khán giả lấy theo lần tạo gần nhất; môn và kiểu video lấy theo từng ý tưởng.
 Nếu trình duyệt chặn mở nhiều tab, tool hiện link để bấm mở; cho phép pop-up cho trang này (biểu tượng ở thanh địa chỉ) là lần sau tự mở đủ tab.
 

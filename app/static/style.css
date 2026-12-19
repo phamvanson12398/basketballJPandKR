@@ -388,6 +388,7 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .daily-niches .x{border:0;background:transparent;cursor:pointer;padding:0 4px;font-size:12px}
 .daily-group h4{margin:16px 0 8px}
 .idea-batch select{width:auto;flex:0 0 auto;font-size:13px;padding:4px 6px}
+.idea-batch .batch-dur-custom{width:90px;flex:0 0 auto;font-size:13px;padding:4px 6px}
 
 .bulk-voice{display:inline-flex;gap:4px;align-items:center}
 .bulk-voice select{width:auto;font-size:13px;padding:6px 8px}
