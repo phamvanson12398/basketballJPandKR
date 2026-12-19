@@ -1245,7 +1245,7 @@ $('#btnDelete').onclick = async () => {
 const GENRE_VI = {sports: '⚾ Thể thao', biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức', ranking: '🏆 Top', general: '💡 Chủ đề chung'};
 function showOnly(id) {
   const changed = $(id).classList.contains('hidden');
-  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board', '#newsPage'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   if (changed) window.scrollTo(0, 0);   // chỉ cuộn lên đầu khi đổi màn hình
 }
 let ART = null;     // 📰 bài báo gốc của video sắp tạo (chọn từ "Ý tưởng từ bài báo")
@@ -2411,7 +2411,7 @@ async function loadNewsAuto() {
     ${r.made.map(m => `<div>🎬 <a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">${esc(m.title)}</a>
       <a class="src-link" href="${esc(m.url)}" target="_blank" rel="noopener">🔗 ${esc(m.source || 'bài báo')}</a></div>`).join('')}
     ${r.error ? `<div class="auto-err">${esc(r.error)}</div>` : ''}</div>`).join('');
-  if (d.status === 'running') setTimeout(() => { if (!$('#ideas').classList.contains('hidden')) loadNewsAuto(); }, 15000);
+  if (d.status === 'running') setTimeout(() => { if (!$('#newsPage').classList.contains('hidden')) loadNewsAuto(); }, 15000);
 }
 $('#btnNaAdd').onclick = async () => {
   NA_JOBS.push({sport: $('#naSport').value, lang: $('#naLang').value, count: +$('#naCount').value,
@@ -2429,7 +2429,7 @@ $('#btnNaRun').onclick = async () => {
   await api('/api/news_auto/run', {method: 'POST'});
   setTimeout(loadNewsAuto, 1500);
 };
-$('#btnIdeasOpen').addEventListener('click', loadNewsAuto);
+$('#btnNewsOpen').addEventListener('click', loadNewsAuto);
 // ⚡ tin nóng giữa ngày
 async function loadHotNews() {
   try {
@@ -2450,7 +2450,7 @@ async function loadHotNews() {
       <a class="src-link" href="${esc(r.made.url)}" target="_blank" rel="noopener">🔗 ${esc(r.made.source || 'bài báo')}</a></div>` : ''}
     ${r.skip ? `<div class="muted">⏭️ Bỏ qua: ${esc(r.skip)}</div>` : ''}${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}
     ${r.error ? `<div class="auto-err">${r.lang ? langFlag(r.lang) : ''} ${esc(r.error)}</div>` : ''}</div>`).join('');
-  if (d.running) setTimeout(() => { if (!$('#ideas').classList.contains('hidden')) loadHotNews(); }, 10000);
+  if (d.running) setTimeout(() => { if (!$('#newsPage').classList.contains('hidden')) loadHotNews(); }, 10000);
 }
 const saveHot = () => api('/api/settings', {method: 'PUT', json: {news_hot: $('#nhOn').checked, news_hot_every: +$('#nhEvery').value,
   news_hot_from: $('#nhFrom').value || '07:00', news_hot_to: $('#nhTo').value || '23:00', news_hot_max: +$('#nhMax').value, news_hot_min: +$('#nhMin').value}});
@@ -2460,7 +2460,7 @@ $('#btnNhRun').onclick = async () => {
   await api('/api/hot_news/run', {method: 'POST'});
   setTimeout(loadHotNews, 1500);
 };
-$('#btnIdeasOpen').addEventListener('click', loadHotNews);
+$('#btnNewsOpen').addEventListener('click', loadHotNews);
 
 // ---- 📦 sao lưu & chuyển máy
 $('#btnBackup').onclick = async () => {
@@ -2487,3 +2487,140 @@ $('#bkFile').onchange = async () => {
     loadList();
   } finally { $('#bkFile').value = ''; }
 };
+
+
+// ---- 📰 Tab Tin tức: quét tin nóng theo nước → làm video · danh sách video tin tức (tin cũ / có diễn biến mới)
+const NW_REGION = {ja: 'jp', ko: 'kr', de: 'de', en: 'us', en_gb: 'gb', fr: 'fr'};
+const NW_ORDER = ['ja', 'ko', 'de', 'en', 'en_gb', 'fr'];
+const NW_NAME = {ja: 'Nhật', ko: 'Hàn', de: 'Đức', en: 'Mỹ', en_gb: 'Anh', fr: 'Pháp'};
+let NW_LANG = 'ja', NW = null;      // NW = lượt quét đang hiện {at, days, cat, items}
+try { NW_LANG = localStorage.getItem('shorts_nw_lang') || 'ja'; } catch {}
+const nwAgo = ts => {
+  const m = Math.max(0, (Date.now() / 1000 - ts) / 60);
+  return m < 60 ? `${Math.max(1, Math.round(m))} phút trước` : m < 60 * 48 ? `${(m / 60).toFixed(m < 600 ? 1 : 0)} giờ trước` : `${Math.round(m / 1440)} ngày trước`;
+};
+function nwSaveOpts() {
+  try { localStorage.setItem('shorts_nw_opts', JSON.stringify({days: $('#nwDays').value, cat: $('#nwCat').value,
+    dur: $('#nwDur').value, mode: $('#nwMode').value, preset: $('#nwPreset').value, only: $('#nwOnlyLang').checked})); } catch {}
+}
+function nwOpen() {
+  showOnly('#newsPage');
+  $$('#projList li').forEach(li => li.classList.remove('active'));
+  if (!$('#nwCat').options.length) {
+    $('#nwCat').innerHTML = $('#newsCat').innerHTML;
+    $('#nwDur').innerHTML = batchDurOptions();
+    try {
+      const o = JSON.parse(localStorage.getItem('shorts_nw_opts') || '{}');
+      if (o.days) $('#nwDays').value = o.days;
+      if (o.cat) $('#nwCat').value = o.cat;
+      if (o.dur !== undefined) $('#nwDur').value = o.dur;
+      if (o.mode) $('#nwMode').value = o.mode;
+      if (o.only !== undefined) $('#nwOnlyLang').checked = o.only;
+      NW_PRESET0 = o.preset || '';
+    } catch {}
+  }
+  const cur = $('#nwPreset').value || NW_PRESET0;
+  $('#nwPreset').innerHTML = '<option value="">— Không dùng mẫu kênh —</option>'
+    + (PRESETS || []).map(p => `<option value="${esc(p.name)}">📋 ${esc(p.name)}</option>`).join('');
+  $('#nwPreset').value = cur;
+  nwTabs(); nwLoadScan(); nwVideos();
+}
+let NW_PRESET0 = '';
+function nwTabs() {
+  const ids = (LANGS.length ? LANGS.map(l => l.id) : ['ja', 'ko', 'de']).filter(id => NW_REGION[id])
+    .sort((a, b) => NW_ORDER.indexOf(a) - NW_ORDER.indexOf(b));
+  if (!ids.includes(NW_LANG)) NW_LANG = ids[0] || 'ja';
+  const name = id => (LANGS.find(l => l.id === id) || {}).vi || id;
+  $('#nwLangs').innerHTML = ids.map(id => `<button type="button" data-l="${id}" class="${id === NW_LANG ? 'on' : ''}">${langFlag(id)} ${esc(NW_NAME[id] || name(id))}</button>`).join('');
+  $$('#nwLangs button').forEach(b => b.onclick = () => {
+    NW_LANG = b.dataset.l;
+    try { localStorage.setItem('shorts_nw_lang', NW_LANG); } catch {}
+    nwTabs(); nwLoadScan(); nwVideos();
+  });
+}
+function nwLoadScan() {
+  NW = null;
+  try { NW = JSON.parse(localStorage.getItem('shorts_nw_scan_' + NW_LANG) || 'null'); } catch {}
+  nwRender();
+}
+function nwRender() {
+  $('#nwMsg').textContent = '';
+  if (!NW || !NW.items) {
+    $('#nwScanInfo').textContent = `Bấm 🔎 Quét tin nóng → Claude tìm tin đang được nói nhiều nhất ở ${langFlag(NW_LANG)} trong khung giờ đã chọn (khoảng 1–2 phút).`;
+    $('#nwList').innerHTML = ''; $('#nwBar').classList.add('hidden'); return;
+  }
+  const win = ($('#nwDays').querySelector(`option[value="${NW.days}"]`) || {}).textContent || '';
+  const old = Date.now() / 1000 - NW.at > 3600;
+  $('#nwScanInfo').innerHTML = `Quét lúc ${new Date(NW.at * 1000).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'})} (${nwAgo(NW.at)})`
+    + (win ? ` · trong vòng ${esc(win)}` : '') + ` · ${NW.items.length} tin`
+    + (old ? ' · <b class="warn-txt">⏰ Đã quét hơn 1 giờ – nên quét lại để lấy tin mới nhất</b>' : '');
+  $('#nwList').innerHTML = NW.items.map((n, i) => `<div class="idea nw-item${n.made ? ' made' : ''}">
+    <label class="pick"><input type="checkbox" data-i="${i}"${n.made ? ' disabled' : ''}></label>
+    <div class="body"><div class="t">${esc(n.headline_vi || n.headline)}</div><div class="vi">${esc(n.headline || '')}</div>
+      ${n.summary_vi ? `<div class="why">${esc(n.summary_vi)}</div>` : ''}
+      <div class="meta">${esc(n.date || '')} · ${esc(n.source || '')}${n.score ? ` · 🔥${esc(n.score)}` : ''}
+        ${n.url ? ` · <a href="${esc(n.url)}" target="_blank" rel="noopener">🔗 Mở bài báo</a>` : ''}
+        ${n.made ? ` · ✅ <a href="/?p=${encodeURIComponent(n.made)}" data-open="${esc(n.made)}">Đã làm video</a>` : ''}</div></div>
+    <button class="soft" data-make="${i}"${n.made ? ' disabled' : ''}>🎬 Làm video</button></div>`).join('')
+    || '<p class="muted">Không tìm thấy tin nào – thử khung giờ dài hơn.</p>';
+  $('#nwBar').classList.toggle('hidden', !NW.items.length);
+  $('#nwAll').checked = false;
+  $$('#nwList button[data-make]').forEach(b => b.onclick = () => nwMake([+b.dataset.make]));
+  $$('#nwList a[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openProject(a.dataset.open); });
+}
+$('#nwAll').onchange = () => $$('#nwList input[data-i]:not([disabled])').forEach(c => { c.checked = $('#nwAll').checked; });
+$('#btnNwScan').onclick = async () => {
+  const b = $('#btnNwScan'), lang = NW_LANG; b.disabled = true; b.textContent = '⏳ Đang quét (1–2 phút)...';
+  nwSaveOpts();
+  try {
+    const days = +$('#nwDays').value, cat = $('#nwCat').value;
+    const items = await api('/api/news/suggest', {method: 'POST', json: {region: NW_REGION[lang] || 'world', days, category: cat, lang}});
+    const scan = {at: Date.now() / 1000, days: String(days), cat, items};
+    try { localStorage.setItem('shorts_nw_scan_' + lang, JSON.stringify(scan)); } catch {}
+    if (lang === NW_LANG) { NW = scan; nwRender(); }
+    notify('📰', `${langFlag(lang)} Đã quét xong ${items.length} tin`, 'Chọn tin để làm video', 'ok', () => $('#btnNewsOpen').click());
+  } finally { b.disabled = false; b.textContent = '🔎 Quét tin nóng'; }
+};
+async function nwMake(idx) {
+  idx = idx.filter(i => NW.items[i] && !NW.items[i].made);
+  if (!idx.length) return alert('Chọn ít nhất 1 tin nhé');
+  const dur = $('#nwDur').value;
+  if (idx.length > 1 && !confirm(`Làm ${idx.length} video tin tức ${langFlag(NW_LANG)}? Mỗi tin 1 video, viết theo đúng bài báo.`)) return;
+  nwSaveOpts();
+  const scan = NW, lang = NW_LANG;
+  $('#btnNwMake').disabled = true; $('#nwMsg').textContent = `⏳ Đang tạo ${idx.length} video...`;
+  try {
+    const r = await api('/api/news/make', {method: 'POST', json: {lang, days: +scan.days || 0.25, mode: $('#nwMode').value,
+      preset: $('#nwPreset').value || undefined, duration: dur === '' ? undefined : +dur, items: idx.map(i => scan.items[i])}});
+    r.made.forEach((m, k) => { scan.items[idx[k]].made = m.id; });
+    try { localStorage.setItem('shorts_nw_scan_' + lang, JSON.stringify(scan)); } catch {}
+    if (lang === NW_LANG) nwRender();
+    $('#nwMsg').innerHTML = `✅ Đã tạo ${r.made.length} video – đang tự viết content (${$('#nwMode').value === 'full' ? '🚀 chạy thẳng ra video' : '🤖 dừng ở bước duyệt'}).`
+      + (r.errors.length ? `<div class="auto-err">${r.errors.map(esc).join('<br>')}</div>` : '');
+    loadList(); nwVideos();
+  } finally { $('#btnNwMake').disabled = false; }
+}
+$('#btnNwMake').onclick = () => nwMake($$('#nwList input[data-i]:checked').map(c => +c.dataset.i));
+async function nwVideos() {
+  let rows = [];
+  try { rows = await api('/api/board'); } catch {}
+  rows = rows.filter(x => x.genre === 'news' && (!$('#nwOnlyLang').checked || x.lang === NW_LANG))
+    .sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 40);
+  $('#nwVideos').innerHTML = rows.map(x => {
+    const age = x.script_at ? (Date.now() / 1000 - x.script_at) / 3600 : null;
+    const f = x.fresh && (x.fresh.script_at === x.script_at || x.fresh.rewritten) ? x.fresh : null;
+    let tag = '';
+    if (f && f.rewritten) tag = '<span class="nw-tag ok">✍️ Đã viết lại theo tin mới</span>';
+    else if (f && f.status !== 'same') tag = `<span class="nw-tag bad" title="${esc(f.note_vi || '')}">⚠️ Tin có diễn biến mới</span>`;
+    else if (f) tag = '<span class="nw-tag ok">✅ Tin vẫn đúng</span>';
+    if (age !== null && age >= NEWS_STALE_H && !x.posted) tag += '<span class="nw-tag bad">⏰ Tin đã cũ</span>';
+    return `<div class="nw-vid" data-id="${esc(x.id)}">${langFlag(x.lang)} <b>${esc(x.title || '(chưa có tiêu đề)')}</b>
+      <span class="muted">${esc(BSTATUS[x.status] || x.status || '')}${x.posted ? ' · 📤 đã đăng' : ''}${age !== null ? ' · viết ' + nwAgo(x.script_at) : ''}</span> ${tag}</div>`;
+  }).join('') || '<p class="muted">Chưa có video tin tức nào.</p>';
+  $$('#nwVideos .nw-vid').forEach(el => el.onclick = () => openProject(el.dataset.id));
+}
+$('#btnNwReload').onclick = nwVideos;
+$('#nwOnlyLang').onchange = () => { nwSaveOpts(); nwVideos(); };
+['#nwDays', '#nwCat', '#nwDur', '#nwMode', '#nwPreset'].forEach(id => $(id).addEventListener('change', nwSaveOpts));
+$('#btnNewsOpen').addEventListener('click', nwOpen);
+$('#btnNewsClose').onclick = () => showOnly(P ? '#proj' : '#empty');

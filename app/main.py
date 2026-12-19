@@ -239,6 +239,9 @@ def _board_item(p: dict) -> dict:
             "created": p.get("created"), "stage": st, "scenes": len(p.get("scenes") or []),
             "output": p.get("output", ""), "exported": p.get("exported", ""),
             "posted": bool(p.get("posted")), "auto": p.get("auto") or {},
+            "script_at": p.get("script_at"),
+            "fresh": {k: (p.get("fresh") or {}).get(k) for k in ("status", "note_vi", "at", "rewritten", "script_at")}
+            if p.get("fresh") else None,
             "missing": pipeline.missing_media(p) if st in ("render", "tiktok", "export", "done") or
             any(s.get("media_error") for s in p.get("scenes") or []) else []}
 
@@ -585,6 +588,31 @@ def news_suggest(data: dict = Body(...)):
                             data.get("lang") or "ja")
     except Exception as e:  # noqa: BLE001
         _err(e)
+
+
+@app.post("/api/news/make")
+def news_make(data: dict = Body(...)):
+    """📰 Tab Tin tức: làm video từ các tin đã quét (mỗi tin 1 video thể loại Tin tức, viết theo đúng bài báo)."""
+    from . import hot_news, news_auto
+    lang = data.get("lang") or "ja"
+    job = {"sport": "news", "lang": lang, "mode": data.get("mode") or "review", "preset": data.get("preset") or None,
+           "duration": data.get("duration") or None, "news_days": float(data.get("days") or 1)}
+    made, errs = [], []
+    for x in data.get("items") or []:
+        if not isinstance(x, dict) or not (x.get("headline") or x.get("headline_vi")):
+            continue
+        h = x.get("headline") or x.get("headline_vi")
+        art = {"title": h, "title_vi": x.get("headline_vi", ""), "source": x.get("source", ""), "date": x.get("date", ""),
+               "url": x.get("url", ""), "summary": "", "summary_vi": x.get("summary_vi", "")}
+        idea = {"title": h, "genre": "news", "topic": f"{h}（{x.get('source', '')} {x.get('date', '')}）"}
+        try:
+            p = news_auto._create(job, art, idea)
+            made.append({"id": p["id"], "title": p.get("title") or h})
+            if str(art["url"]).startswith("http"):
+                hot_news._mark_used(art["url"])     # ⚡ tin nóng / 📰 buổi sáng không làm lại tin này
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{h}: {e}")
+    return {"made": made, "errors": errs}
 
 
 @app.post("/api/projects/{pid}/fresh")

@@ -13,6 +13,7 @@
   <div class="brand">🎬 <b>Shorts Maker</b> <span id="appVersion" class="muted" style="font-size:11px;font-weight:400"></span></div>
   <button class="primary" id="btnNew">＋ Video mới</button>
   <button id="btnIdeasOpen" class="soft">💡 Gợi ý ý tưởng</button>
+  <button id="btnNewsOpen" class="soft" title="Tin nóng thời sự Nhật / Hàn / Đức: quét tin, làm video, tự quét tin nóng">📰 Tin tức</button>
   <button id="btnPause" class="soft" title="Dừng khẩn cấp mọi thứ đang chạy (viết content, đọc giọng, tìm ảnh, xuất video, tự chạy). Bấm lại để tiếp tục đúng chỗ đó">⏸ Tạm dừng tất cả</button>
   <button id="btnStopAll" class="soft" title="Dừng HẲN mọi việc đang chạy và bỏ mọi video khỏi hàng đợi tự chạy (không chạy tiếp được như ⏸). Sau đó xóa được các video đó">⏹ Dừng hẳn tất cả</button>
   <button id="btnBoard" class="soft" title="Xem mọi video: đang ở bước nào, lọc theo trạng thái / quốc gia / môn, làm hàng loạt">📋 Tổng quan</button>
@@ -477,47 +478,6 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
     </div>
     <div id="dailyList"></div>
 
-    <div class="panel daily" style="margin-top:14px">
-      <h3>📰 Tự làm video từ báo mỗi sáng</h3>
-      <p class="hint">Mỗi sáng tool tự đọc báo mới nhất của lĩnh vực bạn chọn → lấy bài hay nhất → <b>tự tạo video viết theo đúng
-        bài báo</b> rồi cho vào hàng đợi tự chạy (xem ở 📋 Tổng quan). Bài đã làm rồi không làm lại. Mở tool muộn hơn giờ đặt thì chạy ngay khi mở
-        (máy phải bật và mở tool).</p>
-      <div class="daily-row">
-        <label class="chk"><input type="checkbox" id="naOn"> Bật</label>
-        <label class="chk">Giờ chạy <input type="time" id="naTime" value="06:30"></label>
-        <button id="btnNaRun" class="ghost">▶ Chạy ngay</button>
-      </div>
-      <div class="na-add">
-        <select id="naSport" title="Lĩnh vực"></select>
-        <select id="naLang" title="Nước / ngôn ngữ"></select>
-        <select id="naCount" title="Số video mỗi ngày"><option value="1">1 video / ngày</option><option value="2" selected>2 video / ngày</option>
-          <option value="3">3 video / ngày</option><option value="4">4 video / ngày</option><option value="5">5 video / ngày</option></select>
-        <select id="naMode" title="Sau khi tạo"><option value="review">🤖 Dừng ở duyệt content</option><option value="full">🚀 Chạy thẳng ra video</option></select>
-        <select id="naPreset" title="Mẫu cài đặt theo kênh (giọng, nhạc, bố cục, thời lượng…)"></select>
-        <select id="naDur" title="Mỗi video dài bao lâu"></select>
-        <select id="naRatio" title="Tỉ lệ ảnh / video trong mỗi video"></select>
-        <button id="btnNaAdd" class="soft">＋ Thêm</button>
-      </div>
-      <div id="naJobs" class="daily-niches"></div>
-      <div id="naStatus" class="hint"></div>
-      <div id="naRuns"></div>
-      <div class="hot-news">
-        <h4>⚡ Tin nóng giữa ngày</h4>
-        <p class="hint">Cứ vài tiếng tool đọc tiêu đề báo (Google News – không tốn lượt Claude) của các lĩnh vực ở trên. Chuyện nào được
-          <b>nhiều báo cùng đưa</b> trong vài giờ qua = tin nóng → Claude đọc bài gốc, kiểm tra, bỏ qua tin không đáng làm → <b>tự tạo video
-          theo đúng bài đó</b> với cài đặt của lĩnh vực (mẫu kênh, tỉ lệ, chạy thẳng / dừng ở duyệt). Bỏ tích ⚡ ở lĩnh vực nào thì lĩnh vực đó không quét.</p>
-        <div class="daily-row">
-          <label class="chk"><input type="checkbox" id="nhOn"> Bật</label>
-          <label class="chk">Quét mỗi <select id="nhEvery"><option value="60">1 tiếng</option><option value="120" selected>2 tiếng</option><option value="180">3 tiếng</option></select></label>
-          <label class="chk">từ <input type="time" id="nhFrom" value="07:00"> đến <input type="time" id="nhTo" value="23:00"></label>
-          <label class="chk">tối đa <select id="nhMax"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select> video / ngày</label>
-          <label class="chk">khi ≥ <select id="nhMin"><option>2</option><option selected>3</option><option>4</option><option>5</option></select> báo cùng đưa</label>
-          <button id="btnNhRun" class="ghost">⚡ Quét ngay</button>
-        </div>
-        <div id="nhStatus" class="hint"></div>
-        <div id="nhRuns"></div>
-      </div>
-    </div>
 
     <div class="panel" style="margin-top:14px">
       <h3>🔥 Lĩnh vực đang hot</h3>
@@ -574,6 +534,88 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
   </div>
 
   <!-- ============================ TỔNG QUAN ============================ -->
+  <!-- ============================ 📰 TIN TỨC ============================ -->
+  <div id="newsPage" class="hidden view-narrow">
+    <div class="page-head">
+      <h2>📰 Tin tức thời sự</h2>
+      <span class="grow"></span>
+      <button id="btnNewsClose" class="ghost">✕ Đóng</button>
+    </div>
+    <div class="panel">
+      <div class="ctry-tabs" id="nwLangs"></div>
+      <div class="grid3" style="margin-top:12px">
+        <div><label>Trong vòng</label>
+          <select id="nwDays"><option value="0.125">⚡ 3 giờ</option><option value="0.25" selected>⚡ 6 giờ</option>
+            <option value="1">24 giờ</option><option value="3">3 ngày</option></select></div>
+        <div><label>Lĩnh vực</label><select id="nwCat"></select></div>
+        <div><label>&nbsp;</label><button class="primary wide" id="btnNwScan">🔎 Quét tin nóng</button></div>
+      </div>
+      <div id="nwScanInfo" class="hint"></div>
+      <div id="nwList"></div>
+      <div id="nwBar" class="idea-batch hidden">
+        <label><input type="checkbox" id="nwAll"> Chọn tất cả</label>
+        <select id="nwDur" title="Mỗi video dài bao lâu"></select>
+        <select id="nwMode" title="Sau khi tạo"><option value="review">🤖 Dừng ở duyệt content</option><option value="full">🚀 Chạy thẳng ra video</option></select>
+        <select id="nwPreset" title="Mẫu cài đặt theo kênh (giọng, nhạc, bố cục…)"></select>
+        <button class="primary" id="btnNwMake">🚀 Làm các tin đã chọn</button>
+      </div>
+      <div id="nwMsg" class="hint"></div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <div class="page-head" style="margin:0">
+        <h3 style="margin:0">🎬 Video tin tức của bạn</h3>
+        <span class="grow"></span>
+        <label class="chk"><input type="checkbox" id="nwOnlyLang" checked> Chỉ nước đang chọn</label>
+        <button id="btnNwReload" class="ghost small">🔄 Tải lại</button>
+      </div>
+      <p class="hint">Tin cũ đi rất nhanh: ⏰ = content viết đã quá 12 giờ, ⚠️ = tin đã có diễn biến mới → mở video để kiểm tra / viết lại trước khi đăng.</p>
+      <div id="nwVideos"></div>
+    </div>
+
+    <div class="panel daily" style="margin-top:14px">
+      <h3>📰 Tự làm video từ báo mỗi sáng</h3>
+      <p class="hint">Mỗi sáng tool tự đọc báo mới nhất của lĩnh vực bạn chọn → lấy bài hay nhất → <b>tự tạo video viết theo đúng
+        bài báo</b> rồi cho vào hàng đợi tự chạy (xem ở 📋 Tổng quan). Bài đã làm rồi không làm lại. Mở tool muộn hơn giờ đặt thì chạy ngay khi mở
+        (máy phải bật và mở tool).</p>
+      <div class="daily-row">
+        <label class="chk"><input type="checkbox" id="naOn"> Bật</label>
+        <label class="chk">Giờ chạy <input type="time" id="naTime" value="06:30"></label>
+        <button id="btnNaRun" class="ghost">▶ Chạy ngay</button>
+      </div>
+      <div class="na-add">
+        <select id="naSport" title="Lĩnh vực"></select>
+        <select id="naLang" title="Nước / ngôn ngữ"></select>
+        <select id="naCount" title="Số video mỗi ngày"><option value="1">1 video / ngày</option><option value="2" selected>2 video / ngày</option>
+          <option value="3">3 video / ngày</option><option value="4">4 video / ngày</option><option value="5">5 video / ngày</option></select>
+        <select id="naMode" title="Sau khi tạo"><option value="review">🤖 Dừng ở duyệt content</option><option value="full">🚀 Chạy thẳng ra video</option></select>
+        <select id="naPreset" title="Mẫu cài đặt theo kênh (giọng, nhạc, bố cục, thời lượng…)"></select>
+        <select id="naDur" title="Mỗi video dài bao lâu"></select>
+        <select id="naRatio" title="Tỉ lệ ảnh / video trong mỗi video"></select>
+        <button id="btnNaAdd" class="soft">＋ Thêm</button>
+      </div>
+      <div id="naJobs" class="daily-niches"></div>
+      <div id="naStatus" class="hint"></div>
+      <div id="naRuns"></div>
+      <div class="hot-news">
+        <h4>⚡ Tin nóng giữa ngày</h4>
+        <p class="hint">Cứ vài tiếng tool đọc tiêu đề báo (Google News – không tốn lượt Claude) của các lĩnh vực ở trên. Chuyện nào được
+          <b>nhiều báo cùng đưa</b> trong vài giờ qua = tin nóng → Claude đọc bài gốc, kiểm tra, bỏ qua tin không đáng làm → <b>tự tạo video
+          theo đúng bài đó</b> với cài đặt của lĩnh vực (mẫu kênh, tỉ lệ, chạy thẳng / dừng ở duyệt). Bỏ tích ⚡ ở lĩnh vực nào thì lĩnh vực đó không quét.</p>
+        <div class="daily-row">
+          <label class="chk"><input type="checkbox" id="nhOn"> Bật</label>
+          <label class="chk">Quét mỗi <select id="nhEvery"><option value="60">1 tiếng</option><option value="120" selected>2 tiếng</option><option value="180">3 tiếng</option></select></label>
+          <label class="chk">từ <input type="time" id="nhFrom" value="07:00"> đến <input type="time" id="nhTo" value="23:00"></label>
+          <label class="chk">tối đa <select id="nhMax"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select> video / ngày</label>
+          <label class="chk">khi ≥ <select id="nhMin"><option>2</option><option selected>3</option><option>4</option><option>5</option></select> báo cùng đưa</label>
+          <button id="btnNhRun" class="ghost">⚡ Quét ngay</button>
+        </div>
+        <div id="nhStatus" class="hint"></div>
+        <div id="nhRuns"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="board" class="hidden">
     <div class="page-head">
       <h2>📋 Tổng quan mọi video</h2>

@@ -260,7 +260,7 @@ Cảnh kể tuổi thơ / hậu trường để trống → chỉ có ảnh + su
   Bấm **▶ Chạy ngay** để chạy lúc nào cũng được. Tool phải đang mở thì mới tự chạy.
 
 ### 📰 Tự làm video từ báo mỗi sáng
-💡 Gợi ý ý tưởng → khung **📰 Tự làm video từ báo mỗi sáng**: chọn lĩnh vực + nước + số video / ngày (1–5) + sau khi tạo
+Nút **📰 Tin tức** trên thanh trên cùng → khung **📰 Tự làm video từ báo mỗi sáng**: chọn lĩnh vực + nước + số video / ngày (1–5) + sau khi tạo
 (🤖 dừng ở duyệt content / 🚀 chạy thẳng ra video) + 📋 mẫu kênh (giọng, nhạc, bố cục, nền, thời lượng) → **＋ Thêm** (thêm được nhiều
 dòng, VD 🇯🇵 bóng chày 2 video + 🇬🇧 Premier League 1 video). Tích **Bật**, đặt giờ (mặc định 06:30).
 Mỗi sáng tool đọc báo mới nhất (trong 24 giờ) của từng lĩnh vực → mỗi bài lấy ý tưởng điểm cao nhất → tạo video **viết theo đúng
@@ -366,6 +366,17 @@ tối đa bao nhiêu video / ngày, và bao nhiêu báo cùng đưa thì tính l
 - Tin đã làm thì không làm lại; bài đã làm cũng được ghi vào autopilot buổi sáng để sáng hôm sau không làm lại.
 - Bỏ tích **⚡** ở lĩnh vực nào thì lĩnh vực đó không quét tin nóng. **⚡ Quét ngay** để thử ngay không cần chờ.
 - ⏹ Dừng hẳn tất cả cũng dừng luôn lượt quét đang chạy.
+
+### 📰 Tab Tin tức (nút **📰 Tin tức** trên thanh trên cùng)
+Mọi thứ về tin tức nằm chung 1 chỗ:
+- **Tab nước** 🇯🇵 Nhật · 🇰🇷 Hàn · 🇩🇪 Đức (và Mỹ / Anh / Pháp) → chọn **Trong vòng** (⚡ 3 giờ / ⚡ 6 giờ / 24 giờ / 3 ngày) +
+  **Lĩnh vực** → **🔎 Quét tin nóng** (1–2 phút). Mỗi tin có tiêu đề tiếng Việt, tóm tắt, giờ đăng, báo, 🔥 độ hot, link bài.
+  Kết quả quét được nhớ riêng cho từng nước; quét đã hơn 1 giờ thì nhắc quét lại.
+- **🎬 Làm video** ở từng tin, hoặc tích nhiều tin → chọn thời lượng, 🤖 dừng ở duyệt / 🚀 chạy thẳng, mẫu kênh → **🚀 Làm các tin
+  đã chọn**. Mỗi tin 1 video thể loại Tin tức, viết theo đúng bài báo; tin đã làm hiện ✅ và ⚡ tin nóng tự động không làm lại.
+- **🎬 Video tin tức của bạn**: danh sách video tin tức (lọc theo nước đang chọn), trạng thái, viết cách đây bao lâu,
+  nhãn ⏰ Tin đã cũ / ⚠️ Tin có diễn biến mới / ✅ Tin vẫn đúng / ✍️ Đã viết lại. Bấm vào để mở video.
+- Bên dưới là **📰 Tự làm video từ báo mỗi sáng** và **⚡ Tin nóng giữa ngày** (đã chuyển từ trang 💡 Gợi ý ý tưởng sang đây).
 
 ### 📰 Tin thời sự luôn mới (🇯🇵 🇰🇷 🇩🇪)
 Tin nóng thời sự (động đất, bão, sự cố, chính sách, kinh tế, xã hội…) cũ đi rất nhanh, nên tool có 3 lớp:
