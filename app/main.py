@@ -580,10 +580,20 @@ def news_suggest(data: dict = Body(...)):
     """Quét tin mới nhất của quốc gia / thế giới (mất khoảng 1–2 phút)."""
     from .script_gen import suggest_news
     try:
-        return suggest_news(data.get("region") or "world", int(data.get("days") or 3),
+        return suggest_news(data.get("region") or "world", float(data.get("days") or 3),
                             data.get("category") or "all", data.get("custom_region") or "",
                             data.get("lang") or "ja")
     except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/projects/{pid}/fresh")
+def news_fresh_check(pid: str):
+    """🔄 Tin tức: tra lại xem tin đã có diễn biến mới chưa (Claude + WebSearch, khoảng 1–2 phút)."""
+    from .news_fresh import check
+    try:
+        return jobs.start(pid, "fresh", check)
+    except RuntimeError as e:
         _err(e)
 
 

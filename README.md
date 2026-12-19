@@ -367,6 +367,22 @@ tối đa bao nhiêu video / ngày, và bao nhiêu báo cùng đưa thì tính l
 - Bỏ tích **⚡** ở lĩnh vực nào thì lĩnh vực đó không quét tin nóng. **⚡ Quét ngay** để thử ngay không cần chờ.
 - ⏹ Dừng hẳn tất cả cũng dừng luôn lượt quét đang chạy.
 
+### 📰 Tin thời sự luôn mới (🇯🇵 🇰🇷 🇩🇪)
+Tin nóng thời sự (động đất, bão, sự cố, chính sách, kinh tế, xã hội…) cũ đi rất nhanh, nên tool có 3 lớp:
+- **⚡ Khung 3 giờ / 6 giờ**: ô thời gian ở 📰 Tin tức có thêm ⚡ 3 giờ và ⚡ 6 giờ. Claude chỉ lấy bài trong khung đó, ghi rõ
+  giờ đăng, ưu tiên diễn biến mới nhất.
+- **🔄 Kiểm tra tin mới trước khi đọc giọng**: video thể loại tin tức mà content viết đã hơn 20 phút (cài `news_fresh_min` trong
+  settings.json) thì trước bước giọng đọc, Claude kiểm tra lại xem tin có diễn biến mới không:
+  - Không đổi → chạy tiếp bình thường.
+  - Có diễn biến mới: chế độ 🤖 dừng ở duyệt → video quay lại bước duyệt với cảnh báo ⚠️ và link nguồn; chế độ chạy thẳng /
+    chỉ đọc giọng → tự viết lại content theo tin mới (1 lần) rồi chạy tiếp.
+  - Ở trang video có khung 📰 cho biết content viết lúc nào, đã bao lâu (quá 12 giờ hiện ⏰ Tin đã cũ), nút **🔄 Kiểm tra tin mới**
+    và **✍️ Viết lại theo tin mới**.
+- **📰 Thời sự ở ⚡ Tin nóng / 📰 Tự làm video từ báo**: ô lĩnh vực có thêm **📰 Thời sự (tin nóng mọi chủ đề)**. Thêm 1 dòng cho
+  mỗi nước (Nhật / Hàn / Đức), tích ⚡ → tool đọc **tin chính** của Google News nước đó, tin được ≥ số báo đã cài cùng đưa
+  thì Claude kiểm tra, viết trung lập (chính trị không đứng về phe nào) và làm video thể loại tin tức với khung 6 giờ.
+  Nên chọn chế độ **🤖 dừng ở duyệt** để xem lại trước khi đăng.
+
 ### 🌡️ Chấm độ hot cho ý tưởng
 Ở mọi danh sách ý tưởng (gợi ý, lĩnh vực đang hot, dịp sắp tới, bài báo, chuyện đời) có nút **🌡️ Chấm độ hot** cạnh 🚀 Làm các video
 đã chọn. Mỗi ý tưởng (theo nhân vật / chủ đề chính) được đo, không tốn lượt Claude, khoảng 10–30 giây:

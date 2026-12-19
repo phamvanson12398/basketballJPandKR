@@ -103,7 +103,7 @@
           <div><label>Lĩnh vực</label><select id="newsCat"></select></div>
         </div>
         <label>Trong vòng</label>
-        <select id="newsDays"><option value="1">24 giờ</option><option value="3" selected>3 ngày</option>
+        <select id="newsDays"><option value="0.125">⚡ 3 giờ</option><option value="0.25">⚡ 6 giờ</option><option value="1">24 giờ</option><option value="3" selected>3 ngày</option>
           <option value="7">1 tuần</option><option value="30">1 tháng</option></select>
         <label>Số tin trong 1 video</label>
         <select id="newsCount"><option value="1">1 tin (chi tiết)</option><option value="3">Điểm tin 3 tin</option>
@@ -171,6 +171,7 @@
       <button id="btnDelete" class="ghost danger" title="Xóa video này">🗑 Xóa</button>
     </header>
     <div id="autoBar" class="autobar"></div>
+    <div id="freshBox" class="fresh-box hidden"></div>
 
     <nav class="tabs steps">
       <button data-tab="script" class="active"><span class="n">1</span>Content</button>

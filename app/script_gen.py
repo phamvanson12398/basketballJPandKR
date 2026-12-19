@@ -588,16 +588,40 @@ def _category(cat: str) -> dict:
     return next((x for x in NEWS_CATEGORIES if x["id"] == cat), NEWS_CATEGORIES[0])
 
 
+def now_hm() -> str:
+    return datetime.datetime.now().strftime("%H:%M")
+
+
 def today_ja() -> str:
     d = datetime.date.today()
     return f"{d.year}年{d.month}月{d.day}日"
+
+
+def news_window(days) -> str:
+    """Khung thời gian của tin: 0.125 → 過去3時間以内, 1 → 過去1日以内."""
+    try:
+        d = float(days or 3)
+    except (TypeError, ValueError):
+        d = 3.0
+    return f"過去{max(1, round(d * 24))}時間以内" if d < 1 else f"過去{int(round(d))}日以内"
+
+
+FRESH_RULE = """- 【速報・最新性（最重要）】扱うのは{win}に報じられた出来事だけ。各情報について報道の日時（時刻まで）を確認し、
+  同じ出来事に続報・訂正・新しい発表があれば必ず一番新しい内容に合わせる（古い数字・古い発言を使わない）。
+  まだ確定していないこと（被害の数・原因・処分など）は「〜と報じられています」「現時点では」と伝え、断定しない。
+  事故・災害・事件で亡くなった方がいる話は落ち着いた口調で、煽る言葉（衝撃・ヤバい など）は使わない。
+"""
 
 
 def news_context(news: dict, lang: str = "ja") -> str:
     L = LG.get(lang)
     r = _region(news.get("region", "world"), news.get("custom_region", ""))
     c = _category(news.get("category", "all"))
-    days = int(news.get("days") or 3)
+    try:
+        dval = float(news.get("days") or 3)
+    except (TypeError, ValueError):
+        dval = 3.0
+    win = news_window(dval)
     count = max(1, min(5, int(news.get("count") or 1)))
     cat = f"（ジャンル: {c['ja']}）" if c["ja"] else ""
     digest = "" if count == 1 else f"""
@@ -608,7 +632,9 @@ def news_context(news: dict, lang: str = "ja") -> str:
 - 1本あたり2〜3シーン。各シーンの image_query / video_query は、そのシーンが扱うニュース専用にする。
 - 冒頭の「テーマ・メモが空なら1件選ぶ」というルールより、このダイジェスト形式を優先する。
 """
-    return f"""- 今日は{today_ja()}。扱うのは「{r['ja']}」の最新ニュース{cat}で、過去{days}日以内に報じられたもの。
+    fresh = FRESH_RULE.format(win=win) if dval <= 1 else ""
+    return f"""- 今日は{today_ja()}（現在時刻 {now_hm()}）。扱うのは「{r['ja']}」の最新ニュース{cat}で、{win}に報じられたもの。
+{fresh}
 - 必ず WebSearch / WebFetch で最新の報道を調べること。{r['lang']}の現地報道と、{L['name']}・英語の報道の両方を確認し、
   日時・場所・人数・金額・固有名詞は複数の信頼できる報道機関で一致するものだけを使う。
 - テーマ・メモが空なら、その中で最も注目度が高く、ショート動画向きのニュースを1件選ぶ。
@@ -622,14 +648,14 @@ def news_context(news: dict, lang: str = "ja") -> str:
 {digest}"""
 
 
-def suggest_news(region: str, days: int, category: str, custom_region: str = "",
+def suggest_news(region: str, days: float, category: str, custom_region: str = "",
                  lang: str = "ja") -> list[dict]:
     """Quét tin nóng → danh sách để người dùng chọn."""
     r = _region(region, custom_region)
     c = _category(category)
     L = LG.get(lang)
     cat = f"ジャンルは「{c['ja']}」に限定。" if c["ja"] else ""
-    prompt = f"""今日は{today_ja()}です。WebSearch を使って、「{r['ja']}」で過去{days}日以内に報じられた
+    prompt = f"""今日は{today_ja()}、現在時刻は{now_hm()}です。WebSearch を使って、「{r['ja']}」で{news_window(days)}に報じられた
 主要ニュースを調べてください。{cat}{r['lang']}の現地メディアと、{L['name']}・英語メディアの両方を確認してください。
 {L['country']}の視聴者向けショート動画にしやすい（話題性が高く、映像・写真が多い）ニュースを8件選び、
 次のJSONだけを出力してください（説明文は不要）。
@@ -639,7 +665,9 @@ def suggest_news(region: str, days: int, category: str, custom_region: str = "",
   "summary_vi": "Tóm tắt 1–2 câu tiếng Việt", "date": "YYYY-MM-DD",
   "source": "報道機関名", "url": "記事URL", "score": 8}}]
 ```
-score は話題性（1〜10）。新しい順ではなく、話題性の高い順に並べてください。"""
+score は話題性（1〜10）。新しい順ではなく、話題性の高い順に並べてください。""" + (
+        "\n期間が短い（1日以内）ので、各ニュースの報道時刻を確認し、続報がある出来事は一番新しい報道の見出し・URLを使うこと。"
+        "date は報道日時（YYYY-MM-DD HH:MM）。" if float(days or 3) <= 1 else "")
     text = ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600)
     data = extract_json(text)
     if isinstance(data, dict):
@@ -1068,6 +1096,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
                     sc["fact"] = old_fact[P.scene_plain_text(sc)]
         pp["scenes"] = scenes
         pp["script_approved"] = False
+        pp["script_at"] = __import__("time").time()       # 🔄 tin tức: biết content viết lúc nào để tra lại tin mới
         pp["sources"] = [x for x in (data.get("sources") or []) if isinstance(x, dict)]
         pp["screen"] = data.get("screen") if isinstance(data.get("screen"), dict) else {}
         v = data.get("voice") or {}

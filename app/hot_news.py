@@ -72,7 +72,14 @@ HOT_WORDS = {
 }
 
 
+# 📰 Thời sự: lĩnh vực đặc biệt "news" – đọc mục Tin hàng đầu của Google News nước đó (mọi chủ đề)
+NEWS = "news"
+REGION = {"ja": "jp", "ko": "kr", "de": "de", "en": "us", "en_gb": "gb", "fr": "fr"}
+
+
 def query(lang: str, sport: str) -> str:
+    if sport == NEWS:
+        return "*"
     q = Q.get(sport) or {}
     return q.get(lang) or q.get("en" if lang == "en_gb" else lang) or ""
 
@@ -85,6 +92,12 @@ def fetch(lang: str, sport: str, hours: int = 3) -> list[dict]:
     if not q:
         return []
     hl, gl, ceid = GN.get(lang, GN["ja"])
+    if sport == NEWS:           # tin hàng đầu: mỗi mục kèm danh sách các báo cùng đưa tin
+        url = f"https://news.google.com/rss?hl={hl}&gl={gl}&ceid={urllib.parse.quote(ceid)}"
+        r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                                                                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"})
+        r.raise_for_status()
+        return parse(r.content, hours, related=True)
     url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(f"{q} when:{max(1, int(hours))}h")
            + f"&hl={hl}&gl={gl}&ceid={urllib.parse.quote(ceid)}")
     r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -93,7 +106,17 @@ def fetch(lang: str, sport: str, hours: int = 3) -> list[dict]:
     return parse(r.content, hours)
 
 
-def parse(xml: bytes | str, hours: int = 3, now: float | None = None) -> list[dict]:
+_REL = re.compile(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>(?:&nbsp;|\s)*<font[^>]*>(.*?)</font>', re.S)
+
+
+def _related(desc: str) -> list[tuple[str, str, str]]:
+    """Mô tả của 1 mục Tin hàng đầu: các bài cùng chuyện (link, tiêu đề, báo)."""
+    import html
+    return [(html.unescape(u), html.unescape(re.sub(r"<[^>]+>", "", t)).strip(), html.unescape(s).strip())
+            for u, t, s in _REL.findall(html.unescape(desc or "") if "&lt;" in (desc or "") else (desc or ""))]
+
+
+def parse(xml: bytes | str, hours: int = 3, now: float | None = None, related: bool = False) -> list[dict]:
     now = now or time.time()
     out = []
     try:
@@ -116,6 +139,10 @@ def parse(xml: bytes | str, hours: int = 3, now: float | None = None) -> list[di
             continue
         if title:
             out.append({"title": title, "url": (it.findtext("link") or "").strip(), "source": src or "?", "ts": ts})
+            if related:          # các báo khác cùng đưa chuyện này → cùng nhóm (đếm số báo = độ nóng)
+                for u, t, s in _related(it.findtext("description") or ""):
+                    if s and s != src and t:
+                        out.append({"title": title, "alt": t, "url": u, "source": s, "ts": ts})
     return out
 
 
@@ -230,6 +257,35 @@ HOT_PROMPT = """今日は{date}です。あなたは{country}のTikTok / YouTube
 """
 
 
+NEWS_PROMPT = """今日は{date}、現在時刻は{now}です。あなたは{country}向けのTikTok / YouTube Shorts ニュースチャンネルのデスクです。
+ここ数時間に{country}の複数のメディアが一斉に報じている出来事があります（下の見出し）。
+これを**今すぐ**縦型ショートニュース（60〜90秒）にする価値があるかを判断し、価値があれば企画を1本作ってください。
+
+## 見出し（同じ出来事を報じた記事。リンクは Google ニュース経由）
+{heads}
+
+## 手順
+1. WebSearch / WebFetch で、この出来事を報じた**元の記事**（媒体の公式ページ）を開いて読み、**一番新しい続報**も確認する。
+   日時（時刻まで）・場所・人数・金額・固有名詞は、複数の信頼できる報道機関で一致するものだけを使う。
+2. 判断: {people}の多くが「今知りたい」と思う出来事か（社会・事件事故・災害・気象・経済・政治・国際・科学・芸能・スポーツの大きな出来事）。
+   worth=false: 地域だけの小さな話題、未確認の噂・SNSの憶測だけ、個人を晒す・誹謗中傷につながるもの、宣伝・PR記事、
+   同じ出来事をこのチャンネルが既に扱った（下の「既に作った動画」と同じ出来事）もの。
+   政治の話題は中立に事実だけを伝えられるものに限る（一方の主張だけを広める企画にしない）。
+3. worth=true なら企画を1本: 何が起きたか → 経緯 → 背景 → 影響・今後、のニュース形式。タイトルは{lang_name}で、
+   事実を先に（煽り言葉・「衝撃」などは使わない）。亡くなった方がいる出来事は落ち着いた言葉で。
+{avoid}
+## 出力（JSONのみ）
+```json
+{{"worth": true, "reason_vi": "Vì sao nên / không nên làm ngay (1 câu tiếng Việt)",
+  "article": {{"title": "元記事の見出し", "title_vi": "Tiêu đề tiếng Việt", "source": "媒体名", "date": "YYYY-MM-DD HH:MM",
+               "url": "https://元記事のURL（Googleニュースのリンクではなく媒体のページ）", "summary": "要点（{lang_name}。最新の続報まで）", "summary_vi": "Tóm tắt (tiếng Việt)"}},
+  "ideas": [{{"title": "{lang_name}のタイトル", "title_vi": "Tiêu đề tiếng Việt", "genre": "news", "subject": "出来事の名前",
+              "topic": "台本作成AIへのメモ（{lang_name}。最新の事実・数字・発表の時刻・出典の媒体名、まだ確定していない点）",
+              "angle_vi": "Góc khai thác (tiếng Việt)", "score": 8}}]}}
+```
+"""
+
+
 def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
     from .claude_cli import ask, extract_json
     from .extras import _avoid_block, used_material, GENRES, LG
@@ -238,15 +294,22 @@ def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
     f = SPORTS.get(sport) or SPORTS["other"]
     heads = "\n".join(f"- {x['title']}（{x['source']}）{x['url']}" for x in cl["items"][:8])
     titles, subjects = used_material()
-    prompt = HOT_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
-                               field=f"{f.get('ja') or sport}（{f.get('vi', '')}）", heads=heads, avoid=_avoid_block(titles, subjects))
+    if sport == NEWS:
+        heads = "\n".join(f"- {x.get('alt') or x['title']}（{x['source']}）{x['url']}" for x in cl["items"][:8])
+        prompt = NEWS_PROMPT.format(date=today_ja(), now=_dt.datetime.now().strftime("%H:%M"), country=L["country"],
+                                    people=L["people"], lang_name=L["name"], heads=heads, avoid=_avoid_block(titles, subjects))
+    else:
+        prompt = HOT_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
+                                   field=f"{f.get('ja') or sport}（{f.get('vi', '')}）", heads=heads, avoid=_avoid_block(titles, subjects))
     from . import western as W
     prompt += W.addon(lang)
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
     if not isinstance(data, dict):
         return {"worth": False, "reason_vi": "Claude không trả lời đúng dạng"}
     for x in data.get("ideas") or []:
-        if isinstance(x, dict) and x.get("genre") not in GENRES:
+        if isinstance(x, dict) and sport == NEWS:
+            x["genre"] = "news"
+        elif isinstance(x, dict) and x.get("genre") not in GENRES:
             x["genre"] = "general"
     data["ideas"] = [x for x in data.get("ideas") or [] if isinstance(x, dict) and x.get("title")]
     return data
@@ -310,7 +373,7 @@ def run(force: bool = False) -> dict:
                     r["skip"] = "Bài này đã làm video rồi"
                 else:
                     idea = max(res["ideas"], key=lambda i: float(i.get("score") or 0))
-                    p = news_auto._create(dict(job, count=1), art, idea)
+                    p = news_auto._create(dict(job, count=1, news_days=0.25), art, idea)
                     r["made"] = {"id": p["id"], "title": p.get("title", ""), "url": art.get("url", ""), "source": art.get("source", "")}
                     d["made_today"] = int(d.get("made_today") or 0) + 1
                     _mark_used(art["url"])

@@ -1215,7 +1215,7 @@ def news_recency(p: dict) -> str | None:
     """Với tin tức: chỉ ưu tiên ảnh/video mới theo khoảng thời gian của tin."""
     if p.get("genre") != "news":
         return None
-    days = int((p.get("news") or {}).get("days") or 3)
+    days = float((p.get("news") or {}).get("days") or 3)
     return "week" if days <= 7 else "month"
 
 def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = None,

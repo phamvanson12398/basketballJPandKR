@@ -169,6 +169,38 @@ function renderAll() {
   if (tab === 'media') renderMedia();
   if (tab === 'render') renderRender();
   if (tab === 'tiktok') renderTiktok();
+  renderFresh();
+}
+// 🔄 tin tức: content viết lúc nào, tin đã có diễn biến mới chưa (kiểm tra lại trước khi đọc giọng / xuất)
+const NEWS_STALE_H = 12;
+function renderFresh() {
+  const box = $('#freshBox');
+  if (!box) return;
+  if (!P || P.genre !== 'news' || !P.scenes.length) { box.classList.add('hidden'); return; }
+  const hm = t => new Date(t * 1000).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'});
+  const age = P.script_at ? (Date.now() / 1000 - P.script_at) / 3600 : null;
+  const ageTxt = age === null ? '' : age < 1 ? `${Math.max(1, Math.round(age * 60))} phút trước` : `${age.toFixed(age < 10 ? 1 : 0)} giờ trước`;
+  const old = age !== null && age >= NEWS_STALE_H && !P.posted;
+  const f = P.fresh && (P.fresh.script_at === P.script_at || P.fresh.rewritten) ? P.fresh : null;
+  let res = '';
+  if (f && f.rewritten) res = `<div>✍️ Đã tự viết lại theo diễn biến mới (${hm(f.rewritten)}): ${esc(f.note_vi)}</div>`;
+  else if (f && f.status === 'same') res = `<div>✅ Kiểm tra lúc ${hm(f.at)}: chưa có diễn biến mới.</div>`;
+  else if (f) res = `<div class="fresh-warn">⚠️ <b>${f.status === 'changed' ? 'Tin đã bị đính chính / thay đổi' : 'Tin đã có diễn biến mới'}</b>
+      (kiểm tra lúc ${hm(f.at)}): ${esc(f.note_vi)}
+      ${(f.sources || []).map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(s.name || 'nguồn')}</a>` : '').join(' ')}</div>
+      <button class="primary small" id="btnFreshRewrite">✍️ Viết lại theo tin mới</button>`;
+  box.classList.toggle('stale', old || (f && f.status !== 'same' && !f.rewritten));
+  box.innerHTML = `<div>📰 Content tin tức viết lúc <b>${P.script_at ? hm(P.script_at) : '?'}</b>${ageTxt ? ` (${ageTxt})` : ''}
+      ${old ? ` · <b>⏰ Tin đã cũ (quá ${NEWS_STALE_H} giờ)</b> – nên kiểm tra lại trước khi đăng` : ''}</div>${res}
+    <button class="ghost small" id="btnFresh">🔄 Kiểm tra tin mới</button>`;
+  box.classList.remove('hidden');
+  $('#btnFresh').onclick = () => runJob(`/api/projects/${P.id}/fresh`, {});
+  const rw = $('#btnFreshRewrite');
+  if (rw) rw.onclick = () => {
+    if (!confirm('Viết lại toàn bộ content theo diễn biến mới nhất? (giọng đọc / ảnh đã làm của content cũ sẽ phải làm lại)')) return;
+    runJob(`/api/projects/${P.id}/script`, {feedback: '【最新の続報を反映（最優先）】台本を書いた後にニュースが更新されました。'
+      + '次の最新情報に合わせて台本を書き直してください（古い数字・古い発言は使わない）。\n' + (f.latest || f.note_vi)});
+  };
 }
 
 function ratioBar(el) {
@@ -2029,7 +2061,7 @@ try { const a = localStorage.getItem('shorts_auto'); if (a) $('#newAuto').value 
 loadPresets();
 
 // ------------------------------------------------------------- 🤖 thanh tự chạy trong 1 video
-const STEP_VI = {fiximg: '🩺 Sửa ảnh', script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
+const STEP_VI = {fiximg: '🩺 Sửa ảnh', fresh: '🔄 Kiểm tra tin mới', script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
   render: '🎬 Xuất video', tiktok: '#️⃣ Title & hashtag', export: '📦 Chép vào chờ đăng', done: '✅ Xong'};
 const AUTO_VI = {queued: '⏳ Đang xếp hàng chờ tới lượt', running: '🤖 Đang tự chạy', waiting: '👀 Chờ bạn duyệt content',
   done: '✅ Tự chạy xong', error: '❌ Tự chạy bị lỗi', stopped: '⏹ Đã dừng tự chạy'};
@@ -2327,7 +2359,7 @@ api('/api/trash').then(d => { const n = (d.items || []).length; if (n) $('#btnTr
 let NA_JOBS = [];
 async function loadNewsAuto() {
   if (!$('#naSport').options.length) {
-    $('#naSport').innerHTML = $('#artSport').innerHTML;
+    $('#naSport').innerHTML = '<option value="news">📰 Thời sự (tin nóng mọi chủ đề)</option>' + $('#artSport').innerHTML;
     $('#naLang').innerHTML = $('#ideaLang').innerHTML;
     $('#naRatio').innerHTML = batchRatioOptions();
     $('#naDur').innerHTML = batchDurOptions();

@@ -69,14 +69,35 @@ def _pick(articles: list[dict], used: set, count: int) -> list[tuple[dict, dict]
     return best[:count]
 
 
+def news_articles(lang: str) -> list[dict]:
+    """📰 Thời sự buổi sáng: tin nổi bật 24 giờ qua của nước đó → dạng bài báo + 1 ý tưởng (thể loại Tin tức)."""
+    from .hot_news import REGION
+    from .script_gen import suggest_news
+    out = []
+    for x in suggest_news(REGION.get(lang, "world"), 1, "all", lang=lang):
+        if not str(x.get("url", "")).startswith("http"):
+            continue
+        art = {"title": x.get("headline", ""), "title_vi": x.get("headline_vi", ""), "source": x.get("source", ""),
+               "date": x.get("date", ""), "url": x["url"], "summary": "", "summary_vi": x.get("summary_vi", "")}
+        art["ideas"] = [{"title": x.get("headline", ""), "genre": "news", "score": x.get("score") or 5,
+                         "topic": f"{x.get('headline', '')}（{x.get('source', '')} {x.get('date', '')}）"}]
+        out.append(art)
+    return out
+
+
 def _create(job: dict, art: dict, idea: dict) -> dict:
     from . import pipeline
     from .main import create_project
     preset = next((x for x in pipeline.presets() if x.get("name") == job.get("preset")), {}) if job.get("preset") else {}
     data = {k: v for k, v in preset.items() if k != "name"}
     a = {k: art.get(k, "") for k in ("title", "title_vi", "source", "date", "url", "summary", "summary_vi")}
+    if job.get("sport") == "news":       # 📰 Thời sự: video thể loại Tin tức của đúng nước đó (⚡ tin nóng: khung 6 giờ, buổi sáng: 24 giờ)
+        from .hot_news import REGION
+        lg = job.get("lang") or "ja"
+        idea = dict(idea, genre="news")
+        data["news"] = {"region": REGION.get(lg, "world"), "category": "all", "days": float(job.get("news_days") or 1), "count": 1}
     data.update(title=idea.get("title", ""), topic=idea.get("topic", ""), genre=idea.get("genre") or "sports",
-                sport=job.get("sport") or "other", lang=job.get("lang") or "ja", article=a,
+                sport="other" if job.get("sport") == "news" else (job.get("sport") or "other"), lang=job.get("lang") or "ja", article=a,
                 story_type=idea.get("story_type") or "auto", auto=job.get("mode") if job.get("mode") in ("review", "full") else "review")
     if idea.get("genre") == "ranking" and idea.get("ranking_n"):
         data["ranking_n"] = idea["ranking_n"]
@@ -111,8 +132,11 @@ def run(jobs: list[dict]) -> dict:
             r = {"label": job.get("label") or f"{(SPORTS.get(sp) or {}).get('vi', sp)}", "lang": job.get("lang") or "ja",
                  "sport": sp, "made": [], "error": ""}
             try:
-                res = article_ideas(r["lang"], sp, int(job.get("days") or 1), n_articles=min(12, count + 3),
-                                    audience=job.get("audience") or "all")
+                if sp == "news":       # 📰 Thời sự: quét tin hàng đầu 24 giờ qua của nước đó
+                    res = {"articles": news_articles(r["lang"])}
+                else:
+                    res = article_ideas(r["lang"], sp, int(job.get("days") or 1), n_articles=min(12, count + 3),
+                                        audience=job.get("audience") or "all")
                 picks = _pick(res.get("articles") or [], used, count)
                 if not picks:
                     r["error"] = "Không có bài báo mới (hoặc bài mới đều đã làm rồi)."

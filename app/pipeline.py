@@ -29,8 +29,9 @@ from .config import LIBRARY, load_settings
 STEPS = ["script", "approve", "tts", "media", "render", "tiktok", "export"]
 STEP_VI = {"script": "✍️ Viết content", "approve": "👀 Chờ bạn duyệt content", "tts": "🎙️ Đọc giọng",
            "media": "🖼️ Tìm ảnh & video", "render": "🎬 Xuất video", "tiktok": "#️⃣ Title & hashtag",
-           "export": "📦 Chép vào thư mục chờ đăng", "fiximg": "🩺 Kiểm tra & sửa ảnh"}
-SLOT = {"script": "claude", "tiktok": "claude", "media": "media", "fiximg": "media", "tts": "gpu", "render": "gpu"}
+           "export": "📦 Chép vào thư mục chờ đăng", "fiximg": "🩺 Kiểm tra & sửa ảnh",
+           "fresh": "🔄 Kiểm tra tin mới"}
+SLOT = {"script": "claude", "tiktok": "claude", "fresh": "claude", "media": "media", "fiximg": "media", "tts": "gpu", "render": "gpu"}
 READY = LIBRARY / "ready"            # thư mục "chờ đăng" mặc định
 PRESETS_FILE = LIBRARY / "presets.json"
 DAILY_FILE = LIBRARY / "daily_ideas.json"
@@ -111,6 +112,9 @@ def _fn(step):
         return _media
     if step == "fiximg":
         return _fiximg
+    if step == "fresh":
+        from .news_fresh import check
+        return check
     if step == "render":
         from .render import render
         return render
@@ -154,6 +158,10 @@ def _next(p: dict) -> str:
         return "fiximg"
     if a.get("fix_only") and "fiximg" in did:
         return "done"           # video chưa xuất: chỉ sửa ảnh, không tự chạy tiếp
+    if "fresh" not in did and stage_needs(p, "tts"):
+        from .news_fresh import needs_check
+        if needs_check(p):
+            return "fresh"      # 📰 tin tức: tra lại tin mới nhất trước khi đọc giọng
     steps = ("tts",) if a.get("mode") == "voice" else ("tts", "media", "render", "tiktok", "export")
     for st in steps:
         if st not in did and stage_needs(p, st):

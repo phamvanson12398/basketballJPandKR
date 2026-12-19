@@ -388,6 +388,10 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .daily-niches .x{border:0;background:transparent;cursor:pointer;padding:0 4px;font-size:12px}
 .daily-group h4{margin:16px 0 8px}
 .idea-batch select{width:auto;flex:0 0 auto;font-size:13px;padding:4px 6px}
+.fresh-box{margin:8px 0;padding:10px 12px;border-radius:10px;background:#f0f9ff;border:1px solid #bae6fd;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.fresh-box.stale{background:#fff7ed;border-color:#fdba74}
+.fresh-box .fresh-warn a{margin-left:6px}
+.fresh-box button{align-self:flex-start}
 .idea-batch .batch-dur-custom{width:90px;flex:0 0 auto;font-size:13px;padding:4px 6px}
 
 .bulk-voice{display:inline-flex;gap:4px;align-items:center}
