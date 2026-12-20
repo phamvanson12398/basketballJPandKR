@@ -454,6 +454,10 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
 - **Mô tả giọng**: chọn giới tính, độ tuổi, cao độ.
 - **Ủy quyền cho tool**: AI tự chọn giọng hợp với chủ đề.
 - Bấm **🎙️ Đọc toàn bộ**, nghe thử từng cảnh, cảnh nào chưa hay thì bấm **Đọc lại**.
+- **⏱️ Luật phụ khi tự chạy**: đọc giọng xong, quy về tốc độ 1x mà tổng **dưới 55 giây** → tool **bỏ video đó** (không tìm ảnh,
+  không xuất video), ở 📋 Tổng quan hiện ❌ "⏹ Bỏ video: giọng đọc ở tốc độ 1x chỉ được …s". Đọc ở 1.1x thì tính quy đổi
+  (VD 48s ở 1.1x = 52,8s ở 1x → bỏ). Chỉ áp cho video đặt thời lượng từ 55 giây trở lên (video 30–45 giây không tính).
+  Muốn làm tiếp: viết thêm content rồi đọc lại giọng. Đổi mức trong `settings.json`: `"tts_min_sec": 55` (0 = tắt luật).
 
 ### Bước 3 – Ảnh & video
 - Bấm **🔎 Tự tìm…**. Tool sẽ:

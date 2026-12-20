@@ -162,6 +162,8 @@ def _next(p: dict) -> str:
         from .news_fresh import needs_check
         if needs_check(p):
             return "fresh"      # 📰 tin tức: tra lại tin mới nhất trước khi đọc giọng
+    if sc and not stage_needs(p, "tts") and too_short(p):
+        return "short"          # ⏱️ đọc ở 1x vẫn dưới 55s → bỏ video này (viết thêm content rồi đọc lại thì chạy tiếp)
     steps = ("tts",) if a.get("mode") == "voice" else ("tts", "media", "render", "tiktok", "export")
     for st in steps:
         if st not in did and stage_needs(p, st):
@@ -259,6 +261,23 @@ def remove(pid: str, wait: float = 8) -> str:
     return "now"
 
 
+def too_short(p: dict) -> str:
+    """⏱️ Luật phụ: giọng đọc quy về tốc độ 1x mà tổng dưới `tts_min_sec` giây (mặc định 55) → bỏ, không làm tiếp video này.
+    Chỉ áp cho video đặt thời lượng ≥ mức đó (video 30–45 giây vốn ngắn thì không tính). Trả lời nhắn lỗi, hoặc "" nếu ổn."""
+    lim = float(load_settings().get("tts_min_sec", 55) or 0)
+    if lim <= 0 or float(p.get("duration") or 0) < lim:
+        return ""
+    durs = [float(sc.get("duration") or 0) for sc in p.get("scenes") or []]
+    if not durs or not all(durs):
+        return ""
+    speed = float((p.get("voice") or {}).get("speed") or 1.0)
+    at1x = sum(durs) * speed
+    if at1x >= lim:
+        return ""
+    return (f"⏹ Bỏ video: giọng đọc ở tốc độ 1x chỉ được {at1x:.1f}s (dưới {lim:g}s) – content quá ngắn nên không làm tiếp. "
+            "Muốn làm tiếp: viết thêm content rồi đọc lại giọng.")
+
+
 def _mark(pid: str, **kw):
     def apply(p):
         a = p.setdefault("auto", {})
@@ -334,6 +353,9 @@ def tick() -> None:
                     if a.get("state") != "waiting":
                         _mark(pid, state="waiting", step="approve")
                     continue
+            if nxt == "short":
+                _mark(pid, state="error", step="tts", error=too_short(p))
+                continue
             if nxt == "done":
                 _mark(pid, state="done", step="")
                 continue
