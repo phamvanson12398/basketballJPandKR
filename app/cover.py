@@ -39,7 +39,7 @@ CASH_DIR = LIBRARY / "cash"
 
 RULE = """
 ## 1シーン目の画像（最重要。視聴者は最初の1枚の写真だけで見るか飛ばすかを決める）
-- 1つ目のシーンにだけ "cover" を入れる: {{"query": "...", "text": "...", "money": true/false}}
+- 1つ目のシーンにだけ "cover" を入れる: {{"query": "...", "text": "...", "money": true/false, "flex": "..."}}
 - query: スクロール中の人が思わず止まる「一番目を引く実在の写真」が出る検索語（2〜4語、image_query と同じ言語）。
   その人物の感情が一番出た瞬間・顔のアップが撮られやすい場面を選ぶ:
   お金の話 → 名前 + 札束 / 現金 / 賞金ボード / 優勝賞金 / 豪邸 / 高級車 / 契約会見（本物の現金が一緒に写った写真が最強）
@@ -49,6 +49,10 @@ RULE = """
 - text: 画面に大きく出す一言。{lang}で6〜10文字以内。数字があれば必ず数字（例:「年俸40億円」「借金3億円」「연봉 100억」）。
   ナレーション1文目と同じ事実で、矛盾させない。誇張・ウソは禁止。
 - money: 年俸・賞金・借金・豪遊・買い物などお金が主題なら true、それ以外は false。
+- flex（money が true の時だけ）: 1枚目を「現金自慢」の豪華な写真に作り変える時の背景。英語で1文。物語の事実に合うものを選ぶ
+  （豪邸を買った話 → 豪邸のリビング、車の話 → 高級車が並ぶガレージ、特になければ自家用ジェットの白い革シートの機内）。
+  例: "inside a private jet cabin with white leather seats", "a luxury mansion living room at night with city view",
+  "a garage full of supercars", "a penthouse suite of a luxury hotel", "on the deck of a luxury yacht"。
 """
 
 PICK_NOTE = ("これは動画の1枚目（サムネイル）です。スクロール中の人が思わず指を止める写真を1位にする: 顔のアップ・強い感情"
@@ -72,7 +76,7 @@ def clean(c) -> dict:
     if not isinstance(c, dict):
         return {}
     out = {"query": str(c.get("query") or "").strip()[:80], "text": str(c.get("text") or "").strip()[:20],
-           "money": bool(c.get("money"))}
+           "money": bool(c.get("money")), "flex": str(c.get("flex") or "").strip()[:160]}
     return {k: v for k, v in out.items() if v}
 
 
@@ -107,19 +111,33 @@ def pick_note(p: dict, scene: dict) -> str:
 
 
 # ---------------------------------------------------------------- ghép tiền
-def _agy(src: Path, out: Path, what: str, log) -> bool:
+DEFAULT_FLEX = "inside a private jet cabin with white leather seats and warm cabin lights"
+AI_LABEL = {"ja": "※AI加工イメージ", "ko": "※AI 편집 이미지", "en": "AI-edited image", "en_gb": "AI-edited image",
+            "fr": "Image retouchée par IA", "de": "KI-bearbeitetes Bild"}
+
+
+def flex_prompt(what: str, flex: str) -> str:
+    """Prompt (tiếng Anh) sửa ảnh kiểu ảnh "khoe tiền" nổ view: đổi bối cảnh sang nơi sang chảnh + núi tiền thật phía trước."""
+    return (f"Turn this photo into a luxury 'cash flex' photo. Keep the SAME person: identical face, facial features, skin tone, "
+            f"hair and identity – they must be instantly recognizable as the same real person; do not beautify or change the face. "
+            f"Replace the whole background with: {flex or DEFAULT_FLEX}. The person sits or leans relaxed and confident like a "
+            f"rich star (casual luxury clothes or the original outfit are both fine). In front of them, a table piled high with "
+            f"dozens of real, banded stacks of {what}, filling the lower third of the frame and clearly visible. "
+            "Style: a real photo from a celebrity's Instagram – sharp, rich colors, cinematic lighting, shallow depth of field. "
+            "Must look like a real photograph: real paper texture of banknotes, correct perspective, matching light and shadows. "
+            "No illustration, no cartoon, no CGI look, no toy money, no text, no logos, no watermark. Vertical-friendly framing "
+            "with the face in the upper half. Keep the same aspect ratio as the original.")
+
+
+def _agy(src: Path, out: Path, what: str, log, flex: str = "") -> bool:
     from .claude_cli import run_agy
     work = out.parent / f"_cover_{secrets.token_hex(3)}"
     work.mkdir(parents=True, exist_ok=True)
     try:
         shutil.copyfile(src, work / "cover_src.jpg")
-        prompt = (f"画像編集の作業です。このフォルダの写真 @cover_src.jpg を編集し、結果を同じフォルダに cover_out.png として保存してください。"
-                  "画像生成・画像編集のツールを使ってよい。\n"
-                  "- 写っている人物の顔・髪型・体・ユニフォーム・表情は一切変えない（別人にしない、顔を描き直さない）。\n"
-                  f"- 人物の手前（画面の下3分の1）に、帯封つきの本物の{what}の札束を何十束も山のように積み上げる。"
-                  "高級感のあるインスタの「現金自慢」写真のように、本物の写真にしか見えない質感・光・遠近で。顔は絶対に隠さない。\n"
-                  "- イラスト風・CG風・おもちゃのお金は不可。文字・ロゴ・透かしは加えない。縦横比は元の写真と同じ。\n"
-                  "保存できたら {\"ok\": true} だけを出力すること。")
+        prompt = ("画像編集の作業です。このフォルダの写真 @cover_src.jpg を、画像生成・画像編集のツールで次の指示どおりに作り変え、"
+                  "結果を同じフォルダに cover_out.png として保存してください。\n\n" + flex_prompt(what, flex) +
+                  "\n\n保存できたら {\"ok\": true} だけを出力すること。")
         run_agy(prompt, work, timeout=420)
         got = work / "cover_out.png"
         if not got.exists():                        # tên khác / đuôi khác → lấy ảnh mới nhất agy vừa tạo
@@ -134,16 +152,12 @@ def _agy(src: Path, out: Path, what: str, log) -> bool:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def _gemini(src: Path, out: Path, what: str, log) -> bool:
+def _gemini(src: Path, out: Path, what: str, log, flex: str = "") -> bool:
     st = load_settings()
     key = (st.get("gemini_api_key") or "").strip()
     if not key:
         return False
-    text = (f"Edit this photo: keep the person exactly the same (same face, hair, body, uniform and expression – do not redraw "
-            f"or change the face). In the foreground (lower third) add a huge pile of dozens of real, banded stacks of {what}, "
-            "like a luxury Instagram cash flex photo – it must look like a real photograph (real paper texture, matching light "
-            "and perspective), never covering the face. No illustration, no CGI, no toy money, no text, no logos. "
-            "Keep the same aspect ratio.")
+    text = flex_prompt(what, flex)
     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_IMAGE_MODEL}:generateContent",
                       headers={"x-goog-api-key": key, "Content-Type": "application/json"},
                       json={"contents": [{"role": "user", "parts": [
@@ -262,15 +276,16 @@ def money_cover(pid: str, log) -> bool:
         return False
     out = src.with_name(f"cover_{secrets.token_hex(3)}.jpg")
     t0 = time.time()
-    order = {"antigravity": ("antigravity", "gemini", "local"), "gemini": ("gemini", "local"), "local": ("local",)}[prov]
+    order = {"antigravity": ("antigravity", "gemini"), "gemini": ("gemini",), "local": ("local",)}[prov]
+    flex = (sc.get("cover") or {}).get("flex") or ""
     used = ""
     for how in order:
         try:
             if how == "antigravity":
-                log("  🎯 Ảnh mở đầu: nhờ Antigravity ghép tiền vào ảnh cầu thủ (1–5 phút)...")
-                ok = _agy(src, out, what, log)
+                log(f"  🎯 Ảnh mở đầu: nhờ Antigravity làm ảnh “khoe tiền” – {flex or DEFAULT_FLEX} (1–5 phút)...")
+                ok = _agy(src, out, what, log, flex)
             elif how == "gemini":
-                ok = _gemini(src, out, what, log)
+                ok = _gemini(src, out, what, log, flex)
             else:
                 cash = cash_photo(lang, log)
                 ok = bool(cash) and _local(src, out, cash, first.get("fy"))
@@ -287,6 +302,7 @@ def money_cover(pid: str, log) -> bool:
             used = how
             break
     if not used:
+        log("  🎯 Ảnh mở đầu: AI chưa sửa được ảnh → giữ ảnh gốc (kiểm tra Antigravity / Gemini API key trong ⚙️ Cài đặt)")
         return False
     item = {"kind": "image", "file": f"media/{sc['id']}/{out.name}", "url": first.get("url", ""), "page": first.get("page", ""),
             "src": f"cover-{used}", "cover": True, **FACE.focus(out)}
@@ -299,5 +315,7 @@ def money_cover(pid: str, log) -> bool:
         s0["candidates"] = [item] + [c for c in s0.get("candidates") or [] if not c.get("cover")]
     P.update(pid, apply)
     name = {"antigravity": "Antigravity", "gemini": "Gemini", "local": "ghép dải ảnh núi tiền thật"}[used]
+    if used != "local":
+        log("  🎯 Ảnh do AI sửa → góc ảnh có nhãn nhỏ “※AI加工イメージ”; khi đăng TikTok nhớ bật nhãn nội dung AI.")
     log(f"  🎯 Ảnh mở đầu: đã ghép tiền vào ảnh cầu thủ bằng {name} ({time.time() - t0:.0f}s). Ảnh gốc vẫn ở danh sách ảnh của cảnh 1.")
     return True

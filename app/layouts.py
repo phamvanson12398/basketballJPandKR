@@ -643,9 +643,17 @@ BUILDERS = {"news": news, "ranking": ranking, "biography": biography, "general":
             "fullscreen_plain": lambda *a: fullscreen(*a, title=False)}
 
 
-def cover_overlay(e: Ev, scenes, starts, total, g) -> None:
+def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja") -> None:
     """🎯 Chữ to của ảnh mở đầu (VD 年俸40億円): vàng viền đen, trên khung ảnh, hiện ngay từ 0,0 s tới hết cảnh 1 (tối đa 2,6 s)."""
-    if not scenes or not load_settings().get("cover_text", True):
+    if not scenes:
+        return
+    it0 = (scenes[0].get("items") or [{}])[0]
+    if str(it0.get("src") or "") in ("cover-antigravity", "cover-gemini"):   # ảnh do AI sửa → ghi rõ là ảnh minh họa
+        from .cover import AI_LABEL
+        lab = AI_LABEL.get(lang or "ja", AI_LABEL["ja"])
+        e.text(0, starts[1] if len(starts) > 1 else total, g["x"] + g["w"] - 16, g["y"] + g["h"] - 14, lab, 30, WHITE,
+               an=3, layer=9, extra="\\bord3\\3c&H000000&")
+    if not load_settings().get("cover_text", True):
         return
     txt = ((scenes[0].get("cover") or {}).get("text") or "").strip()
     if not txt:
@@ -662,10 +670,10 @@ _ENTER = (re.compile(r"\\fad\(\d+,0\)"), re.compile(r"\\alpha&HFF&"), re.compile
           re.compile(r"\\fsc[xy]0(?![\d.])"), re.compile(r"\\fscx40\\fscy40"))
 
 
-def cover_rows(scenes, starts, total, g) -> list[str]:
+def cover_rows(scenes, starts, total, g, lang: str = "ja") -> list[str]:
     """Bố cục gốc (bóng chày…): chữ to ảnh mở đầu dưới dạng dòng ASS."""
     e = Ev()
-    cover_overlay(e, scenes, starts, total, g)
+    cover_overlay(e, scenes, starts, total, g, lang)
     return e.rows
 
 
@@ -697,7 +705,7 @@ def build_ass(name: str, p: dict, scenes: list, starts: list, total: float, out:
         scene_flash(e, starts, g)
     BUILDERS[name](e, p, scenes, starts, total, g)
     if name != "fullscreen":          # toàn màn hình có tiêu đề 3 dòng to sẵn ở giây đầu → không chồng thêm chữ
-        cover_overlay(e, scenes, starts, total, g)
+        cover_overlay(e, scenes, starts, total, g, p.get("lang") or "ja")
     first_frame(e)
     font = load_settings().get("subtitle_font") or "Noto Sans CJK JP Black"
     lf, scale = LG.sub_font(p.get("lang"))          # 🔤 video tiếng Anh / Pháp / Đức: Montserrat Black

@@ -552,18 +552,20 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
    giống kiểu ảnh "ngồi sau núi tiền" hay nổ view:
    - Ưu tiên **ảnh thật của chính người đó với tiền**: cảnh 1 tìm thêm "tên + 札束 / 現金" (Hàn: 돈다발 / 현금, Đức: Bargeld…),
      AI xem ảnh xếp ảnh có núi tiền thật lên đầu. Ảnh đầu tiên đã có tiền thật → giữ nguyên, không ghép gì.
-   - Chưa có → nhờ **Antigravity** sửa ảnh: giữ nguyên người, thêm núi cọc tiền thật (có đai) ở 1/3 dưới như ảnh chụp thật,
-     không kiểu vẽ / CG. Antigravity không làm được → Gemini (nếu có key).
-   - Cách cuối: ghép **dải ảnh chụp núi tiền thật** ở 1/3 dưới ảnh (mép trên mờ dần). Ảnh núi tiền tự tìm 1 lần rồi lưu ở
-     `library/cash/ja.jpg` (Hàn `ko.jpg`, Đức `de.jpg`…) – **muốn dùng ảnh tiền của bạn thì chép đè đúng file đó**.
-     Mặt người nằm thấp (sẽ bị che) thì không ghép. Không còn dùng hình tiền vẽ / emoji.
+   - Chưa có → nhờ **Antigravity** làm ảnh **"khoe tiền"**: giữ nguyên mặt người thật, **đổi cả bối cảnh** sang nơi sang chảnh
+     hợp với câu chuyện (Claude chọn: trong máy bay riêng ghế da trắng, phòng khách biệt thự, gara siêu xe, phòng suite khách sạn,
+     du thuyền…), dáng ngồi thoải mái kiểu người giàu, bàn phía trước chất núi cọc tiền thật – như ảnh Instagram của người nổi
+     tiếng (nét, màu đẹp, ánh sáng điện ảnh). Antigravity không làm được → Gemini (nếu có key). Cả hai đều không được → giữ ảnh gốc.
+   - Ảnh do AI sửa có nhãn nhỏ **※AI加工イメージ** (Hàn ※AI 편집 이미지, Đức KI-bearbeitetes Bild…) ở góc dưới phải khung ảnh
+     cảnh 1 – để không bị coi là ảnh thật gây hiểu nhầm; khi đăng TikTok nhớ bật nhãn "nội dung do AI tạo".
+   - Cài đặt có thêm lựa chọn **chỉ ghép dải ảnh núi tiền ở dưới** (không cần AI, kém đẹp) – ảnh núi tiền lưu ở
+     `library/cash/ja.jpg` (Hàn `ko.jpg`, Đức `de.jpg`…), chép đè bằng ảnh tiền của bạn được.
    - Ảnh ghép AI mà mất mặt người thì tự bỏ. Ảnh gốc vẫn nằm trong danh sách ảnh của cảnh 1 để bạn đổi lại.
      Bạn tự chọn ảnh cho cảnh 1 rồi thì tool không ghép.
 3. **Khung 0,0 giây có sẵn ảnh + chữ**: chữ to màu vàng viền đen (VD 「年俸40億円」, 「연봉 100억」) hiện ngay từ khung đầu tiên
    tới hết cảnh 1 (tối đa 2,6 giây); mọi chữ bắt đầu ở đầu video (sub, nhãn năm…) hiện đủ ngay, không hiện dần → ảnh TikTok
    hiện trên feed đã có ảnh + chữ. Bố cục toàn màn hình có tiêu đề 3 dòng thì không chồng thêm chữ to.
 - Cài đặt → **🎯 Ảnh mở đầu chuyện tiền**: Antigravity / Gemini / ghép tại chỗ / tắt; và bật/tắt **chữ to trên ảnh mở đầu**.
-- Lưu ý: ảnh đã ghép tiền bằng AI là ảnh đã chỉnh sửa – khi đăng TikTok nên bật nhãn "nội dung do AI tạo" nếu TikTok yêu cầu.
 
 ### 💴 "Lương, gia đình & chuyện đời" cho mọi môn thể thao (trừ sumo)
 **Bóng rổ, bóng đá, boxing, eSports, Khác** cũng có ô **Kiểu video**: 🔎 Như cũ (mặc định, cách viết trước giờ) hoặc

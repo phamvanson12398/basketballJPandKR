@@ -649,7 +649,7 @@ def render(pid: str, log) -> None:
         extra = LAY.sport_rows(sport, p, scenes, starts, total, g) if sport else []
         if sport not in ("history", "horse"):
             extra = extra + LAY.era_rows(scenes, starts, total, g)   # nhãn năm to ở cảnh đầu
-        extra = extra + LAY.cover_rows(scenes, starts, total, g)      # 🎯 chữ to ảnh mở đầu (VD 年俸40億円)
+        extra = extra + LAY.cover_rows(scenes, starts, total, g, p.get("lang") or "ja")      # 🎯 chữ to ảnh mở đầu (VD 年俸40億円)
         build_ass(scenes, starts, rdir / "subs.ass", extra, LAY.SUB_STYLES.get(sport),
                   outline=7 if g.get("blur") else 0,     # nền mờ: chữ đen viền trắng cho dễ đọc
                   font_override=LG.sub_font(p.get("lang"), log))
