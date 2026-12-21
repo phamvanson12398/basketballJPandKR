@@ -364,8 +364,10 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             extra = [f"{who0} 肖像画" if not re.search(r"[\uac00-\ud7a3]", who0) else f"{who0} 초상화"]
             queries = queries[:-1] + [x for x in extra if x not in queries] + queries[-1:]
     cover = (scene.get("cover") or {}) if not query and not hist else {}
-    if cover.get("query") and cover["query"] not in queries:
-        queries = [cover["query"]] + queries          # 🎯 cảnh 1: từ khóa ra ảnh cuốn nhất trước
+    if cover:                                        # 🎯 cảnh 1: từ khóa ra ảnh cuốn nhất (+ ảnh thật có tiền) trước
+        from .cover import queries as cover_queries
+        cq = [x for x in cover_queries(proj, scene) if x not in queries]
+        queries = cq + queries
     q = queries[0]
     n_main = len(queries)
     queries = queries + query_ladder(queries, scene, proj)      # chỉ dùng khi vẫn thiếu ảnh

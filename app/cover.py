@@ -4,12 +4,14 @@ rời đi nhiều nhất ở 0:01).
 1. Claude viết cho cảnh 1 trường "cover": {"query": từ khóa ra ảnh cuốn nhất, "text": chữ to trên màn hình, "money": có phải
    chuyện tiền không}. Cảnh 1 tìm nhiều ảnh hơn, AI xem ảnh chọn tấm "làm người lướt phải dừng lại" (mặt cận, cảm xúc mạnh,
    1 người, rõ nét) lên đầu.
-2. Chuyện tiền (💴 lương / 💸 chịu chơi / cover.money): ghép thêm TIỀN vào ảnh cầu thủ – nhờ Antigravity sửa ảnh (giữ nguyên
-   người thật), lỗi thì Gemini (nếu có key), cuối cùng ghép tại chỗ bằng hình tiền (emoji Noto). Mặt người không bị AI vẽ lại.
+2. Chuyện tiền (💴 lương / 💸 chịu chơi / cover.money): tiền phải là TIỀN THẬT (kiểu ảnh "ngồi sau núi tiền" nổ view):
+   a) ưu tiên ảnh thật của chính người đó có tiền (tìm thêm "tên + 札束 / 現金 / 돈다발 / cash"), AI xem ảnh thấy đã có tiền → giữ nguyên;
+   b) chưa có → Antigravity sửa ảnh: thêm núi cọc tiền thật phía trước như ảnh chụp thật (giữ nguyên người), lỗi thì Gemini;
+   c) cuối cùng: ghép dải ẢNH CHỤP núi tiền thật ở phía dưới ảnh (library/cash/<ngôn ngữ>.jpg – tự tìm 1 lần, bạn thay bằng
+      ảnh tiền của bạn được). Không dùng hình tiền vẽ / emoji (trông giả).
 3. Chữ to (cover.text) hiện ngay từ khung 0,0 s (xem layouts.cover_overlay) → ảnh hiện trên feed đã có ảnh + chữ.
 """
 import base64
-import random
 import secrets
 import shutil
 import time
@@ -20,19 +22,27 @@ from PIL import Image
 
 from . import face as FACE
 from . import project as P
-from .config import load_settings
+from .config import LIBRARY, load_settings
 
 PROVIDERS = ("antigravity", "gemini", "local", "off")
 GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image"
-CURRENCY = {"ja": ("日本円の1万円札", "💴"), "ko": ("韓国ウォンの5万ウォン札", "💵"), "en": ("US dollar bills", "💵"),
-            "en_gb": ("British pound notes", "💷"), "fr": ("euro banknotes", "💶"), "de": ("euro banknotes", "💶")}
+CURRENCY = {"ja": "Japanese 10,000 yen notes", "ko": "Korean 50,000 won notes", "en": "US 100 dollar bills",
+            "en_gb": "British 50 pound notes", "fr": "50 euro banknotes", "de": "50 euro banknotes"}
+# từ khóa tìm ẢNH THẬT của chính người đó với tiền (thêm sau từ khóa ảnh mở đầu)
+CASH_WORDS = {"ja": ("札束", "現金"), "ko": ("돈다발", "현금"), "en": ("cash", "money stacks"), "en_gb": ("cash", "money"),
+              "fr": ("argent liquide", "billets"), "de": ("Bargeld", "Geldbündel")}
+# từ khóa tìm ảnh chụp NÚI TIỀN (không người) để ghép ở cách cuối
+CASH_PHOTO_Q = {"ja": ("札束 山積み 1万円札", "札束 積み上げ"), "ko": ("5만원권 돈다발 쌓인", "돈다발 더미"),
+                "en": ("stacks of 100 dollar bills pile", "pile of cash stacks"), "en_gb": ("stacks of 50 pound notes pile",),
+                "fr": ("pile of euro banknotes stacks",), "de": ("Stapel Geldscheine Euro Bündel", "pile of euro banknotes stacks")}
+CASH_DIR = LIBRARY / "cash"
 
 RULE = """
 ## 1シーン目の画像（最重要。視聴者は最初の1枚の写真だけで見るか飛ばすかを決める）
 - 1つ目のシーンにだけ "cover" を入れる: {{"query": "...", "text": "...", "money": true/false}}
 - query: スクロール中の人が思わず止まる「一番目を引く実在の写真」が出る検索語（2〜4語、image_query と同じ言語）。
   その人物の感情が一番出た瞬間・顔のアップが撮られやすい場面を選ぶ:
-  お金の話 → 名前 + 契約更改 会見 / 入団会見 / 優勝賞金 / 賞金ボード / 豪邸 / 高級車
+  お金の話 → 名前 + 札束 / 現金 / 賞金ボード / 優勝賞金 / 豪邸 / 高級車 / 契約会見（本物の現金が一緒に写った写真が最強）
   事件・騒動 → 名前 + その瞬間（退場 / 乱闘 / 抗議 / 号泣）+ 年
   人生・苦労・家族 → 名前 + 号泣 / 引退会見 / 涙 / ガッツポーズ / 頭を下げる
   昔と今 → 名前 + 若い頃 / 現役時代
@@ -44,7 +54,8 @@ RULE = """
 PICK_NOTE = ("これは動画の1枚目（サムネイル）です。スクロール中の人が思わず指を止める写真を1位にする: 顔のアップ・強い感情"
              "（号泣・歓喜・怒り・驚き・ガッツポーズ）・写っている人物は1人・明るく鮮明・文字や透かしが少ない。"
              "{money}遠くから写した集合写真・顔が小さい写真・無表情の証明写真風は順位を下げる。")
-MONEY_NOTE = "お金の話なので、契約会見・賞金ボード・札束・豪邸・高級車と一緒に写った写真があれば最優先。"
+MONEY_NOTE = ("お金の話なので、本人が本物の札束・現金の山と一緒に写った写真（例: 札束の山の前に座る）を最優先、"
+              "次に賞金ボード・大きな小切手・豪邸・高級車と一緒の写真。イラスト・合成っぽい写真・別人は不可。")
 
 
 def settings_provider() -> str:
@@ -77,6 +88,20 @@ def is_money(p: dict, scene: dict) -> bool:
     return False
 
 
+def queries(p: dict, scene: dict) -> list[str]:
+    """Từ khóa tìm ảnh cảnh 1: từ khóa ảnh mở đầu, rồi (chuyện tiền) ảnh thật của người đó với tiền."""
+    out = []
+    cv = scene.get("cover") or {}
+    if cv.get("query"):
+        out.append(cv["query"])
+    if is_money(p, scene):
+        from .media import split_people
+        who = (split_people(scene.get("who") or "") or [""])[0]
+        for w in CASH_WORDS.get(p.get("lang") or "ja", CASH_WORDS["ja"]) if who else ():
+            out.append(f"{who} {w}")
+    return out
+
+
 def pick_note(p: dict, scene: dict) -> str:
     return PICK_NOTE.format(money=MONEY_NOTE if is_money(p, scene) else "")
 
@@ -91,8 +116,9 @@ def _agy(src: Path, out: Path, what: str, log) -> bool:
         prompt = (f"画像編集の作業です。このフォルダの写真 @cover_src.jpg を編集し、結果を同じフォルダに cover_out.png として保存してください。"
                   "画像生成・画像編集のツールを使ってよい。\n"
                   "- 写っている人物の顔・髪型・体・ユニフォーム・表情は一切変えない（別人にしない、顔を描き直さない）。\n"
-                  f"- 人物の手前や周りに{what}の札束・舞う紙幣を自然に加え、「この人とお金」の写真にする。顔は絶対に隠さない。\n"
-                  "- 文字・ロゴ・透かしは加えない。縦横比は元の写真と同じ。写真としてリアルに。\n"
+                  f"- 人物の手前（画面の下3分の1）に、帯封つきの本物の{what}の札束を何十束も山のように積み上げる。"
+                  "高級感のあるインスタの「現金自慢」写真のように、本物の写真にしか見えない質感・光・遠近で。顔は絶対に隠さない。\n"
+                  "- イラスト風・CG風・おもちゃのお金は不可。文字・ロゴ・透かしは加えない。縦横比は元の写真と同じ。\n"
                   "保存できたら {\"ok\": true} だけを出力すること。")
         run_agy(prompt, work, timeout=420)
         got = work / "cover_out.png"
@@ -114,8 +140,10 @@ def _gemini(src: Path, out: Path, what: str, log) -> bool:
     if not key:
         return False
     text = (f"Edit this photo: keep the person exactly the same (same face, hair, body, uniform and expression – do not redraw "
-            f"or change the face). Add realistic stacks of {what} and flying banknotes in the foreground and around the person, "
-            "never covering the face. No text, no logos. Keep the same aspect ratio. Photorealistic.")
+            f"or change the face). In the foreground (lower third) add a huge pile of dozens of real, banded stacks of {what}, "
+            "like a luxury Instagram cash flex photo – it must look like a real photograph (real paper texture, matching light "
+            "and perspective), never covering the face. No illustration, no CGI, no toy money, no text, no logos. "
+            "Keep the same aspect ratio.")
     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_IMAGE_MODEL}:generateContent",
                       headers={"x-goog-api-key": key, "Content-Type": "application/json"},
                       json={"contents": [{"role": "user", "parts": [
@@ -136,51 +164,77 @@ def _gemini(src: Path, out: Path, what: str, log) -> bool:
     return False
 
 
-CASH_COLORS = {"💴": ((232, 222, 196), (120, 84, 52)), "💵": ((206, 226, 196), (52, 100, 60)),
-               "💶": ((214, 196, 226), (96, 60, 120)), "💷": ((236, 204, 184), (140, 70, 50))}
+def cash_photo(lang: str, log) -> Path | None:
+    """Ảnh chụp núi tiền thật (không người) cho ngôn ngữ này: library/cash/<lang>.jpg. Chưa có → tìm 1 lần, AI xem ảnh chọn tấm
+    chỉ có tiền (không người / chữ / logo) rồi lưu lại. Bạn muốn dùng ảnh tiền của mình → chép đè vào đúng file đó."""
+    CASH_DIR.mkdir(parents=True, exist_ok=True)
+    f = CASH_DIR / f"{lang}.jpg"
+    if f.exists():
+        return f
+    from . import media
+    from . import vision as VIS
+    cands = []
+    for q in CASH_PHOTO_Q.get(lang, CASH_PHOTO_Q["en"]):
+        for res in media.search_images(q, log, lang=lang)[:10]:
+            if len(cands) >= 6:
+                break
+            dst = CASH_DIR / f"_c{len(cands)}_{lang}.jpg"
+            if media.download_image(res["url"], dst, loose=True, min_size=(800, 450), page=res.get("page", "")):
+                if not FACE.focus(dst).get("face"):          # có mặt người → không phải ảnh "chỉ có tiền"
+                    cands.append(dst)
+                else:
+                    dst.unlink(missing_ok=True)
+        if len(cands) >= 6:
+            break
+    best = None
+    if cands:
+        try:
+            r = VIS.ask_json("札束・紙幣だけが大量に写った本物の写真を選んでください。人物・文字・透かし・ロゴ・イラスト・CG が無く、"
+                             "札束がはっきり見えて画面いっぱいのものが良い。一番良い写真の番号を JSON {\"best\": 番号} で答える"
+                             "（良いものが無ければ 0）。", cands, CASH_DIR, timeout=240, log=log)
+            n = int((r or {}).get("best") or 0)
+            best = cands[n - 1] if 0 < n <= len(cands) else None
+        except Exception:  # noqa: BLE001 – AI xem ảnh tắt / lỗi → lấy tấm đầu
+            best = cands[0]
+    if best:
+        Image.open(best).convert("RGB").save(f, "JPEG", quality=93)
+    for c in cands:
+        c.unlink(missing_ok=True)
+    if best:
+        log(f"    🎯 Đã lưu ảnh núi tiền thật: {f} (muốn dùng ảnh tiền của bạn thì chép đè file này)")
+    return f if f.exists() else None
 
 
-def _cash_stack(emoji: str, n: int = 9) -> Image.Image:
-    """Cọc tiền giấy tự vẽ (dùng khi không tải được hình emoji): nhiều tờ chồng lệch nhau + đai giấy ở giữa."""
-    from PIL import ImageDraw
-    paper, ink = CASH_COLORS.get(emoji, CASH_COLORS["💵"])
-    W_, H_ = 512, 512
-    im = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    bw, bh = 400, 190
-    x0, y0 = (W_ - bw) // 2, 150
-    for i in range(n):
-        y = y0 + (n - i) * 14
-        shade = tuple(int(c * (0.82 + 0.18 * i / n)) for c in paper)
-        d.rounded_rectangle([x0, y, x0 + bw, y + bh], 14, fill=shade + (255,), outline=ink + (255,), width=4)
-    top = y0 + 14
-    d.rounded_rectangle([x0 + 22, top + 20, x0 + bw - 22, top + bh - 20], 10, outline=ink + (255,), width=5)
-    d.ellipse([x0 + bw // 2 - 52, top + bh // 2 - 52, x0 + bw // 2 + 52, top + bh // 2 + 52], outline=ink + (255,), width=6)
-    d.rectangle([x0 + bw // 2 - 30, top - 4, x0 + bw // 2 + 30, y0 + n * 14 + bh + 4], fill=(250, 250, 245, 255),
-                outline=(170, 160, 140, 255), width=3)          # đai giấy
-    return im
-
-
-def _local(src: Path, out: Path, emoji: str, fx: float | None, fy: float | None) -> bool:
-    """Ghép tại chỗ: tiền giấy + túi tiền dọc mép dưới và 2 góc dưới, tránh vùng mặt."""
-    from . import stickers
+def _local(src: Path, out: Path, cash: Path, fy: float | None) -> bool:
+    """Ghép tại chỗ: dải ảnh chụp núi tiền thật ở 1/3 dưới ảnh (mép trên mờ dần), như ảnh "ngồi sau núi tiền"."""
+    if fy is not None and fy > 0.58:
+        return False                                   # mặt ở thấp → dải tiền sẽ che mặt → không ghép
     im = Image.open(src).convert("RGB")
     w, h = im.size
-    bills = [stickers.get(emoji), stickers.get("💰"), stickers.get("💸")]
-    bills = [b for b in bills if b is not None] or [_cash_stack(emoji)]      # không tải được hình emoji → tự vẽ cọc tiền
-    rnd = random.Random(f"{src.name}{w}{h}")
-    base = min(w, h)
-    fx = 0.5 if fx is None else fx
-    spots = [(0.10, 0.88), (0.30, 0.95), (0.70, 0.95), (0.90, 0.88), (0.06, 0.62), (0.94, 0.62), (0.50, 1.0)]
-    for i, (x, y) in enumerate(spots):
-        if fy is not None and abs(x - fx) < 0.22 and abs(y - fy) < 0.30:
-            continue                                   # không đè lên mặt
-        b = bills[0] if i % 3 != 2 or len(bills) == 1 else bills[1 + i % (len(bills) - 1)]
-        size = int(base * rnd.uniform(0.22, 0.32))
-        s = b.resize((size, size), Image.LANCZOS).rotate(rnd.uniform(-28, 28), expand=True, resample=Image.BICUBIC)
-        im.paste(s, (int(x * w - s.width / 2), int(y * h - s.height * 0.75)), s)
+    bh = int(h * 0.34)
+    c = Image.open(cash).convert("RGB")
+    k = max(w / c.width, bh / c.height)
+    c = c.resize((max(w, int(c.width * k + 1)), max(bh, int(c.height * k + 1))), Image.LANCZOS)
+    x0, y0 = (c.width - w) // 2, (c.height - bh) // 2
+    c = c.crop((x0, y0, x0 + w, y0 + bh))
+    fade = max(1, int(bh * 0.18))
+    mask = Image.new("L", (w, bh), 255)
+    for y in range(fade):
+        mask.paste(int(255 * y / fade), (0, y, w, y + 1))
+    im.paste(c, (0, h - bh), mask)
     im.save(out, "JPEG", quality=93)
     return True
+
+
+def has_cash(src: Path, log) -> bool:
+    """AI xem ảnh: ảnh đã có tiền thật chưa (VD ảnh ngồi sau núi tiền) → có rồi thì giữ nguyên, không ghép."""
+    from . import vision as VIS
+    try:
+        r = VIS.ask_json("この写真に本物の紙幣・札束・現金がはっきり写っていますか。JSON {\"cash\": true/false} で答える。",
+                         [src], src.parent, timeout=180, log=log)
+        return bool((r or {}).get("cash"))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def money_cover(pid: str, log) -> bool:
@@ -201,7 +255,11 @@ def money_cover(pid: str, log) -> bool:
     src = base / first["file"]
     if not src.exists():
         return False
-    what, emoji = CURRENCY.get(p.get("lang") or "ja", CURRENCY["ja"])
+    lang = p.get("lang") or "ja"
+    what = CURRENCY.get(lang, CURRENCY["ja"])
+    if has_cash(src, log):
+        log("  🎯 Ảnh mở đầu: ảnh đầu tiên đã có tiền thật → giữ nguyên, không ghép")
+        return False
     out = src.with_name(f"cover_{secrets.token_hex(3)}.jpg")
     t0 = time.time()
     order = {"antigravity": ("antigravity", "gemini", "local"), "gemini": ("gemini", "local"), "local": ("local",)}[prov]
@@ -214,7 +272,10 @@ def money_cover(pid: str, log) -> bool:
             elif how == "gemini":
                 ok = _gemini(src, out, what, log)
             else:
-                ok = _local(src, out, emoji, first.get("fx"), first.get("fy"))
+                cash = cash_photo(lang, log)
+                ok = bool(cash) and _local(src, out, cash, first.get("fy"))
+                if not ok:
+                    log("    🎯 không ghép dải tiền được (chưa có ảnh núi tiền, hoặc mặt nằm thấp sẽ bị che) → giữ ảnh gốc")
         except Exception as e:  # noqa: BLE001
             log(f"    🎯 {how}: {str(e)[:140]}")
             ok = False
@@ -237,6 +298,6 @@ def money_cover(pid: str, log) -> bool:
         s0["items"] = [item] + s0["items"][1:]
         s0["candidates"] = [item] + [c for c in s0.get("candidates") or [] if not c.get("cover")]
     P.update(pid, apply)
-    name = {"antigravity": "Antigravity", "gemini": "Gemini", "local": "ghép tại chỗ (hình tiền)"}[used]
+    name = {"antigravity": "Antigravity", "gemini": "Gemini", "local": "ghép dải ảnh núi tiền thật"}[used]
     log(f"  🎯 Ảnh mở đầu: đã ghép tiền vào ảnh cầu thủ bằng {name} ({time.time() - t0:.0f}s). Ảnh gốc vẫn ở danh sách ảnh của cảnh 1.")
     return True

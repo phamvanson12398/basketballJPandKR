@@ -548,11 +548,17 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
    (chuyện tiền → họp báo ký hợp đồng, bảng tiền thưởng, nhà, siêu xe; sự cố → đúng khoảnh khắc; chuyện đời → khóc, cúi đầu,
    ăn mừng; xưa & nay → ảnh lúc trẻ). Cảnh 1 tìm khoảng 12 ảnh, AI xem ảnh xếp tấm "làm người lướt phải dừng lại"
    (mặt cận, cảm xúc mạnh, 1 người, rõ nét) lên đầu. Không áp cho video lịch sử.
-2. **Chuyện tiền → ghép tiền vào ảnh cầu thủ** (kiểu 💴 lương / 💸 chịu chơi, hoặc khi Claude đánh dấu cảnh 1 là chuyện tiền):
-   tool nhờ **Antigravity** sửa ảnh – giữ nguyên mặt, người, áo đấu, chỉ thêm cọc tiền / tiền bay quanh (tiền Yên cho video Nhật,
-   tiền Won cho video Hàn…). Antigravity không làm được → Gemini (nếu đã nhập Gemini API key) → cuối cùng **ghép tại chỗ**
-   bằng hình cọc tiền dọc mép dưới, tránh vùng mặt. Ảnh ghép AI mà mất mặt người thì tự bỏ. Ảnh gốc vẫn nằm trong danh sách ảnh
-   của cảnh 1 để bạn đổi lại. Bạn tự chọn ảnh cho cảnh 1 rồi thì tool không ghép.
+2. **Chuyện tiền → tiền phải là TIỀN THẬT** (kiểu 💴 lương / 💸 chịu chơi, hoặc khi Claude đánh dấu cảnh 1 là chuyện tiền),
+   giống kiểu ảnh "ngồi sau núi tiền" hay nổ view:
+   - Ưu tiên **ảnh thật của chính người đó với tiền**: cảnh 1 tìm thêm "tên + 札束 / 現金" (Hàn: 돈다발 / 현금, Đức: Bargeld…),
+     AI xem ảnh xếp ảnh có núi tiền thật lên đầu. Ảnh đầu tiên đã có tiền thật → giữ nguyên, không ghép gì.
+   - Chưa có → nhờ **Antigravity** sửa ảnh: giữ nguyên người, thêm núi cọc tiền thật (có đai) ở 1/3 dưới như ảnh chụp thật,
+     không kiểu vẽ / CG. Antigravity không làm được → Gemini (nếu có key).
+   - Cách cuối: ghép **dải ảnh chụp núi tiền thật** ở 1/3 dưới ảnh (mép trên mờ dần). Ảnh núi tiền tự tìm 1 lần rồi lưu ở
+     `library/cash/ja.jpg` (Hàn `ko.jpg`, Đức `de.jpg`…) – **muốn dùng ảnh tiền của bạn thì chép đè đúng file đó**.
+     Mặt người nằm thấp (sẽ bị che) thì không ghép. Không còn dùng hình tiền vẽ / emoji.
+   - Ảnh ghép AI mà mất mặt người thì tự bỏ. Ảnh gốc vẫn nằm trong danh sách ảnh của cảnh 1 để bạn đổi lại.
+     Bạn tự chọn ảnh cho cảnh 1 rồi thì tool không ghép.
 3. **Khung 0,0 giây có sẵn ảnh + chữ**: chữ to màu vàng viền đen (VD 「年俸40億円」, 「연봉 100억」) hiện ngay từ khung đầu tiên
    tới hết cảnh 1 (tối đa 2,6 giây); mọi chữ bắt đầu ở đầu video (sub, nhãn năm…) hiện đủ ngay, không hiện dần → ảnh TikTok
    hiện trên feed đã có ảnh + chữ. Bố cục toàn màn hình có tiêu đề 3 dòng thì không chồng thêm chữ to.
