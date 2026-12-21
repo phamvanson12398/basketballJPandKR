@@ -58,6 +58,8 @@ DEFAULT_SETTINGS = {
     "fact_check": True,
     "vision_provider": "claude",   # AI xem ảnh/video: antigravity / gemini / claude / off (viết content: writer_provider)
     "agy_command": "agy -p {prompt}",
+    "cover_ai": "antigravity",     # 🎯 ảnh mở đầu chuyện tiền: ghép tiền bằng antigravity / gemini / local (ghép tại chỗ) / off
+    "cover_text": True,            # 🎯 chữ to (VD 年俸40億円) trên ảnh mở đầu, hiện ngay từ khung 0,0 s
     "gemini_api_key": "",
     "gemini_model": "gemini-2.5-flash",
     "retention_edit": True,        # biên tập giữ chân người xem sau khi viết (thi 5 hook, sửa cảnh yếu)            # tự kiểm tra sự thật sau khi viết content (thêm ~2–5 phút)      # Claude xem ảnh ứng viên, chọn ảnh hợp nội dung (chậm hơn ~15–30s/cảnh ảnh)   # Claude xem hình xác nhận video có ĐÚNG nhân vật (chậm hơn ~20–40s/cảnh video)     # tìm thêm video công khai trên Facebook (qua công cụ tìm kiếm, không cần đăng nhập)

@@ -363,6 +363,9 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
         if who0:
             extra = [f"{who0} 肖像画" if not re.search(r"[\uac00-\ud7a3]", who0) else f"{who0} 초상화"]
             queries = queries[:-1] + [x for x in extra if x not in queries] + queries[-1:]
+    cover = (scene.get("cover") or {}) if not query and not hist else {}
+    if cover.get("query") and cover["query"] not in queries:
+        queries = [cover["query"]] + queries          # 🎯 cảnh 1: từ khóa ra ảnh cuốn nhất trước
     q = queries[0]
     n_main = len(queries)
     queries = queries + query_ladder(queries, scene, proj)      # chỉ dùng khi vẫn thiếu ảnh
@@ -380,7 +383,7 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
     tok = secrets.token_hex(3)
     cands = []
     k = n_images_for(P.scene_est_sec(scene), switch_sec(proj))
-    want = max(N_CANDIDATES, k + 2)
+    want = max(N_CANDIDATES, k + 2, 12 if cover else 0)     # 🎯 cảnh 1: nhiều ảnh hơn để chọn tấm cuốn nhất
     weak = []     # ảnh có tiêu đề nhưng KHÔNG nhắc tên người → chỉ dùng khi thiếu
     for qi, qq in enumerate(queries):
         if len(cands) >= want or (qi >= n_main and len(cands) >= k):
@@ -469,7 +472,11 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
             log(f"    ⚠️ không tải được ảnh gốc → dùng tạm {len(cands)} ảnh thu nhỏ (hơi mờ) – nên đổi ảnh khác cho cảnh này")
     if not cands:
         raise RuntimeError(no_image_reason(queries, stat, dropped, weak))
-    cands = smart_order(pid, scene, cands, log, person=person)
+    if cover:
+        from .cover import pick_note
+        cands = smart_order(pid, scene, cands, log, person=person, extra_note=pick_note(proj, scene))
+    else:
+        cands = smart_order(pid, scene, cands, log, person=person)
     if person:
         # cảnh có người: ảnh thấy rõ mặt lên trước (giữ thứ tự AI chọn trong mỗi nhóm), ảnh bị loại vẫn ở cuối
         cands = sorted(cands, key=lambda c: (bool(c.get("rejected")), not c.get("face") or bool(c.get("cut"))))
@@ -526,7 +533,8 @@ def fill_images(pid: str, scene: dict, used: set, log, query: str | None = None,
         + " · ".join(f"{k} {v}" for k, v in srcs.most_common()))
 
 
-def smart_order(pid: str, scene: dict, cands: list[dict], log, role: str = "", person: bool = False) -> list[dict]:
+def smart_order(pid: str, scene: dict, cands: list[dict], log, role: str = "", person: bool = False,
+                extra_note: str = "") -> list[dict]:
     """Claude xem ảnh ứng viên: ảnh hợp nội dung lên trước, ảnh sai người / không liên quan đánh dấu "rejected" (xuống cuối)."""
     from . import vision as VIS
     if not load_settings().get("smart_image_pick", True) or len(cands) < 2 or VIS.provider() == "off":
@@ -546,6 +554,7 @@ def smart_order(pid: str, scene: dict, cands: list[dict], log, role: str = "", p
     if person:
         note += ("人物の顔がはっきり見える写真を上位に。顔が隠れている・後ろ姿・顔が画面の外に切れている写真は順位を下げる。"
                  "同じ写真（トリミング違い・サイズ違い）が複数あれば1枚だけ good にする。")
+    note += extra_note
     r = HL.pick_images([base / c["file"] for c in head], P.scene_plain_text(scene), scene.get("who", ""),
                        scene.get("uniform", ""), d, note)
     if not r:
@@ -1279,6 +1288,12 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
         if miss:
             log(f"⚠️ Vẫn thiếu ảnh ở {len(miss)} cảnh ({', '.join(s['id'] for s in miss)}) – thêm ảnh tay ở bước Ảnh & video "
                 "hoặc tìm lại sau ít phút.")
+    if scenes and any(s is scenes[0] for s in todo) and not url and scenes[0].get("items"):
+        try:   # 🎯 ảnh mở đầu: chuyện tiền → ghép tiền vào ảnh cầu thủ (Antigravity → Gemini → ghép tại chỗ)
+            from .cover import money_cover
+            money_cover(pid, log)
+        except Exception as e:  # noqa: BLE001
+            log(f"  🎯 ảnh mở đầu lỗi: {str(e)[:120]}")
     try:   # ⚡ kiểu sự cố: AI tìm chỗ khoanh (vòng tròn / mũi tên / ?) trên đúng khung hình vừa chọn
         from .marks import locate_marks
         locate_marks(pid, log)

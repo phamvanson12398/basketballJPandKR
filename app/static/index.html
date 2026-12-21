@@ -705,6 +705,16 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
       <label class="check"><input type="checkbox" id="sPick"> Nhờ AI xem ảnh, chọn ảnh <b>hợp nội dung</b> và loại ảnh sai người (~15–30 giây mỗi cảnh ảnh)</label>
       <label class="check"><input type="checkbox" id="sVerify"> Nhờ AI xem hình xác nhận video có <b>đúng nhân vật</b> (số áo, khuôn mặt – ~20–40 giây mỗi cảnh video)</label>
       <label class="check"><input type="checkbox" id="sHL"> Nhờ AI chọn đoạn video hợp nội dung</label>
+      <div class="vision-box">
+        <label>🎯 Ảnh mở đầu chuyện tiền <span class="opt">(💴 lương / 💸 chịu chơi: ghép tiền vào ảnh cầu thủ ở cảnh 1, giữ nguyên mặt người thật)</span></label>
+        <select id="sCoverAi">
+          <option value="antigravity">Antigravity sửa ảnh (lỗi → Gemini nếu có key → ghép tại chỗ)</option>
+          <option value="gemini">Gemini sửa ảnh (cần Gemini API key ở trên; lỗi → ghép tại chỗ)</option>
+          <option value="local">Ghép tại chỗ bằng hình tiền (nhanh, không cần AI)</option>
+          <option value="off">Tắt – không ghép tiền</option>
+        </select>
+        <label class="check"><input type="checkbox" id="sCoverText"> 🎯 Chữ to trên ảnh mở đầu (VD 「年俸40億円」), hiện ngay từ khung đầu tiên</label>
+      </div>
     </div>
     <div class="panel">
       <h3>Hình ảnh &amp; chữ</h3>

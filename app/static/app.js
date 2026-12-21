@@ -1888,7 +1888,7 @@ $('#lnkSettings').onclick = async e => {
   $$('.src').forEach(c => c.checked = srcOn.includes(c.value));
   $('#sEnc').value = s.video_encoder; $('#sSize').value = s.subtitle_size; $('#sMediaH').value = s.media_height; $('#sMediaHK').value = s.media_height_korea; $('#sGap').value = s.sub_gap; $('#sFont').value = s.subtitle_font;
   $('#sHL').checked = s.use_claude_for_highlight; $('#sFB').checked = s.facebook_video !== false; $('#sVerify').checked = s.verify_person_video !== false; $('#sPick').checked = s.smart_image_pick !== false;
-  $('#sVision').value = s.vision_provider || 'claude'; $('#sAgyCmd').value = s.agy_command || ''; $('#sGemKey').value = s.gemini_api_key || '';
+  $('#sCoverAi').value = s.cover_ai || 'antigravity'; $('#sCoverText').checked = s.cover_text !== false; $('#sVision').value = s.vision_provider || 'claude'; $('#sAgyCmd').value = s.agy_command || ''; $('#sGemKey').value = s.gemini_api_key || '';
   $('#sGemModel').value = s.gemini_model || ''; visToggle(); $('#visTestOut').textContent = ''; $('#sFact').checked = s.fact_check !== false; $('#sRet').checked = s.retention_edit !== false; $('#sZoom').checked = !!s.image_zoom; $('#sYtCk').value = s.youtube_cookies || 'auto'; $('#sYtCkFile').value = s.youtube_cookies_file || ''; $('#sSteps').value = s.tts_num_step;
   showOnly('#settings');
   loadRefs();
@@ -1923,7 +1923,7 @@ async function saveSettings() {
   await api('/api/settings', {method: 'PUT', json: {claude_model: $('#sModel').value.trim(), writer_provider: $('#sWriter').value, default_audience: $('#sAudience').value,
     image_sources: $$('.src').filter(c => c.checked).map(c => c.value), sources_v2: true, sources_v3: true, video_encoder: $('#sEnc').value, subtitle_size: +$('#sSize').value, media_height: +$('#sMediaH').value, media_height_korea: +$('#sMediaHK').value, sub_gap: +$('#sGap').value,
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
-    vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
+    cover_ai: $('#sCoverAi').value, cover_text: $('#sCoverText').checked, vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
     gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
     default_bgm: $('#sDefBgm').value || 'auto', default_bgm_volume: +$('#sBgmVol').value / 100,
     default_voices: Object.fromEntries($$('#sDefVoices select[data-dv]').map(x => [x.dataset.dv, x.value]).filter(x => x[1])),

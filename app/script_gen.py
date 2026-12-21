@@ -1022,6 +1022,10 @@ def generate(pid: str, log, feedback: str = "") -> None:
         from .extras import article_block
         extra += article_block(p)
         log(f"📰 Viết theo bài báo: {p['article'].get('title', '')} ({p['article'].get('source', '')})")
+    is_hist = p.get("sport") == "history" or p.get("genre") == "history"
+    if not is_hist:                                   # 🎯 ảnh mở đầu: từ khóa ảnh cuốn nhất + chữ to + có phải chuyện tiền
+        from .cover import rule as cover_rule
+        extra += cover_rule(L["name"])
     # lĩnh vực Lịch sử ở thể loại khác (Top / Tiểu sử…): giữ bố cục thể loại, tìm ảnh/video kiểu lịch sử
     hist = GENRES["history"] if p.get("sport") == "history" and p.get("genre") != "history" else gen
     prompt = PROMPT.format(
@@ -1082,6 +1086,13 @@ def generate(pid: str, log, feedback: str = "") -> None:
         })
     if not scenes:
         raise RuntimeError("Claude không trả về cảnh nào, thử lại nhé.")
+    from .cover import clean as cover_clean
+    raw0 = next((s for s in data.get("scenes", []) if [c for c in s.get("chunks", []) if str(c).strip()]), {})
+    cv = cover_clean(raw0.get("cover")) or cover_clean(data.get("cover"))
+    if cv:
+        scenes[0]["cover"] = cv
+        log(f"🎯 Ảnh mở đầu: tìm “{cv.get('query', '')}”" + (f" · chữ to “{cv['text']}”" if cv.get("text") else "")
+            + (" · 💴 ghép tiền" if cv.get("money") else ""))
     P.rebalance(scenes, P.video_ratio(p), first_video=btype == "incident")
 
     def apply(pp):

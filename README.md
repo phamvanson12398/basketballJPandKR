@@ -543,6 +543,22 @@ Gợi ý ý tưởng có preset **🤼 Sumo 35+**, **⏳ Sumo: xưa & nay**, **�
 để ~3/10 ý tưởng hợp thời điểm (懸賞 của giải đó, đô vật đang tranh thăng hạng, trận hay ở địa phương đó) và ghi "đăng trước / trong giải".
 Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc đề (đỡ tốn lượt); bạn có video sumo nào nổ view thì gửi để thêm vào.
 
+### 🎯 Ảnh mở đầu (cảnh 1) – hình đầu tiên quyết định người xem có dừng lại không
+1. **Chọn ảnh cuốn nhất**: khi viết content, Claude ghi riêng cho cảnh 1 từ khóa ra ảnh gây chú ý nhất theo kiểu video
+   (chuyện tiền → họp báo ký hợp đồng, bảng tiền thưởng, nhà, siêu xe; sự cố → đúng khoảnh khắc; chuyện đời → khóc, cúi đầu,
+   ăn mừng; xưa & nay → ảnh lúc trẻ). Cảnh 1 tìm khoảng 12 ảnh, AI xem ảnh xếp tấm "làm người lướt phải dừng lại"
+   (mặt cận, cảm xúc mạnh, 1 người, rõ nét) lên đầu. Không áp cho video lịch sử.
+2. **Chuyện tiền → ghép tiền vào ảnh cầu thủ** (kiểu 💴 lương / 💸 chịu chơi, hoặc khi Claude đánh dấu cảnh 1 là chuyện tiền):
+   tool nhờ **Antigravity** sửa ảnh – giữ nguyên mặt, người, áo đấu, chỉ thêm cọc tiền / tiền bay quanh (tiền Yên cho video Nhật,
+   tiền Won cho video Hàn…). Antigravity không làm được → Gemini (nếu đã nhập Gemini API key) → cuối cùng **ghép tại chỗ**
+   bằng hình cọc tiền dọc mép dưới, tránh vùng mặt. Ảnh ghép AI mà mất mặt người thì tự bỏ. Ảnh gốc vẫn nằm trong danh sách ảnh
+   của cảnh 1 để bạn đổi lại. Bạn tự chọn ảnh cho cảnh 1 rồi thì tool không ghép.
+3. **Khung 0,0 giây có sẵn ảnh + chữ**: chữ to màu vàng viền đen (VD 「年俸40億円」, 「연봉 100억」) hiện ngay từ khung đầu tiên
+   tới hết cảnh 1 (tối đa 2,6 giây); mọi chữ bắt đầu ở đầu video (sub, nhãn năm…) hiện đủ ngay, không hiện dần → ảnh TikTok
+   hiện trên feed đã có ảnh + chữ. Bố cục toàn màn hình có tiêu đề 3 dòng thì không chồng thêm chữ to.
+- Cài đặt → **🎯 Ảnh mở đầu chuyện tiền**: Antigravity / Gemini / ghép tại chỗ / tắt; và bật/tắt **chữ to trên ảnh mở đầu**.
+- Lưu ý: ảnh đã ghép tiền bằng AI là ảnh đã chỉnh sửa – khi đăng TikTok nên bật nhãn "nội dung do AI tạo" nếu TikTok yêu cầu.
+
 ### 💴 "Lương, gia đình & chuyện đời" cho mọi môn thể thao (trừ sumo)
 **Bóng rổ, bóng đá, boxing, eSports, Khác** cũng có ô **Kiểu video**: 🔎 Như cũ (mặc định, cách viết trước giờ) hoặc
 💴 **Lương, gia đình & chuyện đời** – y như bóng chày: chỉ nói lương / tiền thưởng / tiền đấu (ファイトマネー), lớn lên thế nào,

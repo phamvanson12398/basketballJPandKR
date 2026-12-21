@@ -643,12 +643,62 @@ BUILDERS = {"news": news, "ranking": ranking, "biography": biography, "general":
             "fullscreen_plain": lambda *a: fullscreen(*a, title=False)}
 
 
+def cover_overlay(e: Ev, scenes, starts, total, g) -> None:
+    """🎯 Chữ to của ảnh mở đầu (VD 年俸40億円): vàng viền đen, trên khung ảnh, hiện ngay từ 0,0 s tới hết cảnh 1 (tối đa 2,6 s)."""
+    if not scenes or not load_settings().get("cover_text", True):
+        return
+    txt = ((scenes[0].get("cover") or {}).get("text") or "").strip()
+    if not txt:
+        return
+    end = min(starts[1] if len(starts) > 1 else total, 2.6)
+    y = g["y"] + max(150 - g["y"], 0) + int(g["h"] * 0.06)     # toàn màn hình: chừa thanh trên của TikTok
+    if str(scenes[0].get("era") or "").strip():
+        y = g["y"] + 160                                         # có nhãn năm ở góc trên trái → đặt chữ to ngay dưới
+    e.text(0, end, W // 2, y, txt, 112, YELLOW, an=8, layer=9, maxw=960,
+           extra="\\bord9\\3c&H000000&\\shad5\\4c&H000000&\\4a&H60&")
+
+
+_ENTER = (re.compile(r"\\fad\(\d+,0\)"), re.compile(r"\\alpha&HFF&"), re.compile(r"\\fscy70(?!\d)"),
+          re.compile(r"\\fsc[xy]0(?![\d.])"), re.compile(r"\\fscx40\\fscy40"))
+
+
+def cover_rows(scenes, starts, total, g) -> list[str]:
+    """Bố cục gốc (bóng chày…): chữ to ảnh mở đầu dưới dạng dòng ASS."""
+    e = Ev()
+    cover_overlay(e, scenes, starts, total, g)
+    return e.rows
+
+
+def first_frame(e: Ev) -> None:
+    """🎯 Khung 0,0 s (ảnh TikTok hiện trên feed) phải có sẵn ảnh + chữ: bỏ hiệu ứng hiện dần / bật ra của những dòng bắt đầu
+    ngay từ đầu video (chữ hiện đủ ngay, các hiệu ứng khác giữ nguyên)."""
+    e.rows = first_frame_rows(e.rows)
+
+
+def first_frame_rows(rows: list[str]) -> list[str]:
+    rows = list(rows)
+    for i, r in enumerate(rows):
+        parts = r.split(",", 3)
+        if len(parts) > 2 and parts[1].startswith("0:00:00.0"):
+            head, sep, rest = r.partition("}")
+            pre, t_, post = head.partition("\\t(")        # chỉ bỏ trạng thái ban đầu, không đụng hiệu ứng trong \t(...)
+            for rx in _ENTER:
+                pre = rx.sub("", pre)
+            post = _ENTER[0].sub("", post)
+            pre = pre.replace("," + parts[1] + ",", ",0:00:00.00,", 1)     # dòng hiện sau 0,05 s → hiện ngay từ 0,0 s
+            rows[i] = pre + t_ + post + sep + rest
+    return rows
+
+
 def build_ass(name: str, p: dict, scenes: list, starts: list, total: float, out: Path) -> None:
     g = geometry(name, light=is_light(p))
     e = Ev()
     if name not in ("korea", "fullscreen", "fullscreen_plain", "drama"):   # kiểu Hàn / toàn màn hình / kịch tính: cắt cảnh thẳng
         scene_flash(e, starts, g)
     BUILDERS[name](e, p, scenes, starts, total, g)
+    if name != "fullscreen":          # toàn màn hình có tiêu đề 3 dòng to sẵn ở giây đầu → không chồng thêm chữ
+        cover_overlay(e, scenes, starts, total, g)
+    first_frame(e)
     font = load_settings().get("subtitle_font") or "Noto Sans CJK JP Black"
     lf, scale = LG.sub_font(p.get("lang"))          # 🔤 video tiếng Anh / Pháp / Đức: Montserrat Black
     if lf:
