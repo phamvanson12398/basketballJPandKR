@@ -19,7 +19,8 @@ from .config import LIBRARY, PROJECTS, ROOT, SETTINGS_FILE
 BACKUPS = LIBRARY / "backups"
 # file trong library/ được sao lưu (json lịch sử / cài đặt)
 LIB_FILES = ("made_history.json", "idea_history.json", "presets.json", "reference_scripts.json",
-             "reference_scripts_deleted.json", "daily_ideas.json", "news_auto.json", "hot_news.json")
+             "reference_scripts_deleted.json", "daily_ideas.json", "news_auto.json", "hot_news.json",
+             "video_stats.json")
 LIB_DIRS = ("voices", "bgm")
 SKIP_SETTINGS = ()        # (cài đặt được giữ nguyên hết; đường dẫn thư mục chờ đăng xử lý khi khôi phục)
 HEAVY_SKIP = ("render", ".thumbs")  # thư mục tạm khi xuất video, ảnh nhỏ xem trước (tự tạo lại) – không cần
@@ -113,7 +114,7 @@ def _restore(zf: zipfile.ZipFile) -> dict:
                     st[d] += 1
     # 3) lịch sử / mẫu kênh / thư viện kịch bản: gộp danh sách
     keys = {"made_history.json": lambda x: x.get("id"), "idea_history.json": lambda x: (x.get("title"), x.get("subject")),
-            "presets.json": lambda x: x.get("name"), "reference_scripts.json": lambda x: x.get("id"),
+            "presets.json": lambda x: x.get("name"), "video_stats.json": lambda x: x.get("id"), "reference_scripts.json": lambda x: x.get("id"),
             "reference_scripts_deleted.json": lambda x: x if isinstance(x, str) else json.dumps(x, sort_keys=True)}
     for name in LIB_FILES:
         arc = f"library/{name}"

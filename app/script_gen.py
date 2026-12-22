@@ -1173,7 +1173,7 @@ RETENTION_PROMPT = """あなたは{country}で再生数トップクラスのシ�
 ```json
 {{"score_before": {{"hook": 5, "open_loop": 4, "pacing": 6, "density": 5, "concreteness": 7, "payoff": 4}},
   "score_after": {{"hook": 9, "open_loop": 8, "pacing": 8, "density": 8, "concreteness": 8, "payoff": 8}},
-  "hooks": [{{"chunks": ["1シーン目のチャンク", "..."], "tts": "...", "score": 9, "why_vi": "Vì sao hook này mạnh (tiếng Việt, ngắn)"}}],
+  "hooks": [{{"chunks": ["1シーン目のチャンク", "..."], "tts": "...", "cover_text": "この1文目と一緒に画面に大きく出す一言（6〜10文字以内。数字は1文目と同じもの）", "score": 9, "why_vi": "Vì sao hook này mạnh (tiếng Việt, ngắn)"}}],
   "chosen_hook": 0,
   "notes_vi": "Đã sửa gì để giữ chân người xem (tiếng Việt, 2–4 ý ngắn)",
   "scenes": [{{"no": 2, "chunks": ["..."], "tts": "..."}}]}}
@@ -1234,6 +1234,9 @@ def retention_edit(pid: str, log) -> dict:
         genre += "／視聴者は35歳以上の大人: 懐かしさと人生の重みで引き込む。若者言葉・煽りは使わない。落ち着いた語り口を保つ"
     prompt = RETENTION_PROMPT.format(country=L["country"], lang_name=L["name"], genre=genre,
                                      tts_rule=L["tts_rule"], script_json=script_json)
+    from .cover import sync_text
+    from .stats import hook_block
+    prompt = prompt.replace("## 台本\n", hook_block(p.get("lang") or "ja") + "## 台本\n", 1)    # 📊 câu mở đầu nào đã ăn trên kênh
     data = extract_json(ask_writer(p, prompt, log, timeout=900))
     n = len(p["scenes"])
     changed = {int(x["no"]): x for x in (data.get("scenes") or [])
@@ -1241,7 +1244,8 @@ def retention_edit(pid: str, log) -> dict:
     hooks = [h for h in (data.get("hooks") or []) if isinstance(h, dict) and h.get("chunks")]
     ch = data.get("chosen_hook")
     if isinstance(ch, int) and 0 <= ch < len(hooks):
-        changed[1] = {"no": 1, "chunks": hooks[ch]["chunks"], "tts": hooks[ch].get("tts", "")}
+        changed[1] = {"no": 1, "chunks": hooks[ch]["chunks"], "tts": hooks[ch].get("tts", ""),
+                      "cover_text": str(hooks[ch].get("cover_text") or "")}
 
     def clean_score(sc):
         return {k: int(sc.get(k, 0)) for k in SCORE_KEYS if str(sc.get(k, "")).lstrip("-").isdigit()} if isinstance(sc, dict) else {}
@@ -1254,6 +1258,8 @@ def retention_edit(pid: str, log) -> dict:
             new_chunks = [str(x).strip() for x in (c.get("chunks") or []) if str(x).strip()]
             if not new_chunks:
                 continue
+            if i == 0:         # 🎯 đổi câu mở đầu → chữ to trên ảnh phải đi theo câu mới
+                sync_text(s, P.scene_plain_text(s), P.scene_plain_text({"chunks": new_chunks}), c.get("cover_text"))
             s["chunks"] = new_chunks
             if c.get("tts"):
                 s["tts"] = str(c["tts"]).strip()
@@ -1288,6 +1294,7 @@ FACT_PROMPT = """今日は{date}です。あなたは{country}のテレビ局の
 - 出来事の内容・因果関係・時系列（誰が・いつ・どこで・何をしたか）
 - 「〜らしい」「〜と言われる」程度の話が、実際に報道・資料にあるか
 - タイトル（title）と画面の見出し（screen）の内容
+- cover_text（ある時だけ。1シーン目に大きく出す一言）: 数字・事実が正しく、1シーン目の内容と矛盾しないか
 
 ## 判定（シーンごと）
 - "ok": 信頼できる資料（公式・大手報道・公的資料・百科事典・史料や研究）で確認できた
@@ -1308,6 +1315,7 @@ FACT_PROMPT = """今日は{date}です。あなたは{country}のテレビ局の
 ## 出力（JSONのみ）
 ```json
 {{"summary_vi": "Tóm tắt kết quả kiểm tra bằng tiếng Việt (1–2 câu: đã kiểm tra gì, sửa gì, còn gì chưa chắc)",
+  "cover_text": {{"status": "ok / fixed / unsure（cover_text がある時は必ず答える）", "text": "（fixed の時だけ。10文字以内）"}},
   "title": "（直した時だけ）", "screen": {{"（直した時だけ）": "..."}},
   "scenes": [{{"no": 1, "status": "ok", "check_vi": "Đã kiểm tra / đã sửa gì (tiếng Việt, ngắn gọn, có con số cụ thể)",
                "sources": [{{"title": "資料の見出し", "url": "https://..."}}],
@@ -1334,7 +1342,10 @@ def fact_check(pid: str, log) -> dict:
     n_all = len(p["scenes"])
     log(f"🔍 Đang kiểm tra sự thật {len(todo)}/{n_all} cảnh" + (" (các cảnh khác đã kiểm tra, chữ không đổi)" if len(todo) < n_all else "")
         + " – tra lại tên, năm, con số, câu trích dẫn...", 0.65)
+    from .cover import apply_fact, text_to_check
+    cover_text = text_to_check(p["scenes"][0])
     script_json = _json.dumps({"title": p.get("title", ""), "screen": p.get("screen") or {},
+                               **({"cover_text": cover_text} if cover_text else {}),
                                "scenes": [{"no": i + 1, "chunks": s.get("chunks", []), "tts": s.get("tts", "")}
                                           for i, s in enumerate(p["scenes"])]}, ensure_ascii=False, indent=1)
     targets = ("" if len(todo) == n_all else
@@ -1347,6 +1358,7 @@ def fact_check(pid: str, log) -> dict:
     data = extract_json(ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=1200))
     res = {int(x.get("no", 0)): x for x in (data.get("scenes") or []) if isinstance(x, dict)}
     counts = {"ok": 0, "fixed": 0, "unsure": 0}
+    cover_note: list[str] = []
 
     def apply(pp):
         for i, s in enumerate(pp["scenes"]):
@@ -1368,6 +1380,8 @@ def fact_check(pid: str, log) -> dict:
                     s["audio_stale"] = True
             s["fact"] = {"status": st, "note": str(r.get("check_vi") or "")[:300],
                          "sources": [x for x in (r.get("sources") or []) if isinstance(x, dict) and x.get("url")][:4]}
+        if cover_text:
+            cover_note.append(apply_fact(pp["scenes"][0], data.get("cover_text")))
         if data.get("title"):
             pp["title"] = str(data["title"]).strip()
         if isinstance(data.get("screen"), dict) and data["screen"] and pp.get("screen"):
@@ -1375,6 +1389,8 @@ def fact_check(pid: str, log) -> dict:
         pp["fact_check"] = {"summary": str(data.get("summary_vi") or "")[:500], "counts": counts,
                             "at": _time.strftime("%Y-%m-%d %H:%M")}
     P.update(pid, apply)
+    for m in filter(None, cover_note):
+        log("  🎯 " + m)
     log(f"🔍 Kiểm tra xong: ✅ {counts['ok']} cảnh đúng · 🛠 {counts['fixed']} cảnh đã sửa · "
         f"⚠️ {counts['unsure']} cảnh chưa chắc chắn (đã đổi sang cách nói không khẳng định). "
         + (data.get("summary_vi") or ""), 1.0)

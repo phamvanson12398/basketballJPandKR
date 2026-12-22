@@ -643,7 +643,7 @@ BUILDERS = {"news": news, "ranking": ranking, "biography": biography, "general":
             "fullscreen_plain": lambda *a: fullscreen(*a, title=False)}
 
 
-def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja") -> None:
+def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja", name: str = "") -> None:
     """🎯 Chữ to của ảnh mở đầu (VD 年俸40億円): vàng viền đen, trên khung ảnh, hiện ngay từ 0,0 s tới hết cảnh 1 (tối đa 2,6 s)."""
     if not scenes:
         return
@@ -651,8 +651,13 @@ def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja") -> None:
     if str(it0.get("src") or "") in ("cover-antigravity", "cover-gemini"):   # ảnh do AI sửa → ghi rõ là ảnh minh họa
         from .cover import AI_LABEL
         lab = AI_LABEL.get(lang or "ja", AI_LABEL["ja"])
-        e.text(0, starts[1] if len(starts) > 1 else total, g["x"] + g["w"] - 16, g["y"] + g["h"] - 14, lab, 30, WHITE,
-               an=3, layer=9, extra="\\bord3\\3c&H000000&")
+        # đáy khung nằm trong vùng TikTok che (mô tả, ~1440 trở xuống) → đưa nhãn lên góc trên; luôn ở bên trái (bên phải có nút tim)
+        low = g["y"] + g["h"] > 1440
+        e.text(0, starts[1] if len(starts) > 1 else total, g["x"] + (40 if low else 16),
+               max(g["y"] + 16, 190) if low else g["y"] + g["h"] - 14, lab, 30, WHITE,
+               an=7 if low else 1, layer=9, extra="\\bord3\\3c&H000000&")
+    if name == "fullscreen":      # toàn màn hình có tiêu đề 3 dòng to sẵn ở giây đầu → không chồng thêm chữ to (nhãn AI vẫn hiện)
+        return
     if not load_settings().get("cover_text", True):
         return
     txt = ((scenes[0].get("cover") or {}).get("text") or "").strip()
@@ -704,8 +709,7 @@ def build_ass(name: str, p: dict, scenes: list, starts: list, total: float, out:
     if name not in ("korea", "fullscreen", "fullscreen_plain", "drama"):   # kiểu Hàn / toàn màn hình / kịch tính: cắt cảnh thẳng
         scene_flash(e, starts, g)
     BUILDERS[name](e, p, scenes, starts, total, g)
-    if name != "fullscreen":          # toàn màn hình có tiêu đề 3 dòng to sẵn ở giây đầu → không chồng thêm chữ
-        cover_overlay(e, scenes, starts, total, g, p.get("lang") or "ja")
+    cover_overlay(e, scenes, starts, total, g, p.get("lang") or "ja", name)
     first_frame(e)
     font = load_settings().get("subtitle_font") or "Noto Sans CJK JP Black"
     lf, scale = LG.sub_font(p.get("lang"))          # 🔤 video tiếng Anh / Pháp / Đức: Montserrat Black

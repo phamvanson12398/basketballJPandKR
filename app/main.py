@@ -153,6 +153,9 @@ def put_project(pid: str, data: dict = Body(...)):
                 base["id"] = sid
                 if text_changed and base.get("audio"):
                     base["audio_stale"] = True  # cần đọc lại
+                if text_changed and i == 0:
+                    from .cover import sync_text        # 🎯 chữ to trên ảnh mở đầu đi theo lời mới
+                    sync_text(base, P.scene_plain_text(old.get(sid) or {}), P.scene_plain_text(base))
                 if text_changed and base.get("fact"):
                     base["fact"]["status"] = "edited"   # bạn đã sửa chữ → nên kiểm tra lại
                 new.append(base)
@@ -244,6 +247,29 @@ def _board_item(p: dict) -> dict:
             if p.get("fresh") else None,
             "missing": pipeline.missing_media(p) if st in ("render", "tiktok", "export", "done") or
             any(s.get("media_error") for s in p.get("scenes") or []) else []}
+
+
+@app.get("/api/stats")
+def stats_get():
+    """📊 Số liệu TikTok đã nhập + kiểu nào đang ăn / yếu theo từng ngôn ngữ."""
+    from . import stats
+    try:
+        items = stats.items_view()
+        recs = stats.load()
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(500, f"Không đọc được library/video_stats.json: {e}") from e
+    langs = dict.fromkeys(x["lang"] for x in items)
+    return {"items": items, "reports": {k: stats.report(k, recs) for k in langs}, "learn": load_settings().get("learn_stats", True),
+            "names": {"hook": stats.HOOK_VI, "length": stats.LEN_VI, "cover": {"ai": "🤖 Ảnh AI sửa", "real": "📷 Ảnh thật"}}}
+
+
+@app.put("/api/stats/{pid}")
+def stats_put(pid: str, data: dict = Body(...)):
+    from . import stats
+    try:
+        return stats.save(pid, data)
+    except Exception as e:  # noqa: BLE001
+        _err(e)
 
 
 @app.get("/api/pause")

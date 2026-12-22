@@ -454,10 +454,13 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
 - **Mô tả giọng**: chọn giới tính, độ tuổi, cao độ.
 - **Ủy quyền cho tool**: AI tự chọn giọng hợp với chủ đề.
 - Bấm **🎙️ Đọc toàn bộ**, nghe thử từng cảnh, cảnh nào chưa hay thì bấm **Đọc lại**.
-- **⏱️ Luật phụ khi tự chạy**: đọc giọng xong, quy về tốc độ 1x mà tổng **dưới 55 giây** → tool **bỏ video đó** (không tìm ảnh,
-  không xuất video), ở 📋 Tổng quan hiện ❌ "⏹ Bỏ video: giọng đọc ở tốc độ 1x chỉ được …s". Đọc ở 1.1x thì tính quy đổi
+- **⏱️ Luật phụ khi tự chạy**: đọc giọng xong, quy về tốc độ 1x mà tổng **dưới 55 giây** → tool **tự viết thêm 1 lần**: AI chèn
+  vài cảnh mới vào giữa (tra cứu thêm chi tiết thật, kiểm tra sự thật như bình thường), câu mở đầu / câu kết / các cảnh cũ giữ
+  nguyên nên chỉ phải đọc giọng cảnh mới. Ở chế độ 🤖 dừng ở duyệt thì chờ bạn duyệt lại phần viết thêm. Tắt: `"tts_extend": false`.
+  Viết thêm rồi mà **vẫn dưới 55 giây** → tool **bỏ video đó** (không tìm ảnh,
+  không xuất video), ở 📋 Tổng quan hiện ❌ "⏹ Bỏ video: …giọng đọc ở tốc độ 1x chỉ được …s". Đọc ở 1.1x thì tính quy đổi
   (VD 48s ở 1.1x = 52,8s ở 1x → bỏ). Chỉ áp cho video đặt thời lượng từ 55 giây trở lên (video 30–45 giây không tính).
-  Muốn làm tiếp: viết thêm content rồi đọc lại giọng. Đổi mức trong `settings.json`: `"tts_min_sec": 55` (0 = tắt luật).
+  Muốn làm tiếp: sửa content rồi đọc lại giọng, hoặc bấm ↻ Chạy lại cái lỗi. Đổi mức trong `settings.json`: `"tts_min_sec": 55` (0 = tắt luật).
 
 ### Bước 3 – Ảnh & video
 - Bấm **🔎 Tự tìm…**. Tool sẽ:
@@ -543,6 +546,15 @@ Gợi ý ý tưởng có preset **🤼 Sumo 35+**, **⏳ Sumo: xưa & nay**, **�
 để ~3/10 ý tưởng hợp thời điểm (懸賞 của giải đó, đô vật đang tranh thăng hạng, trận hay ở địa phương đó) và ghi "đăng trước / trong giải".
 Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc đề (đỡ tốn lượt); bạn có video sumo nào nổ view thì gửi để thêm vào.
 
+### 📊 Số liệu TikTok – tool học từ kênh của bạn (nút **📊 Số liệu** trên thanh trên cùng)
+- Nhập cho từng video đã đăng: **lượt xem**, **giây xem trung bình**, **% xem hết** (gõ kiểu nào cũng được: 12345, 12,3K, 1.2M, 3.4万;
+  có số nào nhập số đó, gõ xong tự lưu). Nên nhập sau khi đăng ít nhất 3 ngày. Video có số liệu tự được đánh dấu 📤 đã đăng.
+- Đủ **6 video cùng ngôn ngữ** → bảng so sánh: lĩnh vực, kiểu chuyện, kiểu câu mở đầu, độ dài, ảnh thật / ảnh AI – nhóm nào
+  🔥 đang ăn, nhóm nào yếu. Nhóm dưới 3 video thì ghi "Chưa đủ video", không kết luận. Nhật / Hàn / Đức… so riêng, không trộn.
+- Tool tự đưa kết quả vào **💡 Gợi ý ý tưởng**, **🔥 lĩnh vực đang hot**, **📅 dịp sắp tới** (khoảng 7 phần theo kiểu đang ăn, 3 phần
+  thử kiểu mới; ngách bạn chọn vẫn là ưu tiên số 1) và vào bước **✨ Biên tập giữ chân** khi chọn câu mở đầu. Tắt được ở cuối bảng.
+- Lưu ở `library/video_stats.json` (có trong 📦 Sao lưu); xóa video vẫn giữ số liệu.
+
 ### 🎯 Ảnh mở đầu (cảnh 1) – hình đầu tiên quyết định người xem có dừng lại không
 1. **Chọn ảnh cuốn nhất**: khi viết content, Claude ghi riêng cho cảnh 1 từ khóa ra ảnh gây chú ý nhất theo kiểu video
    (chuyện tiền → họp báo ký hợp đồng, bảng tiền thưởng, nhà, siêu xe; sự cố → đúng khoảnh khắc; chuyện đời → khóc, cúi đầu,
@@ -556,8 +568,8 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
      hợp với câu chuyện (Claude chọn: trong máy bay riêng ghế da trắng, phòng khách biệt thự, gara siêu xe, phòng suite khách sạn,
      du thuyền…), dáng ngồi thoải mái kiểu người giàu, bàn phía trước chất núi cọc tiền thật – như ảnh Instagram của người nổi
      tiếng (nét, màu đẹp, ánh sáng điện ảnh). Antigravity không làm được → Gemini (nếu có key). Cả hai đều không được → giữ ảnh gốc.
-   - Ảnh do AI sửa có nhãn nhỏ **※AI加工イメージ** (Hàn ※AI 편집 이미지, Đức KI-bearbeitetes Bild…) ở góc dưới phải khung ảnh
-     cảnh 1 – để không bị coi là ảnh thật gây hiểu nhầm; khi đăng TikTok nhớ bật nhãn "nội dung do AI tạo".
+   - Ảnh do AI sửa có nhãn nhỏ **※AI加工イメージ** (Hàn ※AI 편집 이미지, Đức KI-bearbeitetes Bild…) ở góc dưới trái khung ảnh
+     cảnh 1 (bố cục toàn màn hình / kiểu Hàn: góc trên trái, để TikTok không che) – để không bị coi là ảnh thật gây hiểu nhầm; khi đăng TikTok nhớ bật nhãn "nội dung do AI tạo".
    - Cài đặt có thêm lựa chọn **chỉ ghép dải ảnh núi tiền ở dưới** (không cần AI, kém đẹp) – ảnh núi tiền lưu ở
      `library/cash/ja.jpg` (Hàn `ko.jpg`, Đức `de.jpg`…), chép đè bằng ảnh tiền của bạn được.
    - Ảnh ghép AI mà mất mặt người thì tự bỏ. Ảnh gốc vẫn nằm trong danh sách ảnh của cảnh 1 để bạn đổi lại.
@@ -565,6 +577,8 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
 3. **Khung 0,0 giây có sẵn ảnh + chữ**: chữ to màu vàng viền đen (VD 「年俸40億円」, 「연봉 100억」) hiện ngay từ khung đầu tiên
    tới hết cảnh 1 (tối đa 2,6 giây); mọi chữ bắt đầu ở đầu video (sub, nhãn năm…) hiện đủ ngay, không hiện dần → ảnh TikTok
    hiện trên feed đã có ảnh + chữ. Bố cục toàn màn hình có tiêu đề 3 dòng thì không chồng thêm chữ to.
+   Chữ to được **🔍 kiểm tra sự thật** cùng content: sai thì sửa, không xác nhận được thì bỏ. Bước ✨ biên tập đổi câu mở đầu thì
+   chữ to đổi theo; bạn sửa con số ở cảnh 1 thì chữ to mang số cũ tự bỏ.
 - Cài đặt → **🎯 Ảnh mở đầu chuyện tiền**: Antigravity / Gemini / ghép tại chỗ / tắt; và bật/tắt **chữ to trên ảnh mở đầu**.
 
 ### 💴 "Lương, gia đình & chuyện đời" cho mọi môn thể thao (trừ sumo)
@@ -790,6 +804,11 @@ Cách khác: chép nguyên thư mục tool (`projects/`, `library/`, `settings.j
 | Không tìm được video | Sửa từ khóa ngắn gọn hơn, hoặc dán link trực tiếp. Có thể chạy `.venv\Scripts\pip install -U yt-dlp` để cập nhật |
 | Đọc sai tên người | Sửa ô “Câu để đọc” thành hiragana rồi bấm Đọc lại |
 
+## ✅ Kiểm tra tool sau khi cập nhật
+Bấm đúp **`kiem_tra.bat`** (khoảng 1 phút). Hiện `TAT CA DEU ON` là tool chạy đúng; có `CO LOI` thì chụp màn hình gửi Claude.
+Bộ kiểm tra dùng thư mục tạm, không đụng video thật, không tốn lượt Claude, không cần GPU. Nó **không** thử được chất lượng bài viết,
+giọng đọc thật hay việc tìm ảnh trên mạng.
+
 ## Cấu trúc code
 ```
 app/
@@ -799,7 +818,10 @@ app/
   media.py       tìm & tải ảnh, video
   highlight.py   tự tìm đoạn video hay
   render.py      ghép video bằng FFmpeg (layout + sub ASS + nhạc nền)
+  stats.py       số liệu TikTok: nhập, so sánh, đưa vào prompt
+  extend.py      tự viết thêm khi video dưới 55 giây
   static/        giao diện web
+tests/           bộ kiểm tra tự động (kiem_tra.bat)
 library/voices   giọng mẫu đã upload
 library/bgm      nhạc nền đã upload
 projects/        mỗi video một thư mục

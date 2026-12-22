@@ -46,6 +46,9 @@ DEFAULT_SETTINGS = {
     "sources_v2": False,         # đã lưu cài đặt có Naver / ảnh từ báo chưa
     "video_encoder": "auto",     # auto | libx264 | h264_nvenc
     "tts_num_step": 32,
+    "tts_min_sec": 55,           # ⏱️ giọng đọc ở 1x dưới mức này (giây) → tự viết thêm 1 lần, vẫn thiếu thì bỏ video (0 = tắt)
+    "tts_extend": True,          # ⏱️ tự viết thêm trước khi bỏ
+    "learn_stats": True,         # 📊 đưa số liệu TikTok thật của kênh vào prompt gợi ý ý tưởng & chọn câu mở đầu
     "subtitle_font": "Noto Sans CJK JP Black",
     "subtitle_size": 124,
     "media_height": 680,         # chiều cao khung ảnh/video (px). 608 = đúng 16:9; lớn hơn = cao hơn

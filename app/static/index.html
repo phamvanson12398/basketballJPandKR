@@ -14,6 +14,7 @@
   <button class="primary" id="btnNew">＋ Video mới</button>
   <button id="btnIdeasOpen" class="soft">💡 Gợi ý ý tưởng</button>
   <button id="btnNewsOpen" class="soft" title="Tin nóng thời sự Nhật / Hàn / Đức: quét tin, làm video, tự quét tin nóng">📰 Tin tức</button>
+  <button id="btnStats" class="soft" title="Nhập số liệu TikTok của video đã đăng → tool biết kiểu nào đang ăn và ưu tiên gợi ý theo đó">📊 Số liệu</button>
   <button id="btnPause" class="soft" title="Dừng khẩn cấp mọi thứ đang chạy (viết content, đọc giọng, tìm ảnh, xuất video, tự chạy). Bấm lại để tiếp tục đúng chỗ đó">⏸ Tạm dừng tất cả</button>
   <button id="btnStopAll" class="soft" title="Dừng HẲN mọi việc đang chạy và bỏ mọi video khỏi hàng đợi tự chạy (không chạy tiếp được như ⏸). Sau đó xóa được các video đó">⏹ Dừng hẳn tất cả</button>
   <button id="btnBoard" class="soft" title="Xem mọi video: đang ở bước nào, lọc theo trạng thái / quốc gia / môn, làm hàng loạt">📋 Tổng quan</button>
@@ -534,6 +535,27 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
   </div>
 
   <!-- ============================ TỔNG QUAN ============================ -->
+  <!-- ============================ 📊 SỐ LIỆU TIKTOK ============================ -->
+  <div id="statsPage" class="hidden view-narrow">
+    <div class="page-head">
+      <h2>📊 Số liệu TikTok</h2>
+      <span class="grow"></span>
+      <button id="btnStatsClose" class="ghost">✕ Đóng</button>
+    </div>
+    <div class="panel">
+      <div class="ctry-tabs" id="stLangs"></div>
+      <div id="stReport"></div>
+      <label class="st-learn"><input type="checkbox" id="stLearn"> Dùng số liệu này khi gợi ý ý tưởng và chọn câu mở đầu</label>
+    </div>
+    <div class="panel">
+      <h3>Nhập số liệu từng video</h3>
+      <p class="hint">Mở video trên TikTok → <b>Số liệu phân tích</b>. Nên nhập sau khi đăng ít nhất 3 ngày. Số nào không có thì để trống. Gõ xong tự lưu.</p>
+      <div class="st-wrap"><table class="board-table st-table">
+        <thead><tr><th>Video</th><th>Lượt xem</th><th>Giây xem TB</th><th>% xem hết</th></tr></thead>
+        <tbody id="stBody"></tbody></table></div>
+    </div>
+  </div>
+
   <!-- ============================ 📰 TIN TỨC ============================ -->
   <div id="newsPage" class="hidden view-narrow">
     <div class="page-head">

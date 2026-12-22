@@ -552,6 +552,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     elif LIFE_IDEAS in prompt and incident_ok(niche):   # 🎲 trộn: bóng đá, bóng rổ, boxing… cũng có ý tưởng ⚡
         prompt += INCIDENT_MIX
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
+    from .stats import idea_block
+    prompt += idea_block(lang)                     # 📊 số liệu TikTok thật của kênh
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
@@ -798,6 +800,8 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
+    from .stats import idea_block
+    prompt += idea_block(lang)                     # 📊 số liệu TikTok thật của kênh
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
     if isinstance(data, list):
         data = {"hot": [], "ideas": data}
@@ -878,6 +882,8 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
+    from .stats import idea_block
+    prompt += idea_block(lang)                     # 📊 số liệu TikTok thật của kênh
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
     if isinstance(data, list):
         data = {"hot": [], "ideas": data}

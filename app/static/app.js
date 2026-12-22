@@ -1245,7 +1245,7 @@ $('#btnDelete').onclick = async () => {
 const GENRE_VI = {sports: '⚾ Thể thao', biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức', ranking: '🏆 Top', general: '💡 Chủ đề chung'};
 function showOnly(id) {
   const changed = $(id).classList.contains('hidden');
-  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board', '#newsPage'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board', '#newsPage', '#statsPage'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   if (changed) window.scrollTo(0, 0);   // chỉ cuộn lên đầu khi đổi màn hình
 }
 let ART = null;     // 📰 bài báo gốc của video sắp tạo (chọn từ "Ý tưởng từ bài báo")
@@ -2061,7 +2061,7 @@ try { const a = localStorage.getItem('shorts_auto'); if (a) $('#newAuto').value 
 loadPresets();
 
 // ------------------------------------------------------------- 🤖 thanh tự chạy trong 1 video
-const STEP_VI = {fiximg: '🩺 Sửa ảnh', fresh: '🔄 Kiểm tra tin mới', script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
+const STEP_VI = {extend: '⏱️ Viết thêm cho đủ dài', fiximg: '🩺 Sửa ảnh', fresh: '🔄 Kiểm tra tin mới', script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
   render: '🎬 Xuất video', tiktok: '#️⃣ Title & hashtag', export: '📦 Chép vào chờ đăng', done: '✅ Xong'};
 const AUTO_VI = {queued: '⏳ Đang xếp hàng chờ tới lượt', running: '🤖 Đang tự chạy', waiting: '👀 Chờ bạn duyệt content',
   done: '✅ Tự chạy xong', error: '❌ Tự chạy bị lỗi', stopped: '⏹ Đã dừng tự chạy'};
@@ -2624,3 +2624,77 @@ $('#nwOnlyLang').onchange = () => { nwSaveOpts(); nwVideos(); };
 ['#nwDays', '#nwCat', '#nwDur', '#nwMode', '#nwPreset'].forEach(id => $(id).addEventListener('change', nwSaveOpts));
 $('#btnNewsOpen').addEventListener('click', nwOpen);
 $('#btnNewsClose').onclick = () => showOnly(P ? '#proj' : '#empty');
+
+// ============================ 📊 SỐ LIỆU TIKTOK ============================
+let ST = null, ST_LANG = '';
+try { ST_LANG = localStorage.getItem('shorts_st_lang') || ''; } catch {}
+const ST_DIM = {topic: 'Lĩnh vực', kind: 'Kiểu chuyện', hook: 'Câu mở đầu', length: 'Độ dài', cover: 'Ảnh đầu tiên'};
+const ST_VERDICT = {good: ['🔥 Đang ăn', 'ok'], mid: ['Bình thường', ''], bad: ['Yếu', 'bad'], few: ['Chưa đủ video', '']};
+const stViews = n => n == null ? '–' : Math.round(n).toLocaleString('vi-VN');
+const stNum = (n, unit) => n == null ? '–' : String(n).replace('.', ',') + unit;
+async function loadStats() {
+  ST = await api('/api/stats');
+  const langs = Object.keys(ST.reports);
+  if (!langs.includes(ST_LANG)) ST_LANG = langs[0] || '';
+  drawStats();
+}
+function stName(dim, key) {
+  if (dim === 'topic') return topicLabel(key);
+  if (dim === 'kind') return TAG_KIND[key] || '🔎 Chuyện ít ai biết';
+  return (ST.names[dim] || {})[key] || key;
+}
+function drawStatsReport() {
+  const r = ST.reports[ST_LANG];
+  if (!r) { $('#stReport').innerHTML = '<p class="muted">Chưa có video nào đã xuất. Làm và đăng video trước, rồi quay lại đây nhập số liệu.</p>'; return; }
+  if (!r.ready) {
+    $('#stReport').innerHTML = `<p class="hint">Đã có số liệu <b>${r.n}/${r.need}</b> video ${langFlag(ST_LANG)}. Nhập đủ ${r.need} video thì tool bắt đầu so sánh và học theo.</p>`;
+    return;
+  }
+  const dims = Object.entries(r.dims);
+  $('#stReport').innerHTML = `<p class="hint">Từ ${r.n} video ${langFlag(ST_LANG)} · mức giữa: ${stViews(r.median.views)} lượt xem · ${stNum(r.median.avg_sec, 's')} xem TB · ${stNum(r.median.full_pct, '%')} xem hết.
+      Nhóm dưới 3 video thì chưa kết luận. Càng nhiều video càng chắc.</p>`
+    + dims.map(([d, rows]) => `<h4 class="st-h">${ST_DIM[d]}</h4><div class="st-wrap"><table class="board-table st-rep"><thead><tr><th>Nhóm</th><th>Đánh giá</th><th>Số video</th><th>Lượt xem</th><th>Giây xem TB</th><th>% xem hết</th></tr></thead><tbody>`
+      + rows.map(x => `<tr class="${x.verdict === 'few' ? 'few' : ''}"><td><b>${esc(stName(d, x.key))}</b></td><td><span class="nw-tag ${ST_VERDICT[x.verdict][1]}">${ST_VERDICT[x.verdict][0]}</span></td>
+        <td>${x.n}</td><td>${stViews(x.views)}</td><td>${stNum(x.avg_sec, 's')}</td><td>${stNum(x.full_pct, '%')}</td></tr>`).join('') + '</tbody></table></div>').join('')
+    + (dims.length ? '' : '<p class="muted">Các video đang cùng một kiểu nên chưa có gì để so.</p>');
+}
+function drawStats() {
+  $('#stLearn').checked = !!ST.learn;
+  $('#stLangs').innerHTML = Object.keys(ST.reports).map(l => `<button data-l="${esc(l)}" class="${l === ST_LANG ? 'on' : ''}">${langLabel(l)}</button>`).join('');
+  $$('#stLangs button').forEach(b => b.onclick = () => {
+    ST_LANG = b.dataset.l; try { localStorage.setItem('shorts_st_lang', ST_LANG); } catch {}
+    drawStats();
+  });
+  drawStatsReport();
+  const rows = ST.items.filter(x => x.lang === ST_LANG).sort((a, b) => (b.posted - a.posted) || String(b.id).localeCompare(String(a.id)));
+  const inp = (x, k, ph, lab) => `<input data-k="${k}" aria-label="${lab}" placeholder="${ph}" value="${x[k] == null ? '' : k === 'views' ? stViews(x[k]) : String(x[k]).replace('.', ',')}">`;
+  $('#stBody').innerHTML = rows.map(x => `<tr data-id="${esc(x.id)}">
+      <td>${x.gone ? `<b>${esc(x.title)}</b> <span class="muted tiny">(video đã xóa)</span>` : `<a href="#" class="b-title" data-open="${esc(x.id)}">${esc(x.title || '(chưa có title)')}</a>`}
+        <div class="ptags">${projTags(x)}</div><div class="st-msg muted tiny">${x.posted ? '📤 Đã đăng' : 'Chưa đánh dấu đăng'}${x.sec ? ' · ' + Math.round(x.sec) + 's' : ''}</div></td>
+      <td>${inp(x, 'views', 'VD: 12,3K', 'Lượt xem')}</td><td>${inp(x, 'avg_sec', 'VD: 18,7', 'Giây xem trung bình')}</td><td>${inp(x, 'full_pct', 'VD: 9,2', 'Phần trăm xem hết')}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="muted">Chưa có video nào đã xuất ở ngôn ngữ này.</td></tr>';
+  $$('#stBody a[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openProject(a.dataset.open); });
+  $$('#stBody tr[data-id]').forEach(tr => tr.querySelectorAll('input').forEach(i => i.onchange = () => stSave(tr)));
+}
+const ST_SAVE = {};      // mỗi video lưu lần lượt (gõ nhanh nhiều ô không bị lần trước đè lần sau)
+function stSave(tr) {
+  const id = tr.dataset.id;
+  ST_SAVE[id] = (ST_SAVE[id] || Promise.resolve()).then(async () => {
+    const msg = tr.querySelector('.st-msg'), data = {};
+    tr.querySelectorAll('input').forEach(i => { data[i.dataset.k] = i.value; });
+    try {
+      const res = await fetch('/api/stats/' + encodeURIComponent(id), {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+      const r = await res.json();
+      if (!res.ok) throw new Error(r.detail || 'Không lưu được');
+      msg.className = 'st-msg tiny st-ok'; msg.textContent = '✅ Đã lưu';
+      const x = ST.items.find(v => v.id === id);
+      if (x) { ['views', 'avg_sec', 'full_pct'].forEach(k => { x[k] = r[k]; }); if (Object.values(data).some(v => v.trim())) x.posted = true; }
+      ST.reports = (await api('/api/stats')).reports;
+      drawStatsReport();       // chỉ vẽ lại phần so sánh, không đụng ô đang gõ
+    } catch (e) { msg.className = 'st-msg auto-err'; msg.textContent = '⚠️ ' + e.message; }
+  });
+  return ST_SAVE[id];
+}
+$('#stLearn').onchange = () => api('/api/settings', {method: 'PUT', json: {learn_stats: $('#stLearn').checked}});
+$('#btnStats').onclick = () => { showOnly('#statsPage'); $$('#projList li').forEach(li => li.classList.remove('active')); loadStats(); };
+$('#btnStatsClose').onclick = () => showOnly(P ? '#proj' : '#empty');

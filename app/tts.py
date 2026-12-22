@@ -276,6 +276,8 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
         for sc in pp["scenes"]:
             if sc["id"] in results:
                 sc.update(results[sc["id"]])
+                if (MK.strip(sc.get("tts") or "") or P.scene_plain_text(sc)) == sc["audio_text"]:
+                    sc.pop("audio_stale", None)      # đã đọc đúng lời hiện tại (bạn sửa chữ trong lúc đọc thì vẫn cần đọc lại)
     P.update(pid, apply)
     total = sum(r["duration"] for r in results.values())
     log(f"Đã đọc {len(results)} cảnh, tổng {total:.1f}s.", 1.0)

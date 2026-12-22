@@ -12,6 +12,7 @@ rời đi nhiều nhất ở 0:01).
 3. Chữ to (cover.text) hiện ngay từ khung 0,0 s (xem layouts.cover_overlay) → ảnh hiện trên feed đã có ảnh + chữ.
 """
 import base64
+import re
 import secrets
 import shutil
 import time
@@ -78,6 +79,47 @@ def clean(c) -> dict:
     out = {"query": str(c.get("query") or "").strip()[:80], "text": str(c.get("text") or "").strip()[:20],
            "money": bool(c.get("money")), "flex": str(c.get("flex") or "").strip()[:160]}
     return {k: v for k, v in out.items() if v}
+
+
+def _nums(s: str) -> set[str]:
+    return set(re.findall(r"\d+(?:[.,]\d+)*", s or ""))
+
+
+def sync_text(scene: dict, old: str, new: str, text: str | None = None) -> None:
+    """Cảnh 1 đổi lời (old → new) → chữ to đi theo: có chữ mới thì dùng; chữ cũ mang con số không còn trong lời mới thì bỏ."""
+    cv = scene.get("cover")
+    if not cv or old == new:
+        return
+    if text is not None:                    # đổi hẳn câu mở đầu: chữ cũ viết cho câu khác → thay bằng chữ mới (không có thì bỏ)
+        cv["text"] = str(text).strip()[:20]
+    elif (_nums(cv.get("text", "")) & _nums(old)) - _nums(new):
+        cv["text"] = ""
+    cv.pop("checked", None)
+    if not cv.get("text"):
+        cv.pop("text", None)
+
+
+def text_to_check(scene: dict) -> str:
+    """Chữ to chưa được kiểm tra sự thật."""
+    cv = scene.get("cover") or {}
+    return "" if cv.get("checked") else str(cv.get("text") or "").strip()
+
+
+def apply_fact(scene: dict, res) -> str:
+    """Kết quả kiểm tra chữ to: đúng → giữ, sai → sửa, không xác nhận được / AI không trả lời → bỏ. Trả về dòng nhật ký."""
+    cv = scene.get("cover")
+    if not cv or not cv.get("text"):
+        return ""
+    old, res = cv["text"], res if isinstance(res, dict) else {}
+    st, new = res.get("status"), str(res.get("text") or "").strip()[:20]
+    if st == "ok":
+        cv["checked"] = True
+        return ""
+    if st == "fixed" and new:
+        cv.update(text=new, checked=True)
+        return f"Chữ to trên ảnh mở đầu: “{old}” chưa đúng → sửa thành “{new}”"
+    cv.pop("text")
+    return f"Chữ to trên ảnh mở đầu “{old}” chưa xác nhận được → bỏ, không hiện"
 
 
 def is_money(p: dict, scene: dict) -> bool:

@@ -30,8 +30,8 @@ STEPS = ["script", "approve", "tts", "media", "render", "tiktok", "export"]
 STEP_VI = {"script": "✍️ Viết content", "approve": "👀 Chờ bạn duyệt content", "tts": "🎙️ Đọc giọng",
            "media": "🖼️ Tìm ảnh & video", "render": "🎬 Xuất video", "tiktok": "#️⃣ Title & hashtag",
            "export": "📦 Chép vào thư mục chờ đăng", "fiximg": "🩺 Kiểm tra & sửa ảnh",
-           "fresh": "🔄 Kiểm tra tin mới"}
-SLOT = {"script": "claude", "tiktok": "claude", "fresh": "claude", "media": "media", "fiximg": "media", "tts": "gpu", "render": "gpu"}
+           "fresh": "🔄 Kiểm tra tin mới", "extend": "⏱️ Viết thêm cho đủ dài"}
+SLOT = {"script": "claude", "tiktok": "claude", "fresh": "claude", "extend": "claude", "media": "media", "fiximg": "media", "tts": "gpu", "render": "gpu"}
 READY = LIBRARY / "ready"            # thư mục "chờ đăng" mặc định
 PRESETS_FILE = LIBRARY / "presets.json"
 DAILY_FILE = LIBRARY / "daily_ideas.json"
@@ -47,6 +47,16 @@ def _media(pid, log):
     sc = P.load(pid).get("scenes") or []
     miss = [s["id"] for s in sc if not s.get("items")]
     fill_all(pid, log, only=miss if miss and len(miss) < len(sc) else None)
+
+
+def _tts(pid, log):
+    """Đọc giọng. Vừa ⏱️ viết thêm cho đủ dài → chỉ đọc cảnh mới / cảnh vừa sửa, giữ nguyên giọng đã đọc."""
+    from .tts import synth
+    p = P.load(pid)
+    sc = p.get("scenes") or []
+    todo = [s["id"] for s in sc if not s.get("audio") or s.get("audio_stale")]
+    part = "extend" in ((p.get("auto") or {}).get("did") or []) and 0 < len(todo) < len(sc)
+    synth(pid, log, only=todo if part else None)
 
 
 def _fiximg(pid, log):
@@ -106,8 +116,10 @@ def _fn(step):
         from .script_gen import generate
         return generate
     if step == "tts":
-        from .tts import synth
-        return synth
+        return _tts
+    if step == "extend":
+        from .extend import run
+        return run
     if step == "media":
         return _media
     if step == "fiximg":
@@ -162,8 +174,9 @@ def _next(p: dict) -> str:
         from .news_fresh import needs_check
         if needs_check(p):
             return "fresh"      # 📰 tin tức: tra lại tin mới nhất trước khi đọc giọng
-    if sc and not stage_needs(p, "tts") and too_short(p):
-        return "short"          # ⏱️ đọc ở 1x vẫn dưới 55s → bỏ video này (viết thêm content rồi đọc lại thì chạy tiếp)
+    # ⏱️ đọc ở 1x dưới 55s → tự viết thêm 1 lần, vẫn thiếu mới bỏ. Video cũ đã đủ ảnh (đang xuất lại / sửa ảnh) thì không xét.
+    if not stage_needs(p, "tts") and ("tts" in did or stage_needs(p, "media")) and too_short(p):
+        return "extend" if "extend" not in did and load_settings().get("tts_extend", True) else "short"
     steps = ("tts",) if a.get("mode") == "voice" else ("tts", "media", "render", "tiktok", "export")
     for st in steps:
         if st not in did and stage_needs(p, st):
@@ -274,8 +287,9 @@ def too_short(p: dict) -> str:
     at1x = sum(durs) * speed
     if at1x >= lim:
         return ""
-    return (f"⏹ Bỏ video: giọng đọc ở tốc độ 1x chỉ được {at1x:.1f}s (dưới {lim:g}s) – content quá ngắn nên không làm tiếp. "
-            "Muốn làm tiếp: viết thêm content rồi đọc lại giọng.")
+    tried = "đã tự viết thêm 1 lần nhưng " if "extend" in ((p.get("auto") or {}).get("did") or []) else ""
+    return (f"⏹ Bỏ video: {tried}giọng đọc ở tốc độ 1x chỉ được {at1x:.1f}s (dưới {lim:g}s) – content quá ngắn nên không làm tiếp. "
+            "Muốn làm tiếp: sửa content rồi đọc lại giọng, hoặc bấm ↻ Chạy lại cái lỗi để tool viết thêm lần nữa.")
 
 
 def _mark(pid: str, **kw):
