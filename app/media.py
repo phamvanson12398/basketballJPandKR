@@ -1286,9 +1286,15 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
         log(f"🔁 Tìm lại {len(miss)} cảnh còn thiếu ảnh: {', '.join(s['id'] for s in miss)}", 0.92)
         for s in miss:
             one(s, again=True)
-        miss = [s for s in todo if not s.get("items")]
-        if miss:
-            log(f"⚠️ Vẫn thiếu ảnh ở {len(miss)} cảnh ({', '.join(s['id'] for s in miss)}) – thêm ảnh tay ở bước Ảnh & video "
+        left = [s["id"] for s in todo if not s.get("items")]
+        if left and not query:                       # 🤖 hết nguồn ảnh thật → AI tạo hình minh họa
+            try:
+                from .aigen import fill_missing
+                left = fill_missing(pid, left, log)
+            except Exception as e:  # noqa: BLE001
+                log(f"  🤖 tạo hình AI lỗi: {str(e)[:120]}")
+        if left:
+            log(f"⚠️ Vẫn thiếu ảnh ở {len(left)} cảnh ({', '.join(left)}) – thêm ảnh tay ở bước Ảnh & video "
                 "hoặc tìm lại sau ít phút.")
     if scenes and any(s is scenes[0] for s in todo) and not url and scenes[0].get("items"):
         try:   # 🎯 ảnh mở đầu: chuyện tiền → ghép tiền vào ảnh cầu thủ (Antigravity → Gemini → ghép tại chỗ)

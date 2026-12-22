@@ -631,6 +631,7 @@ function renderMedia() {
         <button class="crop-btn" data-crop="${esc(c.file)}" data-k="${k}" title="${c.kind === 'video' ? 'Cắt khung video (bỏ logo, chữ, viền đen…)' : 'Cắt ảnh (bỏ chữ, logo…)'}">✂️</button>
         ${c.cropped_from || c.crop ? '<span class="cut">đã cắt</span>' : ''}
         ${c.rejected ? '<span class="cut" style="background:#b91c1c" title="Claude thấy ảnh này sai người hoặc không hợp nội dung">AI loại</span>' : ''}
+        ${/^ai-/.test(c.src || '') ? '<span class="cut" style="background:#6d28d9" title="Hình minh họa do AI tạo">🤖 AI</span>' : ''}
         ${c.kind === 'video' ? `<span class="t">${(+c.start).toFixed(1)}s</span>` : ''}</div>`;
     }).join('');
     $('#btnMarks').classList.toggle('hidden', effLayout() !== 'drama');
@@ -648,6 +649,8 @@ function renderMedia() {
         <button data-act="search">🔎 Tìm lại</button>
         ${s.kind === 'video' ? `<input class="url" placeholder="Hoặc dán link YouTube / TikTok / X / Facebook..."><button data-act="url">Dùng link</button>` : ''}
         <label class="btn"><input type="file" class="up hidden" accept="image/*,video/*"><button data-act="upload">⬆ Tải lên</button></label>
+        <button data-ai="image" title="Antigravity tạo 1 ảnh minh họa cho cảnh này (1–3 phút)">🤖 Ảnh AI</button>
+        <button data-ai="video" title="Antigravity tạo 1 video minh họa (vài phút, tốn nhiều lượt hơn; không được thì tạo ảnh)">🎬 Video AI</button>
       </div>
       ${vres ? `<div class="vres">Video khác: ${vres}</div>` : ''}
     </div>`;
@@ -673,6 +676,10 @@ function renderMedia() {
       if (s.kind === 'video') s.video_query = q; else s.image_query = q;
       await saveScript(); runJob(`/api/projects/${P.id}/media`, {only: [sid], query: q});
     };
+    el.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => {
+      const note = prompt(`Muốn ${b.dataset.ai === 'video' ? 'video' : 'ảnh'} AI như thế nào? (tiếng Việt được, để trống = AI tự làm theo lời của cảnh)\nAI không vẽ mặt người thật; hình có nhãn AI nhỏ.`, '');
+      if (note !== null) runJob(`/api/projects/${P.id}/scenes/${sid}/ai`, {kind: b.dataset.ai, note});
+    });
     const ub = el.querySelector('[data-act=url]');
     if (ub) ub.onclick = () => { const u = el.querySelector('.url').value.trim(); if (u) runJob(`/api/projects/${P.id}/media`, {only: [sid], url: u}); };
     vresBind(el, sid);
@@ -1894,7 +1901,7 @@ $('#lnkSettings').onclick = async e => {
   $$('.src').forEach(c => c.checked = srcOn.includes(c.value));
   $('#sEnc').value = s.video_encoder; $('#sSize').value = s.subtitle_size; $('#sMediaH').value = s.media_height; $('#sMediaHK').value = s.media_height_korea; $('#sGap').value = s.sub_gap; $('#sFont').value = s.subtitle_font;
   $('#sHL').checked = s.use_claude_for_highlight; $('#sFB').checked = s.facebook_video !== false; $('#sVerify').checked = s.verify_person_video !== false; $('#sPick').checked = s.smart_image_pick !== false;
-  $('#sCoverAi').value = s.cover_ai || 'antigravity'; $('#sCoverText').checked = !!s.cover_labels; $('#sVision').value = s.vision_provider || 'claude'; $('#sAgyCmd').value = s.agy_command || ''; $('#sGemKey').value = s.gemini_api_key || '';
+  $('#sCoverAi').value = s.cover_ai || 'antigravity'; $('#sAiMedia').value = s.ai_media || 'both'; $('#sCoverText').checked = !!s.cover_labels; $('#sVision').value = s.vision_provider || 'claude'; $('#sAgyCmd').value = s.agy_command || ''; $('#sGemKey').value = s.gemini_api_key || '';
   $('#sGemModel').value = s.gemini_model || ''; visToggle(); $('#visTestOut').textContent = ''; $('#sFact').checked = s.fact_check !== false; $('#sRet').checked = s.retention_edit !== false; $('#sZoom').checked = !!s.image_zoom; $('#sYtCk').value = s.youtube_cookies || 'auto'; $('#sYtCkFile').value = s.youtube_cookies_file || ''; $('#sSteps').value = s.tts_num_step;
   showOnly('#settings');
   loadRefs();
@@ -1929,7 +1936,7 @@ async function saveSettings() {
   await api('/api/settings', {method: 'PUT', json: {claude_model: getModel(), writer_provider: $('#sWriter').value, default_audience: $('#sAudience').value,
     image_sources: $$('.src').filter(c => c.checked).map(c => c.value), sources_v2: true, sources_v3: true, video_encoder: $('#sEnc').value, subtitle_size: +$('#sSize').value, media_height: +$('#sMediaH').value, media_height_korea: +$('#sMediaHK').value, sub_gap: +$('#sGap').value,
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
-    cover_ai: $('#sCoverAi').value, cover_labels: $('#sCoverText').checked, vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
+    cover_ai: $('#sCoverAi').value, ai_media: $('#sAiMedia').value, cover_labels: $('#sCoverText').checked, vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
     gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
     default_bgm: $('#sDefBgm').value || 'auto', default_bgm_volume: +$('#sBgmVol').value / 100,
     default_voices: Object.fromEntries($$('#sDefVoices select[data-dv]').map(x => [x.dataset.dv, x.value]).filter(x => x[1])),

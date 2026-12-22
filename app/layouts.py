@@ -647,13 +647,19 @@ def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja", name: str =
     """🎯 Chữ to của ảnh mở đầu (VD 年俸40億円): vàng viền đen, trên khung ảnh, hiện ngay từ 0,0 s tới hết cảnh 1 (tối đa 2,6 s)."""
     if not scenes:
         return
-    it0 = (scenes[0].get("items") or [{}])[0]
-    if str(it0.get("src") or "") in ("cover-antigravity", "cover-gemini"):   # ảnh do AI sửa → ghi rõ là ảnh minh họa
-        from .cover import AI_LABEL
-        lab = AI_LABEL.get(lang or "ja", AI_LABEL["ja"])
+    from .aigen import LABEL, is_ai
+    from .cover import AI_LABEL
+    for i, s in enumerate(scenes):              # ảnh AI sửa (cảnh 1) / ảnh, video AI tạo (cảnh bất kỳ) → ghi rõ là hình minh họa
+        items = s.get("items") or [{}]
+        if any(is_ai(x) for x in items):
+            lab = LABEL.get(lang or "ja", LABEL["ja"])
+        elif i == 0 and str(items[0].get("src") or "") in ("cover-antigravity", "cover-gemini"):
+            lab = AI_LABEL.get(lang or "ja", AI_LABEL["ja"])
+        else:
+            continue
         # đáy khung nằm trong vùng TikTok che (mô tả, ~1440 trở xuống) → đưa nhãn lên góc trên; luôn ở bên trái (bên phải có nút tim)
         low = g["y"] + g["h"] > 1440
-        e.text(0, starts[1] if len(starts) > 1 else total, g["x"] + (40 if low else 16),
+        e.text(starts[i], starts[i + 1] if i + 1 < len(starts) else total, g["x"] + (40 if low else 16),
                max(g["y"] + 16, 190) if low else g["y"] + g["h"] - 14, lab, 30, WHITE,
                an=7 if low else 1, layer=9, extra="\\bord3\\3c&H000000&")
     if name == "fullscreen":      # toàn màn hình có tiêu đề 3 dòng to sẵn ở giây đầu → không chồng thêm chữ to (nhãn AI vẫn hiện)

@@ -195,18 +195,22 @@ def _agy(src: Path, out: Path, what: str, log, flex: str = "") -> bool:
 
 
 def _gemini(src: Path, out: Path, what: str, log, flex: str = "") -> bool:
+    return gemini_image([{"text": flex_prompt(what, flex)},
+                         {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(src.read_bytes()).decode()}}], out, log)
+
+
+def gemini_image(parts: list[dict], out: Path, log) -> bool:
+    """Gemini tạo / sửa 1 ảnh theo parts (chữ, ảnh gốc) → lưu JPG."""
     st = load_settings()
     key = (st.get("gemini_api_key") or "").strip()
     if not key:
         return False
-    text = flex_prompt(what, flex)
     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_IMAGE_MODEL}:generateContent",
                       headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-                      json={"contents": [{"role": "user", "parts": [
-                          {"text": text}, {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(src.read_bytes()).decode()}}]}],
+                      json={"contents": [{"role": "user", "parts": parts}],
                             "generationConfig": {"responseModalities": ["IMAGE"]}}, timeout=180)
     if r.status_code != 200:
-        log(f"    🎯 Gemini không sửa được ảnh ({r.status_code})")
+        log(f"    🎯 Gemini không làm được ảnh ({r.status_code})")
         return False
     for c in r.json().get("candidates", [])[:1]:
         for pt in c.get("content", {}).get("parts", []):
@@ -305,8 +309,8 @@ def money_cover(pid: str, log) -> bool:
     if sc.get("kind") != "image" or not sc.get("items") or sc.get("picked") or not is_money(p, sc):
         return False
     first = sc["items"][0]
-    if first.get("cover") or first.get("kind") != "image":
-        return False
+    if first.get("cover") or first.get("kind") != "image" or str(first.get("src") or "").startswith("ai-"):
+        return False                  # ảnh do AI tạo không có mặt người thật → không ghép tiền
     base = P.pdir(pid)
     src = base / first["file"]
     if not src.exists():

@@ -473,6 +473,9 @@ def export(pid: str) -> dict:
         lines += ["", "【Bình luận ghim】"] + [f"- {c.get('text', '')}" for c in tk["pinned"]]
     if tk.get("covers"):
         lines += ["", "【Chữ ảnh bìa】"] + [f"- {c.get('text', '')}" for c in tk["covers"]]
+    if any(str(it.get("src") or "").startswith(("ai-", "cover-antigravity", "cover-gemini"))
+           for s in p.get("scenes") or [] for it in s.get("items") or []):
+        lines += ["", "⚠️ Video có hình do AI tạo / sửa → khi đăng TikTok bật nhãn «Nội dung do AI tạo»."]
     dst.with_suffix(".txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     P.update(pid, lambda pp: (pp.__setitem__("exported", str(dst)), pp.pop("exported_prev", None)))
     return {"ok": True, "path": str(dst)}

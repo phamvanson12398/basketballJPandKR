@@ -922,6 +922,18 @@ def uncrop_image(pid: str, sid: str, data: dict = Body(...)):
     return P.update(pid, apply)
 
 
+@app.post("/api/projects/{pid}/scenes/{sid}/ai")
+def ai_scene(pid: str, sid: str, data: dict = Body(default={})):
+    """🤖 Ảnh AI / 🎬 Video AI cho 1 cảnh (Antigravity)."""
+    from .aigen import run_scene
+    if not any(s["id"] == sid for s in P.load(pid).get("scenes") or []):
+        raise HTTPException(404, "Không có cảnh này")
+    try:
+        return jobs.start(pid, "media", run_scene, sid=sid, kind=data.get("kind") or "image", note=str(data.get("note") or ""))
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+
+
 @app.post("/api/projects/{pid}/scenes/{sid}/upload")
 async def upload_scene(pid: str, sid: str, file: UploadFile = File(...)):
     data = await file.read()
