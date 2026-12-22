@@ -681,6 +681,12 @@ score は話題性（1〜10）。新しい順ではなく、話題性の高い�
 
 
 # ---------------------------------------------------------------- MÔN THỂ THAO
+_LEAD = """
+## 野球の主役
+- 主役は{who}にする（ランキングに入れる選手も同じ）。外国人選手は対戦相手・チームメイト・比較の数字として短く出すだけ。
+- ただし下のタイトル・テーマ・元記事が特定の外国人選手を主役に指定している時は、その指定に従う。
+"""
+BASEBALL_LEAD = {"ja": _LEAD.format(who="日本人選手（NPB / MLB）"), "ko": _LEAD.format(who="韓国人選手（KBO / MLB / NPB）")}
 SPORTS = {
     "baseball": {"vi": "⚾ Bóng chày", "ja": "野球", "rule": """## 競技: 野球（NPB / MLB / 高校野球 / KBO）
 - 用語は正確に（防御率・打率・本塁打・先発・救援・ドラフト・FA など）。成績の数字は公式記録や報道で確認。
@@ -1022,6 +1028,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
         from .extras import article_block
         extra += article_block(p)
         log(f"📰 Viết theo bài báo: {p['article'].get('title', '')} ({p['article'].get('source', '')})")
+    if baseball and p.get("lang", "ja") in BASEBALL_LEAD:      # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
+        extra += BASEBALL_LEAD[p.get("lang", "ja")]
     is_hist = p.get("sport") == "history" or p.get("genre") == "history"
     if not is_hist:                                   # 🎯 ảnh mở đầu: từ khóa ảnh cuốn nhất + chữ to + có phải chuyện tiền
         from .cover import rule as cover_rule

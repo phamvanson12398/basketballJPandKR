@@ -1363,12 +1363,14 @@ function renderCountryChips() {
   });
   chips.forEach(a => a.classList.toggle('tab-off', !chipTabs(a).includes(lang)));
 }
+// ⚾ nút dùng chung Nhật + Hàn nhưng nội dung khác nhau (Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn): data-n-ko
+function chipNiche(a, lang) { return (lang === 'ko' && a.dataset.nKo) || a.dataset.n; }
 function chipLang(a) {      // nút dùng cho nhiều nước: giữ nước đang chọn; nút của 1 nước: chuyển sang nước đó
   const tabs = chipTabs(a), cur = $('#ideaLang').value;
   return tabs.includes(cur) ? cur : (a.dataset.l || tabs[0]);
 }
 function pickChip(a) {
-  $('#ideaNiche').value = a.dataset.n;
+  $('#ideaNiche').value = chipNiche(a, chipLang(a));
   IDEA_SP = a.dataset.sp === 'other' ? '' : (a.dataset.sp || '');
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;
   const lg = chipLang(a);
@@ -1379,7 +1381,7 @@ function pickChip(a) {
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 }
 $$('#nichePresets > a').forEach(a => a.onclick = () => {
-  $('#ideaNiche').value = a.dataset.n;
+  $('#ideaNiche').value = chipNiche(a, chipLang(a));
   IDEA_SP = a.dataset.sp || '';
   if (a.dataset.g) $('#ideaGenre').value = a.dataset.g;     // VD 🏯 Lịch sử → thể loại Lịch sử
   const lg = chipLang(a);     // Lịch sử Hàn → tiếng Hàn; nút chung (Vì sao nước X) → giữ nước đang chọn
@@ -1390,6 +1392,10 @@ $$('#nichePresets > a').forEach(a => a.onclick = () => {
   $$('.presets a').forEach(x => x.classList.toggle('on', x === a));
 });
 $('#ideaLang').addEventListener('change', renderCountryChips);
+$('#ideaLang').addEventListener('change', () => {      // đổi tab nước khi đang chọn nút ⚾ → đổi luôn chữ trong ô Ngách
+  const cur = $('#ideaNiche').value, a = $$('#nichePresets a').find(x => x.dataset.nKo && [x.dataset.n, x.dataset.nKo].includes(cur));
+  if (a) { $('#ideaNiche').value = chipNiche(a, $('#ideaLang').value); ideaStoryOpts(); }
+});
 // ⚡ sự cố chỉ có cho các môn thể thao (không có cho sumo, tỷ phú, ngôi sao Showa, lịch sử…) – giống incident_ok ở extras.py
 const INCIDENT_RE = new RegExp(['bóng chày', '野球', 'npb', 'kbo', 'mlb', '야구', 'baseball', '甲子園', 'bóng rổ', 'バスケ', 'nba',
   'b\\.league', 'kbl', '농구', 'bóng đá', 'サッカー', 'j리그', 'jリーグ', 'k league', '축구', 'boxing', 'ボクシング', '복싱', '권투',

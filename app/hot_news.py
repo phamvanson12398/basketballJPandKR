@@ -288,7 +288,7 @@ NEWS_PROMPT = """今日は{date}、現在時刻は{now}です。あなたは{cou
 
 def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
     from .claude_cli import ask, extract_json
-    from .extras import _avoid_block, used_material, GENRES, LG
+    from .extras import _avoid_block, used_material, BASEBALL_NAT, GENRES, LG, nat_ok
     from .script_gen import SPORTS, today_ja
     L = LG.get(lang)
     f = SPORTS.get(sport) or SPORTS["other"]
@@ -302,6 +302,8 @@ def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
         prompt = HOT_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
                                    field=f"{f.get('ja') or sport}（{f.get('vi', '')}）", heads=heads, avoid=_avoid_block(titles, subjects))
     from . import western as W
+    if sport == "baseball" and lang in BASEBALL_NAT:
+        prompt += BASEBALL_NAT[lang] + "- 見出しの出来事の主役がこの条件に合わない時は worth=false。\n"
     prompt += W.addon(lang)
     data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
     if not isinstance(data, dict):
@@ -311,7 +313,8 @@ def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
             x["genre"] = "news"
         elif isinstance(x, dict) and x.get("genre") not in GENRES:
             x["genre"] = "general"
-    data["ideas"] = [x for x in data.get("ideas") or [] if isinstance(x, dict) and x.get("title")]
+    data["ideas"] = [x for x in data.get("ideas") or [] if isinstance(x, dict) and x.get("title")
+                     and (sport != "baseball" or nat_ok(x, lang))]
     return data
 
 

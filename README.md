@@ -604,6 +604,12 @@ Chọn ở ô Kiểu video, hoặc ô **Kiểu ý tưởng = 💸 Chỉ tiêu ph
 tiếng Hàn chỉ kể cầu thủ Hàn (KBO / MLB) – không lấy cầu thủ nước ngoài; các môn khác không giới hạn quốc tịch. Để 🤖 Tự động thì title có 散財・豪邸・高級車・爆買い・おごっ・phung phí・chịu chơi・siêu xe・
 splurge・mansion… sẽ tự vào kiểu này. Kiểu 💴 Lương, gia đình cũng có thêm khoảng 2/10 ý tưởng về cách tiêu tiền.
 
+### ⚾ Bóng chày: Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
+Áp dụng cho **mọi** nơi tìm ý tưởng bóng chày (✨ gợi ý, 🔥 đang hot, 📅 lịch sự kiện, 📰 bài báo tự động, ⚡ tin nóng, gợi ý hằng ngày) và lúc viết content:
+nhân vật chính chỉ là cầu thủ của nước đang chọn (giải trong nước hoặc MLB). Người nước ngoài chỉ xuất hiện làm đối thủ, trọng tài, đồng đội hoặc
+số liệu so sánh. Ý tưởng nào AI ghi nhân vật chính là người nước khác thì tool tự bỏ. Muốn làm riêng 1 cầu thủ nước ngoài: ghi tên vào ô ✍️ yêu cầu,
+hoặc tự nhập tiêu đề / chủ đề. Các môn khác và các nước Âu – Mỹ giữ nguyên.
+
 ### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)
 Mỗi kiểu có cách kể + kịch bản mẫu riêng (trong 📚 thư viện); chỉ gửi cho Claude quy tắc của đúng kiểu đó (đỡ tốn lượt).
 Để **🤖 Tự động** thì tool đoán theo title / chủ đề (引退・最後 → chia tay; よみがえ・復活 → hồi sinh; 万円・親・年俸 → tiền & gia đình).
