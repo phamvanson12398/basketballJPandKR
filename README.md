@@ -522,7 +522,7 @@ Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1
 ### 🎯 Giây đầu tiên & kéo đúng khán giả 35+ (từ số liệu TikTok: người xem rời đi nhiều nhất ở 0:01, 72% dưới 35 tuổi)
 - **Cảnh đầu luôn là ẢNH** (mọi thể loại), không còn ưu tiên video. Clip trận đấu hiện đại ở giây đầu làm TikTok xếp video
   vào nhóm "highlight bóng chày" (người trẻ, cả fan Mỹ Latinh).
-- Bố cục bóng chày/thể thao: cảnh đầu là **1 ảnh đứng yên của đúng thời đó** + **nhãn năm to màu đỏ** ở góc trên trái
+- Bố cục bóng chày/thể thao: cảnh đầu là **1 ảnh đứng yên của đúng thời đó** + **nhãn năm to màu đỏ** ở góc trên trái (mặc định tắt)
   (VD "1985年 阪神"), hiện suốt cảnh đầu. Claude tự ghi nhãn (35+: luôn có; chuyện bây giờ thì lấy năm của chuyện xưa liên
   quan, VD 1985 Hanshin vô địch); sửa ở ô **Nhãn năm (cảnh đầu)** của cảnh 1. Câu sub đầu phải tự đứng được, không cắt đôi câu hook.
 - **Hashtag 35+**: bỏ `#おすすめ #fyp` (kéo video vào luồng đại trà toàn người trẻ), thay bằng tag thời đó
@@ -579,6 +579,7 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
    hiện trên feed đã có ảnh + chữ. Bố cục toàn màn hình có tiêu đề 3 dòng thì không chồng thêm chữ to.
    Chữ to được **🔍 kiểm tra sự thật** cùng content: sai thì sửa, không xác nhận được thì bỏ. Bước ✨ biên tập đổi câu mở đầu thì
    chữ to đổi theo; bạn sửa con số ở cảnh 1 thì chữ to mang số cũ tự bỏ.
+- **Chữ vàng to và nhãn năm đỏ trên ảnh mở đầu mặc định KHÔNG hiện** (chỉ còn ảnh + sub). Muốn hiện lại: tích ô 🎯 trong Cài đặt.
 - Cài đặt → **🎯 Ảnh mở đầu chuyện tiền**: Antigravity / Gemini / ghép tại chỗ / tắt; và bật/tắt **chữ to trên ảnh mở đầu**.
 
 ### 💴 "Lương, gia đình & chuyện đời" cho mọi môn thể thao (trừ sumo)

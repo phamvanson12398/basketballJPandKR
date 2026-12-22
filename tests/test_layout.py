@@ -10,6 +10,7 @@ import numpy as np
 
 from app import config as C
 from app import cover, layouts, tts
+from app.config import save_settings
 from app import project as P
 
 from . import REAL_FONTS
@@ -37,7 +38,14 @@ class Layout(Case):
                     self.assertNotIn(cover.AI_LABEL[lang], ass(name, "bing", lang))        # ảnh thật → không gắn nhãn
 
     def test_chu_to(self):
+        self.assertNotIn("年俸40億円", ass("general"))          # mặc định: không chữ vàng, không nhãn năm đỏ
+        sc, g = [{"era": "2026年12月", "cover": {"text": "年俸40億円"}}], {"x": 0, "y": 400, "w": 1080, "h": 608}
+        draw = lambda: "".join(layouts.era_rows(sc, [0], 3, g) + layouts.cover_rows(sc, [0], 3, g))     # noqa: E731
+        save_settings({"cover_text": True})                     # cài đặt cũ còn lưu trên máy → vẫn không hiện
+        self.assertEqual(draw(), "")
+        save_settings({"cover_labels": True})
         self.assertIn("年俸40億円", ass("general"))
+        self.assertTrue("2026年12月" in draw() and "年俸40億円" in draw())
         self.assertNotIn("年俸40億円", ass("fullscreen"))        # đã có tiêu đề 3 dòng
 
 

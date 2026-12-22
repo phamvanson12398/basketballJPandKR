@@ -658,7 +658,7 @@ def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja", name: str =
                an=7 if low else 1, layer=9, extra="\\bord3\\3c&H000000&")
     if name == "fullscreen":      # toàn màn hình có tiêu đề 3 dòng to sẵn ở giây đầu → không chồng thêm chữ to (nhãn AI vẫn hiện)
         return
-    if not load_settings().get("cover_text", True):
+    if not load_settings().get("cover_labels"):
         return
     txt = ((scenes[0].get("cover") or {}).get("text") or "").strip()
     if not txt:
@@ -819,7 +819,7 @@ SPORT_OVERLAYS = {"sumo": sumo_overlay, "soccer": soccer_overlay, "horse": lambd
 
 def era_rows(scenes, starts, total, g) -> list[str]:
     """Nhãn NĂM to ở góc trên trái ảnh, suốt cảnh đầu (VD: 1985年 / 1997年 ヤクルト) – người xem 35+ thấy năm là dừng lại."""
-    if not scenes or not str(scenes[0].get("era") or "").strip():
+    if not scenes or not str(scenes[0].get("era") or "").strip() or not load_settings().get("cover_labels"):
         return []
     e = Ev()
     txt = str(scenes[0]["era"]).strip()[:12]
