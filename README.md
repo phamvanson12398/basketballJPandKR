@@ -771,7 +771,8 @@ Chỉ áp dụng cho video **bóng chày**:
   (điền sẵn tiêu đề + ghi chú + nguồn cho AI viết). Tìm lại lần nữa → ra chuyện **khác**.
 
 ## 3. Cài đặt thêm (⚙️ ở góc dưới bên trái)
-- **Model Claude**: để trống hoặc ghi `opus` / `sonnet`.
+- **🧠 Model Claude**: chọn Mặc định / Opus / Sonnet / Haiku, hoặc gõ tên model khác (VD `claude-opus-5-6`). Dùng cho mọi việc tool
+  giao cho Claude, có tác dụng từ việc kế tiếp sau khi Lưu. Bấm **🔍 Kiểm tra model** để xem model thật đang chạy.
 - **Nguồn tìm ảnh**: bật/tắt DuckDuckGo, Bing, Yahoo! JAPAN, Naver, Ảnh từ báo (đều miễn phí).
 - **Bộ mã hóa**: mặc định tự dùng card NVIDIA (NVENC) cho nhanh.
 - **Chiều cao khung ảnh & video** (dùng chung cho cả ảnh và video; 608 = đúng 16:9) và **khoảng cách chữ ↔ khung**.

@@ -46,6 +46,30 @@ def ask(prompt: str, tools: list[str] | None = None, add_dirs: list[str] | None 
     return str(data.get("result", ""))
 
 
+def test_model(model: str = "") -> dict:
+    """🔍 Hỏi 1 câu ngắn bằng model đang chọn (kể cả chưa lưu) → tên model THẬT Claude CLI đã chạy."""
+    model = (model or "").strip()
+    if model and not re.fullmatch(r"[A-Za-z0-9][\w.:\[\]@/-]{0,99}", model):
+        raise ValueError(f"Tên model “{model}” không hợp lệ")
+    cmd = [claude_path(), "-p", "--output-format", "json", "--tools", ""] + (["--model", model] if model else [])
+    try:
+        r = subprocess.run(cmd, input="Reply with only: OK", capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=120)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Claude không trả lời trong 2 phút – thử lại sau") from None
+    try:
+        data = json.loads((r.stdout or "").strip())
+    except json.JSONDecodeError:
+        data = {}
+    if r.returncode != 0 or not isinstance(data, dict) or data.get("is_error"):
+        why = str(data.get("result") if isinstance(data, dict) else "") or r.stderr or r.stdout or ""
+        raise RuntimeError(f"Claude không chạy được với model “{model or 'mặc định'}”: {why.strip()[:300]}")
+    use = data.get("modelUsage") if isinstance(data.get("modelUsage"), dict) else {}
+    # Claude CLI có thể dùng thêm 1 model nhỏ cho việc phụ → lấy model tốn nhiều nhất
+    top = max(use, key=lambda k: float((use[k] or {}).get("costUSD") or 0), default="")
+    return {"ok": True, "model": top}
+
+
 # ---------------------------------------------------------------- Antigravity CLI (agy)
 DEFAULT_AGY_CMD = "agy -p {prompt}"
 AGY_ARG_MAX = 6000    # prompt dài hơn → ghi ra file rồi nhờ agy đọc (dòng lệnh Windows giới hạn ~32k ký tự)

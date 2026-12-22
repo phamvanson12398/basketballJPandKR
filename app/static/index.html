@@ -694,7 +694,19 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
       <select id="sAudience"><option value="all">👥 Mọi lứa tuổi</option><option value="35plus">🧑‍💼 35+ (hoài niệm, giọng trầm, nhịp vừa phải)</option></select>
       <label>✍️ AI viết content mặc định <span class="opt">(mỗi video đổi riêng được ở bước Content; lệnh agy dùng chung ô “Lệnh gọi Antigravity” bên dưới)</span></label>
       <select id="sWriter"><option value="claude">🤖 Claude (Claude CLI)</option><option value="antigravity">🛰️ Antigravity CLI (agy – tài khoản Google, không tốn lượt Claude)</option></select>
-      <label>Model Claude <span class="opt">(để trống = mặc định, VD: opus, sonnet)</span></label><input id="sModel">
+      <label>🧠 Model Claude <span class="opt">(dùng cho mọi việc tool giao cho Claude; Lưu là áp dụng từ việc kế tiếp, không cần mở lại tool)</span></label>
+      <div class="model-row">
+        <select id="sModelSel">
+          <option value="">Mặc định của Claude Code trên máy này</option>
+          <option value="opus">Opus – viết hay nhất, tốn hạn mức hơn (nên dùng)</option>
+          <option value="sonnet">Sonnet – cân bằng, hợp khi làm nhiều video</option>
+          <option value="haiku">Haiku – nhanh và nhẹ nhất, bài viết kém hơn</option>
+          <option value="*">✏️ Tên model khác...</option>
+        </select>
+        <button type="button" class="soft" id="btnModelTest" title="Hỏi Claude 1 câu ngắn bằng model đang chọn (tốn rất ít hạn mức)">🔍 Kiểm tra model</button>
+      </div>
+      <input id="sModel" class="hidden" placeholder="VD: claude-opus-5-6" aria-label="Tên model Claude">
+      <div id="modelTestOut" class="hint"></div>
       <label>Nguồn tìm ảnh <span class="opt">(miễn phí, không cần key)</span></label>
       <div class="srcs">
         <label><input type="checkbox" class="src" value="google"> Google Images <button type="button" class="ghost small" id="btnGVerify" title="Mở Google để tích “Tôi không phải robot”">🤖 Xác minh</button> <button type="button" class="ghost small" id="btnGLogin" title="Đăng nhập tài khoản Google trên cửa sổ Chrome tool dùng để tìm ảnh">🔑 Đăng nhập Google</button></label>

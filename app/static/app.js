@@ -1882,7 +1882,7 @@ $('#lnkSettings').onclick = async e => {
   await loadMyBgm(s.default_bgm || 'auto');
   $('#sBgmVol').value = Math.round((s.default_bgm_volume ?? 0.15) * 100); $('#sBgmVolVal').textContent = $('#sBgmVol').value;
   $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sReadyDir').value = s.ready_dir || '';
-  $('#sModel').value = s.claude_model; $('#sWriter').value = s.writer_provider || 'claude';
+  setModel(s.claude_model || ''); $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
   if (!s.sources_v3) srcOn = [...srcOn, 'google'];
   $$('.src').forEach(c => c.checked = srcOn.includes(c.value));
@@ -1920,7 +1920,7 @@ $('#sBgmFiles').onchange = async () => {
 };
 async function saveSettings() {
   applyDefaultAudience($('#sAudience').value); WRITER_DEFAULT = $('#sWriter').value;
-  await api('/api/settings', {method: 'PUT', json: {claude_model: $('#sModel').value.trim(), writer_provider: $('#sWriter').value, default_audience: $('#sAudience').value,
+  await api('/api/settings', {method: 'PUT', json: {claude_model: getModel(), writer_provider: $('#sWriter').value, default_audience: $('#sAudience').value,
     image_sources: $$('.src').filter(c => c.checked).map(c => c.value), sources_v2: true, sources_v3: true, video_encoder: $('#sEnc').value, subtitle_size: +$('#sSize').value, media_height: +$('#sMediaH').value, media_height_korea: +$('#sMediaHK').value, sub_gap: +$('#sGap').value,
     subtitle_font: $('#sFont').value.trim(), use_claude_for_highlight: $('#sHL').checked, facebook_video: $('#sFB').checked, verify_person_video: $('#sVerify').checked, smart_image_pick: $('#sPick').checked,
     cover_ai: $('#sCoverAi').value, cover_text: $('#sCoverText').checked, vision_provider: $('#sVision').value, agy_command: $('#sAgyCmd').value.trim() || 'agy -p {prompt}',
@@ -2698,3 +2698,29 @@ function stSave(tr) {
 $('#stLearn').onchange = () => api('/api/settings', {method: 'PUT', json: {learn_stats: $('#stLearn').checked}});
 $('#btnStats').onclick = () => { showOnly('#statsPage'); $$('#projList li').forEach(li => li.classList.remove('active')); loadStats(); };
 $('#btnStatsClose').onclick = () => showOnly(P ? '#proj' : '#empty');
+
+// ============================ 🧠 CHỌN MODEL CLAUDE ============================
+function getModel() { const v = $('#sModelSel').value; return v === '*' ? $('#sModel').value.trim() : v; }
+function setModel(m) {      // tên lạ (đã gõ tay trước đây) → hiện ở ô "Tên model khác"
+  const known = [...$('#sModelSel').options].some(o => o.value === m && m !== '*');
+  $('#sModelSel').value = known ? m : '*';
+  $('#sModel').value = known ? '' : m;
+  $('#sModel').classList.toggle('hidden', known);
+  $('#modelTestOut').textContent = '';
+}
+$('#sModelSel').onchange = () => {
+  const other = $('#sModelSel').value === '*';
+  $('#sModel').classList.toggle('hidden', !other);
+  if (other) $('#sModel').focus();
+  $('#modelTestOut').textContent = '';
+};
+$('#btnModelTest').onclick = async () => {
+  const b = $('#btnModelTest'), out = $('#modelTestOut');
+  if ($('#sModelSel').value === '*' && !getModel()) { out.textContent = '⚠️ Gõ tên model trước nhé'; return; }
+  b.disabled = true; out.textContent = '⏳ Đang hỏi Claude (tối đa 2 phút)...';
+  try {
+    const res = await fetch('/api/claude/test', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({model: getModel()})});
+    const r = await res.json();
+    out.textContent = res.ok ? `✅ Dùng được. Model thật đang chạy: ${r.model || '(Claude CLI không báo tên)'}. Nhớ bấm Lưu nếu vừa đổi.` : '⚠️ ' + (r.detail || 'Không gọi được Claude');
+  } catch (e) { out.textContent = '⚠️ ' + e.message; } finally { b.disabled = false; }
+};

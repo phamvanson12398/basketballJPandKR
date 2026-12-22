@@ -1093,6 +1093,16 @@ def refs_delete(rid: str):
     return {"ok": True}
 
 
+@app.post("/api/claude/test")
+def claude_test(data: dict = Body(default={})):
+    """🔍 Kiểm tra model Claude đang chọn ở Cài đặt."""
+    from .claude_cli import test_model
+    try:
+        return test_model(str(data.get("model") or ""))
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
 @app.post("/api/vision/test")
 def vision_test():
     """Thử AI xem ảnh đang chọn: vẽ 1 ảnh (hình tròn đỏ + số 7) rồi hỏi."""
