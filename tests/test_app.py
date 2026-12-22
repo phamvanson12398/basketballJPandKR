@@ -65,7 +65,7 @@ class App(Case):
         self.assertEqual(c.get("/api/stats").json()["reports"]["ja"]["n"], 1)
 
     def test_run_bat_giu_CRLF(self):
-        for f in [REAL_ROOT / x for x in ("run.bat", "kiem_tra.bat", "chuyen_folder.bat")]:
+        for f in [REAL_ROOT / x for x in ("run.bat", "kiem_tra.bat", "setup.bat")]:
             with self.subTest(f.name):
                 b = f.read_bytes()
                 self.assertEqual(b.count(b"\n"), b.count(b"\r\n"), "file .bat phải xuống dòng kiểu Windows (CRLF)")

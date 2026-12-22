@@ -1250,6 +1250,13 @@ def main():
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
+    try:
+        from .relocate import fix
+        n = fix()          # 📁 vừa copy tool sang folder khác → đổi đường dẫn cũ đã lưu
+        if n:
+            print(f"  📁 Tool đã sang folder mới → đổi {n} đường dẫn cũ.")
+    except Exception as e:  # noqa: BLE001
+        print("  ⚠️ Không đổi được đường dẫn cũ:", e)
     port = _free_port(a.port)
     url = f"http://127.0.0.1:{port}"
     print(f"\n  Shorts Maker – bản {VERSION}\n  Mở trình duyệt: {url}\n")

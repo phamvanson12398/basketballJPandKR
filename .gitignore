@@ -26,3 +26,5 @@ library/made_history.json
 library/news_auto.json
 library/hot_news.json
 library/video_stats.json
+library/tool_path.txt
+.venv_cu/

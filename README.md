@@ -796,12 +796,12 @@ Google / YouTube, cookie, thùng rác và font – máy mới đăng nhập lạ
 
 Cách khác: chép nguyên thư mục tool (`projects/`, `library/`, `settings.json`) sang máy mới.
 
-### 📁 Chuyển tool sang ổ / folder khác trên CÙNG máy (VD ổ C → ổ D)
+### 📁 Chuyển tool sang ổ / folder khác (ổ nào cũng được)
 1. Đợi video chạy xong, đóng cửa sổ `run.bat`.
-2. Bấm đúp **`chuyen_folder.bat`** → gõ `D` (hoặc `D:\ShortsMaker`) → gõ `y`.
-3. Tool copy toàn bộ, so lại đủ file, đổi các đường dẫn cũ đã lưu (thư mục chờ đăng, cookie YouTube…) rồi chạy thử thư viện ở chỗ mới –
-   không phải cài lại. Bị ngắt giữa chừng thì chạy lại, tool chép tiếp.
-4. Ở folder mới: bấm `kiem_tra.bat`, `run.bat`, làm thử 1 video. Ổn rồi **bạn tự xóa folder cũ** (tool không tự xóa).
+2. Copy cả folder tool sang chỗ mới.
+3. Ở folder mới, bấm đúp **`setup.bat`**: đổi các đường dẫn cũ đã lưu, thử thư viện; thiếu thì tự chạy `install.bat`
+   (cùng máy thì thường không phải cài lại).
+4. Bấm `run.bat`, làm thử 1 video. Ổn rồi mới xóa folder cũ.
 
 ## 4. Lỗi thường gặp
 | Lỗi | Cách sửa |
