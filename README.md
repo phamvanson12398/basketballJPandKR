@@ -583,11 +583,13 @@ Các kiểu sumo chưa có kịch bản mẫu nên tool không gửi mẫu lạc
 - Cài đặt → **🎯 Ảnh mở đầu chuyện tiền**: Antigravity / Gemini / ghép tại chỗ / tắt; và bật/tắt **chữ to trên ảnh mở đầu**.
 
 ### 🤖 Ảnh / video AI khi cần (Antigravity)
-- **Tự động**: cảnh nào tìm hết các nguồn (tìm 2 lần) vẫn không có ảnh / video thật → Antigravity tạo hình minh họa theo lời của cảnh. Cảnh video thì
-  thử tạo video trước, không được thì tạo ảnh (ảnh: có Gemini API key thì Gemini dự phòng). Tối đa 4 ảnh + 2 video AI mỗi video. Tin tức không tự dùng.
+- **Tự động**: cảnh nào tìm hết các nguồn (tìm 2 lần) vẫn không có ảnh / video thật → Antigravity tạo **ảnh** minh họa theo lời của cảnh
+  (có Gemini API key thì Gemini dự phòng). Tối đa 4 ảnh AI mỗi video. Tin tức không tự dùng.
+- **Video AI**: theo tài liệu chính thức, Antigravity chỉ có sẵn công cụ tạo ảnh, không có công cụ tạo video. Muốn có video phải cài thêm plugin
+  tạo video cho Antigravity (VD Kling AI trong Marketplace, cần tài khoản riêng) rồi chọn "Thử cả video AI". Không được thì tool tự dùng ảnh.
 - **Bấm tay**: ở bước Ảnh & video, mỗi cảnh có nút **🤖 Ảnh AI** và **🎬 Video AI**; ghi mô tả bằng tiếng Việt hoặc để trống.
 - AI không vẽ mặt người thật (chỉ cảnh vật, đồ vật, người quay lưng / bóng người); trên video có nhãn nhỏ "※AI生成イメージ"; file .txt chờ đăng nhắc bật nhãn AI.
-- Chọn ảnh + video / chỉ ảnh / tắt ở ⚙️ Cài đặt. Video AI tốn nhiều lượt Antigravity hơn; bản Antigravity không có công cụ video thì tool tự dùng ảnh.
+- Chọn tạo ảnh / thử cả video / tắt ở ⚙️ Cài đặt.
 
 ### 💴 "Lương, gia đình & chuyện đời" cho mọi môn thể thao (trừ sumo)
 **Bóng rổ, bóng đá, boxing, eSports, Khác** cũng có ô **Kiểu video**: 🔎 Như cũ (mặc định, cách viết trước giờ) hoặc

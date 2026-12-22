@@ -650,7 +650,7 @@ function renderMedia() {
         ${s.kind === 'video' ? `<input class="url" placeholder="Hoặc dán link YouTube / TikTok / X / Facebook..."><button data-act="url">Dùng link</button>` : ''}
         <label class="btn"><input type="file" class="up hidden" accept="image/*,video/*"><button data-act="upload">⬆ Tải lên</button></label>
         <button data-ai="image" title="Antigravity tạo 1 ảnh minh họa cho cảnh này (1–3 phút)">🤖 Ảnh AI</button>
-        <button data-ai="video" title="Antigravity tạo 1 video minh họa (vài phút, tốn nhiều lượt hơn; không được thì tạo ảnh)">🎬 Video AI</button>
+        <button data-ai="video" title="Antigravity tạo 1 video minh họa – chỉ được khi Antigravity đã cài plugin tạo video; không được thì tool tạo ảnh">🎬 Video AI</button>
       </div>
       ${vres ? `<div class="vres">Video khác: ${vres}</div>` : ''}
     </div>`;
@@ -1901,7 +1901,7 @@ $('#lnkSettings').onclick = async e => {
   $$('.src').forEach(c => c.checked = srcOn.includes(c.value));
   $('#sEnc').value = s.video_encoder; $('#sSize').value = s.subtitle_size; $('#sMediaH').value = s.media_height; $('#sMediaHK').value = s.media_height_korea; $('#sGap').value = s.sub_gap; $('#sFont').value = s.subtitle_font;
   $('#sHL').checked = s.use_claude_for_highlight; $('#sFB').checked = s.facebook_video !== false; $('#sVerify').checked = s.verify_person_video !== false; $('#sPick').checked = s.smart_image_pick !== false;
-  $('#sCoverAi').value = s.cover_ai || 'antigravity'; $('#sAiMedia').value = s.ai_media || 'both'; $('#sCoverText').checked = !!s.cover_labels; $('#sVision').value = s.vision_provider || 'claude'; $('#sAgyCmd').value = s.agy_command || ''; $('#sGemKey').value = s.gemini_api_key || '';
+  $('#sCoverAi').value = s.cover_ai || 'antigravity'; $('#sAiMedia').value = s.ai_media || 'image'; $('#sCoverText').checked = !!s.cover_labels; $('#sVision').value = s.vision_provider || 'claude'; $('#sAgyCmd').value = s.agy_command || ''; $('#sGemKey').value = s.gemini_api_key || '';
   $('#sGemModel').value = s.gemini_model || ''; visToggle(); $('#visTestOut').textContent = ''; $('#sFact').checked = s.fact_check !== false; $('#sRet').checked = s.retention_edit !== false; $('#sZoom').checked = !!s.image_zoom; $('#sYtCk').value = s.youtube_cookies || 'auto'; $('#sYtCkFile').value = s.youtube_cookies_file || ''; $('#sSteps').value = s.tts_num_step;
   showOnly('#settings');
   loadRefs();

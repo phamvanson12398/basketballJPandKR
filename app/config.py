@@ -62,7 +62,7 @@ DEFAULT_SETTINGS = {
     "vision_provider": "claude",   # AI xem ảnh/video: antigravity / gemini / claude / off (viết content: writer_provider)
     "agy_command": "agy -p {prompt}",
     "cover_ai": "antigravity",     # 🎯 ảnh mở đầu chuyện tiền: ghép tiền bằng antigravity / gemini / local (ghép tại chỗ) / off
-    "ai_media": "both",            # 🤖 cảnh không tìm được ảnh / video thật → AI tạo: both (ảnh + video) / image / off
+    "ai_media": "image",           # 🤖 cảnh không tìm được ảnh / video thật → AI tạo: image / both (thử cả video, cần plugin) / off
     "cover_labels": False,         # chữ vàng to (VD 年俸40億円) + nhãn năm đỏ (VD 1985年) đè lên ảnh mở đầu; mặc định KHÔNG hiện
     "gemini_api_key": "",
     "gemini_model": "gemini-2.5-flash",

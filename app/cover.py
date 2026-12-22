@@ -172,19 +172,19 @@ def flex_prompt(what: str, flex: str) -> str:
 
 
 def _agy(src: Path, out: Path, what: str, log, flex: str = "") -> bool:
+    from .aigen import IMG_EXT, _found, tool_note
     from .claude_cli import run_agy
+    token, t0 = f"cover_{secrets.token_hex(4)}", time.time()
     work = out.parent / f"_cover_{secrets.token_hex(3)}"
     work.mkdir(parents=True, exist_ok=True)
     try:
         shutil.copyfile(src, work / "cover_src.jpg")
         prompt = ("画像編集の作業です。このフォルダの写真 @cover_src.jpg を、画像生成・画像編集のツールで次の指示どおりに作り変え、"
-                  "結果を同じフォルダに cover_out.png として保存してください。\n\n" + flex_prompt(what, flex) +
+                  f"結果を同じフォルダに {token}.png として保存してください。\n" + tool_note(token) + "\n" + flex_prompt(what, flex) +
                   "\n\n保存できたら {\"ok\": true} だけを出力すること。")
         run_agy(prompt, work, timeout=420)
-        got = work / "cover_out.png"
-        if not got.exists():                        # tên khác / đuôi khác → lấy ảnh mới nhất agy vừa tạo
-            new = [f for f in work.iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and f.name != "cover_src.jpg"]
-            got = max(new, key=lambda f: f.stat().st_mtime) if new else None
+        (work / "cover_src.jpg").unlink(missing_ok=True)
+        got = _found(work, token, t0, IMG_EXT)      # trong thư mục làm việc, hoặc agy để lại trong thư mục riêng của nó
         if not got:
             log("    🎯 Antigravity không tạo được ảnh ghép tiền")
             return False

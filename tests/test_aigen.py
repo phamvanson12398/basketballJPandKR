@@ -7,7 +7,7 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
-from app import aigen, claude_cli, image_sources, layouts, marks, media, pipeline
+from app import aigen, claude_cli, cover, image_sources, layouts, marks, media, pipeline
 from app import project as P
 from app.config import ffmpeg_bin, save_settings
 
@@ -19,6 +19,7 @@ class Gen(Case):
         super().setUp()
         aigen._no_video_until = 0
         self.calls, self.logs = [], []
+        save_settings({"ai_media": "both"})
 
     def log(self, msg, progress=None):
         self.logs.append(msg)
@@ -59,6 +60,27 @@ class Gen(Case):
         with self.agy(video=False):
             self.assertEqual(aigen.fill_missing(p["id"], ["s01", "s02", "s03"], self.log), [])
         self.assertEqual([c[0] for c in self.calls], ["mp4", "png", "png", "png"])      # chỉ thử video 1 lần
+
+    def test_mac_dinh_chi_tao_anh(self):
+        save_settings({"ai_media": ""})
+        p = make(1, sec=3.0)
+        P.update(p["id"], lambda pp: pp["scenes"][0].update(kind="video"))
+        with self.agy():
+            self.assertEqual(aigen.fill_missing(p["id"], ["s01"], self.log), [])
+        self.assertEqual([c[0] for c in self.calls], ["png"])
+
+    def test_anh_khoe_tien_nam_trong_thu_muc_agy(self):
+        d = P.pdir(make(1)["id"])
+        box = d / "home" / ".gemini" / "brain"
+        box.mkdir(parents=True)
+        Image.new("RGB", (900, 600)).save(d / "src.jpg")
+
+        def run(prompt, work, timeout=0):
+            Image.new("RGB", (900, 600), "red").save(box / f"{re.search(r'cover_[0-9a-f]{8}', prompt)[0]}_123.png")
+            return "ok"
+        with mock.patch.object(Path, "home", return_value=d / "home"), mock.patch.object(claude_cli, "run_agy", side_effect=run):
+            self.assertTrue(cover._agy(d / "src.jpg", d / "out.jpg", "yen", self.log))
+        self.assertGreater(Image.open(d / "out.jpg").getpixel((5, 5))[0], 200)
 
     def test_loi_thi_dung(self):
         p = make(5, sec=3.0)

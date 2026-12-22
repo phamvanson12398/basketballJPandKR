@@ -1,6 +1,8 @@
 """🤖 Ảnh / video minh họa do AI tạo (Antigravity, dự phòng Gemini cho ảnh) – chỉ dùng KHI CẦN:
   • tự động: cảnh tìm hết các nguồn vẫn không có ảnh / video thật (tối đa vài cảnh mỗi video, không làm với tin tức);
   • bạn bấm 🤖 Ảnh AI / 🎬 Video AI ở cảnh đó.
+Antigravity có sẵn công cụ tạo ẢNH (generate_image) nhưng KHÔNG có công cụ tạo video (tài liệu chính thức, 12/2026); video chỉ
+được khi bạn cài thêm plugin tạo video cho Antigravity → mặc định tự động chỉ tạo ảnh.
 Không vẽ mặt người thật; trên video có nhãn nhỏ “※AI生成イメージ” (xem layouts.cover_overlay)."""
 import secrets
 import shutil
@@ -28,8 +30,8 @@ class NoTool(RuntimeError):
 
 
 def mode() -> str:
-    v = load_settings().get("ai_media") or "both"
-    return v if v in MODES else "both"
+    v = load_settings().get("ai_media") or "image"
+    return v if v in MODES else "image"
 
 
 def is_ai(it: dict) -> bool:
@@ -54,6 +56,12 @@ def visual(p: dict, scene: dict, kind: str, note: str = "") -> str:
             "- Realistic light and colors, one clear subject in the center, sharp, not cartoon, not CGI look.")
 
 
+def tool_note(token: str) -> str:
+    """Dặn agy cách lưu ảnh: chạy ngầm không ai bấm cho phép chép file → ảnh để ở chỗ công cụ lưu cũng được, tool tự tìm theo mã."""
+    return (f"- 画像は generate_image ツールで作り、ImageName は必ず {token} にする。\n"
+            "- このフォルダへのコピーに許可が必要な時はコピーしなくてよい（ツールが保存した場所のままでよい）。\n")
+
+
 def _found(work: Path, token: str, t0: float, exts: tuple) -> Path | None:
     """File agy vừa tạo: trong thư mục làm việc, hoặc agy để lại trong thư mục riêng của nó (chỉ nhận đúng mã của lượt này)."""
     got = [f for f in work.rglob("*") if f.suffix.lower() in exts and f.is_file()]
@@ -72,7 +80,8 @@ def _agy(prompt: str, kind: str, work: Path) -> Path:
     name = token + (".png" if kind == "image" else ".mp4")
     t0 = time.time()
     ans = run_agy(f"{'画像' if kind == 'image' else '動画'}を1つ生成する作業です。あなたの{'画像生成' if kind == 'image' else '動画生成'}ツールを使い、"
-                  f"次の指示どおりに作って、このフォルダに {name} という名前で保存してください（ツールに名前を付ける欄があれば {token}）。\n"
+                  f"次の指示どおりに作って、このフォルダに {name} という名前で保存してください。\n"
+                  + (tool_note(token) if kind == "image" else "") +
                   "- プログラムで図形を描く、ネットから拾う、静止画をつないで動画にする、といった代用は禁止。\n"
                   "- 生成ツールが使えない時は何も作らず {\"ok\": false, \"no_tool\": true} だけを出力する。\n\n"
                   + prompt + "\n\n保存できたら {\"ok\": true} だけを出力すること。", work, timeout=300 if kind == "image" else 900)
@@ -80,7 +89,7 @@ def _agy(prompt: str, kind: str, work: Path) -> Path:
     if f:
         return f
     if '"no_tool":true' in (ans or "").replace(" ", "").lower():
-        raise NoTool(f"Antigravity của bạn chưa có công cụ tạo {'ảnh' if kind == 'image' else 'video'}")
+        raise NoTool(f"Antigravity của bạn chưa có công cụ tạo {'ảnh' if kind == 'image' else 'video (cần cài thêm plugin tạo video)'}")
     raise RuntimeError(f"Antigravity không tạo được ({(ans or 'không trả lời').strip()[:120]})")
 
 
