@@ -910,7 +910,7 @@ def _retry_formats(url: str, opts: dict, log, first_err: Exception) -> None:
     if not shutil.which("deno") and not _DENO_WARNED["done"]:
         _DENO_WARNED["done"] = True
         log("    ⚠️ Máy chưa có Deno – yt-dlp bản mới cần nó để lấy video YouTube. Tắt tool, chạy lại run.bat "
-            "(tự cài) hoặc chạy:  .venv\\Scripts\\pip install -U \"yt-dlp[default]\" deno")
+            "(tự cài) hoặc chạy:  .venv\\Scripts\\python -m pip install -U \"yt-dlp[default]\" deno")
     loose = dict(opts, format="bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b")
     tries = [_yt(dict(loose, extractor_args={"youtube": {"player_client": ["tv", "web_safari", "mweb"]}})),
              _yt(loose),

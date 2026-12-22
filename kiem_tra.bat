@@ -6,7 +6,10 @@ if not exist .venv (
   echo Chua cai dat. Hay chay install.bat truoc.
   pause & exit /b 1
 )
-call .venv\Scripts\activate.bat
+rem Khong dung activate.bat: file do ghi cung folder cu, chuyen tool sang cho khac la hong
+set "VIRTUAL_ENV=%~dp0.venv"
+set "PYTHONHOME="
+set "PATH=%~dp0.venv\Scripts;%PATH%"
 echo Dang kiem tra tool, mat khoang 1 phut. Khong dung toi video that cua ban.
 python -m unittest discover -s tests -t .
 if errorlevel 1 (

@@ -796,13 +796,20 @@ Google / YouTube, cookie, thùng rác và font – máy mới đăng nhập lạ
 
 Cách khác: chép nguyên thư mục tool (`projects/`, `library/`, `settings.json`) sang máy mới.
 
+### 📁 Chuyển tool sang ổ / folder khác trên CÙNG máy (VD ổ C → ổ D)
+1. Đợi video chạy xong, đóng cửa sổ `run.bat`.
+2. Bấm đúp **`chuyen_folder.bat`** → gõ `D` (hoặc `D:\ShortsMaker`) → gõ `y`.
+3. Tool copy toàn bộ, so lại đủ file, đổi các đường dẫn cũ đã lưu (thư mục chờ đăng, cookie YouTube…) rồi chạy thử thư viện ở chỗ mới –
+   không phải cài lại. Bị ngắt giữa chừng thì chạy lại, tool chép tiếp.
+4. Ở folder mới: bấm `kiem_tra.bat`, `run.bat`, làm thử 1 video. Ổn rồi **bạn tự xóa folder cũ** (tool không tự xóa).
+
 ## 4. Lỗi thường gặp
 | Lỗi | Cách sửa |
 |---|---|
 | “Không thấy GPU” | Cập nhật driver NVIDIA. Nếu card đời cũ (GTX 10xx), sửa `cu128` thành `cu126` trong `install.bat` rồi cài lại |
 | “Không tìm thấy Claude CLI” | Làm lại bước 3 phần cài đặt, rồi mở lại `run.bat` |
 | Không tìm được ảnh 16:9 | Đổi từ khóa rộng hơn (VD: chỉ tên cầu thủ + đội), tool cũng sẽ tự chụp ảnh từ video YouTube |
-| Không tìm được video | Sửa từ khóa ngắn gọn hơn, hoặc dán link trực tiếp. Có thể chạy `.venv\Scripts\pip install -U yt-dlp` để cập nhật |
+| Không tìm được video | Sửa từ khóa ngắn gọn hơn, hoặc dán link trực tiếp. Có thể chạy `.venv\Scripts\python -m pip install -U yt-dlp` để cập nhật |
 | Đọc sai tên người | Sửa ô “Câu để đọc” thành hiragana rồi bấm Đọc lại |
 
 ## ✅ Kiểm tra tool sau khi cập nhật

@@ -16,16 +16,19 @@ echo Dung Python: %PY%
 if not exist .venv (
   %PY% -m venv .venv || (echo [LOI] Khong tao duoc moi truong ao & pause & exit /b 1)
 )
-call .venv\Scripts\activate.bat
+rem Khong dung activate.bat: file do ghi cung folder cu, chuyen tool sang cho khac la hong
+set "VIRTUAL_ENV=%~dp0.venv"
+set "PYTHONHOME="
+set "PATH=%~dp0.venv\Scripts;%PATH%"
 python -m pip install --upgrade pip
 
 echo.
 echo ==== 1/4 Cai PyTorch ban cho card NVIDIA (CUDA 12.8, ~3GB) ====
-pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https://download.pytorch.org/whl/cu128 || (echo [LOI] Cai torch that bai & pause & exit /b 1)
+python -m pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https://download.pytorch.org/whl/cu128 || (echo [LOI] Cai torch that bai & pause & exit /b 1)
 
 echo.
 echo ==== 2/4 Cai thu vien (OmniVoice, yt-dlp, ...) ====
-pip install -r requirements.txt || (echo [LOI] Cai thu vien that bai & pause & exit /b 1)
+python -m pip install -r requirements.txt || (echo [LOI] Cai thu vien that bai & pause & exit /b 1)
 
 echo.
 echo ==== Cai trinh duyet chay an cho Google Images (~150MB) ====
