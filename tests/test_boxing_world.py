@@ -14,7 +14,8 @@ IDEAS = [{"title": "チャベスの逆転", "subject": "Chavez", "sport": "boxin
 class World(Case):
     def q(self, fn, data=None, mod=extras):
         with mock.patch.object(mod, "ask", return_value=json.dumps(data or {"ideas": IDEAS}, ensure_ascii=False)) as a, \
-                mock.patch.object(extras, "used_material", return_value=([], [])):
+                mock.patch.object(extras, "used_material", return_value=([], [])), \
+                mock.patch.object(extras, "told_stories", return_value=[]):
             self.assertTrue(fn())
             return a.call_args.args[0]
 

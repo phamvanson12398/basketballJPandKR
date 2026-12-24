@@ -22,6 +22,9 @@ class Nat(Case):
         p = mock.patch.object(extras, "used_material", return_value=([], []))
         p.start()
         self.addCleanup(p.stop)
+        p = mock.patch.object(extras, "told_stories", return_value=[])      # mỗi lần gọi là 1 lượt độc lập
+        p.start()
+        self.addCleanup(p.stop)
 
     def call(self, fn, data, mod=extras):
         with mock.patch.object(mod, "ask", return_value=json.dumps(data, ensure_ascii=False)) as a:

@@ -298,10 +298,10 @@ def hot_ideas(lang: str, sport: str, cl: dict, platform: str = "tiktok") -> dict
     if sport == NEWS:
         heads = "\n".join(f"- {x.get('alt') or x['title']}（{x['source']}）{x['url']}" for x in cl["items"][:8])
         prompt = NEWS_PROMPT.format(date=today_ja(), now=_dt.datetime.now().strftime("%H:%M"), country=L["country"],
-                                    people=L["people"], lang_name=L["name"], heads=heads, avoid=_avoid_block(titles, subjects))
+                                    people=L["people"], lang_name=L["name"], heads=heads, avoid=_avoid_block(titles, subjects, platform))
     else:
         prompt = HOT_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
-                                   field=f"{f.get('ja') or sport}（{f.get('vi', '')}）", heads=heads, avoid=_avoid_block(titles, subjects))
+                                   field=f"{f.get('ja') or sport}（{f.get('vi', '')}）", heads=heads, avoid=_avoid_block(titles, subjects, platform))
     from . import western as W
     if sport == "baseball" and lang in BASEBALL_NAT:
         prompt += BASEBALL_NAT[lang] + "- 見出しの出来事の主役がこの条件に合わない時は worth=false。\n"

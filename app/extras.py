@@ -268,30 +268,91 @@ def made_history() -> list[dict]:
     return hist
 
 
+def _gap_since() -> str:
+    """Ngày (YYYYMMDD) bắt đầu tính "mới làm": nhân vật làm video từ ngày này trở đi thì tạm nghỉ."""
+    import datetime as _dt
+    from .config import load_settings
+    try:
+        days = max(0, int(load_settings().get("person_gap_days", 14)))
+    except (TypeError, ValueError):
+        days = 14
+    return (_dt.date.today() - _dt.timedelta(days=days)).strftime("%Y%m%d") if days else "99999999"
+
+
 def used_material(platform: str = "tiktok") -> tuple[list[str], list[str]]:
     """Tính riêng từng nền tảng: chuyện đã làm ở TikTok vẫn gợi ý được cho 📘 Facebook.
-    (tiêu đề / chủ đề đã dùng, nhân vật đã dùng) từ các video đã làm (cả đã xóa) + ý tưởng đã gợi ý gần đây."""
-    titles, subjects = [], []
+    (tiêu đề / chủ đề đã dùng, nhân vật ĐANG TẠM NGHỈ). Nhân vật chỉ nghỉ `person_gap_days` ngày sau khi làm video, sau đó được quay lại
+    với chuyện khác; ý tưởng mới gợi ý mà chưa làm thì chỉ chặn đúng ý tưởng đó."""
+    titles, subjects, since = [], [], _gap_since()
     for h in sorted(made_history(), key=lambda h: str(h.get("id") or "")):    # cũ → mới (mới nhất ở cuối)
         if PF.of(h) != platform:
             continue
         titles += [h.get("title") or "", h.get("topic") or ""]
-        subjects += h.get("subjects") or []
-    for h in _load_history(platform)[-200:]:
-        titles.append(h.get("title", ""))
-        if h.get("subject"):
-            subjects.append(h["subject"])
+        d = str(h.get("date") or "")
+        if d.isdigit() and d >= since:
+            subjects += h.get("subjects") or []
+    titles += [h.get("title", "") for h in _load_history(platform)[-200:]]
     titles = [t for t in dict.fromkeys(t.strip() for t in titles) if t]
     subjects = [s for s in dict.fromkeys(s.strip() for s in subjects) if s]
     return titles, subjects
 
 
-def _avoid_block(titles: list[str], subjects: list[str]) -> str:
-    if not titles and not subjects:
+def told_stories(platform: str = "tiktok") -> list[dict]:
+    """Từng chuyện đã kể / đã gợi ý kèm nhân vật: {subject, title, topic, made} – để người cũ quay lại mà không kể lại chuyện cũ."""
+    out = []
+    for h in sorted(made_history(), key=lambda h: str(h.get("id") or "")):
+        if PF.of(h) == platform:
+            out += [{"subject": w, "title": h.get("title") or "", "topic": h.get("topic") or "", "made": True} for w in h.get("subjects") or []]
+    return out + [{"subject": h["subject"], "title": h.get("title") or "", "topic": "", "made": False}
+                  for h in _load_history(platform) if h.get("subject")]
+
+
+def _same_person(a: str, b: str) -> bool:
+    """大谷翔平 = 大谷翔平（ドジャース） = 앤서니 조슈아 (Anthony Joshua). Tên quá ngắn thì phải giống hệt."""
+    a, b = sorted((_norm(a), _norm(b)), key=len)
+    return bool(a) and (a == b or (len(a) >= 3 and a in b))
+
+
+_AMOUNT = re.compile(r"\d[\d,.]*\s*(?:千|천)?\s*(?:万|億|兆|만|억|조|円|원|ドル|달러|ユーロ|유로|€|\$|£|Mio|million|euro)", re.I)
+
+
+def _same_story(x: dict, old: dict) -> bool:
+    """Cùng nhân vật: tiêu đề na ná (không tính tên) hoặc cùng một số tiền → coi là chuyện cũ."""
+    def bare(t):
+        t = _norm(t)
+        for n in (x.get("subject"), old.get("subject")):
+            t = t.replace(_norm(n or "") or "\0", "")
+        return t
+    a = bare(x.get("title", ""))
+    for t in (old.get("title"), old.get("topic")):
+        ga, gb = _grams(a), _grams(bare(t or ""))
+        if a and t and len(ga & gb) / len(ga | gb) >= 0.3:
+            return True
+    money = lambda t: {re.sub(r"[\s,]", "", m) for m in _AMOUNT.findall(t or "")}  # noqa: E731
+    return bool(money(x.get("title")) & money(f"{old.get('title')} {old.get('topic')}"))
+
+
+def _avoid_block(titles: list[str], subjects: list[str], platform: str = "tiktok") -> str:
+    told = told_stories(platform)
+    if not titles and not subjects and not told:
         return ""
     out = ["\n## 使わないもの（既に動画にした・最近提案した。重複・言い換えもNG）"]
     if subjects:
-        out.append("- 主役として使わない人物・会社: " + "、".join(subjects[-80:]))
+        out.append("- 最近動画にしたばかりなので、今回は主役にしない人物・会社: " + "、".join(subjects[-80:]))
+    by: dict[str, list[str]] = {}
+    for h in told:
+        if h["made"]:
+            t = h["title"][:40] + (f"（{h['topic'][:50]}）" if h["topic"] and h["topic"] != h["title"] else "")
+            by.setdefault(h["subject"], [])
+            if t not in by[h["subject"]]:
+                by[h["subject"]].append(t)
+    if by:
+        out.append("- 人物ごとの、もう動画にした話（下の人物は「まったく別の話」なら、また主役にしてよい。有名な人ほど話は多い: お金・家族・"
+                   "生い立ち・けが・恩師・ライバル・引き際など。同じ出来事・同じ金額・同じセリフの話を言い換えただけのものはNG）:\n"
+                   + "\n".join(f"  - {w}: " + " / ".join(ts[-6:]) for w, ts in list(by.items())[-80:]))
+    recent = list(dict.fromkeys(h["subject"] for h in told if not h["made"]))[-30:]
+    if recent:
+        out.append("- 最近提案したばかりの人物（なるべく別の人物を先に。使うなら別の話で）: " + "、".join(recent))
     if titles:
         out.append("- 既出の企画: " + " / ".join(t[:40] for t in titles[-60:]))
     return "\n".join(out) + "\n"
@@ -305,11 +366,17 @@ VARIETY = [
 ]
 
 
-def dedupe(items: list[dict], titles: list[str], subjects: list[str], key_title="title", key_subject="subject"):
+def dedupe(items: list[dict], titles: list[str], subjects: list[str], key_title="title", key_subject="subject", platform: str = "tiktok", multi: bool = False):
+    """multi: cho nhiều chuyện của cùng 1 người trong 1 lượt (bạn gõ yêu cầu riêng, VD "10 chuyện về X").
+    Bỏ ý tưởng trùng. subjects: nhân vật đang tạm nghỉ. Nhân vật cũ được quay lại nếu là chuyện khác."""
     out, seen_sub = [], {_norm(s) for s in subjects}
+    told = told_stories(platform)
     for x in items:
         t, s = x.get(key_title, ""), _norm(x.get(key_subject, ""))
-        if s and s in seen_sub:
+        if s and not multi and (s in seen_sub or any(_same_person(s, u) for u in subjects)):
+            continue
+        who = s or x.get("subject", "")
+        if who and any(_same_person(who, h["subject"]) and _same_story(x, h) for h in told):
             continue
         if any(_similar(t, u) for u in titles) or any(_similar(t, o.get(key_title, "")) for o in out):
             continue
@@ -525,6 +592,7 @@ REQUEST_BLOCK = """
 {request}
 - 企画はすべてこの要望に合うものにする。要望に本数以外の指定（人物・時代・題材・切り口・対象・長さ・雰囲気）があれば必ず守る。
 - 要望が下の条件や例と食い違う時は、事実確認・安全のルール以外は要望を優先する。
+- 要望が人物を名指ししている時は、「主役にしない人物」に入っていてもその人物でよく、1人から何本作ってもよい（話はすべて別にする）。
 - 要望が曖昧な時は、要望の意図に一番近い解釈で、切り口をばらけさせる。
 """
 
@@ -544,7 +612,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                                 lang_name=L["name"], niche=niche or "スポーツ・エンタメ全般",
                                 sport_ids=" / ".join(k for k in __import__("app.script_gen", fromlist=["SPORTS"]).SPORTS),
                                 genre_rule=GENRE_RULE.get(genre, GENRE_RULE["any"]), count=count + 4,
-                                variety=variety, avoid=_avoid_block(titles, subjects))
+                                variety=variety, avoid=_avoid_block(titles, subjects, platform))
     if request:                                    # ✍️ ô tự nhập yêu cầu
         prompt = prompt.replace("## 条件", REQUEST_BLOCK.format(request=request.strip()[:1500]) + "\n## 条件", 1)
     if W.is_west(lang):                            # 🌍 gu riêng của Mỹ / Anh / Pháp / Đức
@@ -592,6 +660,9 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
+    if not request and "もう動画にした話" in prompt:             # ♻️ không né hết người cũ
+        prompt += ("\n## 前に扱った人物の新しい話\n- 「もう動画にした話」の一覧に、このニッチに合う人物がいれば、企画の2〜3割はその人物の「まだ動画にしていない別の話」にする"
+                   "（視聴者がよく知る人ほど見られやすい）。「今回は主役にしない人物」は除く。残りは新しい人物にする。\n")
     data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
@@ -608,7 +679,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
             if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
                 continue
             out.append(x)
-    out = dedupe(out, titles, subjects)[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
+    out = dedupe(out, titles, [] if request else subjects, platform=platform, multi=bool(request))[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""),
                                       "at": today_ja(), "platform": platform} for x in out], platform)
     return out
@@ -656,7 +727,7 @@ def find_stories(lang: str, person: str, count: int = 8, audience: str = "all", 
     L = LG.get(lang)
     titles, _ = used_material(platform)
     rel = [t for t in titles if _norm(person) in _norm(t)] + \
-          [h.get("title", "") for h in _load_history(platform) if _norm(person) in _norm(h.get("subject", ""))]
+          [h["title"] for h in told_stories(platform) if _same_person(person, h["subject"])]
     avoid = ("\n- 既に動画にした・提案済みの話（使わない）: " + " / ".join(dict.fromkeys(rel))[:2000] + "\n") if rel else ""
     aud = ("視聴者は35歳以上の大人。その世代が懐かしく感じる時代の話や、人生の重みが伝わる話を優先。"
            if audience == "35plus" else "")
@@ -674,7 +745,7 @@ def find_stories(lang: str, person: str, count: int = 8, audience: str = "all", 
         x["subject"] = person
         x["sources"] = [s for s in (x.get("sources") or []) if isinstance(s, dict) and s.get("url")][:3]
         out.append(x)
-    out = dedupe(out, rel, [], key_subject="_none")[:count]   # cùng 1 nhân vật → chỉ lọc trùng theo nội dung chuyện
+    out = dedupe(out, rel, [], key_subject="_none", platform=platform)[:count]   # cùng 1 nhân vật → chỉ lọc trùng theo nội dung chuyện
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": person, "at": today_ja(), "platform": platform} for x in out], platform)
     return out
 
@@ -728,7 +799,7 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
     aud = ("視聴者は35歳以上の大人が中心。記事の出来事と昔の名場面・名選手・出来事をつなぐ企画を多めに。" if audience == "35plus" else "")
     prompt = ARTICLE_PROMPT.format(date=today_ja(), country=L["country"], lang_name=L["name"], field=field,
                                    days=ARTICLE_DAYS[days], n_articles=n_articles, audience=aud,
-                                   news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]), avoid=_avoid_block(titles, []))
+                                   news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]), avoid=_avoid_block(titles, [], platform))
     from . import western as W
     prompt += W.addon(lang, audience)
     if sport == "baseball":
@@ -753,7 +824,7 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
                     x["genre"] = "general"
                 x["sport"] = sport
                 ideas.append(x)
-        art["ideas"] = dedupe(ideas, titles, [])[:3]
+        art["ideas"] = dedupe(ideas, titles, [], platform=platform)[:3]
         if art["ideas"]:
             out.append(art)
     out = out[:n_articles]
@@ -838,7 +909,7 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
     aud = ("視聴者は35歳以上の大人が中心。話題と昔の名場面・名選手・出来事をつなぐ企画を多めに。" if audience == "35plus" else "")
     prompt = TREND_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
                                  field=field, count=count + 3, audience=aud, news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]),
-                                 avoid=_avoid_block(titles, subjects))
+                                 avoid=_avoid_block(titles, subjects, platform))
     from . import western as W
     prompt += W.addon(lang, audience)
     if sport == "baseball":
@@ -862,7 +933,7 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
             x["sport"] = sport          # nút "Làm video này" chọn sẵn đúng lĩnh vực
             x["timely"] = True
             ideas.append(x)
-    ideas = dedupe(ideas, titles, subjects)[:count]
+    ideas = dedupe(ideas, titles, subjects, platform=platform)[:count]
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform} for x in ideas], platform)
     return {"hot": hot, "ideas": ideas, "sport": sport}
 
@@ -924,7 +995,7 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
         focus = CAL_FOCUS_ALL.format(events=lines, anniv_days=anniv_days)
     aud = ("視聴者は35歳以上の大人が中心。昔の名場面・名選手・出来事とつなぐ企画を多めに。" if audience == "35plus" else "")
     prompt = CAL_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"], field=field,
-                               count=count + 2, audience=aud, focus=focus, avoid=_avoid_block(titles, subjects))
+                               count=count + 2, audience=aud, focus=focus, avoid=_avoid_block(titles, subjects, platform))
     from . import western as W
     prompt += W.addon(lang, audience)
     if sport == "baseball":
@@ -948,7 +1019,7 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
             x["sport"] = sport
             x["timely"] = True
             ideas.append(x)
-    ideas = dedupe(ideas, titles, subjects)[:count]
+    ideas = dedupe(ideas, titles, subjects, platform=platform)[:count]
     ideas.sort(key=lambda x: str(x.get("post_date") or "9999"))       # dịp gần nhất lên trước
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform} for x in ideas], platform)
     return {"hot": hot, "ideas": ideas, "sport": sport}
