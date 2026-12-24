@@ -57,7 +57,7 @@ def projects():
 # môn thể thao thật: ý tưởng gắn thể loại "Lịch sử" vẫn là video thể thao (chuyện ngày xưa của môn đó)
 REAL_SPORTS = ("baseball", "basketball", "soccer", "sumo", "boxing", "horse", "esports", "golf", "volleyball", "figure",
                "tabletennis", "tennis", "rugby", "ekiden", "motorsport", "nfl", "cricket", "cycling",
-               "badminton", "archery", "shorttrack")
+               "badminton", "archery", "shorttrack", "prowres", "keirin")
 
 
 @app.post("/api/projects")

@@ -61,6 +61,13 @@ Q = {
     "cycling": {"fr": "cyclisme", "en": "cycling Tour de France", "de": "Radsport", "ja": "自転車ロードレース"},
     "train_car": {"ja": "鉄道 OR 新幹線 OR 新型車両"},
     "jp_tech": {"ja": "新技術 日本企業"},
+    "prowres": {"ja": "プロレス OR 新日本プロレス OR レスラー", "ko": "프로레슬링", "en": "pro wrestling WWE", "fr": "catch WWE", "de": "Wrestling WWE"},
+    "keirin": {"ja": "競輪 選手 OR ボートレーサー", "ko": "경륜 선수"},
+    "shogi": {"ja": "将棋 棋士 OR 藤井聡太 OR 囲碁 棋士", "ko": "바둑 기사 OR 신진서 OR 이세돌"},
+    "celeb": {"ja": "芸能人 下積み OR 俳優 告白 年収", "ko": "연예인 무명 시절 OR 배우 고백"},
+    "trot": {"ko": "트로트 OR 임영웅 OR 송가인", "ja": "韓国 トロット 歌手"},
+    "chaebol": {"ko": "재벌가 OR 그룹 회장 OR 재벌 3세", "ja": "韓国 財閥"},
+    "lottery": {"ja": "宝くじ 当せん", "ko": "로또 당첨", "en": "lottery winner", "fr": "gagnant loto", "de": "Lottogewinner"},
 }
 
 # từ khiến tin "nóng" hơn (chuyển đội, tiền, giải nghệ, kỷ lục…)

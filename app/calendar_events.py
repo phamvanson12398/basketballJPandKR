@@ -146,6 +146,16 @@ EVENTS = [
     (("cycling",), ALL, (8, 20), (9, 14), "ブエルタ・ア・エスパーニャ", "Vuelta a España"),
     (("cycling",), ALL, (4, 5), (4, 15), "パリ〜ルーベ", "Paris–Roubaix"),
     # ---- người giàu, Showa, kiến thức…
+    # ---- ngách mới Nhật / Hàn
+    (("prowres",), JA, (12, 28), (1, 6), "新日本プロレス 1.4東京ドーム大会", "Đại hội Tokyo Dome 4/1 của New Japan"),
+    (("prowres",), JA, (7, 10), (8, 20), "G1 CLIMAX の季節", "Mùa giải G1 Climax"),
+    (("keirin",), JA, (12, 10), (12, 31), "KEIRINグランプリ・ボートレースグランプリ（年末の大一番）", "KEIRIN Grand Prix, Boat Race Grand Prix cuối năm"),
+    (("shogi",), JA, (4, 5), (6, 30), "将棋 名人戦", "Danh nhân chiến shogi"),
+    (("shogi",), JA, (10, 1), (12, 20), "将棋 竜王戦", "Long vương chiến shogi"),
+    (("celeb",), JA, (12, 1), (12, 31), "M-1グランプリ・紅白・年末特番（今年ブレイクした人の下積み）", "M-1, Kohaku, chương trình cuối năm (người nổi lên trong năm)"),
+    (("celeb", "trot"), KO, (12, 15), (12, 31), "放送3社の年末授賞式（演技・芸能・歌謡）", "Lễ trao giải cuối năm của 3 đài Hàn"),
+    (("lottery",), JA, (11, 20), (1, 5), "年末ジャンボ宝くじ（発売〜抽せん）", "Xổ số Jumbo cuối năm (bán vé – quay số)"),
+    (("lottery",), JA, (7, 1), (8, 20), "サマージャンボ宝くじ", "Xổ số Jumbo mùa hè"),
     (("tycoon",), ALL, (3, 28), (4, 10), "フォーブス世界長者番付", "Danh sách tỷ phú Forbes"),
     (("train_car",), JA, (3, 1), (3, 20), "ダイヤ改正（引退する車両・ラストラン）", "Đổi lịch chạy tàu (tàu nghỉ hưu, chuyến cuối)"),
     (("jp_tech",), ALL, (1, 3), (1, 12), "CES（新製品）", "Triển lãm CES (sản phẩm mới)"),

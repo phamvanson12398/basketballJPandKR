@@ -537,7 +537,8 @@ LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "b�
               "premier league", "bundesliga", "ligue 1", "nfl", "super bowl", "bóng bầu dục", "cricket", "tour de france",
               "đua xe đạp", "cycling", "grand slam",
               "cầu lông", "badminton", "バドミントン", "배드민턴", "bắn cung", "archery", "アーチェリー", "양궁",
-              "short track", "ショートトラック", "쇼트트랙")
+              "short track", "ショートトラック", "쇼트트랙",
+              "プロレス", "프로레슬링", "wrestling", "競輪", "競艇", "ボートレース", "keirin", "경륜")
 LIFE_IDEAS = """
 ## この競技でも伸びる型: 選手本人が明かした「お金・家族・生い立ち・人間関係・人生」の話（企画の3〜4割をこの型に）
 - 実例（野球）:「毎年1000万円×4年。辰己涼介が明かした両親とのお金の問題」。同じ型をこの競技の選手で作る。
@@ -618,9 +619,11 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += SUMO_IDEAS + basho_hint()
     elif any(w in (niche or "").lower() for w in LIFE_WORDS) and genre in ("any", "sports", "biography"):
         prompt += LIFE_IDEAS
+    field = ""
     for _f, (_words, _hint) in FIELDS.IDEA_HINTS.items():   # lĩnh vực mở rộng: vì sao nước X, công nghệ Nhật, tàu & xe, Showa…
         if any(w in (niche or "").lower() for w in _words):
-            prompt += _hint.replace("{country}", L["country"])
+            prompt += _hint.replace("{country}", L["country"]) + f"\n- この企画の \"sport\" は \"{_f}\"（別の競技・分野の話の時だけ、その ID）。"
+            field = _f
             break
     if story == "money":   # bạn chọn "💴 Chỉ lương, gia đình & chuyện đời"
         sumo = any(w in (niche or "").lower() for w in SUMO_WORDS)
@@ -666,6 +669,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
             if x.get("genre") not in GENRES:
                 x["genre"] = "general"
             sp = str(x.get("sport") or "").strip().lower()
+            if field and sp in ("", "other"):         # ngách có luật riêng (cờ, 競輪, trúng số…) mà AI ghi "khác" → gắn đúng ngách
+                sp = field
             x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
             x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
             x["lang"] = lang
@@ -703,7 +708,7 @@ STORY_PROMPT = """今日は{date}です。あなたは{country}の人気ショ�
    "summary_vi": "Câu chuyện tóm tắt 2–3 câu tiếng Việt (có năm, con số, chi tiết cụ thể)",
    "era": "年代（例: 1995年 / 高校時代）",
    "genre": "sports / biography / history / brand のどれか",
-   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / golf / volleyball / figure（フィギュア） / tabletennis（卓球） / badminton（バドミントン） / archery（アーチェリー） / shorttrack（ショートトラック） / tennis / rugby / ekiden（マラソン・駅伝） / motorsport（F1など） / tycoon（経営者） / showa_star（昭和・平成のスター） / idol / kpop / owarai / history（歴史上の人物） / other）",
+   "sport": "分野（baseball / basketball / soccer / sumo / boxing / horse / esports / golf / volleyball / figure（フィギュア） / tabletennis（卓球） / badminton（バドミントン） / archery（アーチェリー） / shorttrack（ショートトラック） / tennis / rugby / ekiden（マラソン・駅伝） / motorsport（F1など） / prowres（プロレス） / keirin（競輪・ボートレース） / shogi（将棋・囲碁） / tycoon（経営者） / chaebol（韓国財閥の一族） / showa_star（昭和・平成のスター） / celeb（今の芸能人） / trot（トロット歌手） / idol / kpop / owarai / history（歴史上の人物） / other）",
    "topic": "台本作成AIへのメモ（{lang_name}。切り口・重要な事実・年・数字・確認できた発言とその出典）",
    "sources": [{{"title": "資料名", "url": "https://..."}}],
    "known": "あまり知られていない / ファンなら知っている / 有名",

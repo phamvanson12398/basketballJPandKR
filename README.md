@@ -304,6 +304,11 @@ giữ nguyên nước đang chọn.
 đủ kiểu video (💴 / 💸 / ⚡) và 📅 dịp: BWF World Tour Finals (tháng 12), All England (tháng 3), tuyển chọn bắn cung (tháng 3–4),
 short track World Tour (tháng 10–12) và giải vô địch thế giới (tháng 3).
 
+**8 ngách mới (nút ở tab Nhật / Hàn, cũng có trong ô Lĩnh vực)** – 🇯🇵 🤼‍♂️ プロレス Showa, ♟️ shogi / cờ vây, 🚴‍♂️ 競輪・競艇 · 🇰🇷 🎙️ nhạc trot, ♟️ baduk,
+🏰 gia đình tài phiệt · cả hai: 🎭 nghệ sĩ thời nghèo & thu nhập, 🎫 người trúng số. Mỗi ngách có luật viết, hashtag, nhạc nền, tin nóng riêng.
+Giới hạn cố ý: 競輪・競艇 và trúng số không nói chuyện cá cược / cách mua vé (TikTok, Facebook dễ hạn chế); nghệ sĩ và tài phiệt chỉ lấy chuyện
+chính họ kể hoặc báo lớn xác nhận, không đồn thổi (luật phỉ báng Hàn Quốc rất chặt).
+
 **🇩🇪 Tab Đức (cho kênh TikTok Đức)** – 30 nút: 🔥 Đang nóng ở Đức, Bundesliga, đội tuyển Đức (HLV Klopp), ⚡ sự cố & trọng tài,
 📼 Was wurde aus…?, 💴 tiền & gia đình, 💸 chịu chơi, 💶 Gehalt-Check, 🏟️ văn hóa sân cỏ, 🎉 khoảnh khắc lịch sử, ngách hẹp ít người làm (🤾 Handball cho người mới, 🏚️ đội truyền thống sa sút, 🇩🇩 thể thao Đông Đức,
 🪖 lính thể thao, 📏 luật lạ & trọng tài, 📀 tuổi thơ 2000er), bóng rổ (vô địch thế giới 2023, châu Âu 2025),

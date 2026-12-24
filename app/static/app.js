@@ -58,7 +58,9 @@ const TAG_SPORT = {baseball: ['⚾ Bóng chày', '#e0f2fe', '#075985'], basketba
   ekiden: ['🏃 Ekiden', '#e0e7ff', '#3730a3'], motorsport: ['🏎️ F1', '#fee2e2', '#991b1b'], tycoon: ['💼 Tỷ phú', '#f1f5f9', '#0f172a'],
   showa_star: ['🎤 Sao Showa', '#fdf4ff', '#701a75'], country: ['🌏 Vì sao nước X', '#ecfeff', '#155e75'],
   jp_tech: ['🚄 Công nghệ Nhật', '#eff6ff', '#1e3a8a'], train_car: ['🚂 Tàu & xe cổ', '#f5f5f4', '#292524'],
-  showa_life: ['📺 Đời sống Showa', '#fff7ed', '#7c2d12']};
+  showa_life: ['📺 Đời sống Showa', '#fff7ed', '#7c2d12'], prowres: ['🤼‍♂️ プロレス', '#fee2e2', '#7f1d1d'],
+  keirin: ['🚴‍♂️ 競輪・競艇', '#e0f2fe', '#075985'], shogi: ['♟️ Cờ', '#fef3c7', '#78350f'], celeb: ['🎭 Nghệ sĩ', '#fce7f3', '#831843'],
+  trot: ['🎙️ Trot', '#fae8ff', '#701a75'], chaebol: ['🏰 Tài phiệt', '#f1f5f9', '#1e293b'], lottery: ['🎫 Trúng số', '#fef9c3', '#713f12']};
 const TAG_GENRE = {biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức',
   ranking: '🏆 Top', general: '💡 Chung'};
 const TAG_KIND = {money: '💴 Lương & gia đình', spend: '💸 Chịu chơi', comeback: '🔥 Hồi sinh', farewell: '👋 Giải nghệ', incident: '⚡ Sự cố',
@@ -486,10 +488,10 @@ const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
              ['spend', '💸 Tiêu phung phí chịu chơi'], ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
   ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other', 'golf', 'volleyball', 'figure', 'tabletennis',
-                         'tennis', 'rugby', 'ekiden', 'motorsport', 'badminton', 'archery', 'shorttrack'].map(sp =>
+                         'tennis', 'rugby', 'ekiden', 'motorsport', 'badminton', 'archery', 'shorttrack', 'prowres', 'keirin'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
           ['spend', '💸 Tiêu phung phí chịu chơi'], ['incident', '⚡ Sự cố / kịch tính trên sân']]])),
-  ...Object.fromEntries(['tycoon', 'showa_star'].map(sp =>
+  ...Object.fromEntries(['tycoon', 'showa_star', 'shogi', 'celeb', 'trot', 'chaebol'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
           ['spend', '💸 Tiêu phung phí chịu chơi']]])),
   sumo: [['sumo_money', '💴 Tiền & hậu trường (懸賞・給料・賞金…)'], ['sumo_then', '⏳ Xưa & nay (tiền, con số thời Shōwa ↔ bây giờ)'],
@@ -1436,7 +1438,8 @@ const INCIDENT_RE = new RegExp(['bóng chày', '野球', 'npb', 'kbo', 'mlb', '�
   'trượt băng', 'フィギュア', '피겨', 'bóng bàn', '卓球', '탁구', 'tennis', 'テニス', '테니스', 'rugby', 'ラグビー', '럭비',
   'marathon', 'ekiden', '駅伝', 'マラソン', '마라톤', 'f1', 'đua xe', 'モータースポーツ', '레이싱',
   'premier league', 'bundesliga', 'ligue 1', 'nfl', 'super bowl', 'bóng bầu dục', 'cricket', 'tour de france', 'đua xe đạp', 'grand slam',
-  'cầu lông', 'バドミントン', '배드민턴', 'bắn cung', 'アーチェリー', '양궁', 'short track', 'ショートトラック', '쇼트트랙'].join('|'));
+  'cầu lông', 'バドミントン', '배드민턴', 'bắn cung', 'アーチェリー', '양궁', 'short track', 'ショートトラック', '쇼트트랙',
+  'プロレス', '프로레슬링', 'wrestling', '競輪', '競艇', 'ボートレース', 'keirin', '경륜'].join('|'));
 function ideaStoryOpts() {
   const n = $('#ideaNiche').value.toLowerCase();
   const ok = INCIDENT_RE.test(n) && !/sumo|相撲|力士|横綱|스모|씨름/.test(n);
@@ -1456,7 +1459,10 @@ function detectSport(t) {   // đoán môn / lĩnh vực từ chữ của ý tư
       : /bóng đá|サッカー|league|k league/.test(niche) && !/b\.league/.test(niche) ? 'soccer' : /bóng rổ|バスケ|nba/.test(niche) ? 'basketball' : null);
 }
 function fieldFromNiche(n) {
-  const R = [['showa_life', /đời sống showa|昭和の暮らし|응답하라|1970〜90年代の韓国/], ['showa_star', /ngôi sao showa|スター|昭和歌謡|추억의 스타/],
+  const R = [['prowres', /プロレス|프로레슬링|pro ?wrestling/], ['keirin', /競輪|競艇|ボートレ|keirin|경륜/], ['shogi', /将棋|囲碁|shogi|cờ vây|바둑/],
+    ['trot', /트로트|トロット|nhạc trot/], ['chaebol', /재벌가|財閥|gia đình tài phiệt/], ['lottery', /宝くじ|로또|trúng số|lottery/],
+    ['celeb', /芸能人の下積み|下積み時代|무명 시절|nghệ sĩ thời nghèo/],
+    ['showa_life', /đời sống showa|昭和の暮らし|응답하라|1970〜90年代の韓国/], ['showa_star', /ngôi sao showa|スター|昭和歌謡|추억의 스타/],
     ['tycoon', /tỷ phú|ceo|経営者|大富豪|기업가|재벌/], ['country', /vì sao nước|世界の国|국가의 비밀/],
     ['jp_tech', /công nghệ nhật|日本の技術|일본 기술/], ['train_car', /tàu hỏa|xe cổ|鉄道|旧車|철도|클래식카/],
     ['shorttrack', /short ?track|trượt băng tốc độ|ショートトラック|쇼트트랙/], ['badminton', /cầu lông|badminton|バドミントン|배드민턴/],
@@ -1677,7 +1683,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
 }
 // Claude hay gắn "🏯 Lịch sử" cho chuyện thể thao ngày xưa → vẫn là video thể thao (không ép 100% ảnh, không dùng bố cục lịch sử)
 const REAL_SPORTS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'golf', 'volleyball', 'figure',
-  'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'nfl', 'cricket', 'cycling', 'badminton', 'archery', 'shorttrack'];
+  'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'nfl', 'cricket', 'cycling', 'badminton', 'archery', 'shorttrack', 'prowres', 'keirin'];
 function sportsNotHistory(sp) {
   if ($('#newGenre').value === 'history' && REAL_SPORTS.includes(sp)) { $('#newGenre').value = 'sports'; toggleNewsBox(); }
 }
@@ -1708,6 +1714,7 @@ function fillFromIdea(x) {
 const SPORT_IDS = ['baseball', 'basketball', 'soccer', 'sumo', 'boxing', 'horse', 'esports', 'idol', 'kpop', 'owarai', 'history', 'other',
   'golf', 'volleyball', 'figure', 'tabletennis', 'tennis', 'rugby', 'ekiden', 'motorsport', 'tycoon', 'showa_star',
   'badminton', 'archery', 'shorttrack', 'nfl', 'cricket', 'cycling',
+  'prowres', 'keirin', 'shogi', 'celeb', 'trot', 'chaebol', 'lottery',
   'country', 'jp_tech', 'train_car', 'showa_life'];
 function renderStories(list) {
   $('#storyList').innerHTML = list.map((x, i) => `<div class="idea">
