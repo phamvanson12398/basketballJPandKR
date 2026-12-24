@@ -799,6 +799,7 @@ Chỉ áp dụng cho video **bóng chày**:
   sau giải nghệ, thầy trò, vấp ngã…) cho đa dạng. Ví dụ trong prompt không còn bị lặp lại.
 - **Nhân vật cũ được quay lại với chuyện khác** (để content trong nước không cạn): làm lại lúc nào cũng được, không phải chờ,
   chỉ cần khác chuyện. Chuyện đã làm thì vẫn chặn (tiêu đề na ná hoặc cùng số tiền). Mỗi lượt 💡 Gợi ý có khoảng 2–3 phần 10 là chuyện mới của người cũ. Ý tưởng mới gợi ý mà chưa làm chỉ chặn đúng ý tưởng đó, không khóa cả người.
+  Hai người khác nhau có tiêu đề na ná thì không tính là trùng. Kênh làm nhiều: AI được xem tới 300 người đã làm (ưu tiên nước đang chọn).
 - **📖 Tìm chuyện đời**: nhập tên 1 người → Claude đọc phỏng vấn, báo, tiểu sử… → 5–12 **chuyện ít ai biết**, mỗi chuyện có
   tiêu đề, câu mở đầu, tóm tắt tiếng Việt, thời điểm, mức độ "ít người biết", **link nguồn** và nút **🎬 Làm video này**
   (điền sẵn tiêu đề + ghi chú + nguồn cho AI viết). Tìm lại lần nữa → ra chuyện **khác**.

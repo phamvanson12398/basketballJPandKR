@@ -60,6 +60,18 @@ class Reuse(Case):
         self.assertEqual(len(self.ask(two, request="chuyện của Honda")[0]), 2)
         self.assertEqual(self.ask([idea("本田圭佑", "5億円の謎")], request="chuyện của Honda")[0], [])      # chuyện cũ thì vẫn chặn
 
+    def test_nguoi_khac_tieu_de_na_na_khong_bi_loai(self):
+        self.hist(made(5, "佐藤翔平", "佐藤翔平と恩師との約束"))
+        self.assertEqual(len(self.ask([idea("鈴木大輔", "鈴木大輔と恩師との約束"), idea("高橋誠也", "高橋誠也と恩師との約束")])[0]), 2)
+        self.assertEqual(self.ask([idea("佐藤翔平", "佐藤翔平、恩師との約束")])[0], [])
+        self.assertEqual(self.ask([idea("", "佐藤翔平と恩師との約束。")])[0], [])                # AI không ghi tên → vẫn so tiêu đề
+
+    def test_kenh_lam_nhieu(self):
+        self.hist(*[made(900 - i, f"選手{i:04d}", f"話{i}", lang="ja" if i < 250 else "ko") for i in range(600)])
+        q = self.ask([idea("久保建英", "10歳で海を渡った少年")])[1]
+        self.assertEqual(q.count("\n  - 選手"), 300)
+        self.assertTrue(all(f"選手{i:04d}: " in q for i in range(250)))                       # làm video Nhật → đủ người bên Nhật
+
     def test_ten_nguoi(self):
         self.assertTrue(extras._same_person("앤서니 조슈아 (Anthony Joshua)", "앤서니 조슈아"))
         self.assertFalse(extras._same_person("大谷", "大谷翔平"))
