@@ -268,33 +268,18 @@ def made_history() -> list[dict]:
     return hist
 
 
-def _gap_since() -> str:
-    """Ngày (YYYYMMDD) bắt đầu tính "mới làm": nhân vật làm video từ ngày này trở đi thì tạm nghỉ."""
-    import datetime as _dt
-    from .config import load_settings
-    try:
-        days = max(0, int(load_settings().get("person_gap_days", 14)))
-    except (TypeError, ValueError):
-        days = 14
-    return (_dt.date.today() - _dt.timedelta(days=days)).strftime("%Y%m%d") if days else "99999999"
-
-
 def used_material(platform: str = "tiktok") -> tuple[list[str], list[str]]:
     """Tính riêng từng nền tảng: chuyện đã làm ở TikTok vẫn gợi ý được cho 📘 Facebook.
-    (tiêu đề / chủ đề đã dùng, nhân vật ĐANG TẠM NGHỈ). Nhân vật chỉ nghỉ `person_gap_days` ngày sau khi làm video, sau đó được quay lại
-    với chuyện khác; ý tưởng mới gợi ý mà chưa làm thì chỉ chặn đúng ý tưởng đó."""
-    titles, subjects, since = [], [], _gap_since()
+    (tiêu đề / chủ đề đã dùng, nhân vật bị cấm). Không cấm nhân vật nào: người cũ làm lại lúc nào cũng được, chỉ cần khác chuyện
+    (chuyện cũ chặn ở dedupe + told_stories)."""
+    titles = []
     for h in sorted(made_history(), key=lambda h: str(h.get("id") or "")):    # cũ → mới (mới nhất ở cuối)
         if PF.of(h) != platform:
             continue
         titles += [h.get("title") or "", h.get("topic") or ""]
-        d = str(h.get("date") or "")
-        if d.isdigit() and d >= since:
-            subjects += h.get("subjects") or []
     titles += [h.get("title", "") for h in _load_history(platform)[-200:]]
     titles = [t for t in dict.fromkeys(t.strip() for t in titles) if t]
-    subjects = [s for s in dict.fromkeys(s.strip() for s in subjects) if s]
-    return titles, subjects
+    return titles, []
 
 
 def told_stories(platform: str = "tiktok") -> list[dict]:
@@ -338,7 +323,7 @@ def _avoid_block(titles: list[str], subjects: list[str], platform: str = "tiktok
         return ""
     out = ["\n## 使わないもの（既に動画にした・最近提案した。重複・言い換えもNG）"]
     if subjects:
-        out.append("- 最近動画にしたばかりなので、今回は主役にしない人物・会社: " + "、".join(subjects[-80:]))
+        out.append("- 今回は主役にしない人物・会社: " + "、".join(subjects[-80:]))
     by: dict[str, list[str]] = {}
     for h in told:
         if h["made"]:
@@ -368,7 +353,7 @@ VARIETY = [
 
 def dedupe(items: list[dict], titles: list[str], subjects: list[str], key_title="title", key_subject="subject", platform: str = "tiktok", multi: bool = False):
     """multi: cho nhiều chuyện của cùng 1 người trong 1 lượt (bạn gõ yêu cầu riêng, VD "10 chuyện về X").
-    Bỏ ý tưởng trùng. subjects: nhân vật đang tạm nghỉ. Nhân vật cũ được quay lại nếu là chuyện khác."""
+    Bỏ ý tưởng trùng. subjects: nhân vật bị cấm (nếu có). Nhân vật cũ được quay lại nếu là chuyện khác."""
     out, seen_sub = [], {_norm(s) for s in subjects}
     told = told_stories(platform)
     for x in items:
@@ -592,7 +577,7 @@ REQUEST_BLOCK = """
 {request}
 - 企画はすべてこの要望に合うものにする。要望に本数以外の指定（人物・時代・題材・切り口・対象・長さ・雰囲気）があれば必ず守る。
 - 要望が下の条件や例と食い違う時は、事実確認・安全のルール以外は要望を優先する。
-- 要望が人物を名指ししている時は、「主役にしない人物」に入っていてもその人物でよく、1人から何本作ってもよい（話はすべて別にする）。
+- 要望が人物を名指ししている時は、その人物を主役にし、1人から何本作ってもよい（話はすべて別にする）。
 - 要望が曖昧な時は、要望の意図に一番近い解釈で、切り口をばらけさせる。
 """
 
@@ -662,7 +647,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
     if not request and "もう動画にした話" in prompt:             # ♻️ không né hết người cũ
         prompt += ("\n## 前に扱った人物の新しい話\n- 「もう動画にした話」の一覧に、このニッチに合う人物がいれば、企画の2〜3割はその人物の「まだ動画にしていない別の話」にする"
-                   "（視聴者がよく知る人ほど見られやすい）。「今回は主役にしない人物」は除く。残りは新しい人物にする。\n")
+                   "（視聴者がよく知る人ほど見られやすい）。残りは新しい人物にする。\n")
     data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=600))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
@@ -679,7 +664,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
             if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
                 continue
             out.append(x)
-    out = dedupe(out, titles, [] if request else subjects, platform=platform, multi=bool(request))[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
+    out = dedupe(out, titles, subjects, platform=platform, multi=bool(request))[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""),
                                       "at": today_ja(), "platform": platform} for x in out], platform)
     return out

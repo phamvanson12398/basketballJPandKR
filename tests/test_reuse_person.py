@@ -30,14 +30,12 @@ class Reuse(Case):
             r = extras.suggest_ideas("ja", "サッカー", **kw)
         return [x["title"] for x in r], a.call_args.args[0]
 
-    def test_quay_lai_sau_2_tuan(self):
-        self.hist(made(40, "本田圭佑", "本田圭佑が年俸5億円を断った日", "移籍の話"), made(3, "三笘薫", "三笘薫が大学を選んだ理由"))
+    def test_quay_lai_ngay_voi_chuyen_khac(self):
+        self.hist(made(40, "本田圭佑", "本田圭佑が年俸5億円を断った日", "移籍の話"), made(0, "三笘薫", "三笘薫が大学を選んだ理由"))
         got, q = self.ask([idea("本田圭佑（元日本代表）", "祖父の一言が本田を変えた夜"), idea("三笘薫", "三笘薫と兄の約束とは"),
                            idea("久保建英", "10歳で海を渡った少年")])
-        self.assertEqual(got, ["祖父の一言が本田を変えた夜", "10歳で海を渡った少年"])      # Honda quay lại, Mitoma mới làm 3 ngày → nghỉ
-        rest = next(x for x in q.splitlines() if "今回は主役にしない" in x)
-        self.assertIn("三笘薫", rest)
-        self.assertNotIn("本田圭佑", rest)
+        self.assertEqual(got, ["祖父の一言が本田を変えた夜", "三笘薫と兄の約束とは", "10歳で海を渡った少年"])
+        self.assertNotIn("今回は主役にしない", q)
         self.assertIn("前に扱った人物の新しい話", q)
         self.assertIn("本田圭佑: 本田圭佑が年俸5億円を断った日（移籍の話）", q)
 
@@ -60,12 +58,7 @@ class Reuse(Case):
         self.hist(made(1, "本田圭佑", "本田圭佑が年俸5億円を断った日"))
         two = [idea("本田圭佑", "祖父の一言が本田を変えた夜"), idea("本田圭佑", "ミランの10番を背負った代償"), idea("本田圭佑", "5億円の謎")]
         self.assertEqual(len(self.ask(two, request="chuyện của Honda")[0]), 2)
-        self.assertEqual(self.ask(two)[0], [])
-
-    def test_doi_so_ngay(self):
-        self.hist(made(1, "本田圭佑", "本田圭佑が年俸5億円を断った日"))
-        C.SETTINGS_FILE.write_text(json.dumps({"person_gap_days": 0}), encoding="utf-8")
-        self.assertEqual(len(self.ask([idea("本田圭佑", "祖父の一言が本田を変えた夜")])[0]), 1)
+        self.assertEqual(self.ask([idea("本田圭佑", "5億円の謎")], request="chuyện của Honda")[0], [])      # chuyện cũ thì vẫn chặn
 
     def test_ten_nguoi(self):
         self.assertTrue(extras._same_person("앤서니 조슈아 (Anthony Joshua)", "앤서니 조슈아"))

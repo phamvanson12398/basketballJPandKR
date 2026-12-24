@@ -50,7 +50,6 @@ DEFAULT_SETTINGS = {
     "tts_num_step": 32,
     "tts_min_sec": 55,           # ⏱️ giọng đọc ở 1x dưới mức này (giây) → tự viết thêm 1 lần, vẫn thiếu thì bỏ video (0 = tắt)
     "fb_min_sec": 21,            # 📘 Facebook: video thật phải trên 20 giây → dưới mức này thì viết thêm / bỏ (0 = tắt)
-    "person_gap_days": 14,        # nhân vật vừa làm video thì nghỉ mấy ngày mới gợi ý lại (với chuyện khác); 0 = không nghỉ
     "tts_extend": True,          # ⏱️ tự viết thêm trước khi bỏ
     "learn_stats": True,         # 📊 đưa số liệu TikTok thật của kênh vào prompt gợi ý ý tưởng & chọn câu mở đầu
     "subtitle_font": "Noto Sans CJK JP Black",
