@@ -233,9 +233,9 @@ def _grams(s: str) -> set:
     return {s[i:i + 3] for i in range(max(1, len(s) - 2))}
 
 
-def _similar(a: str, b: str) -> bool:
+def _similar(a: str, b: str, limit: float = 0.45) -> bool:
     ga, gb = _grams(a), _grams(b)
-    return bool(ga and gb) and len(ga & gb) / len(ga | gb) >= 0.45
+    return bool(ga and gb) and len(ga & gb) / len(ga | gb) >= limit
 
 
 def made_history() -> list[dict]:
@@ -384,6 +384,10 @@ def dedupe(items: list[dict], titles: list[str], subjects: list[str], key_title=
             continue
         # tiêu đề na ná nhưng là chuyện của NGƯỜI KHÁC ("A と恩師との約束" / "B と恩師との約束") → không phải trùng
         def dup(u, whose):
+            whose = [w for w in whose or [] if w]
+            if not whose and len(s) >= 2 and s in _norm(t):    # chủ đề không có nhân vật (đồ vật, nước, hãng…): so theo chính thứ đó
+                nu = _norm(u)                                   # "昭和40年の銭湯はいくら" / "昭和40年のラーメンはいくら" → khác nhau
+                return s in nu and (_similar(t, u) or _similar(_norm(t).replace(s, ""), nu.replace(s, ""), 0.3))
             return _similar(t, u) and (not who or not whose or any(_same_person(who, w) for w in whose) or _norm(t) == _norm(u))
         if any(dup(u, owner.get(u)) for u in titles) or any(dup(o.get(key_title, ""), [o.get("subject") or ""]) for o in out):
             continue

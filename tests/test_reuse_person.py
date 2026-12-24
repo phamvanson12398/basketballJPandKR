@@ -66,6 +66,19 @@ class Reuse(Case):
         self.assertEqual(self.ask([idea("佐藤翔平", "佐藤翔平、恩師との約束")])[0], [])
         self.assertEqual(self.ask([idea("", "佐藤翔平と恩師との約束。")])[0], [])                # AI không ghi tên → vẫn so tiêu đề
 
+    def test_chu_de_khong_co_nhan_vat(self):
+        for old, new, sub, keep in (("昭和40年の銭湯はいくらだった？", "昭和40年のラーメンはいくらだった？", "ラーメン", 1),
+                                    ("黒電話はなぜ消えたのか", "公衆電話はなぜ消えたのか", "公衆電話", 1),
+                                    ("なぜスイスは金持ちなのか", "なぜノルウェーは金持ちなのか", "ノルウェー", 1),
+                                    ("なぜスイスは金持ちなのか", "スイスはなぜ金持ちなのか", "スイス", 0),
+                                    ("なぜスイスは金持ちなのか", "なぜスイスは時計が有名なのか", "スイス", 1),
+                                    ("江戸時代の離婚の実態", "江戸時代の離婚事情とは", "離婚", 0),
+                                    ("昭和40年の銭湯はいくらだった？", "銭湯、昭和40年はいくらだった？", "銭湯", 0)):
+            with self.subTest(new):
+                extras._save_history([])
+                self.hist({**made(5, "x", old), "subjects": []})
+                self.assertEqual(len(self.ask([idea(sub, new)])[0]), keep)
+
     def test_kenh_lam_nhieu(self):
         self.hist(*[made(900 - i, f"選手{i:04d}", f"話{i}", lang="ja" if i < 250 else "ko") for i in range(600)])
         q = self.ask([idea("久保建英", "10歳で海を渡った少年")])[1]
