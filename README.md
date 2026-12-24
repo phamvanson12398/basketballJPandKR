@@ -629,6 +629,10 @@ mở bằng pha tiêu tiền "khủng" nhất kèm số tiền → tên + đang 
 ("bằng lương cả đời một nhân viên văn phòng") với phụ đề 2 dòng (dẫn / đáp) → "しかし" mặt bất ngờ (hào phóng với gia đình, triết lý tiêu tiền
 của chính người đó, hoặc cái giá phải trả) → kết bằng lời người đó / chuyện sau này. Giọng nhanh, sảng khoái – **không chế giễu, không kích đố kỵ**;
 số tiền chỉ lấy từ lời chính người đó hoặc báo lớn; không kể chuyện tiêu tiền vào cờ bạc.
+**2 kiểu ý tưởng hẹp hơn của 💴** (tab Nhật và Hàn có nút riêng cho bóng chày; môn khác chọn ở ô Kiểu ý tưởng):
+**👨‍👩‍👧 Chỉ gia đình** (bố mẹ, vợ con, anh em, ông bà) và **💰 Chỉ lương & tiền thưởng** (lương, tiền ký, thưởng vô địch,
+danh hiệu, FA). Nút 💴 thì trộn, từ 6 phần 10 trở lên là chuyện gia đình.
+
 Chọn ở ô Kiểu video, hoặc ô **Kiểu ý tưởng = 💸 Chỉ tiêu phung phí chịu chơi**, hoặc nút **💸 Bóng chày / Bóng đá / Boxing: tiêu phung phí chịu chơi**
 (kênh Mỹ / Anh / Pháp / Đức có nút **💸 Chịu chơi** riêng). **Bóng chày** tiếng Nhật chỉ kể cầu thủ Nhật (NPB / MLB),
 tiếng Hàn chỉ kể cầu thủ Hàn (KBO / MLB) – không lấy cầu thủ nước ngoài; các môn khác không giới hạn quốc tịch. Để 🤖 Tự động thì title có 散財・豪邸・高級車・爆買い・おごっ・phung phí・chịu chơi・siêu xe・

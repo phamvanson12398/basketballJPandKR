@@ -43,6 +43,24 @@ class Money(Case):
         extras._save_history([])
         self.assertEqual([x.get("story_type") for x in self.ask("any", ideas)[0]], ["spend", "zatsugaku", None])
 
+    def test_gia_dinh_va_luong_thuong(self):
+        ideas = [{"title": "母が隠していた督促状の話", "sport": "baseball", "subject": "B選手"}]
+        fam, sal = "企画はすべて「家族の話」", "日本シリーズの分配金"
+        for story, has, no in (("family", fam, sal), ("salary", sal, fam), ("money", "6割以上は", fam)):
+            extras._save_history([])
+            r, q = self.ask(story, ideas)
+            self.assertEqual([x["story_type"] for x in r], ["money"])
+            self.assertIn(has, q)
+            self.assertNotIn(no, q)
+        for st in ("family", "salary"):
+            a = next(a for a, t in re.findall(r"<a (data-t=[^>]+)>([^<]+)</a>", HTML) if f'data-story="{st}"' in a)
+            self.assertIn('data-t="ja ko"', a)
+            self.assertIn("cầu thủ Hàn", a)
+            self.assertIn(f'<option value="{st}">', HTML)
+        with mock.patch.object(extras, "ask", return_value="[]") as a:                  # sumo có kiểu riêng
+            extras.suggest_ideas("ja", "大相撲", story="family")
+        self.assertNotIn(fam, a.call_args.args[0])
+
     def test_tu_dong_doan_kieu(self):
         for t, k in (("総額20億円の契約を断り、父のそばに残った男", "money"), ("両親に豪邸を建てた日", "money"), ("高級車12台を一括購入した男", "spend"),
                      ("父も驚いた散財、1晩で3000万円", "spend"), ("年俸5億円から破産", "spend"), ("母への仕送り", "money")):

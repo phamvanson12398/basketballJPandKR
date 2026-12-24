@@ -1446,6 +1446,9 @@ function ideaStoryOpts() {
   const o = $('#ideaStory option[value="incident"]');
   o.hidden = o.disabled = !ok;
   if (!ok && $('#ideaStory').value === 'incident') $('#ideaStory').value = 'any';
+  const isSumo = /sumo|相撲|力士|横綱|스모|씨름/i.test($('#ideaNiche').value);        // sumo có kiểu tiền & chuyện đời riêng
+  document.querySelectorAll('#ideaStory option[value="family"], #ideaStory option[value="salary"]').forEach(x => { x.hidden = x.disabled = isSumo; });
+  if (isSumo && ['family', 'salary'].includes($('#ideaStory').value)) $('#ideaStory').value = 'any';
 }
 $('#ideaNiche').addEventListener('input', ideaStoryOpts);
 $('#ideaNiche').addEventListener('input', () => { IDEA_SP = ''; $$('.presets a').forEach(x => x.classList.remove('on')); });
@@ -1704,7 +1707,7 @@ function fillFromIdea(x) {
     sportsNotHistory(sp);
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
-      || ($('#ideaStory').value === 'money' ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
+      || (['money', 'family', 'salary'].includes($('#ideaStory').value) ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
           : $('#ideaStory').value === 'incident' ? 'incident'
           : $('#ideaStory').value === 'spend' && $('#newSport').value !== 'sumo' ? 'spend' : 'auto'));
     historyRatio();
@@ -2310,7 +2313,7 @@ async function loadDaily() {
     $('#dailyCal').checked = s.daily_calendar !== false;
   } catch {}
   $('#dailyNiches').innerHTML = DAILY_NICHES.map((n, i) => `<span class="dn">${esc(n.label)} <small>${langLabel(n.lang).split(' ')[0]}
-    ${n.story && n.story !== 'any' ? (n.story === 'money' ? '💴' : n.story === 'spend' ? '💸' : n.story === 'incident' ? '⚡' : '') : ''}</small>
+    ${n.story && n.story !== 'any' ? (n.story === 'money' ? '💴' : n.story === 'family' ? '👨‍👩‍👧' : n.story === 'salary' ? '💰' : n.story === 'spend' ? '💸' : n.story === 'incident' ? '⚡' : '') : ''}</small>
     <button class="x" data-del="${i}" title="Bỏ ngách này">✕</button></span>`).join('') || '<span class="muted">Chưa lưu ngách nào.</span>';
   $$('#dailyNiches button[data-del]').forEach(b => b.onclick = async () => {
     DAILY_NICHES.splice(+b.dataset.del, 1);
