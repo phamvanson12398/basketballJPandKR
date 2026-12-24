@@ -32,6 +32,8 @@ SWITCH_SEC_HISTORY = 2.5 # lịch sử: đổi ảnh nhanh như video mẫu 島�
 
 def switch_sec(p: dict | None) -> float:
     """Bao nhiêu giây đổi ảnh một lần cho dự án này."""
+    if p and p.get("platform") == "facebook":
+        return 2.0   # 📘 Facebook Reels siêu ngắn: đổi hình nhanh
     if p and (p.get("genre") == "history" or (p.get("sport") == "history" and p.get("genre") not in ("news", "brand"))):
         return SWITCH_SEC_HISTORY
     if p and p.get("sport") == "baseball" and p.get("genre") in ("sports", "biography", None):
@@ -47,6 +49,7 @@ DEFAULT_SETTINGS = {
     "video_encoder": "auto",     # auto | libx264 | h264_nvenc
     "tts_num_step": 32,
     "tts_min_sec": 55,           # ⏱️ giọng đọc ở 1x dưới mức này (giây) → tự viết thêm 1 lần, vẫn thiếu thì bỏ video (0 = tắt)
+    "fb_min_sec": 21,            # 📘 Facebook: video thật phải trên 20 giây → dưới mức này thì viết thêm / bỏ (0 = tắt)
     "tts_extend": True,          # ⏱️ tự viết thêm trước khi bỏ
     "learn_stats": True,         # 📊 đưa số liệu TikTok thật của kênh vào prompt gợi ý ý tưởng & chọn câu mở đầu
     "subtitle_font": "Noto Sans CJK JP Black",

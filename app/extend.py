@@ -4,9 +4,10 @@ Mỗi lần chạy chỉ viết thêm 1 lần; vẫn thiếu thì bỏ video (xe
 import json
 
 from . import languages as LG
+from . import platforms as PF
 from . import project as P
 from .claude_cli import ask_writer, extract_json, writer_name
-from .config import IMAGE_SEC, load_settings
+from .config import load_settings
 from .markup import strip
 
 SPARE_SEC = 5          # viết dư ra một chút (AI hay viết thiếu, giọng mỗi lần đọc hơi khác nhau)
@@ -45,9 +46,8 @@ _CARRY = ("story", "rank", "rank_label", "chapter")       # nhãn của đoạn 
 
 
 def total_1x(p: dict) -> float:
-    """Tổng thời lượng giọng đọc quy về tốc độ 1x (0 nếu chưa đọc đủ các cảnh)."""
-    durs = [float(s.get("duration") or 0) for s in p.get("scenes") or []]
-    return sum(durs) * float((p.get("voice") or {}).get("speed") or 1.0) if durs and all(durs) else 0.0
+    """Tổng thời lượng giọng đọc quy về tốc độ 1x, Facebook: độ dài thật (0 nếu chưa đọc đủ các cảnh)."""
+    return PF.voice_sec(p)
 
 
 def insert(scenes: list[dict], new: list[dict]) -> tuple[list[dict], list[str]]:
@@ -84,7 +84,7 @@ def insert(scenes: list[dict], new: list[dict]) -> tuple[list[dict], list[str]]:
 def run(pid: str, log) -> None:
     from .script_gen import fact_check, today_ja
     p = P.load(pid)
-    lim = float(load_settings().get("tts_min_sec", 55) or 0)
+    lim = PF.min_sec(p)
     now = total_1x(p)
     if not now or now >= lim:
         log("⏱️ Video đã đủ dài, không cần viết thêm.", 1.0)
@@ -95,9 +95,10 @@ def run(pid: str, log) -> None:
     L = LG.get(p.get("lang"))
     n_chars = sum(len(P.scene_plain_text(s)) for s in old)
     cps = n_chars / now                                  # tốc độ đọc đo được của chính giọng này
-    need = lim - now + SPARE_SEC
+    sc_sec = PF.scene_sec(p)
+    need = lim - now + (2.5 if PF.is_fb(p) else SPARE_SEC)
     chars = round(need * cps)
-    n = max(1, round(need / IMAGE_SEC))
+    n = max(1, round(need / sc_sec))
     line_max = max([len(strip(ln)) for s in old for c in s.get("chunks", []) for ln in c.split("\n")] + [6])
     script = json.dumps([{"no": i + 1, "chunks": s.get("chunks", []), "tts": s.get("tts", "")} for i, s in enumerate(old)],
                         ensure_ascii=False, indent=1)
@@ -106,7 +107,7 @@ def run(pid: str, log) -> None:
     log(f"⏱️ Giọng đọc ở 1x mới được {now:.1f}s (cần {lim:g}s) → nhờ {writer_name(p)} viết thêm khoảng {n} cảnh (~{need:.0f}s)...", 0.1)
     data = extract_json(ask_writer(p, PROMPT.format(
         date=today_ja(), country=L["country"], lang_name=L["name"], now=now, n=n, sec=need, chars=chars, line_max=line_max,
-        scene_chars=round(IMAGE_SEC * cps), scene_sec=IMAGE_SEC, tts_rule=L["tts_rule"], query_lang=L["query_lang"],
+        scene_chars=round(sc_sec * cps), scene_sec=sc_sec, tts_rule=L["tts_rule"], query_lang=L["query_lang"],
         lang_rules=L["rules"], script=script, sources=srcs, last=len(old) - 1), log, tools=["WebSearch", "WebFetch"], timeout=900))
     if isinstance(data, list):
         data = {"scenes": data}

@@ -11,10 +11,14 @@
 <!-- ============================ THANH TRÊN CÙNG ============================ -->
 <header class="topbar">
   <div class="brand">🎬 <b>Shorts Maker</b> <span id="appVersion" class="muted" style="font-size:11px;font-weight:400"></span></div>
+  <div class="pf-tabs" id="pfTabs" role="group" aria-label="Làm video cho">
+    <button data-pf="tiktok" class="on" title="Video TikTok (60–90 giây)">🎵 TikTok</button>
+    <button data-pf="facebook" title="Video ngắn Facebook (25–45 giây, giật gân, 1 cú sốc)">📘 Facebook</button>
+  </div>
   <button class="primary" id="btnNew">＋ Video mới</button>
   <button id="btnIdeasOpen" class="soft">💡 Gợi ý ý tưởng</button>
   <button id="btnNewsOpen" class="soft" title="Tin nóng thời sự Nhật / Hàn / Đức: quét tin, làm video, tự quét tin nóng">📰 Tin tức</button>
-  <button id="btnStats" class="soft" title="Nhập số liệu TikTok của video đã đăng → tool biết kiểu nào đang ăn và ưu tiên gợi ý theo đó">📊 Số liệu</button>
+  <button id="btnStats" class="soft" title="Nhập số liệu thật của video đã đăng → tool biết kiểu nào đang ăn và ưu tiên gợi ý theo đó">📊 Số liệu</button>
   <button id="btnPause" class="soft" title="Dừng khẩn cấp mọi thứ đang chạy (viết content, đọc giọng, tìm ảnh, xuất video, tự chạy). Bấm lại để tiếp tục đúng chỗ đó">⏸ Tạm dừng tất cả</button>
   <button id="btnStopAll" class="soft" title="Dừng HẲN mọi việc đang chạy và bỏ mọi video khỏi hàng đợi tự chạy (không chạy tiếp được như ⏸). Sau đó xóa được các video đó">⏹ Dừng hẳn tất cả</button>
   <button id="btnBoard" class="soft" title="Xem mọi video: đang ở bước nào, lọc theo trạng thái / quốc gia / môn, làm hàng loạt">📋 Tổng quan</button>
@@ -54,7 +58,7 @@
         <li><span>2</span>Giọng đọc<small>OmniVoice</small></li>
         <li><span>3</span>Ảnh &amp; video<small>tự tìm, đổi được</small></li>
         <li><span>4</span>Xuất video<small>có nhạc nền</small></li>
-        <li><span>5</span>Đăng TikTok<small>title + hashtag</small></li>
+        <li><span>5</span>Đăng <span class="pf-name">TikTok</span><small>title + hashtag</small></li>
       </ol>
     </div>
   </div>
@@ -62,7 +66,7 @@
   <!-- ============================ TẠO VIDEO MỚI ============================ -->
   <div id="create" class="hidden view-narrow">
     <div class="page-head">
-      <h2>Tạo video mới</h2>
+      <h2>Tạo video mới · <span class="pf-name">TikTok</span></h2>
       <button id="btnCreateCancel" class="ghost">✕ Đóng</button>
     </div>
 
@@ -134,6 +138,7 @@
         <option value="custom">Tự nhập</option>
       </select>
       <input id="newDurCustom" type="number" min="10" max="600" placeholder="số giây" class="hidden">
+      <p class="hint pf-only-fb hidden">📘 Video Facebook: mở bằng cú sốc, chỉ kể 1 chuyện, kết bằng cú chốt. Phải trên 20 giây.</p>
       <label class="range-label">Tỉ lệ: Ảnh <b id="newImgPct">70</b>% · Video <b id="newVidPct">30</b>%</label>
       <input id="newRatio" type="range" min="0" max="100" step="5" value="30">
     </section>
@@ -180,7 +185,7 @@
       <button data-tab="voice"><span class="n">2</span>Giọng đọc</button>
       <button data-tab="media"><span class="n">3</span>Ảnh &amp; video</button>
       <button data-tab="render"><span class="n">4</span>Xuất video</button>
-      <button data-tab="tiktok"><span class="n">5</span>Đăng TikTok</button>
+      <button data-tab="tiktok"><span class="n">5</span>Đăng <span class="pf-name">TikTok</span></button>
     </nav>
 
     <div id="jobBox" class="job hidden">
@@ -347,7 +352,7 @@
           <div class="actions"><input id="tkNewTag" placeholder="Thêm hashtag, VD: #バスケ"><button id="btnAddTag" class="soft">＋ Thêm</button></div>
         </div>
         <div class="panel">
-          <h3><span class="num">3</span> Nội dung đăng TikTok</h3>
+          <h3><span class="num">3</span> Nội dung đăng <span class="pf-name">TikTok</span></h3>
           <textarea id="tkFinal" rows="5"></textarea>
           <div class="actions">
             <button class="primary" id="btnCopyAll">📋 Copy tất cả</button>
@@ -375,7 +380,7 @@
   <!-- ============================ GỢI Ý Ý TƯỞNG ============================ -->
   <div id="ideas" class="hidden view-narrow">
     <div class="page-head">
-      <h2>💡 Gợi ý ý tưởng video</h2>
+      <h2>💡 Gợi ý ý tưởng video · <span class="pf-name">TikTok</span></h2>
       <button id="btnIdeasClose" class="ghost">✕ Đóng</button>
     </div>
     <div class="panel">
@@ -538,7 +543,7 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
   <!-- ============================ 📊 SỐ LIỆU TIKTOK ============================ -->
   <div id="statsPage" class="hidden view-narrow">
     <div class="page-head">
-      <h2>📊 Số liệu TikTok</h2>
+      <h2>📊 Số liệu <span class="pf-name">TikTok</span></h2>
       <span class="grow"></span>
       <button id="btnStatsClose" class="ghost">✕ Đóng</button>
     </div>
@@ -549,7 +554,7 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
     </div>
     <div class="panel">
       <h3>Nhập số liệu từng video</h3>
-      <p class="hint">Mở video trên TikTok → <b>Số liệu phân tích</b>. Nên nhập sau khi đăng ít nhất 3 ngày. Số nào không có thì để trống. Gõ xong tự lưu.</p>
+      <p class="hint">Mở video trên <span class="pf-name">TikTok</span> → <b>Số liệu phân tích</b>. Nên nhập sau khi đăng ít nhất 3 ngày. Số nào không có thì để trống. Gõ xong tự lưu.</p>
       <div class="st-wrap"><table class="board-table st-table">
         <thead><tr><th>Video</th><th>Lượt xem</th><th>Giây xem TB</th><th>% xem hết</th></tr></thead>
         <tbody id="stBody"></tbody></table></div>
@@ -559,7 +564,7 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
   <!-- ============================ 📰 TIN TỨC ============================ -->
   <div id="newsPage" class="hidden view-narrow">
     <div class="page-head">
-      <h2>📰 Tin tức thời sự</h2>
+      <h2>📰 Tin tức thời sự · <span class="pf-name">TikTok</span></h2>
       <span class="grow"></span>
       <button id="btnNewsClose" class="ghost">✕ Đóng</button>
     </div>

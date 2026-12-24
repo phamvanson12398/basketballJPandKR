@@ -5,9 +5,18 @@ let tab = 'script';
 let pollTimer = null;
 let voiceInfo = {voices: [], design: {}};
 let LANGS = [];
+// 🎵 TikTok / 📘 Facebook: 2 chế độ làm việc, bấm ở thanh trên cùng. Chủ đề dùng chung; thời lượng, danh sách video, ý tưởng, số liệu tách riêng.
+let PF = 'tiktok';
+try { if (localStorage.getItem('shorts_platform') === 'facebook') PF = 'facebook'; } catch {}
+const isFb = x => ((x && x.platform) || 'tiktok') === 'facebook';
+const inPf = x => isFb(x) === (PF === 'facebook');
+const pk = (k, pf = PF) => k + (pf === 'facebook' ? '_fb' : '');       // khóa ghi nhớ riêng từng chế độ
+// các yêu cầu này cần biết đang làm cho nền tảng nào
+const PF_API = ['/api/projects', '/api/ideas', '/api/stories', '/api/trending', '/api/calendar/ideas', '/api/articles', '/api/news/make'];
 
 async function api(url, opt = {}) {
   if (opt.json !== undefined) {
+    if (PF_API.includes(url)) opt.json = {platform: PF, ...opt.json};
     opt.body = JSON.stringify(opt.json);
     opt.headers = {'Content-Type': 'application/json'};
     delete opt.json;
@@ -80,12 +89,13 @@ function langLabel(l) {
 }
 function drawList() {
   const q = ($('#projSearch').value || '').trim().toLowerCase();
+  const mine = PROJECTS.filter(inPf);      // chỉ video của chế độ đang mở
   // hàng lọc theo chủ đề (chỉ hiện chủ đề đang có video)
   const counts = {};
-  PROJECTS.forEach(p => { const t = projTopic(p); counts[t] = (counts[t] || 0) + 1; });
+  mine.forEach(p => { const t = projTopic(p); counts[t] = (counts[t] || 0) + 1; });
   if (LIST_FILTER && !counts[LIST_FILTER]) LIST_FILTER = '';
   const topics = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
-  $('#projFilter').innerHTML = topics.length > 1 ? [`<button data-t="" class="${LIST_FILTER ? '' : 'on'}">Tất cả ${PROJECTS.length}</button>`,
+  $('#projFilter').innerHTML = topics.length > 1 ? [`<button data-t="" class="${LIST_FILTER ? '' : 'on'}">Tất cả ${mine.length}</button>`,
     ...topics.map(t => `<button data-t="${t}" class="${LIST_FILTER === t ? 'on' : ''}">${topicLabel(t)} ${counts[t]}</button>`)].join('') : '';
   $$('#projFilter button').forEach(b => b.onclick = () => {
     LIST_FILTER = b.dataset.t;
@@ -93,7 +103,7 @@ function drawList() {
     drawList();
   });
   const langs = {};
-  PROJECTS.forEach(p => { langs[p.lang || 'ja'] = (langs[p.lang || 'ja'] || 0) + 1; });
+  mine.forEach(p => { langs[p.lang || 'ja'] = (langs[p.lang || 'ja'] || 0) + 1; });
   if (LIST_LANG && !langs[LIST_LANG]) LIST_LANG = '';
   if (Object.keys(langs).length > 1) {
     $('#projFilter').innerHTML += `<div class="pf-break"></div><button data-l="" class="${LIST_LANG ? '' : 'on'}">🌏 Mọi nước</button>`
@@ -109,7 +119,7 @@ function drawList() {
       drawList();
     });
   }
-  const list = PROJECTS.filter(p => (!LIST_FILTER || projTopic(p) === LIST_FILTER) && (!LIST_LANG || (p.lang || 'ja') === LIST_LANG)
+  const list = mine.filter(p => (!LIST_FILTER || projTopic(p) === LIST_FILTER) && (!LIST_LANG || (p.lang || 'ja') === LIST_LANG)
     && (!q || `${p.title || ''} ${topicLabel(projTopic(p))} ${TAG_KIND[p.kind] || ''}`.toLowerCase().includes(q)));
   const item = p => `<li data-id="${p.id}" class="${P && P.id === p.id ? 'active' : ''}">${esc(p.title || '(chưa có title)')}
       <div class="ptags">${projTags(p)}</div>
@@ -125,6 +135,7 @@ $('#projSearch').oninput = drawList;
 
 async function openProject(id, keepTab) {
   P = await api(`/api/projects/${id}`);
+  if (!inPf(P)) setPlatform(isFb(P) ? 'facebook' : 'tiktok', false);     // mở video của chế độ kia → đổi chế độ theo
   showOnly('#proj');
   $('#pTitle').value = P.title || '';
   renderTwinBtns();
@@ -848,8 +859,8 @@ function tkCompose() {
 }
 function tkCount() {
   const n = [...$('#tkFinal').value].length, tags = (P.tiktok?.hashtags || []).filter(t => t.on).length;
-  $('#tkCount').textContent = `${n} ký tự · ${tags}/5 hashtag (TikTok cho tối đa 4000 ký tự, tối đa 5 hashtag)`
-    + (tags > 5 ? ' ⚠️ Quá 5 hashtag: TikTok chỉ nhận 5, hãy tắt bớt' : '');
+  $('#tkCount').textContent = `${n} ký tự · ${tags}/5 hashtag${isFb(P) ? '' : ' (TikTok cho tối đa 4000 ký tự, tối đa 5 hashtag)'}`
+    + (tags > 5 ? (isFb(P) ? ' ⚠️ Quá 5 hashtag: nên tắt bớt' : ' ⚠️ Quá 5 hashtag: TikTok chỉ nhận 5, hãy tắt bớt') : '');
 }
 function renderTiktok() {
   const t = P.tiktok;
@@ -875,10 +886,10 @@ function renderTiktok() {
   $('#tkTime').innerHTML = old
     ? `${ko ? '🇰🇷' : '🇯🇵'} Khán giả 35+: <b>21:00–23:00</b> (xem sau khi xong việc nhà, đông nhất) · <b>12:00–13:00</b> (nghỉ trưa) · <b>7:00–8:30</b> (đi làm).
        Cuối tuần: <b>9:00–11:00</b> sáng.<br>• Đăng đều 1 khung giờ để người theo dõi quen.
-       • Giữ 1 chủ đề kênh (VD “huyền thoại bóng chày Showa–Heisei”) để TikTok học đúng nhóm khán giả.
-       • Muốn chắc chắn tới người 35+: dùng <b>TikTok Promote</b> (trả phí ít) chọn độ tuổi 35–44, 45–54, 55+ cho vài video đầu.`
+       • Giữ 1 chủ đề kênh (VD “huyền thoại bóng chày Showa–Heisei”) để ${isFb(P) ? 'Facebook' : 'TikTok'} học đúng nhóm khán giả.${isFb(P) ? '' : `
+       • Muốn chắc chắn tới người 35+: dùng <b>TikTok Promote</b> (trả phí ít) chọn độ tuổi 35–44, 45–54, 55+ cho vài video đầu.`}`
     : `${ko ? '🇰🇷' : '🇯🇵'} <b>18:00–19:00</b> (tan học, tan làm) · <b>21:00–23:00</b> (đông nhất) · <b>12:00–13:00</b> (nghỉ trưa).<br>
-       • Đăng đều 1 khung giờ · giữ 1 chủ đề kênh để TikTok học đúng nhóm khán giả.`;
+       • Đăng đều 1 khung giờ · giữ 1 chủ đề kênh để ${isFb(P) ? 'Facebook' : 'TikTok'} học đúng nhóm khán giả.`;
   tkCompose();
 }
 async function saveTiktok() { await api(`/api/projects/${P.id}`, {method: 'PUT', json: {tiktok: P.tiktok}}); }
@@ -911,7 +922,7 @@ function renderRender() {
     <button class="ghost" id="btnCopyPath">📋 Copy đường dẫn</button>
     <p class="hint">Video đã nằm sẵn trên máy: <code id="outPath">projects/${P.id}/${esc(P.output)}</code><br>
       Trình duyệt báo “Tổ chức của bạn đã chặn tệp này” (máy / trình duyệt do công ty quản lý) → bấm <b>📂 Mở thư mục chứa video</b>
-      rồi kéo file video lên TikTok, không cần tải qua trình duyệt.</p></div>` : '';
+      rồi kéo file video lên ${isFb(P) ? 'Facebook' : 'TikTok'}, không cần tải qua trình duyệt.</p></div>` : '';
   if (P.output) {
     $('#btnReveal').onclick = async () => {
       try { const r = await api(`/api/projects/${P.id}/reveal`, {method: 'POST'}); $('#outPath').textContent = r.path; }
@@ -970,6 +981,7 @@ function startPoll() {
   pollTimer = setInterval(async () => {
     if (!P || P.id !== id) return clearInterval(pollTimer);
     const j = await api(`/api/projects/${id}/job`);
+    if (!P || P.id !== id) return;        // vừa mở video khác / đổi chế độ trong lúc hỏi
     showJob(j);
     if (j.status !== 'running') {
       clearInterval(pollTimer);
@@ -1211,10 +1223,21 @@ try {  // nhớ lựa chọn lần trước
 } catch {}
 newRatioLabel();
 $('#newDur').onchange = () => $('#newDurCustom').classList.toggle('hidden', $('#newDur').value !== 'custom');
+const NEW_DUR = {tiktok: $('#newDur').innerHTML,
+  facebook: [25, 30, 35, 40, 45, 60].map(v => `<option value="${v}"${v === 30 ? ' selected' : ''}>${v} giây</option>`).join('') + '<option value="custom">Tự nhập</option>'};
+const NEW_DUR_LAST = {};      // thời lượng đang chọn của từng chế độ
+function fillNewDur(from) {
+  if (from) NEW_DUR_LAST[from] = [$('#newDur').value, $('#newDurCustom').value];
+  $('#newDur').innerHTML = NEW_DUR[PF];
+  const [v, c] = NEW_DUR_LAST[PF] || [PF === 'facebook' ? '30' : '60', ''];
+  $('#newDur').value = v; $('#newDurCustom').value = c;
+  $('#newDur').onchange(); refreshChips();
+}
 // đọc form "Tạo video mới" → dữ liệu gửi /api/projects (dùng chung cho nút Tạo và "Làm các video đã chọn")
 function createPayload() {
   const dur = $('#newDur').value === 'custom' ? +$('#newDurCustom').value : +$('#newDur').value;
   if (!dur) { alert('Nhập thời lượng'); return null; }
+  if (PF === 'facebook' && dur <= 20) { alert('Video Facebook phải trên 20 giây – nhập từ 22 giây trở lên nhé'); return null; }
   const video_pct = +$('#newRatio').value, genre = $('#newGenre').value, lang = $('#newLang').value;
   const news = genre === 'news' ? newsParams() : null;
   try { localStorage.setItem('shorts_defaults', JSON.stringify({video_pct: RATIO_BEFORE_HISTORY ?? video_pct, genre, news, lang})); } catch {}
@@ -1276,12 +1299,15 @@ $('#btnNew').onclick = openCreate;
 $('#btnNewEmpty').onclick = openCreate;
 $('#btnIdeasEmpty').onclick = () => $('#btnIdeasOpen').click();
 $('#btnCreateCancel').onclick = () => showOnly(P ? '#proj' : '#empty');
+function loadSavedIdeas() {
+  try { const s = JSON.parse(localStorage.getItem(pk('shorts_ideas')) || 'null'); if (s && !$('#ideaList').innerHTML) renderIdeas(s); } catch {}
+  try { const s = JSON.parse(localStorage.getItem(pk('shorts_stories')) || 'null'); if (s && !$('#storyList').innerHTML) renderStories(s); } catch {}
+  try { const s = JSON.parse(localStorage.getItem(pk('shorts_articles')) || 'null'); if (s && !$('#articleList').innerHTML) renderArticles(s); } catch {}
+}
 $('#btnIdeasOpen').onclick = () => {
   showOnly('#ideas');
   $('#ideaLang').value = $('#newLang').value;
-  try { const s = JSON.parse(localStorage.getItem('shorts_ideas') || 'null'); if (s && !$('#ideaList').innerHTML) renderIdeas(s); } catch {}
-  try { const s = JSON.parse(localStorage.getItem('shorts_stories') || 'null'); if (s && !$('#storyList').innerHTML) renderStories(s); } catch {}
-  try { const s = JSON.parse(localStorage.getItem('shorts_articles') || 'null'); if (s && !$('#articleList').innerHTML) renderArticles(s); } catch {}
+  loadSavedIdeas();
 };
 $('#btnIdeasClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 // môn của nút ngách đang chọn → mọi ý tưởng gợi ý ra đều thuộc môn đó (gõ tay ngách khác → bỏ, để AI tự ghi môn)
@@ -1491,10 +1517,11 @@ function batchRatioOptions() {
   return o;
 }
 // ⏱️ thời lượng khi làm hàng loạt: "" = theo mẫu kênh / lần tạo gần nhất · số giây
-function batchDurOptions(custom = false) {
+function batchDurOptions(custom = false, pf = PF) {
+  const secs = pf === 'facebook' ? [25, 30, 35, 40, 45, 60].map(v => [v, v + ' giây'])
+    : [[30, '30 giây'], [45, '45 giây'], [60, '60 giây'], [75, '75 giây'], [90, '90 giây'], [120, '2 phút'], [180, '3 phút']];
   return '<option value="">⏱️ Thời lượng: theo mẫu / lần trước</option>'
-    + [[30, '30 giây'], [45, '45 giây'], [60, '60 giây'], [75, '75 giây'], [90, '90 giây'], [120, '2 phút'], [180, '3 phút']]
-      .map(([v, t]) => `<option value="${v}">⏱️ ${t}</option>`).join('')
+    + secs.map(([v, t]) => `<option value="${v}">⏱️ ${t}</option>`).join('')
     + (custom ? '<option value="custom">⏱️ Tự nhập số giây…</option>' : '');
 }
 function addBatch(sel, entries) {
@@ -1524,8 +1551,8 @@ function addBatch(sel, entries) {
   const br = bar.querySelector('.batch-ratio');
   try { const v = localStorage.getItem('shorts_batch_ratio') || ''; if ([...br.options].some(o => o.value === v)) br.value = v; } catch {}
   const bd = bar.querySelector('.batch-dur'), bdc = bar.querySelector('.batch-dur-custom');
-  try { const v = localStorage.getItem('shorts_batch_dur') || ''; if ([...bd.options].some(o => o.value === v)) bd.value = v;
-        bdc.value = localStorage.getItem('shorts_batch_dur_custom') || ''; } catch {}
+  try { const v = localStorage.getItem(pk('shorts_batch_dur')) || ''; if ([...bd.options].some(o => o.value === v)) bd.value = v;
+        bdc.value = localStorage.getItem(pk('shorts_batch_dur_custom')) || ''; } catch {}
   const bdSync = () => bdc.classList.toggle('hidden', bd.value !== 'custom');
   bd.onchange = () => { bdSync(); if (bd.value === 'custom') bdc.focus(); };
   bdSync();
@@ -1559,10 +1586,11 @@ function addBatch(sel, entries) {
     if (dur === 'custom') {
       const s = Math.round(+bdc.value);
       if (!(s >= 10 && s <= 600)) { alert('Nhập thời lượng từ 10 đến 600 giây'); bdc.focus(); return; }
+      if (PF === 'facebook' && s <= 20) { alert('Video Facebook phải trên 20 giây – nhập từ 22 giây trở lên nhé'); bdc.focus(); return; }
       dur = String(s);
-      try { localStorage.setItem('shorts_batch_dur_custom', dur); } catch {}
+      try { localStorage.setItem(pk('shorts_batch_dur_custom'), dur); } catch {}
     }
-    try { localStorage.setItem('shorts_batch_dur', bd.value); localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
+    try { localStorage.setItem(pk('shorts_batch_dur'), bd.value); localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
     await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang, ratio, dur});
     checks.forEach(c => { c.checked = false; });
     sync();
@@ -1720,12 +1748,13 @@ $('#btnStories').onclick = async () => {
   const person = $('#storyPerson').value.trim();
   if (!person) return alert('Nhập tên nhân vật nhé');
   const b = $('#btnStories'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (2–4 phút)...';
+  const pf = PF;
   try {
     const list = await api('/api/stories', {method: 'POST', json: {lang: $('#ideaLang').value, person,
       count: +$('#storyCount').value, audience: $('#ideaAudience').value}});
-    try { localStorage.setItem('shorts_stories', JSON.stringify(list)); } catch {}
+    try { localStorage.setItem(pk('shorts_stories', pf), JSON.stringify(list)); } catch {}
     notify('📖', `Đã tìm được ${list.length} chuyện về ${person}`, 'Bấm “Làm video này” ở chuyện bạn thích', 'ok', () => showOnly('#ideas'));
-    renderStories(list);
+    if (pf === PF) renderStories(list);
   } finally { b.disabled = false; b.textContent = '🔎 Tìm chuyện đời'; }
 };
 // 🔥 [lĩnh vực] đang hot
@@ -1747,12 +1776,14 @@ async function runHot(a) {
   const name = a.textContent.replace(/^🔥 /, '').replace(/ đang hot$/, '');
   $$('#hotChips a').forEach(x => { x.classList.toggle('on', x === a); x.classList.add('busy'); });
   const old = a.textContent; a.textContent = `⏳ Đang tra ${name}... (2–4 phút)`;
+  const pf = PF;
   try {
     const d = await api('/api/trending', {method: 'POST', json: {lang: $('#ideaLang').value, sport: a.dataset.sp,
       count: +$('#ideaCount').value, audience: $('#ideaAudience').value}});
     d.name = name;
-    try { localStorage.setItem('shorts_ideas', JSON.stringify(d.ideas || [])); } catch {}
+    try { localStorage.setItem(pk('shorts_ideas', pf), JSON.stringify(d.ideas || [])); } catch {}
     notify('🔥', `${name} đang hot: ${(d.ideas || []).length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    if (pf !== PF) return;
     renderHot(d);
     $('#ideaList').scrollIntoView({behavior: 'smooth'});
   } finally { a.textContent = old; $$('#hotChips a').forEach(x => x.classList.remove('busy')); }
@@ -1781,11 +1812,13 @@ async function runCal(btn, event) {
   const old = btn.textContent; btn.textContent = '⏳ Claude đang tra lịch (2–4 phút)...';
   const sport = $('#calSport').value;
   try { localStorage.setItem('shorts_cal_sport', sport); } catch {}
+  const pf = PF;
   try {
     const d = await api('/api/calendar/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, sport, event: event || null,
       count: +$('#ideaCount').value, audience: $('#ideaAudience').value}});
     const name = event ? event.name_vi : 'dịp sắp tới & ngày này năm xưa';
     notify('📅', `${name}: ${(d.ideas || []).length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    if (pf !== PF) return;
     $('#calHot').innerHTML = `<div class="hotbox"><h4>📅 ${esc(name)}</h4>${(d.hot || []).map(h => `<div class="h"><b>${esc(h.topic_vi || h.topic)}</b>${h.date ? ` <span class="muted">(${esc(h.date)})</span>` : ''}
       — ${esc(h.why_vi || '')} ${(h.sources || []).slice(0, 2).map(s => `<a class="src-link" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(s.title || 'nguồn')}</a>`).join(' ')}</div>`).join('')
       || '<span class="muted">Không tìm được dịp nào.</span>'}</div>`;
@@ -1846,11 +1879,13 @@ $('#btnArticles').onclick = async () => {
   const b = $('#btnArticles'); b.disabled = true; b.textContent = '⏳ Claude đang đọc báo (3–6 phút)...';
   const sport = $('#artSport').value, name = $('#artSport').selectedOptions[0]?.textContent || '';
   try { localStorage.setItem('shorts_art_sport', sport); } catch {}
+  const pf = PF;
   try {
     const d = await api('/api/articles', {method: 'POST', json: {lang: $('#ideaLang').value, sport,
       days: +$('#artDays').value, count: +$('#artCount').value, audience: $('#ideaAudience').value}});
-    try { localStorage.setItem('shorts_articles', JSON.stringify(d)); } catch {}
+    try { localStorage.setItem(pk('shorts_articles', pf), JSON.stringify(d)); } catch {}
     notify('📰', `${name}: ${(d.articles || []).length} bài báo mới`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    if (pf !== PF) return;
     renderArticles(d);
     $('#articleList').scrollIntoView({behavior: 'smooth'});
   } finally { b.disabled = false; b.textContent = '📰 Tìm bài báo mới nhất'; }
@@ -1861,11 +1896,13 @@ $('#btnIdeaReq').onclick = async () => {
   if (!req) return alert('Nhập yêu cầu trước nhé (VD: cầu thủ từng làm nghề khác trước khi nổi tiếng)');
   const b = $('#btnIdeaReq'); b.disabled = true; b.textContent = '⏳ Claude đang tìm theo yêu cầu (1–3 phút)...';
   try { localStorage.setItem('shorts_idea_req', req); } catch {}
+  const pf = PF;
   try {
     const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: '', request: req,
       genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value, story: $('#ideaStory').value}});
-    try { localStorage.setItem('shorts_ideas', JSON.stringify(list)); } catch {}
+    try { localStorage.setItem(pk('shorts_ideas', pf), JSON.stringify(list)); } catch {}
     notify('✍️', `Đã có ${list.length} ý tưởng theo yêu cầu`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    if (pf !== PF) return;
     renderIdeas(list);
     $('#ideaList').scrollIntoView({behavior: 'smooth'});
   } finally { b.disabled = false; b.textContent = '🔎 Tìm ý tưởng theo yêu cầu'; }
@@ -1873,14 +1910,15 @@ $('#btnIdeaReq').onclick = async () => {
 try { const r = localStorage.getItem('shorts_idea_req'); if (r) $('#ideaRequest').value = r; } catch {}
 $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (1–2 phút)...';
+  const pf = PF;
   try {
     const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: $('#ideaNiche').value,
       genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value,
       story: $('#ideaStory').value}});
     if (IDEA_SP) list.forEach(x => { x.sport = IDEA_SP; });
-    try { localStorage.setItem('shorts_ideas', JSON.stringify(list)); } catch {}
+    try { localStorage.setItem(pk('shorts_ideas', pf), JSON.stringify(list)); } catch {}
     notify('💡', `Đã có ${list.length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
-    renderIdeas(list);
+    if (pf === PF) renderIdeas(list);
   } finally { b.disabled = false; b.textContent = '✨ Gợi ý ngay'; }
 };
 
@@ -2049,7 +2087,7 @@ function applyPreset(name) {
   $('#newPreset').value = pr ? name : '';
   PRESET_EXTRA = {};
   if (!pr) return;
-  if (pr.duration) {
+  if (pr.duration && inPf(pr)) {        // mẫu lưu từ chế độ kia → không lấy thời lượng của nó
     const d = String(pr.duration);
     if ([...$('#newDur').options].some(o => o.value === d)) $('#newDur').value = d;
     else { $('#newDur').value = 'custom'; $('#newDurCustom').value = d; }
@@ -2138,7 +2176,7 @@ async function loadBoard() {
   let nb; try { nb = await api('/api/board'); } catch { return; }
   const sig = JSON.stringify(nb);
   if (sig === BOARD_SIG) return;      // không đổi gì → khỏi vẽ lại cả bảng
-  BOARD_SIG = sig; BOARD = nb;
+  BOARD_SIG = sig; BOARD = nb.filter(inPf);
   const ids = new Set(BOARD.map(x => x.id));
   BOARD_SEL = new Set([...BOARD_SEL].filter(id => ids.has(id)));
   drawBoard();
@@ -2306,9 +2344,40 @@ $('#btnDailyRun').onclick = async () => {
 };
 $('#btnIdeasOpen').addEventListener('click', loadDaily);
 
+// ============================ 🎵 TIKTOK / 📘 FACEBOOK ============================
+function applyPlatform() {       // chữ và nút theo chế độ đang mở
+  const fb = PF === 'facebook', name = fb ? 'Facebook' : 'TikTok';
+  document.body.classList.toggle('pf-fb', fb);
+  $$('#pfTabs button').forEach(b => { b.classList.toggle('on', b.dataset.pf === PF); b.setAttribute('aria-pressed', b.dataset.pf === PF); });
+  $$('.pf-name').forEach(e => { e.textContent = name; });
+  $$('.pf-only-fb').forEach(e => e.classList.toggle('hidden', !fb));
+}
+function setPlatform(pf, byUser = true) {
+  if (pf === PF) return;
+  const from = PF;
+  PF = pf;
+  if (byUser) { try { localStorage.setItem('shorts_platform', pf); } catch {} }
+  applyPlatform(); fillNewDur(from);
+  // danh sách ý tưởng / tin đang hiện là của chế độ cũ → thay bằng của chế độ mới
+  ['#ideaList', '#storyList', '#articleList', '#calHot', '#calList'].forEach(s => { $(s).innerHTML = ''; });
+  $('#nwCat').innerHTML = ''; NW_PRESET0 = ''; $('#nwPreset').value = '';
+  if ($('#naDur').options.length) $('#naDur').innerHTML = batchDurOptions();
+  BOARD_SIG = ''; drawList();
+  if (!byUser) return;
+  if (P && !inPf(P)) { clearInterval(pollTimer); P = null; if (!$('#proj').classList.contains('hidden')) showOnly('#empty'); }
+  const at = id => !$(id).classList.contains('hidden');
+  if (at('#ideas')) loadSavedIdeas();
+  else if (at('#newsPage')) { nwOpen(); loadNewsAuto(); }
+  else if (at('#statsPage')) loadStats();
+  else if (at('#board')) loadBoard();
+}
+$$('#pfTabs button').forEach(b => b.onclick = () => setPlatform(b.dataset.pf));
+if (PF === 'facebook') fillNewDur();
+
 loadList();
 {
   const qp = new URLSearchParams(location.search).get('p');
+  applyPlatform();
   if (qp) openProject(qp).catch(() => {});
 }
 api('/api/check').then(c => $('#checkBadge').textContent = (c.ffmpeg && c.claude && c.omnivoice && c.cuda) ? '✅ sẵn sàng' : '⚠️ xem cài đặt');
@@ -2385,10 +2454,10 @@ async function loadNewsAuto() {
     $('#naOn').checked = !!s.news_auto; $('#naTime').value = s.news_auto_time || '06:30';
   } catch {}
   const spName = id => ($('#naSport').querySelector(`option[value="${id}"]`) || {}).textContent || id;
-  $('#naJobs').innerHTML = NA_JOBS.map((j, i) => `<span class="dn">${langFlag(j.lang)} ${esc(spName(j.sport))} · ${j.count} video
+  $('#naJobs').innerHTML = NA_JOBS.map((j, i) => `<span class="dn">${isFb(j) ? '📘' : '🎵'} ${langFlag(j.lang)} ${esc(spName(j.sport))} · ${j.count} video
     · ${j.mode === 'full' ? '🚀' : '🤖'}${j.preset ? ' · 📋 ' + esc(j.preset) : ''}
     · <label class="na-hot" title="Quét ⚡ tin nóng giữa ngày cho lĩnh vực này"><input type="checkbox" data-nahot="${i}"${j.hot === false ? '' : ' checked'}>⚡</label>
-    · <select class="na-dur" data-nadur="${i}" title="Mỗi video dài bao lâu (đổi được bất cứ lúc nào)">${batchDurOptions()}</select>
+    · <select class="na-dur" data-nadur="${i}" title="Mỗi video dài bao lâu (đổi được bất cứ lúc nào)">${batchDurOptions(false, j.platform || 'tiktok')}</select>
     · <select class="na-ratio" data-naratio="${i}" title="Tỉ lệ ảnh / video (đổi được bất cứ lúc nào)">${batchRatioOptions()}</select>
     <button class="x" data-nadel="${i}" title="Bỏ">✕</button></span>`).join('') || '<span class="muted">Chưa thêm lĩnh vực nào.</span>';
   $$('#naJobs select[data-naratio]').forEach(sel => {
@@ -2420,14 +2489,14 @@ async function loadNewsAuto() {
   const today = new Date().toISOString().slice(0, 10);
   $('#naStatus').textContent = d.status === 'running' ? `⏳ Đang đọc báo và tạo video (${(d.runs || []).length}/${NA_JOBS.length} lĩnh vực, mỗi lĩnh vực 3–6 phút)...`
     : d.date ? `Lần chạy gần nhất: ${d.date}${d.date === today ? ' (hôm nay)' : ''}` : '';
-  $('#naRuns').innerHTML = (d.runs || []).map(r => `<div class="na-run"><b>${langFlag(r.lang)} ${esc(spName(r.sport))}</b>
+  $('#naRuns').innerHTML = (d.runs || []).map(r => `<div class="na-run"><b>${isFb(r) ? '📘' : '🎵'} ${langFlag(r.lang)} ${esc(spName(r.sport))}</b>
     ${r.made.map(m => `<div>🎬 <a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">${esc(m.title)}</a>
       <a class="src-link" href="${esc(m.url)}" target="_blank" rel="noopener">🔗 ${esc(m.source || 'bài báo')}</a></div>`).join('')}
     ${r.error ? `<div class="auto-err">${esc(r.error)}</div>` : ''}</div>`).join('');
   if (d.status === 'running') setTimeout(() => { if (!$('#newsPage').classList.contains('hidden')) loadNewsAuto(); }, 15000);
 }
 $('#btnNaAdd').onclick = async () => {
-  NA_JOBS.push({sport: $('#naSport').value, lang: $('#naLang').value, count: +$('#naCount').value,
+  NA_JOBS.push({platform: PF, sport: $('#naSport').value, lang: $('#naLang').value, count: +$('#naCount').value,
                 mode: $('#naMode').value, preset: $('#naPreset').value || undefined, days: 1,
                 video_pct: $('#naRatio').value === '' ? undefined : +$('#naRatio').value,
                 duration: $('#naDur').value === '' ? undefined : +$('#naDur').value});
@@ -2513,7 +2582,7 @@ const nwAgo = ts => {
   return m < 60 ? `${Math.max(1, Math.round(m))} phút trước` : m < 60 * 48 ? `${(m / 60).toFixed(m < 600 ? 1 : 0)} giờ trước` : `${Math.round(m / 1440)} ngày trước`;
 };
 function nwSaveOpts() {
-  try { localStorage.setItem('shorts_nw_opts', JSON.stringify({days: $('#nwDays').value, cat: $('#nwCat').value,
+  try { localStorage.setItem(pk('shorts_nw_opts'), JSON.stringify({days: $('#nwDays').value, cat: $('#nwCat').value,
     dur: $('#nwDur').value, mode: $('#nwMode').value, preset: $('#nwPreset').value, only: $('#nwOnlyLang').checked})); } catch {}
 }
 function nwOpen() {
@@ -2523,7 +2592,7 @@ function nwOpen() {
     $('#nwCat').innerHTML = $('#newsCat').innerHTML;
     $('#nwDur').innerHTML = batchDurOptions();
     try {
-      const o = JSON.parse(localStorage.getItem('shorts_nw_opts') || '{}');
+      const o = JSON.parse(localStorage.getItem(pk('shorts_nw_opts')) || '{}');
       if (o.days) $('#nwDays').value = o.days;
       if (o.cat) $('#nwCat').value = o.cat;
       if (o.dur !== undefined) $('#nwDur').value = o.dur;
@@ -2557,6 +2626,7 @@ function nwLoadScan() {
   nwRender();
 }
 function nwRender() {
+  const mk = pk('made');
   $('#nwMsg').textContent = '';
   if (!NW || !NW.items) {
     $('#nwScanInfo').textContent = `Bấm 🔎 Quét tin nóng → Claude tìm tin đang được nói nhiều nhất ở ${langFlag(NW_LANG)} trong khung giờ đã chọn (khoảng 1–2 phút).`;
@@ -2567,14 +2637,14 @@ function nwRender() {
   $('#nwScanInfo').innerHTML = `Quét lúc ${new Date(NW.at * 1000).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'})} (${nwAgo(NW.at)})`
     + (win ? ` · trong vòng ${esc(win)}` : '') + ` · ${NW.items.length} tin`
     + (old ? ' · <b class="warn-txt">⏰ Đã quét hơn 1 giờ – nên quét lại để lấy tin mới nhất</b>' : '');
-  $('#nwList').innerHTML = NW.items.map((n, i) => `<div class="idea nw-item${n.made ? ' made' : ''}">
-    <label class="pick"><input type="checkbox" data-i="${i}"${n.made ? ' disabled' : ''}></label>
+  $('#nwList').innerHTML = NW.items.map((n, i) => `<div class="idea nw-item${n[mk] ? ' made' : ''}">
+    <label class="pick"><input type="checkbox" data-i="${i}"${n[mk] ? ' disabled' : ''}></label>
     <div class="body"><div class="t">${esc(n.headline_vi || n.headline)}</div><div class="vi">${esc(n.headline || '')}</div>
       ${n.summary_vi ? `<div class="why">${esc(n.summary_vi)}</div>` : ''}
       <div class="meta">${esc(n.date || '')} · ${esc(n.source || '')}${n.score ? ` · 🔥${esc(n.score)}` : ''}
         ${n.url ? ` · <a href="${esc(n.url)}" target="_blank" rel="noopener">🔗 Mở bài báo</a>` : ''}
-        ${n.made ? ` · ✅ <a href="/?p=${encodeURIComponent(n.made)}" data-open="${esc(n.made)}">Đã làm video</a>` : ''}</div></div>
-    <button class="soft" data-make="${i}"${n.made ? ' disabled' : ''}>🎬 Làm video</button></div>`).join('')
+        ${n[mk] ? ` · ✅ <a href="/?p=${encodeURIComponent(n[mk])}" data-open="${esc(n[mk])}">Đã làm video</a>` : ''}</div></div>
+    <button class="soft" data-make="${i}"${n[mk] ? ' disabled' : ''}>🎬 Làm video</button></div>`).join('')
     || '<p class="muted">Không tìm thấy tin nào – thử khung giờ dài hơn.</p>';
   $('#nwBar').classList.toggle('hidden', !NW.items.length);
   $('#nwAll').checked = false;
@@ -2595,7 +2665,8 @@ $('#btnNwScan').onclick = async () => {
   } finally { b.disabled = false; b.textContent = '🔎 Quét tin nóng'; }
 };
 async function nwMake(idx) {
-  idx = idx.filter(i => NW.items[i] && !NW.items[i].made);
+  const mk = pk('made');
+  idx = idx.filter(i => NW.items[i] && !NW.items[i][pk('made')]);
   if (!idx.length) return alert('Chọn ít nhất 1 tin nhé');
   const dur = $('#nwDur').value;
   if (idx.length > 1 && !confirm(`Làm ${idx.length} video tin tức ${langFlag(NW_LANG)}? Mỗi tin 1 video, viết theo đúng bài báo.`)) return;
@@ -2605,7 +2676,7 @@ async function nwMake(idx) {
   try {
     const r = await api('/api/news/make', {method: 'POST', json: {lang, days: +scan.days || 0.25, mode: $('#nwMode').value,
       preset: $('#nwPreset').value || undefined, duration: dur === '' ? undefined : +dur, items: idx.map(i => scan.items[i])}});
-    r.made.forEach((m, k) => { scan.items[idx[k]].made = m.id; });
+    r.made.forEach((m, k) => { scan.items[idx[k]][mk] = m.id; });
     try { localStorage.setItem('shorts_nw_scan_' + lang, JSON.stringify(scan)); } catch {}
     if (lang === NW_LANG) nwRender();
     $('#nwMsg').innerHTML = `✅ Đã tạo ${r.made.length} video – đang tự viết content (${$('#nwMode').value === 'full' ? '🚀 chạy thẳng ra video' : '🤖 dừng ở bước duyệt'}).`
@@ -2617,7 +2688,7 @@ $('#btnNwMake').onclick = () => nwMake($$('#nwList input[data-i]:checked').map(c
 async function nwVideos() {
   let rows = [];
   try { rows = await api('/api/board'); } catch {}
-  rows = rows.filter(x => x.genre === 'news' && (!$('#nwOnlyLang').checked || x.lang === NW_LANG))
+  rows = rows.filter(x => inPf(x) && x.genre === 'news' && (!$('#nwOnlyLang').checked || x.lang === NW_LANG))
     .sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 40);
   $('#nwVideos').innerHTML = rows.map(x => {
     const age = x.script_at ? (Date.now() / 1000 - x.script_at) / 3600 : null;
@@ -2646,7 +2717,7 @@ const ST_VERDICT = {good: ['🔥 Đang ăn', 'ok'], mid: ['Bình thường', '']
 const stViews = n => n == null ? '–' : Math.round(n).toLocaleString('vi-VN');
 const stNum = (n, unit) => n == null ? '–' : String(n).replace('.', ',') + unit;
 async function loadStats() {
-  ST = await api('/api/stats');
+  ST = await api('/api/stats?platform=' + PF);
   const langs = Object.keys(ST.reports);
   if (!langs.includes(ST_LANG)) ST_LANG = langs[0] || '';
   drawStats();
@@ -2702,7 +2773,7 @@ function stSave(tr) {
       msg.className = 'st-msg tiny st-ok'; msg.textContent = '✅ Đã lưu';
       const x = ST.items.find(v => v.id === id);
       if (x) { ['views', 'avg_sec', 'full_pct'].forEach(k => { x[k] = r[k]; }); if (Object.values(data).some(v => v.trim())) x.posted = true; }
-      ST.reports = (await api('/api/stats')).reports;
+      ST.reports = (await api('/api/stats?platform=' + PF)).reports;
       drawStatsReport();       // chỉ vẽ lại phần so sánh, không đụng ô đang gõ
     } catch (e) { msg.className = 'st-msg auto-err'; msg.textContent = '⚠️ ' + e.message; }
   });

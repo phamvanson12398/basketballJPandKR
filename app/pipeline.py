@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import jobs
 from . import pause
+from . import platforms as PF
 from . import project as P
 from .config import LIBRARY, load_settings
 
@@ -276,19 +277,16 @@ def remove(pid: str, wait: float = 8) -> str:
 
 def too_short(p: dict) -> str:
     """⏱️ Luật phụ: giọng đọc quy về tốc độ 1x mà tổng dưới `tts_min_sec` giây (mặc định 55) → bỏ, không làm tiếp video này.
+    📘 Facebook dùng mức riêng `fb_min_sec` (video thật phải trên 20 giây).
     Chỉ áp cho video đặt thời lượng ≥ mức đó (video 30–45 giây vốn ngắn thì không tính). Trả lời nhắn lỗi, hoặc "" nếu ổn."""
-    lim = float(load_settings().get("tts_min_sec", 55) or 0)
+    lim, fb = PF.min_sec(p), PF.is_fb(p)
     if lim <= 0 or float(p.get("duration") or 0) < lim:
         return ""
-    durs = [float(sc.get("duration") or 0) for sc in p.get("scenes") or []]
-    if not durs or not all(durs):
-        return ""
-    speed = float((p.get("voice") or {}).get("speed") or 1.0)
-    at1x = sum(durs) * speed
-    if at1x >= lim:
+    at1x = PF.voice_sec(p)
+    if not at1x or at1x >= lim:
         return ""
     tried = "đã tự viết thêm 1 lần nhưng " if "extend" in ((p.get("auto") or {}).get("did") or []) else ""
-    return (f"⏹ Bỏ video: {tried}giọng đọc ở tốc độ 1x chỉ được {at1x:.1f}s (dưới {lim:g}s) – content quá ngắn nên không làm tiếp. "
+    return (f"⏹ Bỏ video: {tried}giọng đọc {'' if fb else 'ở tốc độ 1x '}chỉ được {at1x:.1f}s (dưới {lim:g}s) – content quá ngắn nên không làm tiếp. "
             "Muốn làm tiếp: sửa content rồi đọc lại giọng, hoặc bấm ↻ Chạy lại cái lỗi để tool viết thêm lần nữa.")
 
 
@@ -453,8 +451,12 @@ def export(pid: str) -> dict:
     from .languages import LANGS
     lang = p.get("lang") or "ja"
     flag = lang.upper()          # JA / KO … (tên file không dùng emoji cho chắc)
-    base = f"{time.strftime('%m%d')}_{flag}_{_safe(p.get('title') or pid)}"
+    fb = PF.is_fb(p)
+    base = f"{time.strftime('%m%d')}_{'FB_' if fb else ''}{flag}_{_safe(p.get('title') or pid)}"
     d = ready_dir()
+    if fb:                       # 📘 video Facebook để riêng 1 thư mục con, khỏi đăng nhầm kênh
+        d = d / "facebook"
+        d.mkdir(exist_ok=True)
     dst = d / f"{base}.mp4"
     prev = p.get("exported_prev") or ""
     if prev and Path(prev).parent == d:
@@ -475,14 +477,14 @@ def export(pid: str) -> dict:
         lines += ["", "【Chữ ảnh bìa】"] + [f"- {c.get('text', '')}" for c in tk["covers"]]
     if any(str(it.get("src") or "").startswith(("ai-", "cover-antigravity", "cover-gemini"))
            for s in p.get("scenes") or [] for it in s.get("items") or []):
-        lines += ["", "⚠️ Video có hình do AI tạo / sửa → khi đăng TikTok bật nhãn «Nội dung do AI tạo»."]
+        lines += ["", "⚠️ Video có hình do AI tạo / sửa → khi đăng " + ("Facebook" if fb else "TikTok") + " bật nhãn «Nội dung do AI tạo»."]
     dst.with_suffix(".txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     P.update(pid, lambda pp: (pp.__setitem__("exported", str(dst)), pp.pop("exported_prev", None)))
     return {"ok": True, "path": str(dst)}
 
 
 # ------------------------------------------------------------------ mẫu cài đặt theo kênh
-PRESET_KEYS = ("lang", "genre", "sport", "audience", "duration", "video_pct", "voice", "bgm", "layout", "bg", "screen", "writer")
+PRESET_KEYS = ("lang", "genre", "sport", "audience", "duration", "video_pct", "voice", "bgm", "layout", "bg", "screen", "writer", "platform")
 
 
 def presets() -> list[dict]:

@@ -48,7 +48,7 @@ label.check{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--
 .brand{font-size:18px;margin-right:12px}
 .badge-status{font-size:13px;color:var(--muted)}
 .brand,.badge-status{white-space:nowrap}
-@media (max-width:1220px){ .topbar{flex-wrap:wrap} }
+@media (max-width:1500px){ .topbar{flex-wrap:wrap} }
 @media (min-width:821px) and (max-width:1600px){   /* laptop: nhiều nút → thu gọn cho vừa 1 hàng */
   .topbar{gap:6px;padding:10px 12px} .topbar button{padding:7px 9px;font-size:13px} .brand{font-size:16px;margin-right:4px} #appVersion{display:none}
 }
@@ -475,3 +475,12 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .st-learn { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-weight: 600; cursor: pointer; }
 .st-learn input { width: 18px; height: 18px; }
 .st-ok { color: #166534; }
+
+/* ---------- 🎵 TikTok / 📘 Facebook ---------- */
+.pf-tabs { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: #eef0f4; }
+.pf-tabs button { border: 0; background: none; padding: 7px 13px; border-radius: 9px; color: var(--muted); }
+.pf-tabs button:hover { background: #e2e5ec; color: var(--fg); }
+.pf-tabs button.on { background: #111827; color: #fff; }
+.pf-fb .pf-tabs button.on { background: #1669d9; }
+.pf-fb { --pri: #1669d9; --pri2: #0f4fa8; --pri-soft: #e8f1fd; }
+.pf-fb .topbar { border-bottom: 2px solid #1669d9; }

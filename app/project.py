@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 
 from . import languages as LG
+from . import platforms as PF
 from .config import PROJECTS, VIDEO_RATIO
 
 _lock = threading.RLock()
@@ -33,7 +34,7 @@ def _default_bgm_volume() -> float:
 
 def create(title: str, topic: str, duration: int, genre: str = "sports", video_pct: int = 30,
            news: dict | None = None, lang: str = "ja", ranking_n: int | None = None,
-           sport: str = "other", audience: str = "all") -> dict:
+           sport: str = "other", audience: str = "all", platform: str = "tiktok") -> dict:
     pid = new_id(title)
     d = pdir(pid)
     for sub in ("audio", "media", "sources", "render"):
@@ -43,6 +44,7 @@ def create(title: str, topic: str, duration: int, genre: str = "sports", video_p
         "title": title.strip(),
         "topic": topic.strip(),
         "duration": int(duration),
+        "platform": PF.norm(platform),     # đăng ở đâu: tiktok / facebook (Reels ngắn)
         "genre": genre if genre in ("sports", "biography", "general", "news", "ranking", "brand", "history") else "sports",
         "ranking_n": max(3, min(10, int(ranking_n))) if genre == "ranking" and ranking_n else None,
         "sport": sport or "other",   # môn thể thao: baseball / basketball / sumo / soccer / other
@@ -114,7 +116,7 @@ def _list_item(p: dict) -> dict:
             # để hiện nhãn chủ đề ở danh sách bên trái
             "genre": p.get("genre") or "sports", "sport": p.get("sport") or "other",
             "lang": p.get("lang") or "ja", "topic": p.get("topic") or "",
-            "story_type": p.get("story_type") or "auto"}
+            "story_type": p.get("story_type") or "auto", "platform": PF.of(p)}
 
 
 def list_all() -> list[dict]:

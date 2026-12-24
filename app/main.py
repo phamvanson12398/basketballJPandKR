@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import jobs
 from . import media as M
+from . import platforms as PF
 from . import project as P
 from .config import BGM, FONTS, PROJECTS, STATIC, VOICES, load_settings, save_settings
 
@@ -72,9 +73,10 @@ def create_project(data: dict = Body(...)):
     vpct = int(data.get("video_pct") if data.get("video_pct") is not None else 30)
     if not data.get("ratio_locked") and (genre == "history" or (genre not in ("news", "brand") and data.get("sport") == "history")):
         vpct = 0   # lịch sử (samurai, cổ đại…): khó tìm video → 100% ảnh (tranh cổ, chân dung, di tích)
-    p = P.create(title, topic, int(data.get("duration") or 60), genre, vpct,
+    pf = PF.norm(data.get("platform"))
+    p = P.create(title, topic, int(data.get("duration") or PF.DEFAULT_SEC[pf]), genre, vpct,
                  data.get("news") if genre == "news" else None, data.get("lang") or "ja",
-                 data.get("ranking_n"), data.get("sport") or "other", data.get("audience") or "all")
+                 data.get("ranking_n"), data.get("sport") or "other", data.get("audience") or "all", pf)
     art = data.get("article")
     if isinstance(art, dict) and str(art.get("url", "")).startswith("http"):   # 📰 viết theo bài báo đã chọn
         art = {k: str(art.get(k) or "")[:3000] for k in ("title", "title_vi", "source", "date", "url", "summary", "summary_vi")}
@@ -236,7 +238,7 @@ def _board_item(p: dict) -> dict:
     st = pipeline.stage(p)
     typed = (p.get("sport") or "other") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     return {"id": p["id"], "title": p.get("title") or p.get("topic", ""), "lang": p.get("lang") or "ja",
-            "sport": p.get("sport") or "other", "genre": p.get("genre") or "sports",
+            "sport": p.get("sport") or "other", "genre": p.get("genre") or "sports", "platform": PF.of(p),
             "story_type": p.get("story_type") or "auto", "duration": p.get("duration"),
             "kind": story_type(p) if typed else "",
             "created": p.get("created"), "stage": st, "scenes": len(p.get("scenes") or []),
@@ -250,16 +252,16 @@ def _board_item(p: dict) -> dict:
 
 
 @app.get("/api/stats")
-def stats_get():
+def stats_get(platform: str = "tiktok"):
     """📊 Số liệu TikTok đã nhập + kiểu nào đang ăn / yếu theo từng ngôn ngữ."""
     from . import stats
     try:
-        items = stats.items_view()
+        items = [x for x in stats.items_view() if PF.of(x) == PF.norm(platform)]
         recs = stats.load()
     except Exception as e:  # noqa: BLE001
         raise HTTPException(500, f"Không đọc được library/video_stats.json: {e}") from e
     langs = dict.fromkeys(x["lang"] for x in items)
-    return {"items": items, "reports": {k: stats.report(k, recs) for k in langs}, "learn": load_settings().get("learn_stats", True),
+    return {"items": items, "reports": {k: stats.report(k, recs, platform) for k in langs}, "learn": load_settings().get("learn_stats", True),
             "names": {"hook": stats.HOOK_VI, "length": stats.LEN_VI, "cover": {"ai": "🤖 Ảnh AI sửa", "real": "📷 Ảnh thật"}}}
 
 
@@ -622,6 +624,7 @@ def news_make(data: dict = Body(...)):
     from . import hot_news, news_auto
     lang = data.get("lang") or "ja"
     job = {"sport": "news", "lang": lang, "mode": data.get("mode") or "review", "preset": data.get("preset") or None,
+           "platform": PF.norm(data.get("platform")),
            "duration": data.get("duration") or None, "news_days": float(data.get("days") or 1)}
     made, errs = [], []
     for x in data.get("items") or []:
@@ -635,7 +638,7 @@ def news_make(data: dict = Body(...)):
             p = news_auto._create(job, art, idea)
             made.append({"id": p["id"], "title": p.get("title") or h})
             if str(art["url"]).startswith("http"):
-                hot_news._mark_used(art["url"])     # ⚡ tin nóng / 📰 buổi sáng không làm lại tin này
+                hot_news._mark_used(news_auto.ukey(art["url"], job))     # ⚡ tin nóng / 📰 buổi sáng không làm lại tin này
         except Exception as e:  # noqa: BLE001
             errs.append(f"{h}: {e}")
     return {"made": made, "errors": errs}
@@ -669,7 +672,7 @@ def stories(data: dict = Body(...)):
     from .extras import find_stories
     try:
         return find_stories(data.get("lang") or "ja", data.get("person") or "", int(data.get("count") or 8),
-                            data.get("audience") or "all")
+                            data.get("audience") or "all", platform=PF.norm(data.get("platform")))
     except Exception as e:  # noqa: BLE001
         _err(e)
 
@@ -682,7 +685,7 @@ def ideas(data: dict = Body(...)):
         req = str(data.get("request") or "").strip()
         return suggest_ideas(data.get("lang") or "ja", data.get("niche") or req, data.get("genre") or "any",
                              int(data.get("count") or 10), data.get("audience") or "all", data.get("story") or "any",
-                             request=req)
+                             request=req, platform=PF.norm(data.get("platform")))
     except Exception as e:  # noqa: BLE001
         _err(e)
 
@@ -693,7 +696,7 @@ def articles(data: dict = Body(...)):
     from .extras import article_ideas
     try:
         return article_ideas(data.get("lang") or "ja", data.get("sport") or "basketball", int(data.get("days") or 3),
-                             int(data.get("count") or 6), data.get("audience") or "all")
+                             int(data.get("count") or 6), data.get("audience") or "all", platform=PF.norm(data.get("platform")))
     except Exception as e:  # noqa: BLE001
         _err(e)
 
@@ -719,7 +722,7 @@ def calendar_ideas_api(data: dict = Body(...)):
     from .extras import calendar_ideas
     try:
         return calendar_ideas(data.get("lang") or "ja", data.get("sport") or "baseball", data.get("event") or None,
-                              int(data.get("count") or 8), data.get("audience") or "all")
+                              int(data.get("count") or 8), data.get("audience") or "all", platform=PF.norm(data.get("platform")))
     except Exception as e:  # noqa: BLE001
         _err(e)
 
@@ -730,7 +733,7 @@ def trending(data: dict = Body(...)):
     from .extras import trending_ideas
     try:
         return trending_ideas(data.get("lang") or "ja", data.get("sport") or "baseball", int(data.get("count") or 10),
-                              data.get("audience") or "all")
+                              data.get("audience") or "all", platform=PF.norm(data.get("platform")))
     except Exception as e:  # noqa: BLE001
         _err(e)
 

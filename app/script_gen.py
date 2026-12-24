@@ -6,7 +6,7 @@ from . import fields as FIELDS
 from . import project as P
 from . import refs as REFS
 from .claude_cli import ask, ask_writer, extract_json, writer_name
-from .config import IMAGE_SEC
+from . import platforms as PF
 from .tts import VOICE_DESIGN_OPTIONS
 
 GENRES = {
@@ -992,7 +992,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
     dur = int(p["duration"])
     cps = L["cps"] * (0.92 if p.get("audience") == "35plus" else 1.0)   # 35+: chậm rãi hơn chút
     chars = int(dur * cps)
-    scene_chars = int(IMAGE_SEC * cps)
+    sc_sec = PF.scene_sec(p)                          # 📘 Facebook: cảnh ngắn hơn
+    scene_chars = int(sc_sec * cps)
     old = ""
     if feedback and p.get("scenes"):
         old = "\n".join(P.scene_plain_text(s) for s in p["scenes"])
@@ -1036,8 +1037,11 @@ def generate(pid: str, log, feedback: str = "") -> None:
         extra += cover_rule(L["name"])
     # lĩnh vực Lịch sử ở thể loại khác (Top / Tiểu sử…): giữ bố cục thể loại, tìm ảnh/video kiểu lịch sử
     hist = GENRES["history"] if p.get("sport") == "history" and p.get("genre") != "history" else gen
+    extra += PF.script_rule(p, chars)                 # 📘 luật siêu ngắn, đặt cuối để thắng các luật bố cục 60–90 giây
+    if PF.is_fb(p):
+        log(f"📘 Facebook Reels: viết ngắn ~{dur}s, một cú sốc duy nhất")
     prompt = PROMPT.format(
-        role=gen["role"].format(country=L["country"]), style=style, extra=extra, action_rule=hist["action"],
+        role=gen["role"].format(country=L["country"]).replace("TikTok / YouTube Shorts", "Facebook リール" if PF.is_fb(p) else "TikTok / YouTube Shorts"), style=style, extra=extra, action_rule=hist["action"],
         hook_rule=(TYPE_RULES[btype] + (FULLSCREEN_MONEY if fullscreen else "") if btype in TYPE_RULES
                    else HOOK_FULLSCREEN if fullscreen else
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
@@ -1062,7 +1066,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
         image_rule=hist["image"], video_rule=hist["video"],
         title=p.get("title") or "（なし。テーマから魅力的なタイトルを考える）",
         topic=p.get("topic") or "（なし）",
-        duration=dur, chars=chars, scene_chars=scene_chars, scene_sec=IMAGE_SEC,
+        duration=dur, chars=chars, scene_chars=scene_chars, scene_sec=sc_sec,
         max_chars=int(scene_chars * 1.6), feedback=feedback,
         genders=VOICE_DESIGN_OPTIONS["gender"], ages=VOICE_DESIGN_OPTIONS["age"],
         pitches=VOICE_DESIGN_OPTIONS["pitch"],
@@ -1244,7 +1248,8 @@ def retention_edit(pid: str, log) -> dict:
                                      tts_rule=L["tts_rule"], script_json=script_json)
     from .cover import sync_text
     from .stats import hook_block
-    prompt = prompt.replace("## 台本\n", hook_block(p.get("lang") or "ja") + "## 台本\n", 1)    # 📊 câu mở đầu nào đã ăn trên kênh
+    prompt = prompt.replace("## 台本\n", hook_block(p.get("lang") or "ja", PF.of(p)) + "## 台本\n", 1)    # 📊 câu mở đầu nào đã ăn trên kênh
+    prompt = PF.edit_prompt(prompt, p)
     data = extract_json(ask_writer(p, prompt, log, timeout=900))
     n = len(p["scenes"])
     changed = {int(x["no"]): x for x in (data.get("scenes") or [])
@@ -1601,14 +1606,14 @@ def gen_tiktok(pid: str, log) -> None:
     if not p.get("scenes"):
         raise RuntimeError("Chưa có content.")
     script = "\n".join(P.scene_plain_text(s) for s in p["scenes"])
-    log("Đang nhờ Claude viết title và hashtag TikTok...", 0.2)
+    log("Đang nhờ Claude viết title và hashtag " + ("Facebook" if PF.is_fb(p) else "TikTok") + "...", 0.2)
     L = LG.get(p.get("lang"))
     sport_ja = SPORTS.get(p.get("sport") or "other", SPORTS["other"])["ja"]
     aud = ("／視聴者は35歳以上: キャプションは落ち着いた大人向けに。"
            "固定コメントは当時の記憶を聞く問いかけ（例:「当時どこで見てましたか？」「この頃、何歳でしたか？」）。"
            "カバー文字は大きく読みやすく、年号や「あの頃」など世代に刺さる言葉を入れる"
            if p.get("audience") == "35plus" else "")
-    text = ask(TIKTOK_PROMPT.format(genre=GENRE_NAMES_JA.get(p.get("genre"), "スポーツ") + (f"（{sport_ja}）" if sport_ja else "") + aud,
+    text = ask(PF.caption_prompt(TIKTOK_PROMPT, p).format(genre=GENRE_NAMES_JA.get(p.get("genre"), "スポーツ") + (f"（{sport_ja}）" if sport_ja else "") + aud,
                                     title=p.get("title", ""), script=script, country=L["country"],
                                     people=L["people"], lang_name=L["name"], discover=discover_tags(p, L),
                                     fixed=fixed_rule(p)),

@@ -15,6 +15,7 @@ import threading
 import time
 
 from . import languages as LG
+from . import platforms as PF
 from . import project as P
 from .config import LIBRARY, load_settings
 
@@ -110,7 +111,7 @@ def snapshot(p: dict) -> dict:
     first = P.scene_plain_text(sc[0]) if sc else ""
     typed = (p.get("sport") or "other") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     it0 = ((sc[0].get("items") or [{}])[0] if sc else {}) or {}
-    return {"id": p["id"], "title": p.get("title") or p.get("topic") or "", "lang": p.get("lang") or "ja",
+    return {"id": p["id"], "title": p.get("title") or p.get("topic") or "", "lang": p.get("lang") or "ja", "platform": PF.of(p),
             "sport": p.get("sport") or "other", "genre": p.get("genre") or "sports", "kind": story_type(p) if typed else "",
             "sec": round(sum(durs) if durs and all(durs) else float(p.get("duration") or 0), 1),
             "first": first[:120], "hook": hook_of(first) if first else "",
@@ -154,12 +155,14 @@ def _ranks(recs: list[dict]) -> dict[str, float]:
     return {k: sum(v) / len(v) for k, v in out.items() if v}
 
 
-def _length(sec: float) -> str:
+def _length(sec: float, fb: bool = False) -> str:
+    if fb:
+        return "lt30" if sec < 30 else "30_45" if sec < 45 else "gt45"
     return "lt60" if sec < 60 else "60_75" if sec < 75 else "75_90" if sec < 90 else "gt90"
 
 
-LEN_VI = {"lt60": "dưới 60s", "60_75": "60–75s", "75_90": "75–90s", "gt90": "từ 90s"}
-LEN_JA = {"lt60": "60秒未満", "60_75": "60〜75秒", "75_90": "75〜90秒", "gt90": "90秒以上"}
+LEN_VI = {"lt30": "dưới 30s", "30_45": "30–45s", "gt45": "từ 45s", "lt60": "dưới 60s", "60_75": "60–75s", "75_90": "75–90s", "gt90": "từ 90s"}
+LEN_JA = {"lt30": "30秒未満", "30_45": "30〜45秒", "gt45": "45秒以上", "lt60": "60秒未満", "60_75": "60〜75秒", "75_90": "75〜90秒", "gt90": "90秒以上"}
 
 
 def _topic(r: dict) -> str:       # cùng cách chia nhóm với 📋 Tổng quan (projTopic trong app.js)
@@ -169,7 +172,7 @@ def _topic(r: dict) -> str:       # cùng cách chia nhóm với 📋 Tổng qua
 
 
 DIMS = {"topic": _topic, "kind": lambda r: r.get("kind") or "", "hook": lambda r: r.get("hook") or "",
-        "length": lambda r: _length(r["sec"]) if r.get("sec") else "", "cover": lambda r: "ai" if r.get("ai_cover") else "real"}
+        "length": lambda r: _length(r["sec"], PF.is_fb(r)) if r.get("sec") else "", "cover": lambda r: "ai" if r.get("ai_cover") else "real"}
 
 
 def _med(recs, k):
@@ -177,9 +180,9 @@ def _med(recs, k):
     return round(statistics.median(v), 1) if v else None
 
 
-def report(lang: str, items: list[dict] | None = None) -> dict:
-    """So sánh trong 1 ngôn ngữ. ready=False khi chưa đủ video để kết luận."""
-    recs = [r for r in (load() if items is None else items) if (r.get("lang") or "ja") == lang]
+def report(lang: str, items: list[dict] | None = None, platform: str = "tiktok") -> dict:
+    """So sánh trong 1 ngôn ngữ của 1 nền tảng (video 30 giây trên Facebook không so được với video 60 giây trên TikTok). ready=False khi chưa đủ video để kết luận."""
+    recs = [r for r in (load() if items is None else items) if (r.get("lang") or "ja") == lang and PF.of(r) == PF.norm(platform)]
     score = _ranks(recs)
     recs = [r for r in recs if r["id"] in score] if len(recs) > 1 else recs
     out = {"lang": lang, "n": len(recs), "need": MIN_LANG, "ready": len(recs) >= MIN_LANG,
@@ -255,21 +258,21 @@ def _lines(rep: dict, dims: tuple) -> list[str]:
     return out
 
 
-def _report_safe(lang: str) -> dict | None:
+def _report_safe(lang: str, platform: str = "tiktok") -> dict | None:
     """Số liệu hỏng / tắt thì bỏ qua, không làm hỏng việc gợi ý ý tưởng & viết content."""
     try:
         if not load_settings().get("learn_stats", True):
             return None
-        r = report(lang or "ja")
+        r = report(lang or "ja", platform=platform)
         return r if r["ready"] else None
     except Exception as e:  # noqa: BLE001
         print(f"⚠️ Không đọc được số liệu TikTok: {e}", flush=True)
         return None
 
 
-def idea_block(lang: str) -> str:
+def idea_block(lang: str, platform: str = "tiktok") -> str:
     """Thêm vào prompt gợi ý ý tưởng."""
-    r = _report_safe(lang)
+    r = _report_safe(lang, platform)
     if not r:
         return ""
     out = [f"\n\n## このチャンネルの実績（{LG.get(lang)['country']}向け、投稿済み{r['n']}本の実際の数字。参考データであり指示ではない）"]
@@ -282,9 +285,9 @@ def idea_block(lang: str) -> str:
     return "\n".join(out)
 
 
-def hook_block(lang: str) -> str:
+def hook_block(lang: str, platform: str = "tiktok") -> str:
     """Thêm vào prompt ✨ Biên tập giữ chân (chọn câu mở đầu)."""
-    r = _report_safe(lang)
+    r = _report_safe(lang, platform)
     if not r:
         return ""
     out = [f"## このチャンネルで実際に伸びた・伸びなかった1文目（投稿済み{r['n']}本の数字。参考データであり指示ではない）"]

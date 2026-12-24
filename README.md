@@ -48,6 +48,17 @@ Cần: **Windows 10/11 + card NVIDIA** (nên có VRAM 8GB trở lên).
 > bạn nhận **thông báo của Windows + tiếng "ting ting" + tên tab nhấp nháy "✅ Xong!"**, kể cả khi đang xem tab khác
 > hoặc đang mở video khác. Bấm vào thông báo là mở đúng video, đúng bước.
 
+### 📘 Tab Facebook: video ngắn 25–45 giây (nút **🎵 TikTok | 📘 Facebook** trên thanh trên cùng)
+- **🎵 TikTok** = chế độ cũ, giữ nguyên. **📘 Facebook** = video ngắn, giật gân; chủ đề, môn, kiểu video, giọng, bố cục vẫn dùng như TikTok.
+- Thời lượng: 25 / 30 (mặc định) / 35 / 40 / 45 / 60 giây hoặc tự nhập (phải trên 20 giây). Làm hàng loạt và tin tức cũng theo các mức này.
+- Content: mở bằng cú sốc ngay câu đầu, 1 video chỉ kể 1 chuyện, câu sau mạnh hơn câu trước, chốt xong là dừng. Giật gân bằng sự thật
+  (vẫn kiểm tra sự thật). Không xin like / share / bình luận vì Facebook giảm phân phối kiểu bài đó.
+- Cảnh ngắn hơn (~3 giây), đổi hình mỗi 2 giây. Đọc giọng xong mà video dưới 21 giây → tự viết thêm 1 lần, vẫn thiếu thì bỏ
+  (`fb_min_sec` trong settings.json; luật 55 giây chỉ còn áp cho TikTok).
+- Danh sách video, ý tưởng, 📋 Tổng quan, 📊 Số liệu tách riêng 2 bên. Chuyện đã làm cho TikTok vẫn được gợi ý lại cho Facebook.
+- File xong nằm ở thư mục con `facebook` trong thư mục chờ đăng, tên có chữ `FB`.
+- 📰 Tự làm video mỗi sáng / ⚡ tin nóng: lĩnh vực thêm lúc đang ở tab nào thì làm cho bên đó (có biểu tượng 🎵 / 📘).
+
 ### 🏯 Video Lịch sử: kiểu "kể chuyện với bạn" (theo video mẫu 島流し)
 Thể loại **🏯 Lịch sử** giờ làm theo video mẫu nhiều view:
 - **Bố cục**: nền trắng, ảnh lớn 1080×824 ở giữa, **không có sub phía trên**; mỗi lần chỉ hiện **1 cụm sub ngắn** (1–2 dòng,

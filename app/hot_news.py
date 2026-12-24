@@ -20,6 +20,7 @@ import traceback
 import urllib.parse
 import xml.etree.ElementTree as ET
 
+from . import platforms as PF
 from .config import LIBRARY, load_settings
 
 STATE_FILE = LIBRARY / "hot_news.json"
@@ -286,14 +287,14 @@ NEWS_PROMPT = """今日は{date}、現在時刻は{now}です。あなたは{cou
 """
 
 
-def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
+def hot_ideas(lang: str, sport: str, cl: dict, platform: str = "tiktok") -> dict:
     from .claude_cli import ask, extract_json
     from .extras import _avoid_block, used_material, BASEBALL_NAT, GENRES, LG, nat_ok
     from .script_gen import SPORTS, today_ja
     L = LG.get(lang)
     f = SPORTS.get(sport) or SPORTS["other"]
     heads = "\n".join(f"- {x['title']}（{x['source']}）{x['url']}" for x in cl["items"][:8])
-    titles, subjects = used_material()
+    titles, subjects = used_material(platform)
     if sport == NEWS:
         heads = "\n".join(f"- {x.get('alt') or x['title']}（{x['source']}）{x['url']}" for x in cl["items"][:8])
         prompt = NEWS_PROMPT.format(date=today_ja(), now=_dt.datetime.now().strftime("%H:%M"), country=L["country"],
@@ -305,7 +306,7 @@ def hot_ideas(lang: str, sport: str, cl: dict) -> dict:
     if sport == "baseball" and lang in BASEBALL_NAT:
         prompt += BASEBALL_NAT[lang] + "- 見出しの出来事の主役がこの条件に合わない時は worth=false。\n"
     prompt += W.addon(lang)
-    data = extract_json(ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900))
+    data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=900))
     if not isinstance(data, dict):
         return {"worth": False, "reason_vi": "Claude không trả lời đúng dạng"}
     for x in data.get("ideas") or []:
@@ -337,7 +338,7 @@ def run(force: bool = False) -> dict:
         hours = max(2, round(max(30, int(s.get("news_hot_every") or 120)) / 60) + 1)
         min_src = max(2, int(s.get("news_hot_min") or 3))
         left = max(0, int(s.get("news_hot_max") or 3) - int(d.get("made_today") or 0))
-        seen = [x.get("t", "") for x in d.get("seen") or []]
+        seen = [(x.get("t", ""), PF.of(x)) for x in d.get("seen") or []]
         cands = []
         for job in s.get("news_auto_jobs") or []:
             if job.get("hot") is False or _stop.is_set():
@@ -351,7 +352,7 @@ def run(force: bool = False) -> dict:
             for c in cls:
                 if c["heat"] < min_src:
                     break
-                if any(similar(c["title"], t) for t in seen):
+                if any(similar(c["title"], t) for t, pf in seen if pf == PF.of(job)):
                     continue
                 cands.append((c, job))
                 break                    # mỗi lĩnh vực lấy chuyện nóng nhất chưa làm
@@ -362,24 +363,24 @@ def run(force: bool = False) -> dict:
             if _stop.is_set():
                 break
             lang, sp = job.get("lang") or "ja", job.get("sport") or "other"
-            r = {"at": time.time(), "lang": lang, "sport": sp, "title": c["title"], "n": c["n"], "sources": c["sources"][:6]}
-            d["seen"].append({"t": c["title"], "at": time.time()})
-            d["seen"].extend({"t": x["title"], "at": time.time()} for x in c["items"][1:4])
+            r = {"at": time.time(), "lang": lang, "sport": sp, "title": c["title"], "n": c["n"], "sources": c["sources"][:6], "platform": PF.of(job)}
+            d["seen"].append({"t": c["title"], "at": time.time(), "platform": PF.of(job)})
+            d["seen"].extend({"t": x["title"], "at": time.time(), "platform": PF.of(job)} for x in c["items"][1:4])
             try:
-                res = hot_ideas(lang, sp, c)
+                res = hot_ideas(lang, sp, c, PF.of(job))
                 art = res.get("article") or {}
                 if not res.get("worth") or not res.get("ideas"):
                     r["skip"] = res.get("reason_vi") or "Claude thấy tin này không đáng làm video"
                 elif not str(art.get("url", "")).startswith("http"):
                     r["skip"] = "Không tìm được bài báo gốc"
-                elif _norm_url(art["url"]) in {_norm_url(u) for u in news_auto.state().get("used_urls") or []}:
+                elif _norm_url(news_auto.ukey(art["url"], job)) in {_norm_url(u) for u in news_auto.state().get("used_urls") or []}:
                     r["skip"] = "Bài này đã làm video rồi"
                 else:
                     idea = max(res["ideas"], key=lambda i: float(i.get("score") or 0))
                     p = news_auto._create(dict(job, count=1, news_days=0.25), art, idea)
                     r["made"] = {"id": p["id"], "title": p.get("title", ""), "url": art.get("url", ""), "source": art.get("source", "")}
                     d["made_today"] = int(d.get("made_today") or 0) + 1
-                    _mark_used(art["url"])
+                    _mark_used(news_auto.ukey(art["url"], job))
             except _jobs.Cancelled:
                 raise
             except Exception as e:  # noqa: BLE001

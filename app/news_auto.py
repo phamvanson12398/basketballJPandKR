@@ -3,7 +3,7 @@
 Cài đặt (⚙ lưu trong settings.json):
   news_auto       – bật / tắt
   news_auto_time  – giờ chạy (mặc định 06:30; mở tool muộn hơn thì chạy ngay khi mở)
-  news_auto_jobs  – danh sách: {sport, lang, count (số video / ngày), mode (review | full), preset (tên mẫu kênh), days, duration?, video_pct?}
+  news_auto_jobs  – danh sách: {sport, lang, count (số video / ngày), mode (review | full), preset (tên mẫu kênh), days, duration?, video_pct?, platform?}
 
 Mỗi việc: Claude quét bài báo mới nhất của lĩnh vực đó (giống 📰 Ý tưởng từ bài báo) → mỗi bài lấy ý tưởng điểm cao nhất →
 tạo video viết theo đúng bài báo → cho vào hàng đợi tự chạy (dừng ở duyệt content, hoặc chạy thẳng ra video).
@@ -15,6 +15,7 @@ import threading
 import time
 import traceback
 
+from . import platforms as PF
 from .config import LIBRARY, load_settings
 
 STATE_FILE = LIBRARY / "news_auto.json"
@@ -39,6 +40,11 @@ def _norm_url(u: str) -> str:
     return (u or "").split("#")[0].split("?")[0].rstrip("/").lower()
 
 
+def ukey(url: str, job: dict | None) -> str:
+    """Bài báo đã làm được ghi riêng từng nền tảng: đã làm cho TikTok vẫn làm được cho 📘 Facebook."""
+    return ("fb:" if PF.is_fb(job) else "") + (url or "")
+
+
 def check(now=None) -> bool:
     """Đến giờ mà hôm nay chưa chạy → chạy (gọi mỗi phút từ vòng lặp tự chạy)."""
     s = load_settings()
@@ -57,11 +63,11 @@ def check(now=None) -> bool:
     return True
 
 
-def _pick(articles: list[dict], used: set, count: int) -> list[tuple[dict, dict]]:
+def _pick(articles: list[dict], used: set, count: int, job: dict | None = None) -> list[tuple[dict, dict]]:
     """Mỗi bài báo chưa làm → ý tưởng điểm cao nhất; xếp theo điểm, lấy `count` bài."""
     best = []
     for a in articles:
-        if _norm_url(a.get("url")) in used or not a.get("ideas"):
+        if _norm_url(ukey(a.get("url"), job)) in used or not a.get("ideas"):
             continue
         x = max(a["ideas"], key=lambda i: float(i.get("score") or 0))
         best.append((a, x))
@@ -90,6 +96,9 @@ def _create(job: dict, art: dict, idea: dict) -> dict:
     from .main import create_project
     preset = next((x for x in pipeline.presets() if x.get("name") == job.get("preset")), {}) if job.get("preset") else {}
     data = {k: v for k, v in preset.items() if k != "name"}
+    if PF.of(preset) != PF.of(job):                     # mẫu lưu từ nền tảng kia → không lấy thời lượng của nó
+        data.pop("duration", None)
+    data["platform"] = PF.of(job)
     a = {k: art.get(k, "") for k in ("title", "title_vi", "source", "date", "url", "summary", "summary_vi")}
     if job.get("sport") == "news":       # 📰 Thời sự: video thể loại Tin tức của đúng nước đó (⚡ tin nóng: khung 6 giờ, buổi sáng: 24 giờ)
         from .hot_news import REGION
@@ -130,14 +139,14 @@ def run(jobs: list[dict]) -> dict:
             count = max(1, min(5, int(job.get("count") or 1)))
             sp = job.get("sport") or "other"
             r = {"label": job.get("label") or f"{(SPORTS.get(sp) or {}).get('vi', sp)}", "lang": job.get("lang") or "ja",
-                 "sport": sp, "made": [], "error": ""}
+                 "sport": sp, "platform": PF.of(job), "made": [], "error": ""}
             try:
                 if sp == "news":       # 📰 Thời sự: quét tin hàng đầu 24 giờ qua của nước đó
                     res = {"articles": news_articles(r["lang"])}
                 else:
                     res = article_ideas(r["lang"], sp, int(job.get("days") or 1), n_articles=min(12, count + 3),
-                                        audience=job.get("audience") or "all")
-                picks = _pick(res.get("articles") or [], used, count)
+                                        audience=job.get("audience") or "all", platform=PF.of(job))
+                picks = _pick(res.get("articles") or [], used, count, job)
                 if not picks:
                     r["error"] = "Không có bài báo mới (hoặc bài mới đều đã làm rồi)."
                 for art, idea in picks:
@@ -148,8 +157,8 @@ def run(jobs: list[dict]) -> dict:
                         p = _create(job, art, idea)
                         r["made"].append({"id": p["id"], "title": p.get("title", ""), "url": art.get("url", ""),
                                           "source": art.get("source", "")})
-                        used.add(_norm_url(art.get("url")))
-                        d.setdefault("used_urls", []).append(art.get("url", ""))
+                        used.add(_norm_url(ukey(art.get("url"), job)))
+                        d.setdefault("used_urls", []).append(ukey(art.get("url", ""), job))
                     except Exception as e:  # noqa: BLE001
                         r["error"] = f"tạo video lỗi: {str(e)[:200]}"
             except Exception as e:  # noqa: BLE001
