@@ -1942,7 +1942,7 @@ $('#lnkSettings').onclick = async e => {
     `<div><label>${esc(l.vi)}</label><select data-dv="${l.id}">${voiceOptions((s.default_voices || {})[l.id] || '', '— chưa đặt —')}</select></div>`).join('');
   await loadMyBgm(s.default_bgm || 'auto');
   $('#sBgmVol').value = Math.round((s.default_bgm_volume ?? 0.15) * 100); $('#sBgmVolVal').textContent = $('#sBgmVol').value;
-  $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sReadyDir').value = s.ready_dir || '';
+  $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sSlotT').value = s.auto_tts_slots || 1; $('#sReadyDir').value = s.ready_dir || '';
   setModel(s.claude_model || ''); $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
   if (!s.sources_v3) srcOn = [...srcOn, 'google'];
@@ -1988,7 +1988,7 @@ async function saveSettings() {
     gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
     default_bgm: $('#sDefBgm').value || 'auto', default_bgm_volume: +$('#sBgmVol').value / 100,
     default_voices: Object.fromEntries($$('#sDefVoices select[data-dv]').map(x => [x.dataset.dv, x.value]).filter(x => x[1])),
-    auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), ready_dir: $('#sReadyDir').value.trim()}});
+    auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), auto_tts_slots: Math.min(4, Math.max(1, +$('#sSlotT').value || 1)), ready_dir: $('#sReadyDir').value.trim()}});
 }
 $('#btnSaveSettings').onclick = async () => { await saveSettings(); alert('Đã lưu');
 };

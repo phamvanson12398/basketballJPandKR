@@ -1134,7 +1134,10 @@ def settings():
 @app.put("/api/settings")
 def put_settings(data: dict = Body(...)):
     from . import render
+    from . import tts
     render.encoder.cache_clear()
+    if "auto_tts_slots" in data:
+        tts._gate.oom = False           # lưu lại cài đặt → cho thử lại số luồng đọc giọng
     return save_settings(data)
 
 

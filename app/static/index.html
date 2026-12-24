@@ -160,7 +160,7 @@
           </select></div>
       </div>
       <p class="hint">Mẫu: mở 1 video đã làm ưng ý → bấm <b>💾 Lưu cài đặt video này thành mẫu</b> (ở trên cùng video).
-        Tự chạy: tool xếp hàng làm lần lượt (Claude tối đa 2 video cùng lúc, đọc giọng &amp; xuất video 1 video một lúc),
+        Tự chạy: tool xếp hàng làm lần lượt (Claude tối đa 2 video cùng lúc, đọc giọng 1 video, đổi được ở ⚙️ Cài đặt, xuất video 1 video một lúc),
         xong thì chép video + title/hashtag vào <b>thư mục chờ đăng</b>.</p>
     </section>
 
@@ -815,8 +815,9 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
         <div><label>Số video dùng Claude cùng lúc <span class="opt">(viết content, title/hashtag; nhiều quá dễ chạm giới hạn lượt)</span></label>
           <input id="sSlotC" type="number" min="1" max="6"></div>
         <div><label>Số video tìm ảnh/video cùng lúc</label><input id="sSlotM" type="number" min="1" max="6"></div>
+        <div><label>🎙️ Số video đọc giọng cùng lúc <span class="opt">(1–4, dùng card đồ họa)</span></label><input id="sSlotT" type="number" min="1" max="4"></div>
       </div>
-      <p class="hint">Đọc giọng và xuất video luôn chạy 1 video một lúc (card đồ họa).</p>
+      <p class="hint">Đọc giọng: thử 2 trước, thấy ổn mới tăng. Để từ 2 trở lên thì đọc giọng cũng chạy cùng lúc với xuất video. Card hết bộ nhớ thì tool tự lùi về 1. Nếu để số cao mà lại chậm hơn thì giảm xuống. Xuất video luôn 1 video một lúc.</p>
       <label>Thư mục chờ đăng <span class="opt">(để trống = thư mục library\ready trong tool)</span></label>
       <input id="sReadyDir" placeholder="VD: D:\TikTok\cho-dang">
     </div>

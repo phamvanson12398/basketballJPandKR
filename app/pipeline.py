@@ -9,7 +9,7 @@ Mỗi video bật tự chạy có trường "auto" trong project.json:
 Hàng đợi: 1 luồng nền xem các video mỗi vài giây, chạy bước kế tiếp nếu còn chỗ:
 - bước dùng Claude (viết content, title/hashtag): tối đa `auto_claude_slots` video cùng lúc (mặc định 2)
 - tìm ảnh/video: tối đa `auto_media_slots` (mặc định 2)
-- đọc giọng, xuất video (card đồ họa): 1 video một lúc
+- đọc giọng: tối đa `auto_tts_slots` (mặc định 1 = không đọc cùng lúc với xuất video, như trước giờ); xuất video: 1 video một lúc
 Video nào xếp hàng trước chạy trước.
 """
 import datetime as _dt
@@ -32,7 +32,7 @@ STEP_VI = {"script": "✍️ Viết content", "approve": "👀 Chờ bạn duy�
            "media": "🖼️ Tìm ảnh & video", "render": "🎬 Xuất video", "tiktok": "#️⃣ Title & hashtag",
            "export": "📦 Chép vào thư mục chờ đăng", "fiximg": "🩺 Kiểm tra & sửa ảnh",
            "fresh": "🔄 Kiểm tra tin mới", "extend": "⏱️ Viết thêm cho đủ dài"}
-SLOT = {"script": "claude", "tiktok": "claude", "fresh": "claude", "extend": "claude", "media": "media", "fiximg": "media", "tts": "gpu", "render": "gpu"}
+SLOT = {"script": "claude", "tiktok": "claude", "fresh": "claude", "extend": "claude", "media": "media", "fiximg": "media", "tts": "tts", "render": "render"}
 READY = LIBRARY / "ready"            # thư mục "chờ đăng" mặc định
 PRESETS_FILE = LIBRARY / "presets.json"
 DAILY_FILE = LIBRARY / "daily_ideas.json"
@@ -299,7 +299,7 @@ def _mark(pid: str, **kw):
 
 
 def _running_slots() -> dict:
-    used = {"claude": 0, "media": 0, "gpu": 0}
+    used = {"claude": 0, "media": 0, "tts": 0, "render": 0}
     with jobs._lock:
         for j in jobs._jobs.values():
             if j["status"] == "running":
@@ -310,9 +310,17 @@ def _running_slots() -> dict:
 
 
 def _limits() -> dict:
+    from . import tts
     s = load_settings()
     return {"claude": max(1, int(s.get("auto_claude_slots") or 2)),
-            "media": max(1, int(s.get("auto_media_slots") or 2)), "gpu": 1}
+            "media": max(1, int(s.get("auto_media_slots") or 2)), "tts": tts.slots(), "render": 1}
+
+
+def _full(k: str, used: dict, lim: dict) -> bool:
+    if used[k] >= lim[k]:
+        return True
+    # đọc giọng để 1 → card đồ họa chỉ làm 1 việc một lúc (đọc giọng hoặc xuất video)
+    return k in ("tts", "render") and lim["tts"] == 1 and used["tts"] + used["render"] >= 1
 
 
 def tick() -> None:
@@ -380,7 +388,7 @@ def tick() -> None:
                     _mark(pid, state="error", step="export", error=str(e))
                 continue
             k = SLOT[nxt]
-            if used[k] >= lim[k]:
+            if _full(k, used, lim):
                 if a.get("state") != "queued" or a.get("step") != nxt:
                     _mark(pid, state="queued", step=nxt)
                 continue

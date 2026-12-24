@@ -76,9 +76,10 @@ DEFAULT_SETTINGS = {
     "audience_all_v1": False,      # đã chuyển 1 lần cài đặt cũ (35+) sang mọi lứa tuổi
     "youtube_cookies": "auto",   # cookie YouTube cho yt-dlp: auto (cửa sổ Chrome của tool) / firefox / chrome / edge / off
     "youtube_cookies_file": "",
-    # 🤖 tự chạy & hàng đợi: số video chạy cùng lúc ở bước dùng Claude / bước tìm ảnh-video (đọc giọng & xuất video luôn 1)
+    # 🤖 tự chạy & hàng đợi: số video chạy cùng lúc ở bước dùng Claude / bước tìm ảnh-video / bước đọc giọng (xuất video luôn 1)
     "auto_claude_slots": 2,
     "auto_media_slots": 2,
+    "auto_tts_slots": 1,         # 🎙️ 1–4; dùng chung 1 model trên card đồ họa, hết bộ nhớ card thì tự lùi về 1
     "ready_dir": "",             # thư mục "chờ đăng" (để trống = library/ready)
     # 🌅 gợi ý ý tưởng mỗi ngày: bật/tắt, giờ chạy, các ngách đã lưu [{label, niche, lang, genre, story, audience, count}]
     "default_bgm_volume": 0.15,  # 🔊 âm lượng nhạc nền cho video tạo mới (0–0.6)

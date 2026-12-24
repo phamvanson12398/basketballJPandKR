@@ -8,6 +8,7 @@ Với design/auto: đọc cảnh đầu bằng mô tả, rồi dùng chính gi�
 cảnh sau, để cả video chỉ có MỘT giọng thống nhất.
 """
 import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,7 @@ from . import markup as MK
 from . import languages as LG
 from . import project as P
 from .config import VOICES, load_settings
+from . import jobs
 
 SR = 24000
 PAUSE_SEC = 0.18  # nghỉ giữa các cảnh
@@ -33,7 +35,89 @@ _ALLOWED = {x for v in VOICE_DESIGN_OPTIONS.values() for x in v if x}
 
 _model = None
 _model_lock = threading.Lock()
-_synth_lock = threading.Lock()   # 1 GPU → mỗi lúc chỉ 1 video đọc giọng (nhiều tab sẽ xếp hàng)
+_clone_lock = threading.Lock()   # 2 video cùng giọng mẫu → không cùng ghi 1 file .pt / cùng nạp Whisper
+_oom_lock = threading.Lock()     # hết bộ nhớ card → các lượt đọc lại lần lượt từng cái
+MAX_SLOTS = 4
+
+
+class _Gate:
+    """Chỗ đọc giọng: tối đa `slots()` video cùng lúc (tính cả video bấm đọc tay ở tab khác)."""
+
+    def __init__(self):
+        self.lock, self.used, self.oom = threading.Lock(), 0, False
+
+    def acquire(self, timeout: float = 0) -> bool:
+        end = time.time() + timeout
+        while True:
+            with self.lock:
+                if self.used < slots():
+                    self.used += 1
+                    return True
+            left = end - time.time()
+            if left <= 0:
+                return False
+            time.sleep(min(0.1, left))
+
+    def release(self) -> None:
+        with self.lock:
+            self.used -= 1
+
+
+_gate = _Gate()
+
+
+def slots() -> int:
+    """🎙️ Số video đọc giọng cùng lúc (⚙️ Cài đặt). Đã có lần hết bộ nhớ card → 1, tới khi mở lại tool hoặc lưu lại cài đặt."""
+    if _gate.oom:
+        return 1
+    try:
+        return max(1, min(MAX_SLOTS, int(load_settings().get("auto_tts_slots") or 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def _is_oom(e: Exception) -> bool:
+    return type(e).__name__ == "OutOfMemoryError" or "out of memory" in str(e).lower()
+
+
+def _free_gpu() -> None:
+    try:
+        import gc
+        import torch
+        gc.collect()
+        torch.cuda.empty_cache()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _generate(model, log, **kw):
+    """model.generate, nhưng hết bộ nhớ card thì chờ video khác nhả bớt rồi đọc lại, và từ đó chỉ đọc 1 video một lúc."""
+    try:
+        return model.generate(**kw)
+    except Exception as e:  # noqa: BLE001
+        if not _is_oom(e):
+            raise
+    if not _gate.oom:
+        _gate.oom = True
+        log("⚠️ Card đồ họa hết bộ nhớ khi đọc nhiều video cùng lúc → từ giờ tool đọc 1 video một lúc "
+            "(giảm số ở ⚙️ Cài đặt → 🤖 Tự chạy nhé).")
+    jobs.acquire(_oom_lock)
+    try:
+        for i in range(OOM_TRIES):
+            _free_gpu()
+            try:
+                return model.generate(**kw)
+            except Exception as e:  # noqa: BLE001
+                if not _is_oom(e):
+                    raise
+            log("⏳ Chờ card đồ họa trống bộ nhớ rồi đọc lại...")
+            jobs.sleep(OOM_WAIT)
+    finally:
+        _oom_lock.release()
+    raise RuntimeError("Card đồ họa hết bộ nhớ. Đóng bớt game / phần mềm đang dùng card, đặt số video đọc giọng cùng lúc về 1 rồi chạy lại nhé.")
+
+
+OOM_TRIES, OOM_WAIT = 20, 6        # chờ tối đa ~2 phút
 
 
 def get_model(log=print):
@@ -126,6 +210,14 @@ def _trim(audio: np.ndarray, thr_db: float = -42) -> np.ndarray:
 
 
 def _prompt_for_clone(model, ref_audio: Path, ref_text: str, cache: Path):
+    jobs.acquire(_clone_lock)
+    try:
+        return _load_or_make_prompt(model, ref_audio, ref_text, cache)
+    finally:
+        _clone_lock.release()
+
+
+def _load_or_make_prompt(model, ref_audio: Path, ref_text: str, cache: Path):
     from omnivoice import VoiceClonePrompt
     if cache.exists() and cache.stat().st_mtime >= ref_audio.stat().st_mtime:
         try:
@@ -143,15 +235,14 @@ def _prompt_for_clone(model, ref_audio: Path, ref_text: str, cache: Path):
 
 
 def synth(pid: str, log, only: list[str] | None = None) -> None:
-    """Đọc giọng. Nếu tab khác đang đọc giọng thì chờ tới lượt (tránh tràn bộ nhớ GPU / hỏng âm thanh)."""
-    if not _synth_lock.acquire(blocking=False):
+    """Đọc giọng. Đã đủ số video đọc cùng lúc (⚙️ Cài đặt, mặc định 1) thì chờ tới lượt."""
+    if not _gate.acquire():
         log("⏳ Video khác (tab khác) đang đọc giọng → chờ xong rồi tự đọc tiếp...")
-        from . import jobs as _jobs
-        _jobs.acquire(_synth_lock)      # ⏹ dừng hẳn trong lúc chờ → thôi luôn
+        jobs.acquire(_gate)      # ⏹ dừng hẳn trong lúc chờ → thôi luôn
     try:
         _synth(pid, log, only)
     finally:
-        _synth_lock.release()
+        _gate.release()
 
 
 def _synth(pid: str, log, only: list[str] | None = None) -> None:
@@ -174,6 +265,7 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
     speed = float(voice.get("speed") or 1.0)
     num_step = int(load_settings().get("tts_num_step", 32))
     model = get_model(log)
+    t0 = time.time()
     adir = P.pdir(pid) / "audio"
     adir.mkdir(exist_ok=True)
 
@@ -210,8 +302,8 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
             first = scenes[0]
             text = MK.strip(first.get("tts") or "") or P.scene_plain_text(first)
             log(f"Tạo giọng theo mô tả: “{instruct or 'tự động'}”")
-            gen = model.generate(text=text, language=lang, instruct=instruct or None,
-                                 speed=speed, num_step=num_step)
+            gen = _generate(model, log, text=text, language=lang, instruct=instruct or None,
+                            speed=speed, num_step=num_step)
             sf.write(anchor, _trim(np.asarray(gen[0], dtype=np.float32)), SR)
             anchor_txt.write_text(text, encoding="utf-8")
             anchor.with_suffix(".pt").unlink(missing_ok=True)
@@ -228,7 +320,7 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
             expect = LG.est_seconds(P.scene_plain_text(s)) / max(speed, 0.3)
             best, best_bad = None, None
             for attempt in range(3):   # đọc lỗi (im lặng / thiếu / mẫu hỏng) → tự đọc lại tối đa 2 lần
-                gen = model.generate(text=text, language=lang, speed=speed, num_step=num_step, **kwargs)
+                gen = _generate(model, log, text=text, language=lang, speed=speed, num_step=num_step, **kwargs)
                 raw = np.asarray(gen[0], dtype=np.float32)
                 bad = AC.problem(raw, SR, expect)
                 cand = _trim(AC.clean(raw))
@@ -280,4 +372,4 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
                     sc.pop("audio_stale", None)      # đã đọc đúng lời hiện tại (bạn sửa chữ trong lúc đọc thì vẫn cần đọc lại)
     P.update(pid, apply)
     total = sum(r["duration"] for r in results.values())
-    log(f"Đã đọc {len(results)} cảnh, tổng {total:.1f}s.", 1.0)
+    log(f"Đã đọc {len(results)} cảnh, tổng {total:.1f}s (đọc mất {time.time() - t0:.0f} giây).", 1.0)
