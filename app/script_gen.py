@@ -220,6 +220,11 @@ _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマ
                           "억", "연봉", "부모", "아버지", "어머니", "가족", "가르침", "아내", "어린 시절", "상금"))]
 
 
+_SPEND_WEAK = ("豪邸", "高級車", "総額", "破産", "お金の使い方", "siêu xe", "dinh thự", "tiêu tiền", "슈퍼카", "spent", "mansion", "bankrupt", "broke", "dépens")
+_FAMILY_WORDS = ("父", "母", "両親", "親に", "仕送り", "妻", "家族", "恩師", "育て", "bố mẹ", "gia đình", "부모", "아버지", "어머니", "가족", "아내",
+                 "father", "mother", "parents", "family", "père", "mère", "famille", "vater", "mutter", "eltern", "familie")
+
+
 def story_type(p: dict) -> str:
     """Kiểu video (bóng chày / sumo): bạn chọn ở ô "Kiểu video"; để Tự động thì đoán theo title + chủ đề (không tốn Claude)."""
     sport = p.get("sport") or ""
@@ -232,7 +237,10 @@ def story_type(p: dict) -> str:
             any(w in text for w in ("今は", "今の", "現在", "bây giờ", "hiện nay")):
         return "sumo_then"          # "昭和50年の懸賞1本は1万5千円。今は7万円" → xưa & nay
     for k, words in (_SUMO_WORDS if sport == "sumo" else _TYPE_WORDS):
-        if k in types and any(w.lower() in text for w in words):
+        hit = [w for w in words if w.lower() in text]
+        if k == "spend" and all(w in _SPEND_WEAK for w in hit) and any(w in text for w in _FAMILY_WORDS):
+            continue                  # "総額〇億円の契約", "両親に豪邸を建てた" + gia đình → 💴 tiền & gia đình, không phải 💸 chịu chơi
+        if k in types and hit:
             return k
     return DEFAULT_TYPE.get(sport, "zatsugaku")
 
@@ -260,7 +268,7 @@ TYPE_RULES = {
 - ギャンブル（賭博・違法な賭け）での散財は扱わない。借金・破産は本人が公に語ったか、裁判記録・大手報道で確認できる場合だけ。
 """,
     "money": """## 題材の範囲（最重要。この型は次の5つの話だけ）
-- 年俸・契約金・賞金・ファイトマネー・お金の使い道（豪快な使い方・大盤振る舞い・散財も。何にいくら使ったかを具体的に）/ どんな家庭で育ったか（生い立ち・家計・故郷）/ 親の育て方・親から教わったこと /
+- 年俸・契約金・賞金・ファイトマネー・そのお金で家族・恩人・自分の将来のために決めたこと（高級車・豪邸・豪遊など散財の列挙は別の型なので書かない）/ どんな家庭で育ったか（生い立ち・家計・故郷）/ 親の育て方・親から教わったこと /
   周りの人との関係（親・兄弟・妻・子ども・恩師・監督・チームメイト・友人）/ その人の人生の出来事（挫折・決断・恩返し・別れ）。
 - 試合のプレー・成績・記録・タイトルの説明はしない（必要なら「プロ入り後」「一軍に定着した頃」程度の一言だけ）。
 

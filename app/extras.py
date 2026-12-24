@@ -449,9 +449,10 @@ MONEY_ONLY = """
 - 企画はすべて「お金」が中心の話にする（story_type: money）。試合のプレー・名場面・逆転劇・記録・戦術・
   「〇〇の瞬間」のような試合の状況の企画は1本も入れない。
 - 少なくとも7割は、タイトルに具体的な金額を入れる（円・万円・億円・ドル・ユーロ・ウォン）。
-  例:「年俸〇億円を蹴って〇〇に残った男」「移籍金〇億円。その半分を親に渡した」「ファイトマネー〇億円の使い道」
-  「高級車〇台を一括購入」「チーム全員に〇百万円の時計を配った」（豪快なお金の使い方・散財も2割ほど）
+  例:「年俸〇億円を蹴って〇〇に残った男」「移籍金〇億円。その半分を親に渡した」
   「月給〇万円の下積み時代」「親に建てた〇千万円の家」「〇百万円の借金を返し終えた日」。
+- 豪快なお金の使い方・散財（高級車・豪邸・時計・ジェット・豪遊・大盤振る舞い・浪費して破産）は**別の型なので1本も入れない**。
+  お金の話は「家族・恩人・人生の決断」と結びつける。少なくとも半分は、親・妻・子ども・恩師など特定の相手が出てくる話にする。
 - 残りは、お金と結びついた家族・生い立ち・親の教え（例:「貧しかった家で父が言った一言」「仕送りを続けた母」）。
 - 金額・話の出どころは、本人が番組・YouTube・インタビュー・著書で語ったもの、または大手報道で確認できたものだけ。
   topic には金額の出典（媒体・日付）と本人の言葉を書く。推測の金額は書かない。
@@ -692,6 +693,10 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
             x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
             x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
             x["lang"] = lang
+            if story == "money" and x.get("story_type") == "spend":     # chọn 💴 mà AI vẫn đưa chuyện 💸 chịu chơi → bỏ
+                continue
+            if story in ("money", "spend", "incident"):                 # bạn đã chọn kiểu → video làm đúng kiểu đó
+                x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story
             if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
                 continue
             out.append(x)
