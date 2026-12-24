@@ -89,18 +89,12 @@ def _dec(v, name: str, hi: float) -> float | None:
 
 # ------------------------------------------------------------------ lưu
 def load() -> list[dict]:
-    try:
-        d = json.loads(FILE.read_text(encoding="utf-8"))
-        return [x for x in d if isinstance(x, dict) and x.get("id")] if isinstance(d, list) else []
-    except FileNotFoundError:
-        return []
+    """Số liệu của cả 2 nền tảng (mỗi bên 1 file: video_stats.json và video_stats_facebook.json)."""
+    return [x for pf in PF.PLATFORMS for x in PF.load_side(FILE, pf) if isinstance(x, dict) and x.get("id")]
 
 
-def _write(items: list[dict]) -> None:
-    FILE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(FILE)
+def _write(items: list[dict], platform: str) -> None:
+    PF.save_side(FILE, platform, [x for x in items if PF.of(x) == PF.norm(platform)])
 
 
 def snapshot(p: dict) -> dict:
@@ -134,7 +128,7 @@ def save(pid: str, data: dict) -> dict:
             raise ValueError("Không thấy video này")
         rec = {**({k: v for k, v in (old or {}).items() if k not in METRICS} if p is None else snapshot(p)), **vals, "at": time.time()}
         items = [x for x in items if x["id"] != pid] + ([rec] if vals else [])
-        _write(items)
+        _write(items, PF.of(rec))
     if vals and p is not None and not p.get("posted"):
         P.update(pid, lambda pp: pp.__setitem__("posted", True))
     return rec

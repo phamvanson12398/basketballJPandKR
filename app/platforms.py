@@ -3,6 +3,10 @@
 Chủ đề, môn, kiểu chuyện, bố cục dùng chung. Khác nhau: thời lượng, cách viết (1 video = 1 cú sốc, không kể dài),
 nhịp cảnh, mức tối thiểu khi đọc giọng, caption, số liệu và sổ chống trùng (làm ở TikTok rồi vẫn làm lại được cho Facebook).
 """
+import json
+import threading
+from pathlib import Path
+
 TIKTOK, FACEBOOK = "tiktok", "facebook"
 PLATFORMS = (TIKTOK, FACEBOOK)
 DEFAULT_SEC = {TIKTOK: 60, FACEBOOK: 30}
@@ -42,6 +46,50 @@ def voice_sec(p: dict) -> float:
     if not durs or not all(durs):
         return 0.0
     return sum(durs) * (1.0 if is_fb(p) else float((p.get("voice") or {}).get("speed") or 1.0))
+
+
+# ------------------------------------------------------------------ file lịch sử riêng từng nền tảng
+_file_lock = threading.RLock()
+
+
+def side_file(f: Path, platform: str) -> Path:
+    """TikTok giữ tên file cũ; Facebook: thêm đuôi _facebook (made_history.json → made_history_facebook.json)."""
+    return f.with_name(f"{f.stem}_facebook{f.suffix}") if norm(platform) == FACEBOOK else f
+
+
+def _write(f: Path, items: list) -> None:
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(f)
+
+
+def _read(f: Path) -> list:
+    if not f.exists():
+        return []
+    d = json.loads(f.read_text(encoding="utf-8"))
+    return d if isinstance(d, list) else []
+
+
+def load_side(f: Path, platform: str) -> list:
+    """Đọc file của 1 nền tảng. File chung cũ còn lẫn dòng Facebook → chuyển sang file Facebook trước (ghi xong mới bỏ ở file cũ)."""
+    with _file_lock:
+        main = _read(f)
+        mixed = [x for x in main if isinstance(x, dict) and is_fb(x)]
+        if mixed:
+            fb = side_file(f, FACEBOOK)
+            cur = _read(fb)
+            key = lambda x: x.get("id") or (x.get("title"), x.get("subject"))  # noqa: E731
+            have = {key(x) for x in cur}
+            _write(fb, [x for x in mixed if key(x) not in have] + cur)
+            main = [x for x in main if not (isinstance(x, dict) and is_fb(x))]
+            _write(f, main)
+        return _read(side_file(f, FACEBOOK)) if norm(platform) == FACEBOOK else main
+
+
+def save_side(f: Path, platform: str, items: list) -> None:
+    with _file_lock:
+        _write(side_file(f, platform), items)
 
 
 # ------------------------------------------------------------------ viết content

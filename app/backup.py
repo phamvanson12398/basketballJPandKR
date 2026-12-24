@@ -20,7 +20,8 @@ BACKUPS = LIBRARY / "backups"
 # file trong library/ được sao lưu (json lịch sử / cài đặt)
 LIB_FILES = ("made_history.json", "idea_history.json", "presets.json", "reference_scripts.json",
              "reference_scripts_deleted.json", "daily_ideas.json", "news_auto.json", "hot_news.json",
-             "video_stats.json")
+             "video_stats.json",
+             "made_history_facebook.json", "idea_history_facebook.json", "video_stats_facebook.json")     # 📘 lịch sử riêng của Facebook
 LIB_DIRS = ("voices", "bgm")
 SKIP_SETTINGS = ()        # (cài đặt được giữ nguyên hết; đường dẫn thư mục chờ đăng xử lý khi khôi phục)
 HEAVY_SKIP = ("render", ".thumbs")  # thư mục tạm khi xuất video, ảnh nhỏ xem trước (tự tạo lại) – không cần
@@ -116,6 +117,7 @@ def _restore(zf: zipfile.ZipFile) -> dict:
     keys = {"made_history.json": lambda x: x.get("id"), "idea_history.json": lambda x: (x.get("title"), x.get("subject")),
             "presets.json": lambda x: x.get("name"), "video_stats.json": lambda x: x.get("id"), "reference_scripts.json": lambda x: x.get("id"),
             "reference_scripts_deleted.json": lambda x: x if isinstance(x, str) else json.dumps(x, sort_keys=True)}
+    keys.update({k.replace(".json", "_facebook.json"): v for k, v in list(keys.items())})
     for name in LIB_FILES:
         arc = f"library/{name}"
         if arc not in names:

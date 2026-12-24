@@ -259,7 +259,7 @@ def stats_get(platform: str = "tiktok"):
         items = [x for x in stats.items_view() if PF.of(x) == PF.norm(platform)]
         recs = stats.load()
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(500, f"Không đọc được library/video_stats.json: {e}") from e
+        raise HTTPException(500, f"Không đọc được số liệu (library/video_stats*.json): {e}") from e
     langs = dict.fromkeys(x["lang"] for x in items)
     return {"items": items, "reports": {k: stats.report(k, recs, platform) for k in langs}, "learn": load_settings().get("learn_stats", True),
             "names": {"hook": stats.HOOK_VI, "length": stats.LEN_VI, "cover": {"ai": "🤖 Ảnh AI sửa", "real": "📷 Ảnh thật"}}}

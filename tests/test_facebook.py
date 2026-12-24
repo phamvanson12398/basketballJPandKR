@@ -115,3 +115,37 @@ class Facebook(Case):
 
     def test_ban_nuoc_khac_giu_nen_tang(self):
         self.assertTrue(PF.is_fb(extras.create_twin(self.fb()["id"], "ko")))
+
+    def test_file_lich_su_rieng(self):
+        rd = lambda n: json.loads((C.LIBRARY / n).read_text(encoding="utf-8"))
+        a, b = make(title="A", sec=6.0, output="x"), self.fb(title="B", sec=3.0, output="x")
+        extras.made_history()
+        self.assertEqual([x["title"] for x in rd("made_history.json")], ["A"])
+        self.assertEqual([x["title"] for x in rd("made_history_facebook.json")], ["B"])
+        stats.save(a["id"], {"views": "100"})
+        stats.save(b["id"], {"views": "200"})
+        self.assertEqual([x["views"] for x in rd("video_stats.json")], [100])
+        self.assertEqual([x["views"] for x in rd("video_stats_facebook.json")], [200])
+        stats.save(b["id"], {})                                        # xóa số liệu Facebook không đụng TikTok
+        self.assertEqual((len(rd("video_stats.json")), rd("video_stats_facebook.json")), (1, []))
+        extras._save_history([{"title": "f", "platform": "facebook"}], "facebook")
+        self.assertEqual((extras._load_history(), len(extras._load_history("facebook"))), ([], 1))
+
+    def test_file_chung_cu_tu_tach(self):
+        old = [{"id": "1", "title": "tt"}, {"id": "2", "title": "fb", "platform": "facebook"}]
+        f = C.LIBRARY / "made_history.json"
+        f.write_text(json.dumps(old), encoding="utf-8")
+        self.assertEqual([h["id"] for h in extras.made_history()], ["1", "2"])
+        self.assertEqual([h["id"] for h in json.loads(f.read_text(encoding="utf-8"))], ["1"])
+        self.assertEqual([h["id"] for h in PF.load_side(f, "facebook")], ["2"])
+        self.assertEqual(extras.used_material("facebook")[0], ["fb"])
+
+    def test_sao_luu_co_file_facebook(self):
+        from app import backup
+        for n in ("made_history", "idea_history", "video_stats"):
+            self.assertIn(f"{n}_facebook.json", backup.LIB_FILES)
+        extras._save_history([{"title": "cũ", "subject": "s"}], "facebook")
+        z = backup.create(log=log)
+        extras._save_history([{"title": "mới", "subject": "s"}], "facebook")
+        backup.restore(z)
+        self.assertEqual({x["title"] for x in extras._load_history("facebook")}, {"cũ", "mới"})

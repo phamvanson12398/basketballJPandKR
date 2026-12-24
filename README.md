@@ -56,6 +56,8 @@ Cần: **Windows 10/11 + card NVIDIA** (nên có VRAM 8GB trở lên).
 - Cảnh ngắn hơn (~3 giây), đổi hình mỗi 2 giây. Đọc giọng xong mà video dưới 21 giây → tự viết thêm 1 lần, vẫn thiếu thì bỏ
   (`fb_min_sec` trong settings.json; luật 55 giây chỉ còn áp cho TikTok).
 - Danh sách video, ý tưởng, 📋 Tổng quan, 📊 Số liệu tách riêng 2 bên. Chuyện đã làm cho TikTok vẫn được gợi ý lại cho Facebook.
+- File lịch sử cũng riêng (trong `library/`, đều có trong 📦 Sao lưu): video đã làm `made_history.json` / `made_history_facebook.json`,
+  ý tưởng đã gợi ý `idea_history.json` / `idea_history_facebook.json`, số liệu `video_stats.json` / `video_stats_facebook.json`.
 - File xong nằm ở thư mục con `facebook` trong thư mục chờ đăng, tên có chữ `FB`.
 - 📰 Tự làm video mỗi sáng / ⚡ tin nóng: lĩnh vực thêm lúc đang ở tab nào thì làm cho bên đó (có biểu tượng 🎵 / 📘).
 

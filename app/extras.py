@@ -198,18 +198,15 @@ def _hist_file():
     return ROOT / "library" / "idea_history.json"
 
 
-def _load_history() -> list[dict]:
-    f = _hist_file()
+def _load_history(platform: str = "tiktok") -> list[dict]:
     try:
-        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+        return PF.load_side(_hist_file(), platform)
     except Exception:  # noqa: BLE001
         return []
 
 
-def _save_history(items: list[dict]) -> None:
-    f = _hist_file()
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(items[-400:], ensure_ascii=False), encoding="utf-8")
+def _save_history(items: list[dict], platform: str = "tiktok") -> None:
+    PF.save_side(_hist_file(), platform, items[-400:])
 
 
 def _norm(s: str) -> str:
@@ -228,16 +225,18 @@ def _similar(a: str, b: str) -> bool:
 
 
 def made_history() -> list[dict]:
-    """📚 Sổ các video ĐÃ LÀM (lưu vĩnh viễn ở library/made_history.json): đồng bộ từ projects/ và thùng rác mỗi lần gọi,
+    """📚 Sổ các video ĐÃ LÀM (lưu vĩnh viễn ở library/made_history.json, Facebook: made_history_facebook.json): đồng bộ từ projects/ và thùng rác mỗi lần gọi,
     nên video đã xóa (kể cả xóa hẳn) vẫn được nhớ → không gợi ý lại; mang sang máy khác bằng 💾 Sao lưu."""
     from .config import LIBRARY, PROJECTS, ROOT
     f = LIBRARY / "made_history.json"
-    try:
-        hist = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
-    except Exception:  # noqa: BLE001
-        hist = []
+    hist = []
+    for pf in PF.PLATFORMS:
+        try:
+            hist += PF.load_side(f, pf)
+        except Exception:  # noqa: BLE001
+            pass
     by_id = {h.get("id"): h for h in hist}
-    changed = False
+    changed = set()              # nền tảng có thay đổi → chỉ ghi lại file đó
     from . import project as _P
 
     def made_rec(p):
@@ -260,13 +259,12 @@ def made_history() -> list[dict]:
         if old is None:
             hist.append(rec)
             by_id[rec["id"]] = rec
-            changed = True
+            changed.add(PF.of(rec))
         elif any(old.get(k) != rec[k] for k in ("title", "topic", "subjects", "url")):
             old.update(rec)
-            changed = True
-    if changed:
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(hist, ensure_ascii=False, indent=1), encoding="utf-8")
+            changed.add(PF.of(rec))
+    for pf in changed:
+        PF.save_side(f, pf, [h for h in hist if PF.of(h) == pf])
     return hist
 
 
@@ -279,7 +277,7 @@ def used_material(platform: str = "tiktok") -> tuple[list[str], list[str]]:
             continue
         titles += [h.get("title") or "", h.get("topic") or ""]
         subjects += h.get("subjects") or []
-    for h in [h for h in _load_history() if PF.of(h) == platform][-200:]:
+    for h in _load_history(platform)[-200:]:
         titles.append(h.get("title", ""))
         if h.get("subject"):
             subjects.append(h["subject"])
@@ -596,8 +594,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 continue
             out.append(x)
     out = dedupe(out, titles, subjects)[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
-    _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""),
-                                      "at": today_ja(), "platform": platform} for x in out])
+    _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""),
+                                      "at": today_ja(), "platform": platform} for x in out], platform)
     return out
 
 
@@ -643,7 +641,7 @@ def find_stories(lang: str, person: str, count: int = 8, audience: str = "all", 
     L = LG.get(lang)
     titles, _ = used_material(platform)
     rel = [t for t in titles if _norm(person) in _norm(t)] + \
-          [h.get("title", "") for h in _load_history() if PF.of(h) == platform and _norm(person) in _norm(h.get("subject", ""))]
+          [h.get("title", "") for h in _load_history(platform) if _norm(person) in _norm(h.get("subject", ""))]
     avoid = ("\n- 既に動画にした・提案済みの話（使わない）: " + " / ".join(dict.fromkeys(rel))[:2000] + "\n") if rel else ""
     aud = ("視聴者は35歳以上の大人。その世代が懐かしく感じる時代の話や、人生の重みが伝わる話を優先。"
            if audience == "35plus" else "")
@@ -662,7 +660,7 @@ def find_stories(lang: str, person: str, count: int = 8, audience: str = "all", 
         x["sources"] = [s for s in (x.get("sources") or []) if isinstance(s, dict) and s.get("url")][:3]
         out.append(x)
     out = dedupe(out, rel, [], key_subject="_none")[:count]   # cùng 1 nhân vật → chỉ lọc trùng theo nội dung chuyện
-    _save_history(_load_history() + [{"title": x["title"], "subject": person, "at": today_ja(), "platform": platform} for x in out])
+    _save_history(_load_history(platform) + [{"title": x["title"], "subject": person, "at": today_ja(), "platform": platform} for x in out], platform)
     return out
 
 
@@ -742,8 +740,8 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
         if art["ideas"]:
             out.append(art)
     out = out[:n_articles]
-    _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform}
-                                     for a in out for x in a["ideas"]])
+    _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform}
+                                     for a in out for x in a["ideas"]], platform)
     return {"articles": out, "sport": sport, "days": days}
 
 
@@ -846,7 +844,7 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
             x["timely"] = True
             ideas.append(x)
     ideas = dedupe(ideas, titles, subjects)[:count]
-    _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform} for x in ideas])
+    _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform} for x in ideas], platform)
     return {"hot": hot, "ideas": ideas, "sport": sport}
 
 
@@ -931,5 +929,5 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
             ideas.append(x)
     ideas = dedupe(ideas, titles, subjects)[:count]
     ideas.sort(key=lambda x: str(x.get("post_date") or "9999"))       # dịp gần nhất lên trước
-    _save_history(_load_history() + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform} for x in ideas])
+    _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""), "at": today_ja(), "platform": platform} for x in ideas], platform)
     return {"hot": hot, "ideas": ideas, "sport": sport}

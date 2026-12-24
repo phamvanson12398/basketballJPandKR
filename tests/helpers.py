@@ -37,5 +37,7 @@ class Case(unittest.TestCase):
         for d in C.PROJECTS.iterdir():
             shutil.rmtree(d, ignore_errors=True)
         C.SETTINGS_FILE.unlink(missing_ok=True)
-        (C.LIBRARY / "video_stats.json").unlink(missing_ok=True)
+        for f in ("video_stats", "made_history", "idea_history"):
+            for x in ("", "_facebook"):
+                (C.LIBRARY / f"{f}{x}.json").unlink(missing_ok=True)
         P._summ.clear()

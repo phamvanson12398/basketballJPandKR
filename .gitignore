@@ -15,6 +15,7 @@ library/reference_scripts.json
 library/reference_scripts_deleted.json
 library/stickers/
 library/idea_history.json
+library/idea_history_facebook.json
 library/_vision_test/
 library/google_cookies.json
 library/youtube_cookies.txt
@@ -23,8 +24,10 @@ library/daily_ideas.json
 library/ready/
 library/backups/
 library/made_history.json
+library/made_history_facebook.json
 library/news_auto.json
 library/hot_news.json
 library/video_stats.json
+library/video_stats_facebook.json
 library/tool_path.txt
 .venv_cu/
