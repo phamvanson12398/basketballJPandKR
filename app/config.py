@@ -80,6 +80,9 @@ DEFAULT_SETTINGS = {
     "auto_claude_slots": 2,
     "auto_media_slots": 2,
     "auto_tts_slots": 1,         # 🎙️ 1–4; dùng chung 1 model trên card đồ họa, hết bộ nhớ card thì tự lùi về 1
+    "clean_hours": 24,           # 🧹 xuất xong bao nhiêu giờ thì xóa video nguồn & ảnh thừa (0 = không tự xóa)
+    "clean_old": False,          # dọn cả video đã xuất từ trước khi có tính năng này
+    "clean_from": 0,             # mốc bật tính năng (tool tự ghi)
     "ready_dir": "",             # thư mục "chờ đăng" (để trống = library/ready)
     # 🌅 gợi ý ý tưởng mỗi ngày: bật/tắt, giờ chạy, các ngách đã lưu [{label, niche, lang, genre, story, audience, count}]
     "default_bgm_volume": 0.15,  # 🔊 âm lượng nhạc nền cho video tạo mới (0–0.6)

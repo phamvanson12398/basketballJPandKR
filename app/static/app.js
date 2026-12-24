@@ -1942,7 +1942,7 @@ $('#lnkSettings').onclick = async e => {
     `<div><label>${esc(l.vi)}</label><select data-dv="${l.id}">${voiceOptions((s.default_voices || {})[l.id] || '', '— chưa đặt —')}</select></div>`).join('');
   await loadMyBgm(s.default_bgm || 'auto');
   $('#sBgmVol').value = Math.round((s.default_bgm_volume ?? 0.15) * 100); $('#sBgmVolVal').textContent = $('#sBgmVol').value;
-  $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sSlotT').value = s.auto_tts_slots || 1; $('#sReadyDir').value = s.ready_dir || '';
+  $('#sSlotC').value = s.auto_claude_slots || 2; $('#sSlotM').value = s.auto_media_slots || 2; $('#sSlotT').value = s.auto_tts_slots || 1; $('#sReadyDir').value = s.ready_dir || ''; $('#sCleanH').value = s.clean_hours ?? 24; $('#sCleanOld').checked = !!s.clean_old;
   setModel(s.claude_model || ''); $('#sWriter').value = s.writer_provider || 'claude';
   let srcOn = s.sources_v2 ? (s.image_sources || []) : [...(s.image_sources || []), 'naver', 'news'];
   if (!s.sources_v3) srcOn = [...srcOn, 'google'];
@@ -1988,7 +1988,8 @@ async function saveSettings() {
     gemini_api_key: $('#sGemKey').value.trim(), gemini_model: $('#sGemModel').value.trim() || 'gemini-2.5-flash', fact_check: $('#sFact').checked, retention_edit: $('#sRet').checked, image_zoom: $('#sZoom').checked, youtube_cookies: $('#sYtCk').value, youtube_cookies_file: $('#sYtCkFile').value.trim(), tts_num_step: +$('#sSteps').value,
     default_bgm: $('#sDefBgm').value || 'auto', default_bgm_volume: +$('#sBgmVol').value / 100,
     default_voices: Object.fromEntries($$('#sDefVoices select[data-dv]').map(x => [x.dataset.dv, x.value]).filter(x => x[1])),
-    auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), auto_tts_slots: Math.min(4, Math.max(1, +$('#sSlotT').value || 1)), ready_dir: $('#sReadyDir').value.trim()}});
+    auto_claude_slots: Math.max(1, +$('#sSlotC').value || 2), auto_media_slots: Math.max(1, +$('#sSlotM').value || 2), auto_tts_slots: Math.min(4, Math.max(1, +$('#sSlotT').value || 1)), ready_dir: $('#sReadyDir').value.trim(),
+    clean_hours: $('#sCleanH').value === '' ? 24 : Math.max(0, +$('#sCleanH').value || 0), clean_old: $('#sCleanOld').checked}});
 }
 $('#btnSaveSettings').onclick = async () => { await saveSettings(); alert('Đã lưu');
 };
@@ -2122,7 +2123,7 @@ try { const a = localStorage.getItem('shorts_auto'); if (a) $('#newAuto').value 
 loadPresets();
 
 // ------------------------------------------------------------- 🤖 thanh tự chạy trong 1 video
-const STEP_VI = {extend: '⏱️ Viết thêm cho đủ dài', fiximg: '🩺 Sửa ảnh', fresh: '🔄 Kiểm tra tin mới', script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
+const STEP_VI = {clean: '🧹 Dọn video nguồn', extend: '⏱️ Viết thêm cho đủ dài', fiximg: '🩺 Sửa ảnh', fresh: '🔄 Kiểm tra tin mới', script: '✍️ Viết content', approve: '👀 Duyệt content', tts: '🎙️ Đọc giọng', media: '🖼️ Tìm ảnh & video',
   render: '🎬 Xuất video', tiktok: '#️⃣ Title & hashtag', export: '📦 Chép vào chờ đăng', done: '✅ Xong'};
 const AUTO_VI = {queued: '⏳ Đang xếp hàng chờ tới lượt', running: '🤖 Đang tự chạy', waiting: '👀 Chờ bạn duyệt content',
   done: '✅ Tự chạy xong', error: '❌ Tự chạy bị lỗi', stopped: '⏹ Đã dừng tự chạy'};

@@ -149,6 +149,11 @@ Xóa video (nút 🗑 ở trang video hoặc 🗑 Xóa hàng loạt ở 📋 T�
 tự xóa hẳn. 📋 Tổng quan → **🗑️ Thùng rác**: tích video → **↩️ Khôi phục** (về lại danh sách, đủ content / ảnh / giọng / video đã xuất),
 hoặc **Xóa hẳn** / **Dọn sạch thùng rác** khi cần giải phóng ổ đĩa. Thư mục thùng rác: `trash/` cạnh `projects/`.
 
+### 🧹 Tự dọn dung lượng
+Xuất xong là xóa ngay file tạm. Sau **24 giờ** (đổi ở ⚙️ Cài đặt → 🤖 Tự chạy, 0 = tắt) kể từ lần xuất / sửa cuối, tool xóa video nguồn đã tải và
+ảnh ứng viên không dùng. Đoạn clip đang dùng được cắt riêng ra trước nên vẫn đổi bố cục / xuất lại được. Video chưa xuất, file bạn upload,
+ảnh AI tạo và video thành phẩm không bị xóa. Video đã xuất từ trước khi có tính năng này chỉ được dọn khi tích **Dọn cả các video đã xuất từ trước**.
+
 ### 🌫️ Nền mờ cho bố cục Bóng chày
 Ở trang video, ô **Nền** (cạnh 🎨 Bố cục, chỉ hiện khi video dùng bố cục Bóng chày): ⬜ **Trắng** (như cũ, mặc định) hoặc
 🌫️ **Mờ** – phía sau khung ảnh / video là chính ảnh / video đó phóng kín màn hình, làm mờ và tối nhẹ; sub vẫn chữ đen nhưng có

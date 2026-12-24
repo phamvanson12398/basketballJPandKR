@@ -818,6 +818,10 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
         <div><label>🎙️ Số video đọc giọng cùng lúc <span class="opt">(1–4, dùng card đồ họa)</span></label><input id="sSlotT" type="number" min="1" max="4"></div>
       </div>
       <p class="hint">Đọc giọng: thử 2 trước, thấy ổn mới tăng. Để từ 2 trở lên thì đọc giọng cũng chạy cùng lúc với xuất video. Card hết bộ nhớ thì tool tự lùi về 1. Nếu để số cao mà lại chậm hơn thì giảm xuống. Xuất video luôn 1 video một lúc.</p>
+      <label>🧹 Xuất xong bao nhiêu giờ thì xóa video nguồn &amp; ảnh thừa <span class="opt">(0 = không tự xóa)</span></label>
+      <input id="sCleanH" type="number" min="0" max="8760">
+      <p class="hint">Tính từ lần xuất hoặc sửa cuối. Vẫn giữ content, giọng, ảnh và đoạn clip đang dùng, file bạn upload, video thành phẩm; vẫn đổi bố cục và xuất lại được. Video chưa xuất thì không đụng tới.</p>
+      <label class="chk"><input type="checkbox" id="sCleanOld"> Dọn cả các video đã xuất từ trước <span class="opt">(xóa rồi không lấy lại được)</span></label>
       <label>Thư mục chờ đăng <span class="opt">(để trống = thư mục library\ready trong tool)</span></label>
       <input id="sReadyDir" placeholder="VD: D:\TikTok\cho-dang">
     </div>

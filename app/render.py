@@ -691,10 +691,8 @@ def render(pid: str, log) -> None:
             "-movflags", "+faststart", final_rel]
     run(cmd, cwd=ROOT)
     _check_gaps(ROOT / final_rel, mix, sr, log, total)
-    for f in rdir.glob("part_*.mp4"):
-        f.unlink()
-    for f in rdir.glob("img_*.jpg"):
-        f.unlink()
+    from .cleanup import temp_files
+    temp_files(rdir)              # 🧹 file tạm: hình không tiếng, âm thanh thô, từng mảnh
     out_rel = Path(final_rel).relative_to(base.relative_to(ROOT)).as_posix()
     P.update(pid, lambda pp: pp.__setitem__("output", out_rel))
     log(f"Đã xuất: projects/{pid}/{out_rel} ({total:.1f}s)", 1.0)

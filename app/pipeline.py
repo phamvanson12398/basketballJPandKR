@@ -415,6 +415,8 @@ def _loop():
         if time.time() - last_daily > 60:
             last_daily = time.time()
             try:
+                from . import cleanup
+                cleanup.tick()                 # 🧹 dọn video đã xuất quá 24 giờ
                 if not pause.paused():
                     # 🌅 Ý tưởng mỗi ngày đã bỏ khỏi giao diện → không tự chạy ngầm nữa (daily_check vẫn giữ để dùng lại sau)
                     from . import news_auto
