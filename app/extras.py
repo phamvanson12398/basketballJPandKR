@@ -12,7 +12,7 @@ from . import languages as LG
 from . import platforms as PF
 from . import fields as FIELDS
 from . import project as P
-from .claude_cli import ask, ask_writer, extract_json, writer_name
+from .claude_cli import ClaudeTimeout, ask, ask_writer, extract_json, writer_name
 from .script_gen import GENRES, today_ja
 
 
@@ -190,6 +190,20 @@ GENRE_RULE = {"any": "自由（企画に合うものを選ぶ）", "sports": "sp
               "history": "history のみ（制度・刑罰・風習・暮らしのヤバい実態、歴史上の人物の意外な素顔）",
               "news": "news のみ（最新ニュース）", "general": "general のみ（雑学・解説）",
               "ranking": "ranking のみ（TOP N 形式）"}
+
+
+def ask_ideas(prompt: str, platform: str, timeout: int = 600, searches: int = 8, few: int = 5) -> str:
+    """Hỏi ý tưởng có tra web. Giới hạn số lần tra để không kéo dài cả chục phút; vẫn quá giờ → tự thử lại 1 lần bản gọn."""
+    def rule(n, extra=""):
+        return (f"\n## 調べ方の上限（時間切れを防ぐため必ず守る）\n- WebSearch は合計{n}回まで、WebFetch は合計{max(2, n // 2)}回まで。1回の検索で複数の企画の材料を集める。\n"
+                "- 開けないページは追わず、別の検索結果の要約で判断する。同じ事実を何度も確認し直さない（細かい事実確認は台本を作る時にもう一度行う）。\n"
+                "- 確認が足りない企画は無理に調べ続けず、別の企画に差し替える。上限に達したら、すぐに最終回答の JSON を出力する。\n" + extra)
+    base = PF.idea_prompt(prompt, platform)
+    try:
+        return ask(base + rule(searches), tools=["WebSearch", "WebFetch"], timeout=timeout)
+    except ClaudeTimeout:
+        print(f"    ⏱️ Gợi ý ý tưởng quá {timeout // 60} phút → thử lại bản gọn ({few} ý tưởng, tra ít hơn)...", flush=True)
+        return ask(base + rule(3, f"- 今回は急ぎ: 企画の数は上の指定にかかわらず{few}本だけにする。\n"), tools=["WebSearch", "WebFetch"], timeout=360)
 
 
 # ---- chống trùng: nhớ các ý tưởng đã gợi ý + các video đã làm
@@ -659,7 +673,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     if not request and "もう動画にした話" in prompt:             # ♻️ không né hết người cũ
         prompt += ("\n## 前に扱った人物の新しい話\n- 「もう動画にした話」の一覧に、このニッチに合う人物がいれば、企画の2〜3割はその人物の「まだ動画にしていない別の話」にする"
                    "（視聴者がよく知る人ほど見られやすい）。残りは新しい人物にする。\n")
-    data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=600))
+    data = extract_json(ask_ideas(prompt, platform))
     if isinstance(data, dict):
         data = data.get("ideas") or data.get("items") or []
     out = []
@@ -731,7 +745,7 @@ def find_stories(lang: str, person: str, count: int = 8, audience: str = "all", 
            if audience == "35plus" else "")
     prompt = STORY_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"],
                                  person=person, count=count + 2, audience=aud, avoid=avoid)
-    data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=900))
+    data = extract_json(ask_ideas(prompt, platform, 720, searches=10))
     if isinstance(data, dict):
         data = data.get("stories") or data.get("items") or []
     out = []
@@ -807,7 +821,7 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
-    data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=1200))
+    data = extract_json(ask_ideas(prompt, platform, 1200, searches=max(12, n_articles * 2), few=2))
     if isinstance(data, list):
         data = {"articles": data}
     out = []
@@ -919,7 +933,7 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
-    data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=900))
+    data = extract_json(ask_ideas(prompt, platform, 720, searches=10))
     if isinstance(data, list):
         data = {"hot": [], "ideas": data}
     hot = [h for h in (data.get("hot") or []) if isinstance(h, dict) and h.get("topic")]
@@ -1005,7 +1019,7 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
-    data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=900))
+    data = extract_json(ask_ideas(prompt, platform, 720, searches=10))
     if isinstance(data, list):
         data = {"hot": [], "ideas": data}
     hot = [h for h in (data.get("hot") or []) if isinstance(h, dict) and h.get("topic")]

@@ -19,6 +19,10 @@ def claude_path() -> str:
     return exe
 
 
+class ClaudeTimeout(RuntimeError):
+    """Claude chưa trả lời xong trong thời gian chờ."""
+
+
 def ask(prompt: str, tools: list[str] | None = None, add_dirs: list[str] | None = None,
         timeout: int = 600) -> str:
     """Gửi prompt qua stdin, trả về câu trả lời dạng text."""
@@ -32,8 +36,12 @@ def ask(prompt: str, tools: list[str] | None = None, add_dirs: list[str] | None 
         cmd += ["--tools", ""]
     for d in add_dirs or []:
         cmd += ["--add-dir", d]
-    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", timeout=timeout)
+    try:
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise ClaudeTimeout(f"Claude chưa trả lời xong sau {max(1, round(timeout / 60))} phút (mạng chậm, Claude đang quá tải, "
+                            "hoặc nhiều việc chạy cùng lúc). Đợi vài phút rồi bấm lại nhé.") from None
     out = (r.stdout or "").strip()
     if r.returncode != 0 and not out:
         raise RuntimeError(f"Claude CLI lỗi: {(r.stderr or '').strip()[:500]}")

@@ -1754,7 +1754,7 @@ function fillFromStory(x) {
 $('#btnStories').onclick = async () => {
   const person = $('#storyPerson').value.trim();
   if (!person) return alert('Nhập tên nhân vật nhé');
-  const b = $('#btnStories'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (2–4 phút)...';
+  const b = $('#btnStories'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (3–7 phút)...';
   const pf = PF;
   try {
     const list = await api('/api/stories', {method: 'POST', json: {lang: $('#ideaLang').value, person,
@@ -1782,7 +1782,7 @@ function renderHot(d) {
 async function runHot(a) {
   const name = a.textContent.replace(/^🔥 /, '').replace(/ đang hot$/, '');
   $$('#hotChips a').forEach(x => { x.classList.toggle('on', x === a); x.classList.add('busy'); });
-  const old = a.textContent; a.textContent = `⏳ Đang tra ${name}... (2–4 phút)`;
+  const old = a.textContent; a.textContent = `⏳ Đang tra ${name}... (3–7 phút)`;
   const pf = PF;
   try {
     const d = await api('/api/trending', {method: 'POST', json: {lang: $('#ideaLang').value, sport: a.dataset.sp,
@@ -1816,7 +1816,7 @@ let CAL_EVENTS = [];
 async function runCal(btn, event) {
   const all = [$('#btnCalAll'), ...$$('#calEvents button')];
   all.forEach(x => { x.disabled = true; });
-  const old = btn.textContent; btn.textContent = '⏳ Claude đang tra lịch (2–4 phút)...';
+  const old = btn.textContent; btn.textContent = '⏳ Claude đang tra lịch (3–7 phút)...';
   const sport = $('#calSport').value;
   try { localStorage.setItem('shorts_cal_sport', sport); } catch {}
   const pf = PF;
@@ -1901,7 +1901,7 @@ $('#btnArticles').onclick = async () => {
 $('#btnIdeaReq').onclick = async () => {
   const req = $('#ideaRequest').value.trim();
   if (!req) return alert('Nhập yêu cầu trước nhé (VD: cầu thủ từng làm nghề khác trước khi nổi tiếng)');
-  const b = $('#btnIdeaReq'); b.disabled = true; b.textContent = '⏳ Claude đang tìm theo yêu cầu (1–3 phút)...';
+  const b = $('#btnIdeaReq'); b.disabled = true; b.textContent = '⏳ Claude đang tìm theo yêu cầu (2–6 phút)...';
   try { localStorage.setItem('shorts_idea_req', req); } catch {}
   const pf = PF;
   try {
@@ -1916,7 +1916,7 @@ $('#btnIdeaReq').onclick = async () => {
 };
 try { const r = localStorage.getItem('shorts_idea_req'); if (r) $('#ideaRequest').value = r; } catch {}
 $('#btnIdeas').onclick = async () => {
-  const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (1–2 phút)...';
+  const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (2–6 phút)...';
   const pf = PF;
   try {
     const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: $('#ideaNiche').value,

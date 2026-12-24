@@ -668,7 +668,7 @@ def suggest_news(region: str, days: float, category: str, custom_region: str = "
 score は話題性（1〜10）。新しい順ではなく、話題性の高い順に並べてください。""" + (
         "\n期間が短い（1日以内）ので、各ニュースの報道時刻を確認し、続報がある出来事は一番新しい報道の見出し・URLを使うこと。"
         "date は報道日時（YYYY-MM-DD HH:MM）。" if float(days or 3) <= 1 else "")
-    text = ask(prompt, tools=["WebSearch", "WebFetch"], timeout=600)
+    text = ask(prompt, tools=["WebSearch", "WebFetch"], timeout=900)
     data = extract_json(text)
     if isinstance(data, dict):
         data = data.get("news") or data.get("items") or []
