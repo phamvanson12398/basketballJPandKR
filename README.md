@@ -169,6 +169,8 @@ face-off, talkshow); AI xem hình nhận võ sĩ theo **màu quần** (uniform) 
 trận kinh điển xưa (Tatsuyoshi, Gushiken, Hasegawa, Hong Soo-hwan "4전5기"…), hashtag `#昭和ボクシング #平成ボクシング #伝説の一戦`.
 Nhạc nền riêng **Boxing – Tập luyện** (trống rock, kèn đồng, chuông võ đài) và **Boxing – Ra võ đài** (trống trầm, dây, piano),
 tự soạn khi mở tool lần sau.
+**Video tiếng Nhật / tiếng Hàn: lấy chuyện boxing khắp thế giới** (Mỹ, Mexico, Anh, Philippines, Ukraine…), hơn nửa số ý tưởng là võ sĩ / trận đấu nước
+ngoài, phần còn lại là trong nước. Áp dụng cho 💡 Gợi ý, 📰 bài báo, 🔥 đang hot, 📅 lịch, ⚡ tin nóng. Gõ rõ nước / võ sĩ ở ô yêu cầu thì theo ô đó.
 
 ### 🇰🇷 Bố cục kiểu Shorts Hàn Quốc (video tiếng Hàn, thể loại Thể thao)
 Nền đen · tiêu đề 2 dòng cố định (vàng / đỏ) · ảnh lớn gần vuông (tự cắt vào chỗ có người) · phụ đề trắng viền đen

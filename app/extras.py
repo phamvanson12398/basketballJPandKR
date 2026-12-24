@@ -413,6 +413,19 @@ BASEBALL_NAT = {
 - 野球の企画には必ず "subject_nat"（主役の国籍: KR / JP / US など2文字。複数なら "KR,US" のように全員）を付ける。
 """,
 }
+# 🥊 boxing tiếng Nhật / Hàn: không bó hẹp võ sĩ trong nước, lấy chuyện khắp thế giới (Mỹ, Anh, Đức, Pháp giữ gu riêng từng nước)
+_BOX = """
+## ボクシングの人物（重要。ニッチの書き方と食い違う時はこちらに従う）
+- 世界中のボクシングの話を対象にする。{home}だけに絞らない。企画の半分以上は海外の選手・試合・出来事を主役にし、残りを{home}にする。
+- 海外の題材: アメリカ・メキシコ・イギリス・フィリピン・ウクライナ・キューバ・プエルトリコ・アフリカなど、国も時代もばらけさせる。
+  ヘビー級の伝説、メキシコの英雄、貧困や刑務所からの逆転、番狂わせ、因縁のライバル、巨額のファイトマネーとその後、
+  名トレーナー、復帰戦、無名の挑戦者など。いつも同じ超有名選手（タイソン・メイウェザー・パッキャオ）ばかりにしない。
+- {country}で知られていない選手でもよい。その場合はタイトルを名前に頼らず、数字・出来事・落差で引きつける。
+- 海外の話は、BoxRec と現地の大手報道（ESPN・BBC・The Ring など）で確認し、topic に選手名の英語表記と、試合名・年を必ず書く
+  （映像・写真を探すため）。
+"""
+BOXING_WORLD = {"ja": _BOX.format(home="日本人選手", country="日本"), "ko": _BOX.format(home="韓国人選手", country="韓国")}
+BOXING_WORDS = ("boxing", "ボクシング", "ボクサー", "복싱", "권투", "quyền anh")
 NAT_CODE = {"ja": ("JP", "JPN"), "ko": ("KR", "KOR")}
 
 
@@ -574,6 +587,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     nat = any(w in (niche or "").lower() for w in BASEBALL_WORDS)
     if nat and lang in BASEBALL_NAT:               # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
         prompt += BASEBALL_NAT[lang] + ("- ただしユーザーの要望が特定の外国人選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
+    if any(w in (niche or "").lower() for w in BOXING_WORDS):
+        prompt += BOXING_WORLD.get(lang, "") + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
@@ -718,6 +733,8 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
     prompt += W.addon(lang, audience)
     if sport == "baseball":
         prompt += BASEBALL_NAT.get(lang, "")
+    if sport == "boxing":
+        prompt += BOXING_WORLD.get(lang, "")
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
@@ -826,6 +843,8 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
     prompt += W.addon(lang, audience)
     if sport == "baseball":
         prompt += BASEBALL_NAT.get(lang, "")
+    if sport == "boxing":
+        prompt += BOXING_WORLD.get(lang, "")
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())
@@ -910,6 +929,8 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
     prompt += W.addon(lang, audience)
     if sport == "baseball":
         prompt += BASEBALL_NAT.get(lang, "")
+    if sport == "boxing":
+        prompt += BOXING_WORLD.get(lang, "")
     if sport == "sumo":
         prompt += ("\n- 大相撲では story_type に sumo_money / sumo_then / sumo_showa / sumo_life / sumo_judge / sumo_ritual / "
                    "sumo_chanko のどれかを使う（money・zatsugaku は使わない）。\n" + basho_hint())

@@ -43,7 +43,7 @@ Q = {
     "owarai": {"ja": "お笑い芸人 OR 吉本"},
     "horse": {"ja": "競馬 OR 騎手", "en": "horse racing", "fr": "turf hippisme", "de": "Pferderennen"},
     "esports": {"ja": "eスポーツ", "ko": "e스포츠 OR 페이커", "en": "esports", "fr": "esport", "de": "E-Sport"},
-    "boxing": {"ja": "ボクシング OR 井上尚弥 OR RIZIN", "ko": "복싱 OR UFC", "en": "boxing OR UFC", "fr": "boxe OR UFC", "de": "Boxen OR UFC"},
+    "boxing": {"ja": "ボクシング OR 井上尚弥 OR RIZIN OR ヘビー級", "ko": "복싱 OR UFC OR 헤비급", "en": "boxing OR UFC", "fr": "boxe OR UFC", "de": "Boxen OR UFC"},
     "golf": {"ja": "ゴルフ 選手", "ko": "골프 선수", "en": "golf PGA", "fr": "golf", "de": "Golf PGA"},
     "volleyball": {"ja": "バレーボール", "ko": "배구", "en": "volleyball", "fr": "volley-ball", "de": "Volleyball"},
     "figure": {"ja": "フィギュアスケート", "ko": "피겨스케이팅", "en": "figure skating", "fr": "patinage artistique", "de": "Eiskunstlauf"},
@@ -289,7 +289,7 @@ NEWS_PROMPT = """今日は{date}、現在時刻は{now}です。あなたは{cou
 
 def hot_ideas(lang: str, sport: str, cl: dict, platform: str = "tiktok") -> dict:
     from .claude_cli import ask, extract_json
-    from .extras import _avoid_block, used_material, BASEBALL_NAT, GENRES, LG, nat_ok
+    from .extras import _avoid_block, used_material, BASEBALL_NAT, BOXING_WORLD, GENRES, LG, nat_ok
     from .script_gen import SPORTS, today_ja
     L = LG.get(lang)
     f = SPORTS.get(sport) or SPORTS["other"]
@@ -305,6 +305,8 @@ def hot_ideas(lang: str, sport: str, cl: dict, platform: str = "tiktok") -> dict
     from . import western as W
     if sport == "baseball" and lang in BASEBALL_NAT:
         prompt += BASEBALL_NAT[lang] + "- 見出しの出来事の主役がこの条件に合わない時は worth=false。\n"
+    if sport == "boxing":
+        prompt += BOXING_WORLD.get(lang, "")
     prompt += W.addon(lang)
     data = extract_json(ask(PF.idea_prompt(prompt, platform), tools=["WebSearch", "WebFetch"], timeout=900))
     if not isinstance(data, dict):

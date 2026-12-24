@@ -150,7 +150,7 @@ SPORT_WORDS = {
     "esports": ("eスポーツ", "e스포츠", "LCK", "LJL", "Worlds", "월즈", "MSI", "EVO", "리그 오브 레전드", "LoL",
                 "格闘ゲーム", "スト6", "VALORANT"),
     # không dùng KO / WBC (bóng chày cũng dùng: ピッチャーKO, WBC = World Baseball Classic)
-    "boxing": ("ボクシング", "ボクサー", "WBA", "IBF", "WBO", "복싱", "권투", "boxing"),
+    "boxing": ("ボクシング", "ボクサー", "WBA", "IBF", "WBO", "복싱", "권투", "boxing", "Boxing"),
     "horse": ("競馬", "JRA", "騎手", "厩舎", "ダービー", "有馬記念", "天皇賞", "ジャパンカップ", "G1", "GI", "牝馬", "牡馬",
               "경마"),
 }
