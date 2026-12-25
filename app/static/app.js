@@ -1483,7 +1483,28 @@ function fmtPostDate(s) {   // 2026-12-20 → 20/12 (hôm nay / mai / còn N ng�
   const d = Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - new Date(new Date().toDateString())) / 864e5);
   return `${+m[3]}/${+m[2]}` + (d === 0 ? ' (hôm nay)' : d === 1 ? ' (mai)' : d > 1 ? ` (còn ${d} ngày)` : ' (đã qua)');
 }
-function renderIdeas(list) { renderIdeaCards('#ideaList', list); }
+function renderIdeas(list, info) {
+  renderIdeaCards('#ideaList', list);
+  const m = ideaInfoText(info);
+  if (m) $('#ideaList').insertAdjacentHTML('afterbegin', `<div class="idea-info">${m}</div>`);
+}
+// ℹ️ vì sao ra ít hơn số đã chọn: AI quá giờ / lọc trùng / sai quốc tịch / sai kiểu – và tool đã hỏi bù mấy lượt
+function ideaInfoText(i) {
+  if (!i || !i.asked) return '';
+  const parts = [];
+  if (i.timeouts) parts.push(`⏱️ AI tra web quá giờ ${i.timeouts} lần (lượt đó bị bỏ, tool hỏi tiếp lượt nhỏ)`);
+  if (i.rounds > 1) parts.push(`➕ đã hỏi ${i.rounds} lượt (tự hỏi bù khi thiếu)`);
+  const drop = [i.drop_dup && `${i.drop_dup} vì trùng video đã làm / ý tưởng đã gợi ý`, i.drop_nat && `${i.drop_nat} vì sai quốc tịch`,
+    i.drop_type && `${i.drop_type} vì sai kiểu chuyện`].filter(Boolean);
+  if (drop.length) parts.push(`🧹 AI đưa ${i.raw} ý tưởng, bỏ ${drop.join(', ')}`);
+  if (i.error === 'time') parts.push('⌛ đã quá 20 phút nên dừng hỏi bù');
+  else if (i.error) parts.push('⚠️ lượt hỏi bù bị lỗi, giữ các ý tưởng đã có');
+  if (i.got >= i.asked && !i.timeouts) return '';                  // đủ số, không có gì đáng báo
+  const head = i.got < i.asked ? `ℹ️ Có ${i.got}/${i.asked} ý tưởng.` : `ℹ️ Đủ ${i.got}/${i.asked} ý tưởng.`;
+  const tip = i.got < i.asked && i.drop_dup >= Math.max(3, i.raw / 2)
+    ? '. Ngách này đã gợi ý / làm nhiều rồi → thử đổi Kiểu ý tưởng, gõ tên nhân vật ở ô yêu cầu, hoặc chọn ngách gần đó.' : '';
+  return `<b>${head}</b> ${esc(parts.join(' · '))}${tip}`;
+}
 function renderIdeaCards(sel, list, before) {
   $(sel).innerHTML = list.map((x, i) => `<div class="idea">
     <div class="body">
@@ -1908,12 +1929,13 @@ $('#btnIdeaReq').onclick = async () => {
   try { localStorage.setItem('shorts_idea_req', req); } catch {}
   const pf = PF;
   try {
-    const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: '', request: req,
+    const r = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: '', request: req,
       genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value, story: $('#ideaStory').value}});
+    const list = Array.isArray(r) ? r : (r.ideas || []), info = r.info;
     try { localStorage.setItem(pk('shorts_ideas', pf), JSON.stringify(list)); } catch {}
-    notify('✍️', `Đã có ${list.length} ý tưởng theo yêu cầu`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    notify("✍️", `Đã có ${list.length}${info && list.length < info.asked ? "/" + info.asked : ""} ý tưởng theo yêu cầu`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
     if (pf !== PF) return;
-    renderIdeas(list);
+    renderIdeas(list, info);
     $('#ideaList').scrollIntoView({behavior: 'smooth'});
   } finally { b.disabled = false; b.textContent = '🔎 Tìm ý tưởng theo yêu cầu'; }
 };
@@ -1922,13 +1944,14 @@ $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (2–6 phút)...';
   const pf = PF;
   try {
-    const list = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: $('#ideaNiche').value,
+    const r = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: $('#ideaNiche').value,
       genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value,
       story: $('#ideaStory').value}});
+    const list = Array.isArray(r) ? r : (r.ideas || []), info = r.info;
     if (IDEA_SP) list.forEach(x => { x.sport = IDEA_SP; });
     try { localStorage.setItem(pk('shorts_ideas', pf), JSON.stringify(list)); } catch {}
-    notify('💡', `Đã có ${list.length} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
-    if (pf === PF) renderIdeas(list);
+    notify("💡", `Đã có ${list.length}${info && list.length < info.asked ? "/" + info.asked : ""} ý tưởng`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
+    if (pf === PF) renderIdeas(list, info);
   } finally { b.disabled = false; b.textContent = '✨ Gợi ý ngay'; }
 };
 

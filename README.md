@@ -364,6 +364,14 @@ Bấm **🎬 Làm video này** → form tạo video điền sẵn và gắn **b�
 sự việc / lời trích / con số trong bài (phần bổ sung phải có nguồn khác xác nhận), và bài báo là nguồn đầu tiên.
 Ở bước Content có dòng **📰 Viết theo bài báo** (bấm ✕ để bỏ bài báo gốc).
 
+### ➕ Gợi ý ý tưởng: đủ số bạn chọn, báo rõ vì sao ra ít
+Bấm ✨ Gợi ý ngay (hoặc 🔎 tìm theo yêu cầu) với 10 ý tưởng: tool xin AI dư (14), lọc trùng video đã làm / ý tưởng đã gợi ý, sai quốc tịch,
+sai kiểu chuyện. **Còn thiếu thì tự hỏi bù** (tối đa 3 lượt, chỉ xin phần còn thiếu và dặn AI không lặp lại ý tưởng đã có).
+**AI tra web quá 10 phút** thì lượt đó bị bỏ nhưng tool **không cắt còn 5 ý tưởng** như trước nữa, mà hỏi tiếp lượt nhỏ cho tới khi đủ
+(dừng hỏi bù sau 20 phút, giữ các ý tưởng đã có). Ra ít hơn số đã chọn (hoặc có lượt quá giờ) thì trên danh sách có **dòng ℹ️** ghi:
+có bao nhiêu / bao nhiêu, quá giờ mấy lần, đã hỏi mấy lượt, AI đưa bao nhiêu và bỏ bao nhiêu vì sao. Bị bỏ nhiều vì trùng = ngách đó đã gợi ý /
+làm nhiều → đổi Kiểu ý tưởng, gõ tên nhân vật ở ô yêu cầu, hoặc chọn ngách gần đó. (Lượt hỏi bù tốn thêm lượt Claude.)
+
 ### 🔥 Lĩnh vực đang hot (VD "Bóng chày đang hot", "Sumo đang hot")
 Ở màn **💡 Gợi ý ý tưởng**, khung **🔥 Lĩnh vực đang hot** có 1 nút cho mỗi lĩnh vực (bóng chày, sumo, golf, tỷ phú, đời sống Showa…).
 Bấm 1 nút → Claude đọc tin 7 ngày qua (Yahoo!ニュース / báo thể thao Nhật, Naver / báo Hàn), xu hướng Google / X / YouTube và lịch

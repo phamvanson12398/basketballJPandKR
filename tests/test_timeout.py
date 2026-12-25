@@ -17,7 +17,7 @@ class Timeout(Case):
             extras._save_history([])
             with mock.patch.object(extras, "ask", side_effect=[claude_cli.ClaudeTimeout("x"), IDEAS]) as a:
                 self.assertEqual(len(fn()), 1)
-            first, second = a.call_args_list
+            first, second = a.call_args_list[:2]            # gợi ý ý tưởng còn thiếu thì hỏi bù thêm lượt nữa
             self.assertIn("調べ方の上限", first.args[0])
             self.assertNotIn("今回は急ぎ", first.args[0])
             self.assertIn("今回は急ぎ", second.args[0])

@@ -683,9 +683,11 @@ def ideas(data: dict = Body(...)):
     from .extras import suggest_ideas
     try:
         req = str(data.get("request") or "").strip()
-        return suggest_ideas(data.get("lang") or "ja", data.get("niche") or req, data.get("genre") or "any",
-                             int(data.get("count") or 10), data.get("audience") or "all", data.get("story") or "any",
-                             request=req, platform=PF.norm(data.get("platform")))
+        info: dict = {}
+        ideas = suggest_ideas(data.get("lang") or "ja", data.get("niche") or req, data.get("genre") or "any",
+                              int(data.get("count") or 10), data.get("audience") or "all", data.get("story") or "any",
+                              request=req, platform=PF.norm(data.get("platform")), info=info)
+        return {"ideas": ideas, "info": info}      # info: mấy lượt hỏi, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao
     except Exception as e:  # noqa: BLE001
         _err(e)
 

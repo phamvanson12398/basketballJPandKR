@@ -192,12 +192,25 @@ GENRE_RULE = {"any": "自由（企画に合うものを選ぶ）", "sports": "sp
               "ranking": "ranking のみ（TOP N 形式）"}
 
 
+def _search_rule(n: int, extra: str = "") -> str:
+    return (f"\n## 調べ方の上限（時間切れを防ぐため必ず守る）\n- WebSearch は合計{n}回まで、WebFetch は合計{max(2, n // 2)}回まで。1回の検索で複数の企画の材料を集める。\n"
+            "- 開けないページは追わず、別の検索結果の要約で判断する。同じ事実を何度も確認し直さない（細かい事実確認は台本を作る時にもう一度行う）。\n"
+            "- 確認が足りない企画は無理に調べ続けず、別の企画に差し替える。上限に達したら、すぐに最終回答の JSON を出力する。\n" + extra)
+
+
+def _ask_round(prompt: str, platform: str, n: int | None = None, avoid: list[str] | None = None,
+               timeout: int = 600, searches: int = 8) -> str:
+    """1 lượt hỏi ý tưởng. n: chỉ xin n ý tưởng (lượt bù); avoid: ý tưởng đã có ở lượt trước (không đưa lại)."""
+    extra = f"- 今回は急ぎ: 企画の数は上の指定にかかわらず{n}本だけにする。\n" if n else ""
+    if avoid:
+        extra += ("- 次の企画・人物はこの回ですでに出したので、同じ人物・同じ話・似たタイトルは1本も出さない: "
+                  + " / ".join(dict.fromkeys(a for a in avoid if a))[:2000] + "\n")
+    return ask(PF.idea_prompt(prompt, platform) + _search_rule(searches, extra), tools=["WebSearch", "WebFetch"], timeout=timeout)
+
+
 def ask_ideas(prompt: str, platform: str, timeout: int = 600, searches: int = 8, few: int = 5) -> str:
     """Hỏi ý tưởng có tra web. Giới hạn số lần tra để không kéo dài cả chục phút; vẫn quá giờ → tự thử lại 1 lần bản gọn."""
-    def rule(n, extra=""):
-        return (f"\n## 調べ方の上限（時間切れを防ぐため必ず守る）\n- WebSearch は合計{n}回まで、WebFetch は合計{max(2, n // 2)}回まで。1回の検索で複数の企画の材料を集める。\n"
-                "- 開けないページは追わず、別の検索結果の要約で判断する。同じ事実を何度も確認し直さない（細かい事実確認は台本を作る時にもう一度行う）。\n"
-                "- 確認が足りない企画は無理に調べ続けず、別の企画に差し替える。上限に達したら、すぐに最終回答の JSON を出力する。\n" + extra)
+    rule = _search_rule
     base = PF.idea_prompt(prompt, platform)
     try:
         return ask(base + rule(searches), tools=["WebSearch", "WebFetch"], timeout=timeout)
@@ -684,7 +697,8 @@ REQUEST_BLOCK = """
 
 
 def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all",
-                  story: str = "any", request: str = "", platform: str = "tiktok") -> list[dict]:
+                  story: str = "any", request: str = "", platform: str = "tiktok", info: dict | None = None) -> list[dict]:
+    """info (nếu đưa vào): tool ghi lại đã hỏi mấy lượt, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao → giao diện báo cho bạn."""
     import random as _random
     from . import western as W
     L = LG.get(lang)
@@ -762,35 +776,84 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     if not request and "もう動画にした話" in prompt:             # ♻️ không né hết người cũ
         prompt += ("\n## 前に扱った人物の新しい話\n- 「もう動画にした話」の一覧に、このニッチに合う人物がいれば、企画の2〜3割はその人物の「まだ動画にしていない別の話」にする"
                    "（視聴者がよく知る人ほど見られやすい）。残りは新しい人物にする。\n")
-    data = extract_json(ask_ideas(prompt, platform))
-    if isinstance(data, dict):
-        data = data.get("ideas") or data.get("items") or []
-    out = []
     from .script_gen import SPORTS as _SP
-    for x in data:
-        if isinstance(x, dict) and x.get("title"):
-            if x.get("genre") not in GENRES:
-                x["genre"] = "general"
-            sp = str(x.get("sport") or "").strip().lower()
-            if field and sp in ("", "other"):         # ngách có luật riêng (cờ, 競輪, trúng số…) mà AI ghi "khác" → gắn đúng ngách
-                sp = field
-            x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
-            x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
-            x["lang"] = lang
-            if story == "money" and x.get("story_type") == "spend":     # chọn 💴 mà AI vẫn đưa chuyện 💸 chịu chơi → bỏ
-                continue
-            if story in ("money", "spend", "incident"):                 # bạn đã chọn kiểu → video làm đúng kiểu đó
-                x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story
-            if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
-                continue
-            if box_nat and not request and x["sport"] in ("", "boxing") and not nat_ok(x, lang):
-                continue
-            mark = SCOPE_MARK["world"] if bb_world and x["sport"] in ("", "baseball") else \
-                SCOPE_MARK["nat"] if box_nat and x["sport"] in ("", "boxing") else ""
-            if mark and mark not in str(x.get("topic") or ""):    # viết content giữ đúng phạm vi nhân vật
-                x["topic"] = mark + "\n" + str(x.get("topic") or "")
-            out.append(x)
-    out = dedupe(out, titles, subjects, platform=platform, multi=bool(request))[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
+    import time as _time
+    info = info if info is not None else {}
+    info.update(asked=count, rounds=0, timeouts=0, raw=0, drop_dup=0, drop_nat=0, drop_type=0, error="")
+
+    def keep(data) -> list[dict]:
+        got = []
+        for x in data:
+            if isinstance(x, dict) and x.get("title"):
+                if x.get("genre") not in GENRES:
+                    x["genre"] = "general"
+                sp = str(x.get("sport") or "").strip().lower()
+                if field and sp in ("", "other"):         # ngách có luật riêng (cờ, 競輪, trúng số…) mà AI ghi "khác" → gắn đúng ngách
+                    sp = field
+                x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
+                x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
+                x["lang"] = lang
+                if story == "money" and x.get("story_type") == "spend":     # chọn 💴 mà AI vẫn đưa chuyện 💸 chịu chơi → bỏ
+                    info["drop_type"] += 1
+                    continue
+                if story in ("money", "spend", "incident"):                 # bạn đã chọn kiểu → video làm đúng kiểu đó
+                    x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story
+                if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
+                    info["drop_nat"] += 1
+                    continue
+                if box_nat and not request and x["sport"] in ("", "boxing") and not nat_ok(x, lang):
+                    info["drop_nat"] += 1
+                    continue
+                mark = SCOPE_MARK["world"] if bb_world and x["sport"] in ("", "baseball") else \
+                    SCOPE_MARK["nat"] if box_nat and x["sport"] in ("", "boxing") else ""
+                if mark and mark not in str(x.get("topic") or ""):    # viết content giữ đúng phạm vi nhân vật
+                    x["topic"] = mark + "\n" + str(x.get("topic") or "")
+                got.append(x)
+        return got
+
+    # Hỏi nhiều lượt cho đủ số ý tưởng bạn chọn:
+    #   lượt 1 xin dư (count + 4), chờ tối đa 10 phút; quá giờ → KHÔNG bỏ cuộc, hỏi tiếp lượt nhỏ;
+    #   lọc xong còn thiếu → hỏi bù (chỉ xin phần còn thiếu + vài cái dự phòng, dặn không lặp lại ý tưởng đã có).
+    out, seen, t0, last_err = [], [], _time.time(), None
+    for rnd in range(3):
+        if len(out) >= count:
+            break
+        if rnd and _time.time() - t0 > 20 * 60:               # đã quá 20 phút → dừng, trả phần đã có
+            info["error"] = "time"
+            break
+        n = None if rnd == 0 else min(8, count - len(out) + 3)
+        try:
+            text = _ask_round(prompt, platform, n, seen + [x.get("subject") or "" for x in out],
+                              timeout=600 if rnd == 0 else 330, searches=8 if rnd == 0 else 4)
+            data = extract_json(text)
+        except ClaudeTimeout as e:
+            info["timeouts"] += 1
+            last_err = e
+            print(f"    ⏱️ Gợi ý ý tưởng: lượt {rnd + 1} quá giờ → hỏi tiếp lượt nhỏ...", flush=True)
+            continue
+        except Exception as e:  # noqa: BLE001
+            if not out and rnd == 0:
+                raise
+            last_err = e                                        # lượt bù lỗi → giữ các ý tưởng đã có
+            info["error"] = str(e)[:200]
+            break
+        info["rounds"] += 1
+        if isinstance(data, dict):
+            data = data.get("ideas") or data.get("items") or []
+        data = data if isinstance(data, list) else []
+        info["raw"] += len(data)
+        seen += [str(x.get("title") or "") for x in data if isinstance(x, dict)]
+        got = keep(data)
+        kept = dedupe(got, titles + [x["title"] for x in out], subjects + [x.get("subject") or "" for x in out],
+                      platform=platform, multi=bool(request))    # bỏ trùng với video đã làm / ý tưởng cũ / lượt trước
+        info["drop_dup"] += len(got) - len(kept)
+        out += kept
+        if rnd:
+            print(f"    ➕ Gợi ý ý tưởng: lượt bù {rnd} thêm được {len(kept)} ý tưởng (đang có {len(out)}/{count}).", flush=True)
+    if not out and last_err is not None:
+        raise last_err
+    out = out[:count]
+    info["got"] = len(out)
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""),
                                       "at": today_ja(), "platform": platform} for x in out], platform)
     return out

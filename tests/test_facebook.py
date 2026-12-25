@@ -67,13 +67,14 @@ class Facebook(Case):
             return json.dumps([idea], ensure_ascii=False)
         with mock.patch.object(extras, "ask", side_effect=ask):
             tt = extras.suggest_ideas("de", "bóng đá")
+            n_tt = len(q)                                                  # thiếu ý tưởng → tool tự hỏi bù nhiều lượt
             fb = extras.suggest_ideas("de", "bóng đá", platform="facebook")
             again = extras.suggest_ideas("de", "bóng đá", platform="facebook")
         self.assertEqual((len(tt), len(fb), len(again)), (0, 1, 0))        # đã làm ở TikTok vẫn làm được cho Facebook, nhưng chỉ 1 lần
         self.assertIn("60〜90秒", q[0])
         self.assertNotIn("Facebook リール", q[0])
-        self.assertIn("25〜40秒", q[1])
-        self.assertNotIn("60〜90秒", q[1])
+        self.assertIn("25〜40秒", q[n_tt])
+        self.assertNotIn("60〜90秒", q[n_tt])
 
     def test_so_lieu_tach_rieng(self):
         rec = [{"id": f"{pf}{i}", "lang": "ja", "platform": pf, "views": i * 100, "sec": 30} for pf in ("facebook",) for i in range(7)]
