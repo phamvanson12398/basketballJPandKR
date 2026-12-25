@@ -530,6 +530,56 @@ BOXING_WORLD = {"ja": _BOX.format(home="日本人選手", country="日本"), "ko
 BOXING_WORDS = ("boxing", "ボクシング", "ボクサー", "복싱", "권투", "quyền anh")
 NAT_CODE = {"ja": ("JP", "JPN"), "ko": ("KR", "KOR")}
 
+# 🌍 / 🇯🇵🇰🇷 chế độ THÊM (không thay chế độ cũ): bật bằng chữ trong ô Ngách (nút ở tab Nhật / Hàn)
+#   ⚾ "cầu thủ khắp thế giới"  → bóng chày lấy cầu thủ mọi nước (bình thường: Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn)
+#   🥊 "chỉ võ sĩ Nhật / Hàn"   → boxing chỉ võ sĩ nước đó (bình thường: boxing khắp thế giới)
+# Ý tưởng tìm ở chế độ này mang dấu SCOPE_MARK ở đầu topic → bước viết content biết mà giữ đúng phạm vi.
+BASEBALL_WORLD_WORDS = ("cầu thủ khắp thế giới", "世界中の野球選手", "전 세계 야구 선수")
+BOXING_NAT_WORDS = ("chỉ võ sĩ nhật", "chỉ võ sĩ hàn", "日本人ボクサーだけ", "한국 복서만")
+SCOPE_MARK = {"world": "【主役の範囲: 世界中の野球選手（日本人・韓国人に限らない）】",
+              "nat": "【主役の範囲: この国のボクサーだけ】"}
+
+
+def baseball_world(niche: str) -> bool:
+    return any(w in (niche or "").lower() for w in BASEBALL_WORLD_WORDS)
+
+
+def boxing_nat(niche: str) -> bool:
+    n = (niche or "").lower()
+    return any(w in n for w in BOXING_NAT_WORDS) and any(w in n for w in BOXING_WORDS)
+
+
+def scope_of(p: dict) -> str:
+    """Phạm vi nhân vật của video: "world" (⚾ cầu thủ thế giới) / "nat" (🥊 chỉ võ sĩ trong nước) / ""."""
+    t = p.get("topic") or ""
+    return next((k for k, m in SCOPE_MARK.items() if m in t), "")
+
+
+_BB_WORLD = """
+## 野球の人物（最重要。上の条件・例と食い違う時はこちらに従う）
+- 世界中の野球選手を主役にする。{home}だけに絞らない。企画の半分以上は海外の選手（MLBのアメリカ人・中南米・キューバ・
+  台湾・カナダ・オーストラリアなど。{other}も可）を主役にし、残りを{home}にする。国も時代もポジションもばらけさせる。
+- {country}で知られていない選手でもよい。その場合はタイトルを名前に頼らず、金額・数字・出来事・落差で引きつける。
+- 海外の選手は Baseball-Reference・MLB.com・現地の大手報道（ESPN・The Athletic など）で確認し、topic に選手名の英語表記と、
+  球団名・年を必ず書く（映像・写真を探すため）。
+- 企画には "subject_nat"（主役の国籍: US / DO / JP / KR など2文字）を付ける。
+"""
+BASEBALL_WORLD = {"ja": _BB_WORLD.format(home="日本人選手", other="韓国人選手", country="日本"),
+                  "ko": _BB_WORLD.format(home="韓国人選手", other="日本人選手", country="韓国")}
+_BOX_NAT = """
+## ボクシングの人物（最重要。上の条件・例と食い違う時はこちらに従う）
+- ボクシングの企画の主役は{who}だけ（現役の世界王者・日本／東洋太平洋王者・五輪選手・引退したレジェンド・トレーナー）。
+- 海外の選手が主役の話は1本も入れない。海外の選手は対戦相手・比較の数字として出てくるだけならよい。
+- 企画には必ず "subject_nat"（主役の国籍: {code} / US / MX など2文字）を付ける。
+"""
+BOXING_NAT = {"ja": _BOX_NAT.format(who="日本人ボクサー", code="JP"), "ko": _BOX_NAT.format(who="韓国人ボクサー", code="KR")}
+BOXING_MONEY = """
+## ボクシングのお金（今回の題材）
+- ファイトマネーの中身を具体的に: 4回戦・6回戦の報酬、日本／東洋王座戦、世界戦、ビッグマッチ（PPV・放映権・配信契約）の金額、
+  ジム・マネジメントの取り分と手取り、スポンサー料、減量・合宿の費用、アルバイトをしながら戦った時代、引退後の収入。
+- 金額は本人の発言・大手報道・公式発表で確認できたものだけ。推定は「推定」と書く。topic に年・金額・出典を書く。
+"""
+
 
 def nat_ok(x: dict, lang: str) -> bool:
     """Ý tưởng bóng chày tiếng Nhật / Hàn có nhân vật chính là người nước khác → bỏ (AI không ghi quốc tịch → giữ)."""
@@ -694,10 +744,17 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += INCIDENT_ONLY
     elif LIFE_IDEAS in prompt and incident_ok(niche):   # 🎲 trộn: bóng đá, bóng rổ, boxing… cũng có ý tưởng ⚡
         prompt += INCIDENT_MIX
-    nat = any(w in (niche or "").lower() for w in BASEBALL_WORDS)
+    bb_world = baseball_world(niche) and lang in BASEBALL_WORLD     # 🌍 ⚾ chế độ cầu thủ thế giới
+    box_nat = boxing_nat(niche) and lang in BOXING_NAT               # 🥊 chế độ chỉ võ sĩ Nhật / Hàn
+    nat = any(w in (niche or "").lower() for w in BASEBALL_WORDS) and not bb_world
     if nat and lang in BASEBALL_NAT:               # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
         prompt += BASEBALL_NAT[lang] + ("- ただしユーザーの要望が特定の外国人選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
-    if any(w in (niche or "").lower() for w in BOXING_WORDS):
+    if bb_world:
+        prompt += BASEBALL_WORLD[lang]
+    if box_nat:
+        prompt += BOXING_NAT[lang] + (BOXING_MONEY if story == "money" else "") \
+            + ("- ただしユーザーの要望が特定の海外選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
+    elif any(w in (niche or "").lower() for w in BOXING_WORDS):
         prompt += BOXING_WORLD.get(lang, "") + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
@@ -726,6 +783,12 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story
             if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
                 continue
+            if box_nat and not request and x["sport"] in ("", "boxing") and not nat_ok(x, lang):
+                continue
+            mark = SCOPE_MARK["world"] if bb_world and x["sport"] in ("", "baseball") else \
+                SCOPE_MARK["nat"] if box_nat and x["sport"] in ("", "boxing") else ""
+            if mark and mark not in str(x.get("topic") or ""):    # viết content giữ đúng phạm vi nhân vật
+                x["topic"] = mark + "\n" + str(x.get("topic") or "")
             out.append(x)
     out = dedupe(out, titles, subjects, platform=platform, multi=bool(request))[:count]          # bỏ trùng với video đã làm / ý tưởng cũ / trong cùng lượt
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""),

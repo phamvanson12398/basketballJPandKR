@@ -176,6 +176,10 @@ Nhạc nền riêng **Boxing – Tập luyện** (trống rock, kèn đồng, ch
 tự soạn khi mở tool lần sau.
 **Video tiếng Nhật / tiếng Hàn: lấy chuyện boxing khắp thế giới** (Mỹ, Mexico, Anh, Philippines, Ukraine…), hơn nửa số ý tưởng là võ sĩ / trận đấu nước
 ngoài, phần còn lại là trong nước. Áp dụng cho 💡 Gợi ý, 📰 bài báo, 🔥 đang hot, 📅 lịch, ⚡ tin nóng. Gõ rõ nước / võ sĩ ở ô yêu cầu thì theo ô đó.
+**💰 Thêm chế độ Boxing: tiền bạc, chỉ võ sĩ Nhật / Hàn** (nút ở tab Nhật và tab Hàn; các nút 🥊 cũ vẫn lấy khắp thế giới): tab Nhật chỉ võ sĩ Nhật,
+tab Hàn chỉ võ sĩ Hàn; chỉ chuyện tiền – tiền đấu từng hạng trận, tiền thưởng, hợp đồng truyền hình / PPV, phần chia cho phòng tập, tài trợ,
+thời vừa đấu vừa làm thêm, thu nhập sau giải nghệ. Ý tưởng võ sĩ nước ngoài bị tự bỏ; ý tưởng có dòng `【主役の範囲: この国のボクサーだけ】`
+ở đầu ô Chủ đề để lúc viết content giữ đúng võ sĩ trong nước.
 
 ### 🇰🇷 Bố cục kiểu Shorts Hàn Quốc (video tiếng Hàn, thể loại Thể thao)
 Nền đen · tiêu đề 2 dòng cố định (vàng / đỏ) · ảnh lớn gần vuông (tự cắt vào chỗ có người) · phụ đề trắng viền đen
@@ -648,6 +652,12 @@ splurge・mansion… sẽ tự vào kiểu này. Kiểu 💴 Lương, gia đình
 nhân vật chính chỉ là cầu thủ của nước đang chọn (giải trong nước hoặc MLB). Người nước ngoài chỉ xuất hiện làm đối thủ, trọng tài, đồng đội hoặc
 số liệu so sánh. Ý tưởng nào AI ghi nhân vật chính là người nước khác thì tool tự bỏ. Muốn làm riêng 1 cầu thủ nước ngoài: ghi tên vào ô ✍️ yêu cầu,
 hoặc tự nhập tiêu đề / chủ đề. Các môn khác và các nước Âu – Mỹ giữ nguyên.
+
+**🌍 Thêm chế độ cầu thủ thế giới** (nút **🌍 Bóng chày: cầu thủ thế giới** ở tab Nhật và tab Hàn; các nút ⚾ cũ vẫn chỉ cầu thủ trong nước):
+lấy cầu thủ mọi nước (MLB, Mỹ Latin, Cuba, Đài Loan… và cả cầu thủ Nhật/Hàn), hơn nửa số ý tưởng là cầu thủ nước ngoài, đủ mọi kiểu chuyện.
+Muốn chỉ một kiểu thì chọn thêm ở ô **Kiểu ý tưởng** (💴 lương & gia đình, 💸 chịu chơi, ⚡ sự cố…). Ý tưởng tìm ở chế độ này có dòng
+`【主役の範囲: 世界中の野球選手…】` ở đầu ô Chủ đề → lúc viết content AI không ép về cầu thủ Nhật/Hàn, cầu thủ nước ngoài được giới thiệu
+bằng 1 câu ngắn, từ khóa tìm ảnh/video viết bằng tiếng Anh. Xóa dòng đó thì video quay về chế độ cũ.
 
 ### ⚾ Kiểu video bóng chày (ô **Kiểu video** khi chọn Lĩnh vực = Bóng chày)
 Mỗi kiểu có cách kể + kịch bản mẫu riêng (trong 📚 thư viện); chỉ gửi cho Claude quy tắc của đúng kiểu đó (đỡ tốn lượt).

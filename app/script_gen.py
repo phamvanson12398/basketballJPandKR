@@ -695,6 +695,21 @@ _LEAD = """
 - ただし下のタイトル・テーマ・元記事が特定の外国人選手を主役に指定している時は、その指定に従う。
 """
 BASEBALL_LEAD = {"ja": _LEAD.format(who="日本人選手（NPB / MLB）"), "ko": _LEAD.format(who="韓国人選手（KBO / MLB / NPB）")}
+# 🌍 ⚾ chế độ cầu thủ thế giới / 🥊 chế độ chỉ võ sĩ trong nước (dấu 【主役の範囲…】 ở đầu topic)
+BASEBALL_WORLD_LEAD = """
+## 野球の主役（世界の選手）
+- この動画は世界中の野球選手が対象。主役が外国人選手でもよい（日本人・韓国人につなげなくてよい）。
+- 海外の選手が主役の時: 視聴者が初めて聞く名前かもしれないので、最初に名前を出す時に「どんな選手か」を短い一言で添える
+  （例:「メジャー最強のエース、〇〇」）。金額は現地通貨（ドル）と、分かりやすい{cur}の目安。
+- 海外の選手・試合は image_query も video_query も英語で書く（例:「Clayton Kershaw Dodgers 2014 strikeout」）。
+  call には英語の呼び名も入れる。
+"""
+_BOX_LEAD = """
+## ボクシングの主役（{who}だけ）
+- 主役は{who}にする（ランキングに入れる選手も同じ）。海外の選手は対戦相手・比較の数字として短く出すだけ。
+- ただし下のタイトル・テーマ・元記事が特定の海外選手を主役に指定している時は、その指定に従う。
+"""
+BOXING_NAT_LEAD = {"ja": _BOX_LEAD.format(who="日本人ボクサー"), "ko": _BOX_LEAD.format(who="韓国人ボクサー")}
 SPORTS = {
     "baseball": {"vi": "⚾ Bóng chày", "ja": "野球", "rule": """## 競技: 野球（NPB / MLB / 高校野球 / KBO）
 - 用語は正確に（防御率・打率・本塁打・先発・救援・ドラフト・FA など）。成績の数字は公式記録や報道で確認。
@@ -1041,8 +1056,16 @@ def generate(pid: str, log, feedback: str = "") -> None:
         from .extras import article_block
         extra += article_block(p)
         log(f"📰 Viết theo bài báo: {p['article'].get('title', '')} ({p['article'].get('source', '')})")
-    if baseball and p.get("lang", "ja") in BASEBALL_LEAD:      # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
+    from .extras import scope_of
+    scope = scope_of(p)
+    if baseball and scope == "world":                          # 🌍 ⚾ chế độ cầu thủ thế giới
+        extra += BASEBALL_WORLD_LEAD.format(cur="ウォン" if p.get("lang") == "ko" else "円")
+        log("🌍 Bóng chày: cầu thủ khắp thế giới")
+    elif baseball and p.get("lang", "ja") in BASEBALL_LEAD:    # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
         extra += BASEBALL_LEAD[p.get("lang", "ja")]
+    if p.get("sport") == "boxing" and scope == "nat" and p.get("lang", "ja") in BOXING_NAT_LEAD:   # 🥊 chỉ võ sĩ Nhật / Hàn
+        extra += BOXING_NAT_LEAD[p.get("lang", "ja")]
+        log("🥊 Boxing: chỉ võ sĩ " + ("Hàn" if p.get("lang") == "ko" else "Nhật"))
     is_hist = p.get("sport") == "history" or p.get("genre") == "history"
     if not is_hist:                                   # 🎯 ảnh mở đầu: từ khóa ảnh cuốn nhất + chữ to + có phải chuyện tiền
         from .cover import rule as cover_rule
