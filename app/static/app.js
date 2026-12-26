@@ -1277,7 +1277,7 @@ $('#btnDelete').onclick = async () => {
 const GENRE_VI = {sports: '⚾ Thể thao', biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức', ranking: '🏆 Top', general: '💡 Chủ đề chung'};
 function showOnly(id) {
   const changed = $(id).classList.contains('hidden');
-  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board', '#newsPage', '#statsPage'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board', '#newsPage', '#statsPage', '#fbPostsPage'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   if (changed) window.scrollTo(0, 0);   // chỉ cuộn lên đầu khi đổi màn hình
 }
 let ART = null;     // 📰 bài báo gốc của video sắp tạo (chọn từ "Ý tưởng từ bài báo")
@@ -1514,14 +1514,16 @@ function renderIdeaCards(sel, list, before) {
         ${x.hot ? `<span class="badge">📌 ${esc(x.hot)}</span>` : ''}${x.post_date ? `<span class="badge hot">📅 đăng ${esc(fmtPostDate(x.post_date))}</span>` : ''}${x.deadline_vi ? `<span class="badge">⏰ ${esc(x.deadline_vi)}</span>` : ''}
         điểm ${x.score ?? '-'}/10</div>
     </div>
-    <button class="primary" data-i="${i}">🎬 Làm video này</button></div>`).join('') || '<p class="muted">Không có gợi ý nào.</p>';
+    <div class="idea-btns"><button class="primary" data-i="${i}">🎬 Làm video này</button>
+      ${PF === 'facebook' ? `<button class="soft" data-fp="${i}" title="Bài đăng Facebook: 1 ảnh có chữ to + nội dung + hashtag">🖼️ Làm bài viết ảnh</button>` : ''}</div></div>`).join('') || '<p class="muted">Không có gợi ý nào.</p>';
+  $$(sel + ' button[data-fp]').forEach(b => b.onclick = () => makeFbPosts([list[+b.dataset.fp]], b));
   $$(sel + ' button[data-i]').forEach(b => b.onclick = () => {
     if (before) before();
     fillFromIdea(list[+b.dataset.i]);
     openCreate();
     $('#newTitle').focus();
   });
-  addBatch(sel, list.map(x => ({title: x.title, subject: x.subject, lang: x.lang, fill: () => { if (before) before(); fillFromIdea(x); }})));
+  addBatch(sel, list.map(x => ({title: x.title, subject: x.subject, lang: x.lang, idea: x, fill: () => { if (before) before(); fillFromIdea(x); }})));
 }
 // Ô tích + thanh "🚀 Làm N video đã chọn" cho MỌI danh sách có nút "Làm video này"
 // (gợi ý ý tưởng, lĩnh vực đang hot, ý tưởng từ bài báo, chuyện đời nhân vật).
@@ -1572,6 +1574,7 @@ function addBatch(sel, entries) {
       <option value="review">🤖 Tự chạy, dừng ở duyệt content</option>
       <option value="full">🚀 Chạy thẳng ra video</option></select>
     <button class="primary batch-go" disabled>🚀 Làm các video đã chọn</button>
+    ${PF === 'facebook' && entries.every(e => e.idea) ? '<button class="soft batch-fbpost" disabled title="Mỗi ý tưởng đã chọn → 1 bài viết ảnh Facebook (1 ảnh có chữ to + nội dung)">🖼️ Làm bài viết ảnh</button>' : ''}
     <button class="ghost batch-hot" title="Đo mỗi ý tưởng: bao nhiêu báo nhắc tới trong 48 giờ, có trong xu hướng tìm kiếm Google không, tuần này YouTube đã có bao nhiêu video về nó (không tốn lượt Claude, khoảng 10–30 giây)">🌡️ Chấm độ hot</button>
     <span class="muted">Tích nhiều ý tưởng → tool tạo hết và viết content cùng lúc, mỗi video mở ở 1 tab mới.</span>
     <div class="hint batch-msg"></div>`;
@@ -1602,10 +1605,16 @@ function addBatch(sel, entries) {
     const n = picks().length;
     btn.disabled = !n;
     btn.textContent = n ? `🚀 Làm ${n} video đã chọn` : '🚀 Làm các video đã chọn';
+    const fpb = bar.querySelector('.batch-fbpost');
+    if (fpb) { fpb.disabled = !n; fpb.textContent = n ? `🖼️ Làm ${n} bài viết ảnh` : '🖼️ Làm bài viết ảnh'; }
     all.checked = !!n && n === checks.length;
   };
   checks.forEach(c => c.onchange = sync);
   bar.querySelector('.batch-hot').onclick = () => scoreHot(box, bar, cards, entries);
+  if (bar.querySelector('.batch-fbpost')) bar.querySelector('.batch-fbpost').onclick = async e => {
+    await makeFbPosts(picks().map(x => x.idea), e.target);
+    checks.forEach(c => { c.checked = false; }); sync();
+  };
   all.onchange = () => { checks.forEach(c => { c.checked = all.checked; }); sync(); };
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
@@ -2813,6 +2822,145 @@ function stSave(tr) {
   return ST_SAVE[id];
 }
 $('#stLearn').onchange = () => api('/api/settings', {method: 'PUT', json: {learn_stats: $('#stLearn').checked}});
+// ============================ 🖼️ BÀI VIẾT ẢNH FACEBOOK ============================
+async function makeFbPosts(ideas, btn) {
+  ideas = (ideas || []).filter(Boolean);
+  if (!ideas.length) return;
+  const old = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang thêm...'; }
+  try {
+    const r = await api('/api/fbposts', {method: 'POST', json: {ideas, lang: ideas[0].lang || $('#ideaLang').value}});
+    const n = (r.made || []).length, sk = (r.skipped || []).length;
+    notify('🖼️', n ? `Đang làm ${n} bài viết ảnh` : 'Không có bài mới',
+      (n ? 'AI viết bài → tìm ảnh → in chữ to lên ảnh. Xem ở 🖼️ Bài viết ảnh.' : '') + (sk ? ` Bỏ qua ${sk} ý tưởng đã làm bài viết rồi.` : ''),
+      n ? 'ok' : 'warn', () => openFbPosts());
+    if (btn) btn.textContent = n ? `✅ Đã thêm ${n} bài` : '✅ Đã có bài này';
+  } catch (e) { alert('Không tạo được bài viết: ' + e.message); if (btn) btn.textContent = old; }
+  finally { if (btn) setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 2500); }
+}
+let FP_LIST = [], FP_TIMER = null;
+const FP_KEY = {};
+const FP_STEP = {write: '✍️ AI đang viết bài', images: '🔎 Đang tìm & chọn ảnh', render: '🖼️ Đang in chữ lên ảnh'};
+function openFbPosts() {
+  showOnly('#fbPostsPage'); $$('#projList li').forEach(li => li.classList.remove('active'));
+  $('#fpList').innerHTML = '<p class="muted">Đang tải...</p>'; Object.keys(FP_KEY).forEach(k => delete FP_KEY[k]);
+  loadFbPosts();
+  clearInterval(FP_TIMER);
+  FP_TIMER = setInterval(() => {
+    if ($('#fbPostsPage').classList.contains('hidden')) { clearInterval(FP_TIMER); return; }
+    if (FP_LIST.some(p => ['queued', 'running'].includes(p.state))) loadFbPosts();
+  }, 4000);
+}
+async function loadFbPosts() {
+  try { FP_LIST = await api('/api/fbposts'); } catch (e) { $('#fpList').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  drawFbPosts();
+}
+function fpCopy(text, b) {
+  const done = () => { const o = b.textContent; b.textContent = '✅ Đã copy'; setTimeout(() => { b.textContent = o; }, 1500); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback());
+  else fallback();
+  function fallback() {
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); done(); } catch { alert('Không copy được – bôi đen rồi Ctrl+C nhé'); }
+    t.remove();
+  }
+}
+function fpCard(p) {
+  const busy = ['queued', 'running'].includes(p.state), img = `/fbposts/${p.id}/final.jpg?t=${p.rendered || 0}`;
+  const hl = p.headline || [], idea = p.idea || {};
+  const st = p.state === 'error' ? '<span class="badge err">❌ Lỗi</span>' : busy ? `<span class="badge hot">⏳ ${esc(p.state === 'queued' ? 'Đang chờ' : (FP_STEP[p.step] || 'Đang làm'))}</span>`
+    : p.posted ? '<span class="badge ok">✅ Đã đăng</span>' : '<span class="badge">📝 Chưa đăng</span>';
+  const cands = (p.cands || []).map((c, i) => `<img src="/fbposts/${p.id}/${c.file}" data-pick="${i}" class="${i === p.pick ? 'on' : ''}${c.rejected ? ' rej' : ''}"
+      title="${esc((c.rejected ? '🤖 AI thấy ảnh này không hợp · ' : '') + (c.title || c.src || ''))}">`).join('');
+  return `<div class="fp-card" data-id="${p.id}">
+    <div class="fp-img">${p.rendered ? `<a href="${img}" target="_blank"><img src="${img}" alt=""></a>` : `<div class="fp-ph">${busy ? '⏳' : '🖼️'}</div>`}
+      ${cands ? `<div class="fp-cands" title="Bấm ảnh khác để thay">${cands}</div>` : ''}
+      <div class="fp-row"><button class="soft small fp-find" ${busy ? 'disabled' : ''}>🔎 Tìm ảnh khác</button>
+        <label class="soft small btn-like fp-up">⬆️ Ảnh của bạn<input type="file" accept="image/*" hidden></label>
+        ${p.rendered ? `<a class="soft small btn-like" href="${img}" download="fb_${p.id}.jpg">⬇️ Tải ảnh</a>` : ''}</div>
+    </div>
+    <div class="fp-body">
+      <div class="fp-top">${st} <span class="muted small">${esc(langFlag(p.lang))} ${esc(idea.title_vi || idea.title || '')}</span></div>
+      ${p.error ? `<div class="err small">${esc(p.error)}</div>` : ''}
+      <label class="small muted">Chữ trên ảnh – dòng 1 (trắng)</label><input class="fp-h1" value="${esc(hl[0] || '')}">
+      <label class="small muted">Dòng 2 (vàng, to nhất)</label><input class="fp-h2" value="${esc(hl[1] || '')}">
+      ${p.title_vi ? `<div class="muted small">🇻🇳 ${esc(p.title_vi)}</div>` : ''}
+      <button class="soft small fp-apply" ${busy || !p.cands?.length ? 'disabled' : ''}>🖼️ Cập nhật chữ trên ảnh</button>
+      <label class="small muted">Nội dung bài</label><textarea class="fp-text" rows="8">${esc(p.body || '')}</textarea>
+      ${p.body_vi ? `<div class="muted small">🇻🇳 ${esc(p.body_vi)}</div>` : ''}
+      <label class="small muted">Hashtag</label><input class="fp-tags" value="${esc((p.hashtags || []).join(' '))}">
+      <label class="small muted">Bình luận đầu (ghim)</label><textarea class="fp-cmt" rows="2">${esc(p.first_comment || '')}</textarea>
+      <div class="fp-row">
+        <button class="primary small fp-copy" ${p.body ? '' : 'disabled'}>📋 Copy nội dung</button>
+        <button class="soft small fp-copy-c" ${p.first_comment ? '' : 'disabled'}>📋 Copy bình luận</button>
+        <label class="check small"><input type="checkbox" class="fp-posted" ${p.posted ? 'checked' : ''}> Đã đăng</label>
+        <span class="grow"></span>
+        ${p.state === 'error' ? '<button class="soft small fp-retry">↻ Làm lại</button>' : ''}
+        <button class="ghost small fp-rewrite" ${busy ? 'disabled' : ''} title="Nhờ AI viết lại chữ & nội dung (giữ ảnh)">✍️ Viết lại</button>
+        <button class="ghost small danger fp-del">🗑️</button>
+      </div>
+      ${(p.log || []).length ? `<details class="fp-log" ${busy || p.state === 'error' ? 'open' : ''}><summary class="small muted">Nhật ký</summary><pre>${esc((p.log || []).slice(-8).join('\n'))}</pre></details>` : ''}
+    </div></div>`;
+}
+function drawFbPosts() {
+  const f = $('#fpFilter').value, box = $('#fpList');
+  const list = FP_LIST.filter(p => !f || (f === 'posted' ? p.posted : !p.posted));
+  if (!list.length) { box.innerHTML = '<p class="muted">Chưa có bài viết nào. Vào 💡 Gợi ý ý tưởng (chế độ 📘 Facebook) → bấm 🖼️ Làm bài viết ảnh.</p>'; return; }
+  if (box.querySelector('p.muted')) box.innerHTML = '';
+  const ids = list.map(p => p.id);
+  [...box.children].forEach(el => { if (!ids.includes(el.dataset.id)) { el.remove(); delete FP_KEY[el.dataset.id]; } });
+  let prev = null;
+  list.forEach(p => {
+    const key = [p.state, p.step, p.rendered, (p.cands || []).length, p.pick, p.error, p.posted, (p.log || []).length, (p.headline || []).join('|')].join('~');
+    let el = box.querySelector(`.fp-card[data-id="${p.id}"]`);
+    if (!el || (FP_KEY[p.id] !== key && !el.contains(document.activeElement))) {
+      const tmp = document.createElement('div'); tmp.innerHTML = fpCard(p);
+      const neu = tmp.firstElementChild;
+      if (el) el.replaceWith(neu); else box.appendChild(neu);
+      el = neu; FP_KEY[p.id] = key; bindFbCard(el, p);
+    }
+    if (prev ? prev.nextElementSibling !== el : box.firstElementChild !== el) (prev ? prev.after(el) : box.prepend(el));
+    prev = el;
+  });
+}
+function bindFbCard(el, p) {
+  const q = s => el.querySelector(s);
+  const save = async data => {
+    try { const np = await api(`/api/fbposts/${p.id}`, {method: 'POST', json: data}); Object.assign(p, np); FP_LIST = FP_LIST.map(x => x.id === p.id ? np : x); return np; }
+    catch (e) { alert('Không lưu được: ' + e.message); }
+  };
+  const redraw = () => { delete FP_KEY[p.id]; drawFbPosts(); };
+  q('.fp-text').onchange = () => save({body: q('.fp-text').value});
+  q('.fp-cmt').onchange = () => save({first_comment: q('.fp-cmt').value});
+  q('.fp-tags').onchange = () => save({hashtags: q('.fp-tags').value.split(/[\s,、]+/).filter(Boolean)});
+  q('.fp-posted').onchange = async () => { await save({posted: q('.fp-posted').checked}); redraw(); };
+  q('.fp-apply').onclick = async () => { q('.fp-apply').textContent = '⏳...'; await save({headline: [q('.fp-h1').value, q('.fp-h2').value]}); redraw(); };
+  q('.fp-copy').onclick = e => fpCopy(q('.fp-text').value.trim() + (q('.fp-tags').value.trim() ? '\n\n' + q('.fp-tags').value.trim() : ''), e.target);
+  q('.fp-copy-c').onclick = e => fpCopy(q('.fp-cmt').value.trim(), e.target);
+  el.querySelectorAll('.fp-cands img').forEach(im => im.onclick = async () => { im.style.opacity = .5; await save({pick: +im.dataset.pick}); redraw(); });
+  q('.fp-find').onclick = async () => {
+    const kw = prompt('Từ khóa tìm ảnh (bỏ trống = dùng từ khóa của bài):', p.who || '');
+    if (kw === null) return;
+    await api(`/api/fbposts/${p.id}/images`, {method: 'POST', json: {query: kw}}); setTimeout(openFbPosts, 600);
+  };
+  q('.fp-up input').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const fd = new FormData(); fd.append('file', file);
+    try { await api(`/api/fbposts/${p.id}/upload`, {method: 'POST', body: fd}); loadFbPosts(); redraw(); } catch (er) { alert('Không tải ảnh lên được: ' + er.message); }
+  };
+  if (q('.fp-retry')) q('.fp-retry').onclick = async () => { await api(`/api/fbposts/${p.id}/retry`, {method: 'POST', json: {}}); openFbPosts(); };
+  q('.fp-rewrite').onclick = async () => {
+    if (!confirm('Nhờ AI viết lại chữ trên ảnh và nội dung bài (giữ ảnh)?')) return;
+    await api(`/api/fbposts/${p.id}/retry`, {method: 'POST', json: {rewrite: true}}); openFbPosts();
+  };
+  q('.fp-del').onclick = async () => {
+    if (!confirm('Xóa bài viết này?')) return;
+    await api(`/api/fbposts/${p.id}`, {method: 'DELETE'}); FP_LIST = FP_LIST.filter(x => x.id !== p.id); drawFbPosts();
+  };
+}
+$('#btnFbPosts').onclick = openFbPosts;
+$('#btnFbPostsClose').onclick = () => showOnly(P ? '#proj' : '#empty');
+$('#fpFilter').onchange = drawFbPosts;
 $('#btnStats').onclick = () => { showOnly('#statsPage'); $$('#projList li').forEach(li => li.classList.remove('active')); loadStats(); };
 $('#btnStatsClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 

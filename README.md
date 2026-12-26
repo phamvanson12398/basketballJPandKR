@@ -364,6 +364,21 @@ Bấm **🎬 Làm video này** → form tạo video điền sẵn và gắn **b�
 sự việc / lời trích / con số trong bài (phần bổ sung phải có nguồn khác xác nhận), và bài báo là nguồn đầu tiên.
 Ở bước Content có dòng **📰 Viết theo bài báo** (bấm ✕ để bỏ bài báo gốc).
 
+### 🖼️ Bài viết ảnh Facebook (1 ảnh có chữ to)
+Ở chế độ **📘 Facebook**: 💡 Gợi ý ý tưởng → mỗi ý tưởng có nút **🖼️ Làm bài viết ảnh** (tích nhiều ý tưởng → **🖼️ Làm N bài viết ảnh**).
+Tool tự làm (chạy nền, lần lượt từng bài):
+1. **AI viết bài** (Claude / Antigravity như ô viết content, có tra web): **chữ in trên ảnh 2 dòng** (dòng 1 trắng, dòng 2 vàng to nhất – con số / câu chốt),
+   **nội dung bài** 5–10 dòng ngắn, cuối bài có câu hỏi để người xem bình luận, **3–5 hashtag**, **bình luận đầu** (nguồn) để ghim.
+2. **Tìm 8 ảnh** (Google / Yahoo / Naver / ảnh báo / Wikipedia như video), AI xem ảnh chọn ảnh rõ mặt, dừng tay lướt nhất.
+3. **In chữ to lên ảnh** → ảnh dọc **4:5 (1080×1350)** – khung Facebook hiện to nhất trên điện thoại. Nền tối dần ở dưới cho chữ nổi.
+
+Nút **🖼️ Bài viết ảnh** trên thanh trên cùng (chỉ hiện ở chế độ 📘 Facebook) mở màn duyệt: bấm ảnh nhỏ để **đổi ảnh**, **🔎 Tìm ảnh khác**
+(gõ từ khóa), **⬆️ Ảnh của bạn**, sửa chữ trên ảnh → **🖼️ Cập nhật chữ trên ảnh**, sửa nội dung / hashtag / bình luận đầu (tự lưu),
+**📋 Copy nội dung** (nội dung + hashtag), **📋 Copy bình luận**, **⬇️ Tải ảnh**, tích **Đã đăng** (lọc Chưa đăng / Đã đăng), **✍️ Viết lại**.
+Ý tưởng đã làm bài viết rồi thì không làm lại. Lưu ở thư mục `fb_posts/` (không đụng video). Chữ đẹp cần font của install.bat
+(Noto Sans CJK – Nhật/Hàn, Montserrat – Anh/Pháp/Đức). Lưu ý: ảnh báo / ảnh thi đấu có thể bị Facebook hạn chế vì bản quyền –
+ưu tiên ảnh Wikipedia hoặc ⬆️ ảnh của bạn khi cần.
+
 ### 🥋 RIZIN: võ tổng hợp MMA Nhật (tab Nhật / Hàn – nút riêng, không gộp vào boxing)
 Nút **🥋 RIZIN: võ tổng hợp MMA Nhật** trong Gợi ý ý tưởng: chuyện võ sĩ RIZIN (Nhật là chính, có cả võ sĩ nước ngoài đánh ở RIZIN; tab Hàn
 thêm võ sĩ Hàn): tiền đấu & tiền thưởng, tuổi thơ, gia đình, thời vô danh, võ sĩ kiêm YouTuber, đổi môn sang MMA, sang UFC, giải nghệ… –

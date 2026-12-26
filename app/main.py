@@ -31,6 +31,11 @@ def _start_autopilot():
             except Exception:  # noqa: BLE001
                 pass
     threading.Thread(target=warm, daemon=True, name="warm-cache").start()
+    try:
+        from . import fb_posts
+        fb_posts.resume_queue()   # 🖼️ bài viết ảnh Facebook đang chờ / làm dở → chạy tiếp
+    except Exception as e:  # noqa: BLE001
+        print("  ⚠️ Không chạy tiếp được bài viết ảnh:", e)
 
 
 def _safe_name(name: str) -> str:
@@ -690,6 +695,95 @@ def ideas(data: dict = Body(...)):
         return {"ideas": ideas, "info": info}      # info: mấy lượt hỏi, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao
     except Exception as e:  # noqa: BLE001
         _err(e)
+
+
+# ---------------------------------------------------------------- 🖼️ bài viết ảnh Facebook (1 ảnh có chữ to)
+@app.get("/api/fbposts")
+def fbposts_list():
+    from . import fb_posts as FP
+    return [dict(p, text=FP.post_text(p)) for p in FP.list_all()]
+
+
+@app.post("/api/fbposts")
+def fbposts_create(data: dict = Body(...)):
+    from . import fb_posts as FP
+    try:
+        return FP.create(data.get("ideas") or [], data.get("lang") or "ja", data.get("writer") or "")
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/fbposts/{pid}")
+def fbposts_update(pid: str, data: dict = Body(...)):
+    from . import fb_posts as FP
+    try:
+        p = FP.set_fields(pid, data)
+        return dict(p, text=FP.post_text(p))
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/fbposts/{pid}/retry")
+def fbposts_retry(pid: str, data: dict = Body(default={})):
+    from . import fb_posts as FP
+    try:
+        if data.get("rewrite"):                      # ✍️ viết lại bài từ đầu (giữ ảnh đã tìm)
+            FP.update(pid, headline=[], body="")
+        p = FP.retry(pid)
+        FP._start()
+        return p
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/fbposts/{pid}/images")
+def fbposts_images(pid: str, data: dict = Body(default={})):
+    """🔎 Tìm ảnh khác (từ khóa bạn gõ, bỏ trống = từ khóa của bài) – chạy nền."""
+    import threading
+    from . import fb_posts as FP
+
+    def run():
+        try:
+            FP.update(pid, state="running", step="images", error="")
+            FP.find_images(pid, (data.get("query") or "").strip())
+            FP.render(pid)
+            FP.update(pid, state="done", step="")
+        except Exception as e:  # noqa: BLE001
+            FP._log(pid, f"❌ {e}")
+            FP.update(pid, state="error", step="", error=str(e)[:500])
+    FP.load(pid)
+    threading.Thread(target=run, daemon=True).start()
+    return {"ok": True}
+
+
+@app.post("/api/fbposts/{pid}/upload")
+async def fbposts_upload(pid: str, file: UploadFile = File(...)):
+    from . import fb_posts as FP
+    try:
+        p = FP.add_upload(pid, file.filename or "x.jpg", await file.read())
+        return dict(p, text=FP.post_text(p))
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.delete("/api/fbposts/{pid}")
+def fbposts_delete(pid: str):
+    from . import fb_posts as FP
+    FP.delete(pid)
+    return {"ok": True}
+
+
+@app.get("/fbposts/{pid}/{path:path}")
+def fbposts_file(pid: str, path: str):
+    from . import fb_posts as FP
+    try:
+        base = FP.pdir(pid).resolve()
+    except ValueError:
+        raise HTTPException(404)
+    f = (base / path).resolve()
+    if base not in f.parents or not f.is_file() or f.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+        raise HTTPException(404)
+    return FileResponse(f, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/articles")

@@ -18,6 +18,7 @@
   <button class="primary" id="btnNew">＋ Video mới</button>
   <button id="btnIdeasOpen" class="soft">💡 Gợi ý ý tưởng</button>
   <button id="btnNewsOpen" class="soft" title="Tin nóng thời sự Nhật / Hàn / Đức: quét tin, làm video, tự quét tin nóng">📰 Tin tức</button>
+  <button id="btnFbPosts" class="soft pf-only-fb hidden" title="Bài viết ảnh Facebook: 1 ảnh có chữ to + nội dung bài + hashtag – duyệt, copy, tải ảnh rồi đăng">🖼️ Bài viết ảnh</button>
   <button id="btnStats" class="soft" title="Nhập số liệu thật của video đã đăng → tool biết kiểu nào đang ăn và ưu tiên gợi ý theo đó">📊 Số liệu</button>
   <button id="btnPause" class="soft" title="Dừng khẩn cấp mọi thứ đang chạy (viết content, đọc giọng, tìm ảnh, xuất video, tự chạy). Bấm lại để tiếp tục đúng chỗ đó">⏸ Tạm dừng tất cả</button>
   <button id="btnStopAll" class="soft" title="Dừng HẲN mọi việc đang chạy và bỏ mọi video khỏi hàng đợi tự chạy (không chạy tiếp được như ⏸). Sau đó xóa được các video đó">⏹ Dừng hẳn tất cả</button>
@@ -548,6 +549,20 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
 
   <!-- ============================ TỔNG QUAN ============================ -->
   <!-- ============================ 📊 SỐ LIỆU TIKTOK ============================ -->
+  <!-- ============================ 🖼️ BÀI VIẾT ẢNH FACEBOOK ============================ -->
+  <div id="fbPostsPage" class="hidden">
+    <div class="page-head">
+      <h2>🖼️ Bài viết ảnh Facebook</h2>
+      <span class="grow"></span>
+      <select id="fpFilter" title="Lọc bài viết" style="width:auto;flex:none;margin-right:8px">
+        <option value="">Tất cả</option><option value="todo">Chưa đăng</option><option value="posted">✅ Đã đăng</option></select>
+      <button id="btnFbPostsClose" class="ghost">✕ Đóng</button>
+    </div>
+    <p class="hint">Mỗi bài = <b>1 ảnh có chữ to</b> (ảnh dọc 4:5) + nội dung + hashtag + bình luận đầu. Tạo bài: <b>💡 Gợi ý ý tưởng</b> (chế độ 📘 Facebook)
+      → bấm <b>🖼️ Làm bài viết ảnh</b> ở ý tưởng (hoặc tích nhiều ý tưởng). Duyệt xong: <b>📋 Copy nội dung</b>, <b>⬇️ Tải ảnh</b> rồi đăng lên Page.</p>
+    <div id="fpList"></div>
+  </div>
+
   <div id="statsPage" class="hidden view-narrow">
     <div class="page-head">
       <h2>📊 Số liệu <span class="pf-name">TikTok</span></h2>
