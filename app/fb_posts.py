@@ -19,7 +19,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import languages as LG
-from .claude_cli import as_dict, ask_writer, extract_json, writer_name
+from .claude_cli import ask_writer, writer_name
+from . import claude_cli as _CC
 from .config import FONTS, ROOT
 
 POSTS = ROOT / "fb_posts"
@@ -30,6 +31,12 @@ YELLOW = (255, 221, 51)
 _lock = threading.Lock()
 _wake = threading.Event()
 _worker: threading.Thread | None = None
+
+
+
+def _ask_json(*a, **k):
+    """Viết + đọc JSON, hỏng thì hỏi lại 1 lần (dùng ask_writer của module này → test giả lập được)."""
+    return _CC.ask_writer_json(*a, asker=lambda *x: ask_writer(*x), **k)
 
 
 # ---------------------------------------------------------------- lưu trữ
@@ -222,8 +229,7 @@ def write(pid: str) -> None:
                            title=idea.get("title", ""), subject=idea.get("subject", "") or "（企画から判断）",
                            topic=str(idea.get("topic") or "（なし）")[:1500], h1=h1, h2=h2, line=line)
     _log(pid, f"✍️ Đang nhờ {writer_name(p)} viết bài (tiêu đề in trên ảnh, nội dung, hashtag)...")
-    data = as_dict(extract_json(ask_writer(p, prompt, lambda m: _log(pid, m), tools=["WebSearch", "WebFetch"], timeout=600)),
-                   "headline")
+    data = _ask_json(p, prompt, lambda m: _log(pid, m), tools=["WebSearch", "WebFetch"], timeout=600, key="headline")
     hl = data.get("headline")
     if isinstance(hl, str):
         hl = [x for x in re.split(r"\s*(?:\n|／|/)\s*", hl) if x] or [hl]

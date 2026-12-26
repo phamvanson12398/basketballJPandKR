@@ -6,6 +6,7 @@ from . import fields as FIELDS
 from . import project as P
 from . import refs as REFS
 from .claude_cli import as_dict, ask, ask_writer, extract_json, writer_name
+from . import claude_cli as _CC
 from . import platforms as PF
 from .tts import VOICE_DESIGN_OPTIONS
 
@@ -80,6 +81,12 @@ GENRES = {
         "video": "テーマ+ニュース/現場/解説 など",
     },
 }
+
+
+def _ask_json(*a, **k):
+    """Viết + đọc JSON, hỏng thì hỏi lại 1 lần (dùng ask_writer của module này → test giả lập được)."""
+    return _CC.ask_writer_json(*a, asker=lambda *x: ask_writer(*x), **k)
+
 
 # ---------------------------------------------------------------- KHÁN GIẢ
 AUDIENCE_RULES = {
@@ -1123,8 +1130,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
     )
     log(f"Đang nhờ {writer_name(p)} viết content (có thể tra cứu web, mất 1–3 phút)..."
         + (" Tin tức: đang quét báo mới nhất." if p.get("genre") == "news" else ""), 0.1)
-    text = ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=900)
-    data = as_dict(extract_json(text), "scenes")       # AI trả về danh sách cảnh thay vì khối → vẫn đọc được
+    data = _ask_json(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=900)   # JSON hỏng → tự hỏi lại 1 lần
     scenes = []
     for i, s in enumerate(data.get("scenes", [])):
         if not isinstance(s, dict):
@@ -1302,7 +1308,7 @@ def retention_edit(pid: str, log) -> dict:
     from .stats import hook_block
     prompt = prompt.replace("## 台本\n", hook_block(p.get("lang") or "ja", PF.of(p)) + "## 台本\n", 1)    # 📊 câu mở đầu nào đã ăn trên kênh
     prompt = PF.edit_prompt(prompt, p)
-    data = as_dict(extract_json(ask_writer(p, prompt, log, timeout=900)), "scenes")
+    data = _ask_json(p, prompt, log, timeout=900)
     n = len(p["scenes"])
     changed = {int(x["no"]): x for x in (data.get("scenes") or [])
                if isinstance(x, dict) and str(x.get("no", "")).isdigit() and 1 <= int(x["no"]) <= n}
@@ -1420,7 +1426,7 @@ def fact_check(pid: str, log) -> dict:
                       if isinstance(x, dict) and x.get("url"))[:3000] or "（なし）"
     prompt = FACT_PROMPT.format(date=today_ja(), country=L["country"], lang_name=L["name"],
                                 tts_rule=L["tts_rule"], script_json=script_json, targets=targets, known_sources=known)
-    data = as_dict(extract_json(ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=1200)), "scenes")
+    data = _ask_json(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=1200)
     res = {int(x.get("no", 0)): x for x in (data.get("scenes") or []) if isinstance(x, dict)}
     counts = {"ok": 0, "fixed": 0, "unsure": 0}
     cover_note: list[str] = []

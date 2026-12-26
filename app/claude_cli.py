@@ -45,9 +45,40 @@ def ask(prompt: str, tools: list[str] | None = None, add_dirs: list[str] | None 
     out = (r.stdout or "").strip()
     if r.returncode != 0 and not out:
         raise RuntimeError(f"Claude CLI lỗi: {(r.stderr or '').strip()[:500]}")
+    return cli_result(out)
+
+
+def cli_result(out: str) -> str:
+    """Lấy câu trả lời từ kết quả `claude -p --output-format json`.
+    Tùy bản Claude CLI: 1 khối {"result": …} · danh sách sự kiện [{type: system}, …, {type: result}] · mỗi dòng 1 sự kiện."""
     try:
         data = json.loads(out)
     except json.JSONDecodeError:
+        data = []
+        for line in out.splitlines():                     # mỗi dòng 1 sự kiện (stream-json)
+            line = line.strip()
+            if line.startswith("{"):
+                try:
+                    data.append(json.loads(line))
+                except json.JSONDecodeError:
+                    pass
+        if not any(isinstance(x, dict) and x.get("type") in ("result", "assistant") for x in data):
+            return out                                     # không phải kết quả bọc JSON → chính là câu trả lời
+    if isinstance(data, list):                             # danh sách sự kiện → lấy sự kiện "result" cuối
+        ev = [x for x in data if isinstance(x, dict)]
+        res = next((x for x in reversed(ev) if x.get("type") == "result"), None)
+        if res is None:                                    # không có "result" → ghép chữ các tin nhắn của AI
+            texts = []
+            for x in ev:
+                if x.get("type") == "assistant":
+                    for c in ((x.get("message") or {}).get("content") or []):
+                        if isinstance(c, dict) and c.get("type") == "text":
+                            texts.append(str(c.get("text") or ""))
+            if texts:
+                return texts[-1]
+            return out
+        data = res
+    if not isinstance(data, dict):
         return out
     if data.get("is_error"):
         raise RuntimeError(f"Claude CLI lỗi: {str(data.get('result'))[:500]}")
@@ -124,6 +155,40 @@ def run_agy(prompt: str, workdir: Path, timeout: int = 600) -> str:
     except ValueError:
         pass
     return out
+
+
+def bad_note(text: str) -> str:
+    """Lưu nguyên câu trả lời hỏng ra library/_ai_loi/ và trả về đoạn đầu để ghi vào thông báo lỗi (biết AI đã trả lời gì)."""
+    from .config import LIBRARY
+    import time as _t
+    head = re.sub(r"\s+", " ", str(text or "")).strip()[:160] or "(trống)"
+    try:
+        d = LIBRARY / "_ai_loi"
+        d.mkdir(parents=True, exist_ok=True)
+        old = sorted(d.glob("*.txt"))
+        for x in old[:-20]:                   # giữ 20 file gần nhất
+            x.unlink(missing_ok=True)
+        f = d / f"{_t.strftime('%Y%m%d-%H%M%S')}.txt"
+        f.write_text(str(text or ""), encoding="utf-8")
+        return f"AI trả lời: “{head}” (đủ ở library/_ai_loi/{f.name})"
+    except Exception:  # noqa: BLE001
+        return f"AI trả lời: “{head}”"
+
+
+JSON_AGAIN = ("\n\n## 重要（前回の回答にJSONがなかった・壊れていた）\n- 説明文・前置き・出典リストは書かず、上の出力形式のJSONだけを"
+              "```json で囲んで出力する。JSONは最後まで閉じる（途中で終わらない）。")
+
+
+def ask_writer_json(p: dict | None, prompt: str, log=None, tools: list[str] | None = None, timeout: int = 600,
+                    key: str = "scenes", asker=None) -> dict:
+    """Nhờ AI viết rồi đọc JSON. Câu trả lời không có JSON / JSON hỏng → hỏi lại AI 1 lần (dặn chỉ trả JSON) rồi mới báo lỗi."""
+    ask_writer_ = asker or ask_writer
+    text = ask_writer_(p, prompt, log, tools, timeout)
+    try:
+        return as_dict(extract_json(text, retry=False), key)
+    except ValueError as e:
+        (log or (lambda m: print(m, flush=True)))(f"    ⚠️ {writer_name(p)} trả lời không đúng định dạng ({str(e)[:160]}) → hỏi lại 1 lần")
+    return as_dict(extract_json(ask_writer_(p, prompt + JSON_AGAIN, log, tools, timeout)), key)
 
 
 # ---------------------------------------------------------------- AI viết content (Claude / Antigravity)
@@ -263,8 +328,11 @@ def extract_json(text: str, retry: bool = True):
     if best:
         return best[1]
     if not retry:
-        raise ValueError(f"Claude trả về JSON hỏng ({err})")
+        raise ValueError(f"AI trả về JSON hỏng ({err}). {bad_note(text)}")
     fixed = ask("次のJSONは文法エラーで読み込めません。内容は一切変えずに、正しいJSONだけを出力してください"
                 "（文字列の中の \" は \\\" にエスケープする、余計なカンマを消す、説明文は不要）。\n\n"
                 f"エラー: {err}\n\n{raw}", timeout=300)
-    return extract_json(fixed, retry=False)
+    try:
+        return extract_json(fixed, retry=False)
+    except ValueError:
+        raise ValueError(f"AI trả về JSON hỏng ({err}). {bad_note(text)}") from None   # ghi câu trả lời GỐC của AI

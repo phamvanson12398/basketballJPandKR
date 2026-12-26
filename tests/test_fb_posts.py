@@ -30,6 +30,9 @@ class FbPosts(Case):
     def setUp(self):
         super().setUp()
         shutil.rmtree(FP.POSTS, ignore_errors=True)
+        st = mock.patch.object(FP, "_start")          # không chạy luồng nền thật trong test (tự gọi FP.make)
+        st.start()
+        self.addCleanup(st.stop)
 
     def run_make(self, answer=None):
         r = FP.create([{"title": "朝倉未来のファイトマネー", "subject": "朝倉未来", "topic": "メモ", "lang": "ja"}], "ja")
