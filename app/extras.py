@@ -433,10 +433,7 @@ BASEBALL_HIT = """
   タイトル例:「ノーラン・アレナドがフェニックスでよみがえった」「〇〇は終わっていなかった」。成績の落ち込みと復活を数字で比べられるもの。
 - farewell（引退・お別れ）: 今季・最近引退した名選手の、キャリアと最後の試合（家族・ファンとの場面）。
   タイトル例:「バーランダーは最後までバーランダーだった」「〇〇、最後の打席」。シーズン終盤〜オフは特に旬。
-- incident（試合中の事件ドラマ）: 理不尽な判定・退場・乱闘・報復など、映像が残っている出来事を復讐劇のように。
-  タイトル例:「資格なき審判を懲らしめたMLB捕手の復讐劇」。
-- 各企画に "story_type" を付ける: zatsugaku（雑学・裏話）/ money（お金と家族）/ comeback（復活）/ farewell（引退）/
-  incident（事件・因縁）。"""
+- 各企画に "story_type" を付ける: zatsugaku（雑学・裏話）/ money（お金と家族）/ comeback（復活）/ farewell（引退）。"""
 SUMO_IDEAS = """
 ## 大相撲の企画（視聴者は35歳以上の伝統的な相撲ファン。NHKの中継に親しみ、昭和の思い出・歴史・伝統文化・健康・
 ## 食・人生の物語が好き）。次の型にばらけさせ、各企画に "story_type" を付ける。
@@ -600,28 +597,20 @@ def nat_ok(x: dict, lang: str) -> bool:
     return lang not in NAT_CODE or all(n in NAT_CODE[lang] for n in nats)
 
 
-INCIDENT_ONLY = """
-## 今回の指定（最優先。上の条件と食い違う時はこちらに従う）
-- 企画はすべて「試合中の事件・因縁のドラマ」（story_type: incident）: 映像が残っている実際の出来事
-  （理不尽な判定・誤審、退場劇、乱闘、報復の死球、因縁の対決、審判との衝突、ルールの盲点、珍プレーの裏側）。
-  例:「資格なき審判を懲らしめたMLB捕手の復讐劇」「1分で2人退場…選手たちが仕掛けた報復」。
-- 悪役（理不尽な審判・挑発した選手など）と、その後の展開（仕返し・逆転・処分）がはっきりした話を選ぶ。
-- YouTube に映像が残っていること（海外の出来事は英語の映像タイトルも topic に書く）。年・チーム・人物名を正確に。
-- 意図（わざと等）は断定しない題材にする。topic に出来事の時系列と、確認できる報道・映像の手がかりを書く。
-- 上の例は野球。この企画の競技（ニッチ）に合わせて、その競技らしい事件を選ぶ。競技ごとの題材:
-  野球（誤審・退場・報復の死球・乱闘・審判との口論）/ サッカー（疑惑のPK・VAR判定・一発退場・乱闘・暴言と因縁の再戦）/
-  バスケ（NBAの乱闘・フラグラントファウル・テクニカル退場・挑発への仕返し・因縁のライバル）/
-  ボクシング（ゴング後の加撃・計量オーバー・疑惑の判定とリマッチ・会見での挑発とその決着）/
-  eスポーツ（不正疑惑・挑発と逆転・処分を受けたチームの雪辱）/ テニス（審判への抗議・コードバイオレーション・因縁の再戦）/
-  ゴルフ・バレー・フィギュア・卓球・ラグビー・駅伝・F1（判定・ペナルティ・接触・妨害・失格と、その後の雪辱）。
-  例:「疑惑のPKで泣いたチームが、1年後に同じ相手へ返した答え」「ゴングの後に殴った男が、リマッチで受けた報い」
-  「NBA乱闘の真相。挑発した選手が次の試合で浴びたもの」。"""
-INCIDENT_MIX = """
-## この競技でも伸びる型 その2: 試合中の事件・因縁のドラマ（企画の2割ほど。"story_type": "incident" を付ける）
-- 映像が残っている実際の出来事（理不尽な判定・誤審、退場、乱闘、報復、因縁の対決、ペナルティ・失格）を、
-  悪役 → 我慢 → 反撃・結末 の流れで。実例（野球）:「資格なき審判を懲らしめたMLB捕手の復讐劇」と同じ型をこの競技で作る
-  （例: 疑惑のPKとその後の再戦 / NBAの乱闘と仕返し / ゴング後の加撃とリマッチ）。
-- 意図（わざと等）は断定しない。topic に時系列と、YouTube の映像タイトル（海外の出来事は英語）を書く。"""
+# ⚡ Đã bỏ toàn bộ ý tưởng "sự cố / kịch tính trên sân" (theo yêu cầu): không gợi ý, AI vẫn đưa thì lọc bỏ.
+# Video sự cố đã làm từ trước vẫn viết lại được (luật viết ở script_gen.TYPE_RULES["incident"] giữ nguyên).
+NO_INCIDENT = """
+## 今回は扱わない型（最優先）
+- 試合中の事件・因縁のドラマ（誤審・疑惑の判定・退場・乱闘・報復・挑発と仕返し・審判との衝突・失格・反則騒動）の企画は1本も出さない。
+  "story_type" に incident は使わない。
+"""
+
+
+def no_incident(x: dict) -> bool:
+    """Ý tưởng KHÔNG phải kiểu ⚡ sự cố trên sân."""
+    return str(x.get("story_type") or "").strip().lower() != "incident"
+
+
 MONEY_ONLY_SUMO = """
 ## 今回の指定（最優先）
 - 企画はすべて「お金と舞台裏」型（story_type: sumo_money）: 懸賞金の内訳・力士の給料・優勝賞金・三賞・褒賞金・
@@ -704,6 +693,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     L = LG.get(lang)
     titles, subjects = used_material(platform)
     # 👨‍👩‍👧 chỉ gia đình / 💰 chỉ lương & thưởng = 2 nhánh hẹp của kiểu 💴 (video vẫn viết theo kiểu "money"); sumo có kiểu riêng
+    if story == "incident":                        # ⚡ đã bỏ: mẫu / ngách cũ còn lưu kiểu này → trộn nhiều kiểu
+        story = "any"
     focus, sumo_niche = (story if story in ("family", "salary") else ""), any(w in (niche or "").lower() for w in SUMO_WORDS)
     if focus:
         story = "money" if focus == "salary" or not sumo_niche else "any"
@@ -753,11 +744,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += SPEND_ONLY
         if W.is_west(lang):
             prompt += W.SPEND[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
-    elif story == "incident" and incident_ok(niche):   # bạn chọn "⚡ Chỉ sự cố / kịch tính trên sân"
-        prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
-        prompt += INCIDENT_ONLY
-    elif LIFE_IDEAS in prompt and incident_ok(niche):   # 🎲 trộn: bóng đá, bóng rổ, boxing… cũng có ý tưởng ⚡
-        prompt += INCIDENT_MIX
+    if incident_ok(niche) or request:              # ⚡ đã bỏ ý tưởng sự cố trên sân
+        prompt += NO_INCIDENT
     bb_world = baseball_world(niche) and lang in BASEBALL_WORLD     # 🌍 ⚾ chế độ cầu thủ thế giới
     box_nat = boxing_nat(niche) and lang in BOXING_NAT               # 🥊 chế độ chỉ võ sĩ Nhật / Hàn
     nat = any(w in (niche or "").lower() for w in BASEBALL_WORDS) and not bb_world
@@ -793,10 +781,10 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
                 x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
                 x["lang"] = lang
-                if story == "money" and x.get("story_type") == "spend":     # chọn 💴 mà AI vẫn đưa chuyện 💸 chịu chơi → bỏ
+                if (story == "money" and x.get("story_type") == "spend") or not no_incident(x):   # sai kiểu / ⚡ sự cố → bỏ
                     info["drop_type"] += 1
                     continue
-                if story in ("money", "spend", "incident"):                 # bạn đã chọn kiểu → video làm đúng kiểu đó
+                if story in ("money", "spend"):                             # bạn đã chọn kiểu → video làm đúng kiểu đó
                     x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story
                 if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
                     info["drop_nat"] += 1
@@ -975,7 +963,7 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
                                    days=ARTICLE_DAYS[days], n_articles=n_articles, audience=aud,
                                    news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]), avoid=_avoid_block(titles, [], platform, lang))
     from . import western as W
-    prompt += W.addon(lang, audience)
+    prompt += W.addon(lang, audience) + NO_INCIDENT         # ⚡ không gợi ý sự cố trên sân
     if sport == "baseball":
         prompt += BASEBALL_NAT.get(lang, "")
     if sport == "boxing":
@@ -993,7 +981,7 @@ def article_ideas(lang: str, sport: str, days: int = 3, n_articles: int = 6, aud
         art = {k: str(a.get(k) or "") for k in ("title", "title_vi", "source", "date", "url", "summary_vi", "summary")}
         ideas = []
         for x in a.get("ideas") or []:
-            if isinstance(x, dict) and x.get("title") and (sport != "baseball" or nat_ok(x, lang)):
+            if isinstance(x, dict) and x.get("title") and (sport != "baseball" or nat_ok(x, lang)) and no_incident(x):
                 if x.get("genre") not in GENRES:
                     x["genre"] = "general"
                 x["sport"] = sport
@@ -1085,7 +1073,7 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
                                  field=field, count=count + 3, audience=aud, news_sites=NEWS_SITES.get(lang, NEWS_SITES["ja"]),
                                  avoid=_avoid_block(titles, subjects, platform, lang))
     from . import western as W
-    prompt += W.addon(lang, audience)
+    prompt += W.addon(lang, audience) + NO_INCIDENT         # ⚡ không gợi ý sự cố trên sân
     if sport == "baseball":
         prompt += BASEBALL_NAT.get(lang, "")
     if sport == "boxing":
@@ -1101,7 +1089,7 @@ def trending_ideas(lang: str, sport: str, count: int = 10, audience: str = "all"
     hot = [h for h in (data.get("hot") or []) if isinstance(h, dict) and h.get("topic")]
     ideas = []
     for x in data.get("ideas") or []:
-        if isinstance(x, dict) and x.get("title") and (sport != "baseball" or nat_ok(x, lang)):
+        if isinstance(x, dict) and x.get("title") and (sport != "baseball" or nat_ok(x, lang)) and no_incident(x):
             if x.get("genre") not in GENRES:
                 x["genre"] = "general"
             x["sport"] = sport          # nút "Làm video này" chọn sẵn đúng lĩnh vực
@@ -1171,7 +1159,7 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
     prompt = CAL_PROMPT.format(date=today_ja(), country=L["country"], people=L["people"], lang_name=L["name"], field=field,
                                count=count + 2, audience=aud, focus=focus, avoid=_avoid_block(titles, subjects, platform, lang))
     from . import western as W
-    prompt += W.addon(lang, audience)
+    prompt += W.addon(lang, audience) + NO_INCIDENT         # ⚡ không gợi ý sự cố trên sân
     if sport == "baseball":
         prompt += BASEBALL_NAT.get(lang, "")
     if sport == "boxing":
@@ -1187,7 +1175,7 @@ def calendar_ideas(lang: str, sport: str, event: dict | None = None, count: int 
     hot = [h for h in (data.get("hot") or []) if isinstance(h, dict) and h.get("topic")]
     ideas = []
     for x in data.get("ideas") or []:
-        if isinstance(x, dict) and x.get("title") and (sport != "baseball" or nat_ok(x, lang)):
+        if isinstance(x, dict) and x.get("title") and (sport != "baseball" or nat_ok(x, lang)) and no_incident(x):
             if x.get("genre") not in GENRES:
                 x["genre"] = "general"
             x["sport"] = sport

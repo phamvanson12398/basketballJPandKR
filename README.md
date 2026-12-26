@@ -940,6 +940,11 @@ Video tải lỗi không còn "ăn" lượt thử: tool thử tới 8 link để
 Naver TV hiện **không có thư viện Python riêng** để tải – yt-dlp là thư viện mọi người dùng cho Naver.
 
 ### ⚡ Kiểu "Sự cố / kịch tính trên sân" (theo video mẫu 「資格なき審判を懲らしめたMLB捕手の復讐劇」)
+> **⚠️ Đã bỏ khỏi gợi ý ý tưởng (12/2026):** không còn nút ⚡ sự cố & báo thù (mọi môn, mọi tab), không còn lựa chọn
+> "⚡ Chỉ sự cố" ở ô Kiểu ý tưởng, không còn trộn ý tưởng sự cố vào gợi ý thường; 🔥 đang hot, 📅 dịp sắp tới, 📰 báo, ⚡ tin nóng cũng
+> dặn AI không đưa, AI vẫn đưa thì tool tự bỏ (dòng ℹ️ tính vào "sai kiểu chuyện"). Mẫu kênh / gợi ý hằng ngày cũ còn lưu kiểu này thì
+> tự chuyển sang 🎲 Trộn nhiều kiểu. Video sự cố đã làm từ trước vẫn mở, viết lại và xuất được như cũ (ô Kiểu video vẫn chọn tay được).
+
 Chọn ở ô **Kiểu video** (bóng chày, bóng đá, bóng rổ, boxing, eSports; sumo giữ nguyên) hoặc để Tự động (title có 退場・乱闘・
 報復・復讐・誤審・審判・レッドカード・VAR・反則・失格・罰打・ゴング後・頭突き…). Ở Gợi ý ý tưởng: preset **⚡ Bóng chày / ⚡ Bóng đá / ⚡ Bóng rổ /
   ⚡ Tennis / ⚡ Boxing / ⚡ Golf: sự cố & báo thù** hoặc ô Kiểu ý tưởng = ⚡.

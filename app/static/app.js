@@ -1348,7 +1348,6 @@ const COUNTRY_CHIPS = {
   de: [['🔥 Đang nóng ở Đức', 'soccer', 'any', 'Chuyện thể thao đang được người Đức bàn nhiều nhất tuần này (tra tin mới nhất: Bundesliga, tuyển Đức của HLV Klopp, bóng rổ, bóng ném, darts) – kể theo kiểu giải thích có con số'],
        ['⚽ Bundesliga', 'soccer', 'sports', 'Bundesliga: Bayern, Dortmund, Leverkusen – chuyển nhượng điên rồ, Was wurde aus…?, từ Kreisliga lên ngôi sao, chuyện ít ai biết có con số'],
        ['🏆 Đội tuyển Đức', 'soccer', 'sports', 'Đội tuyển Đức: Jürgen Klopp làm HLV tuyển (từ 8/2026), bị loại ở World Cup 2026 (thua Paraguay trên chấm luân lưu), Sommermärchen 2006, vô địch 2014, 7-1 với Brazil, huyền thoại (Beckenbauer, Klose, Müller, Kroos)'],
-       ['⚡ Sự cố & trọng tài', 'soccer', 'sports', 'Bundesliga và tuyển Đức: SỰ CỐ & KỊCH TÍNH có video – thẻ đỏ, VAR, phạt đền gây tranh cãi, trọng tài, ẩu đả, những trận thua sốc (bị Paraguay loại ở World Cup 2026, bị loại từ vòng bảng World Cup 2018 và 2022)', 'incident'],
        ['📼 Was wurde aus…?', 'soccer', 'sports', 'Was wurde aus…? cầu thủ Bundesliga và tuyển Đức thập niên 90–2000 giờ ra sao: nghề mới, tiền bạc, gia đình, cuộc sống sau giải nghệ'],
        ['💴 Tiền & gia đình', 'soccer', 'sports', 'Cầu thủ Đức: vừa đi làm vừa đá ở Kreisliga, lương ngày xưa và bây giờ, phá sản, chọn trung thành với CLB quê nhà', 'money'],
        ['💸 Chịu chơi', 'soccer', 'sports', 'Cầu thủ Đức và tiền: bộ sưu tập siêu xe hay lương triệu euro mà vẫn đi xe cũ, đầu tư thất bại, phá sản', 'spend'],
@@ -1443,9 +1442,9 @@ const INCIDENT_RE = new RegExp(['bóng chày', '野球', 'npb', 'kbo', 'mlb', '�
 function ideaStoryOpts() {
   const n = $('#ideaNiche').value.toLowerCase();
   const ok = INCIDENT_RE.test(n) && !/sumo|相撲|力士|横綱|스모|씨름/.test(n);
-  const o = $('#ideaStory option[value="incident"]');
-  o.hidden = o.disabled = !ok;
-  if (!ok && $('#ideaStory').value === 'incident') $('#ideaStory').value = 'any';
+  const o = $('#ideaStory option[value="incident"]');      // ⚡ sự cố đã bỏ khỏi gợi ý ý tưởng
+  if (o) { o.hidden = o.disabled = !ok; }
+  if ($('#ideaStory').value === 'incident') $('#ideaStory').value = 'any';
   const isSumo = /sumo|相撲|力士|横綱|스모|씨름/i.test($('#ideaNiche').value);        // sumo có kiểu tiền & chuyện đời riêng
   document.querySelectorAll('#ideaStory option[value="family"], #ideaStory option[value="salary"]').forEach(x => { x.hidden = x.disabled = isSumo; });
   if (isSumo && ['family', 'salary'].includes($('#ideaStory').value)) $('#ideaStory').value = 'any';

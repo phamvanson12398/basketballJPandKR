@@ -9,7 +9,7 @@ from app import extras, main, script_gen
 from .helpers import Case
 
 HTML = (Path(main.__file__).parent / "static/index.html").read_text(encoding="utf-8")
-KIND = {"💴": "money", "💸": "spend", "⚡": "incident"}
+KIND = {"💴": "money", "💸": "spend"}      # ⚡ sự cố đã bỏ khỏi gợi ý ý tưởng
 
 
 class Money(Case):
@@ -19,7 +19,7 @@ class Money(Case):
             if label[0] in KIND and 'data-sp="sumo"' not in attrs:
                 n += 1
                 self.assertIn(f'data-story="{KIND[label[0]]}"', attrs, label)
-        self.assertGreater(n, 8)
+        self.assertGreater(n, 6)
         chip = next(a for a, t in re.findall(r"<a (data-t=[^>]+)>([^<]+)</a>", HTML) if t.startswith("💴 Bóng chày"))
         self.assertIn('data-t="ja ko"', chip)
         self.assertIn("data-n-ko=", chip)
