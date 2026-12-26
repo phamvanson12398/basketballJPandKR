@@ -209,6 +209,33 @@ def _raw_json(text: str) -> str:
     return text[start:end + 1]
 
 
+def _candidates(text: str) -> list[str]:
+    """Các đoạn có thể là JSON: khối ```json trước, rồi từ từng dấu { / [ tới dấu đóng cuối cùng cùng loại.
+    AI tra web hay viết chữ có [1] / [nguồn](link) TRƯỚC khối JSON → không được lấy nhầm từ dấu [ đó."""
+    out = []
+    for m in re.finditer(r"```(?:json)?\s*(\{.*?\}|\[.*?\])\s*```", text, re.S):
+        out.append(m.group(1))
+    for op, cl in (("{", "}"), ("[", "]")):
+        end, i, k = text.rfind(cl), text.find(op), 0
+        while 0 <= i < end and k < 12:
+            out.append(text[i:end + 1])
+            i, k = text.find(op, i + 1), k + 1
+    return sorted(dict.fromkeys(out), key=len, reverse=True)
+
+
+def as_dict(data, key: str = "scenes") -> dict:
+    """AI đôi khi trả về danh sách thay vì khối {…} → đổi thành khối để không lỗi "'list' object has no attribute 'get'".
+    [{...,"scenes":[…]}] → khối đó; [cảnh, cảnh…] → {key: [...]}; thứ khác → {}."""
+    if isinstance(data, dict):
+        return data
+    if isinstance(data, list):
+        whole = next((x for x in data if isinstance(x, dict) and key in x), None)
+        if whole is not None:
+            return whole
+        return {key: [x for x in data if isinstance(x, dict)]}
+    return {}
+
+
 def extract_json(text: str, retry: bool = True):
     """Lấy khối JSON trong câu trả lời (có hoặc không có ```json).
     JSON hỏng → tự vá; vẫn hỏng → nhờ Claude sửa lại đúng định dạng 1 lần (không báo lỗi ngay)."""
@@ -221,6 +248,20 @@ def extract_json(text: str, retry: bool = True):
         return json.loads(_repair(raw))
     except json.JSONDecodeError:
         pass
+    best = None                                   # lấy nhầm đoạn (chữ có [1] trước JSON…) → thử các đoạn khác, lấy đoạn dài nhất đọc được
+    for c in _candidates(text):
+        if best and len(c) <= best[0]:
+            continue
+        for fix in (lambda x: x, _repair):
+            try:
+                v = json.loads(fix(c))
+            except json.JSONDecodeError:
+                continue
+            if isinstance(v, (dict, list)) and v:
+                best = (len(c), v)
+                break
+    if best:
+        return best[1]
     if not retry:
         raise ValueError(f"Claude trả về JSON hỏng ({err})")
     fixed = ask("次のJSONは文法エラーで読み込めません。内容は一切変えずに、正しいJSONだけを出力してください"

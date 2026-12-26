@@ -5,7 +5,7 @@ from . import languages as LG
 from . import fields as FIELDS
 from . import project as P
 from . import refs as REFS
-from .claude_cli import ask, ask_writer, extract_json, writer_name
+from .claude_cli import as_dict, ask, ask_writer, extract_json, writer_name
 from . import platforms as PF
 from .tts import VOICE_DESIGN_OPTIONS
 
@@ -1124,9 +1124,11 @@ def generate(pid: str, log, feedback: str = "") -> None:
     log(f"Đang nhờ {writer_name(p)} viết content (có thể tra cứu web, mất 1–3 phút)..."
         + (" Tin tức: đang quét báo mới nhất." if p.get("genre") == "news" else ""), 0.1)
     text = ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=900)
-    data = extract_json(text)
+    data = as_dict(extract_json(text), "scenes")       # AI trả về danh sách cảnh thay vì khối → vẫn đọc được
     scenes = []
     for i, s in enumerate(data.get("scenes", [])):
+        if not isinstance(s, dict):
+            continue
         chunks = [c.strip() for c in s.get("chunks", []) if str(c).strip()]
         if not chunks:
             continue
@@ -1149,7 +1151,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
     if not scenes:
         raise RuntimeError("Claude không trả về cảnh nào, thử lại nhé.")
     from .cover import clean as cover_clean
-    raw0 = next((s for s in data.get("scenes", []) if [c for c in s.get("chunks", []) if str(c).strip()]), {})
+    raw0 = next((s for s in data.get("scenes", []) if isinstance(s, dict) and [c for c in s.get("chunks", []) if str(c).strip()]), {})
     cv = cover_clean(raw0.get("cover")) or cover_clean(data.get("cover"))
     if cv:
         scenes[0]["cover"] = cv
@@ -1300,7 +1302,7 @@ def retention_edit(pid: str, log) -> dict:
     from .stats import hook_block
     prompt = prompt.replace("## 台本\n", hook_block(p.get("lang") or "ja", PF.of(p)) + "## 台本\n", 1)    # 📊 câu mở đầu nào đã ăn trên kênh
     prompt = PF.edit_prompt(prompt, p)
-    data = extract_json(ask_writer(p, prompt, log, timeout=900))
+    data = as_dict(extract_json(ask_writer(p, prompt, log, timeout=900)), "scenes")
     n = len(p["scenes"])
     changed = {int(x["no"]): x for x in (data.get("scenes") or [])
                if isinstance(x, dict) and str(x.get("no", "")).isdigit() and 1 <= int(x["no"]) <= n}
@@ -1418,7 +1420,7 @@ def fact_check(pid: str, log) -> dict:
                       if isinstance(x, dict) and x.get("url"))[:3000] or "（なし）"
     prompt = FACT_PROMPT.format(date=today_ja(), country=L["country"], lang_name=L["name"],
                                 tts_rule=L["tts_rule"], script_json=script_json, targets=targets, known_sources=known)
-    data = extract_json(ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=1200))
+    data = as_dict(extract_json(ask_writer(p, prompt, log, tools=["WebSearch", "WebFetch"], timeout=1200)), "scenes")
     res = {int(x.get("no", 0)): x for x in (data.get("scenes") or []) if isinstance(x, dict)}
     counts = {"ok": 0, "fixed": 0, "unsure": 0}
     cover_note: list[str] = []
@@ -1675,7 +1677,7 @@ def gen_tiktok(pid: str, log) -> None:
                                     people=L["people"], lang_name=L["name"], discover=discover_tags(p, L),
                                     fixed=fixed_rule(p)),
                tools=["WebSearch"], timeout=420)      # tra 1–2 lần: tag nào đang hot tuần này
-    data = extract_json(text)
+    data = as_dict(extract_json(text), "captions")
     caps = [c for c in data.get("captions", []) if isinstance(c, dict) and c.get("ja")]
     tags = []
     for t in data.get("hashtags", []):

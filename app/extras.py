@@ -12,7 +12,7 @@ from . import languages as LG
 from . import platforms as PF
 from . import fields as FIELDS
 from . import project as P
-from .claude_cli import ClaudeTimeout, ask, ask_writer, extract_json, writer_name
+from .claude_cli import ClaudeTimeout, as_dict, ask, ask_writer, extract_json, writer_name
 from .script_gen import GENRES, today_ja
 
 
@@ -115,7 +115,7 @@ def localize(pid: str, log) -> None:
     data = None
     for attempt in range(2):
         log(f"Đang nhờ {writer_name(p)} viết lại content sang {L['vi']} ({n} cảnh, giữ nguyên ảnh/video)...", 0.2)
-        data = extract_json(ask_writer(p, prompt, log, timeout=600))
+        data = as_dict(extract_json(ask_writer(p, prompt, log, timeout=600)), "scenes")
         if len(data.get("scenes", [])) == n:
             break
         log(f"  {writer_name(p)} trả về {len(data.get('scenes', []))} cảnh, cần đúng {n} → thử lại")
