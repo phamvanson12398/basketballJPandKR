@@ -370,6 +370,8 @@ thêm võ sĩ Hàn): tiền đấu & tiền thưởng, tuổi thơ, gia đình, 
 không có chuyện sự cố trên sàn. Video dùng chung khung 🥊 Boxing (nhạc, màu, bố cục) nhưng bước viết content dùng **thuật ngữ MMA**
 (một / khóa siết, TKO, xử điểm, hạng cân RIZIN; gọi "ファイター", không dùng 4 tổ chức boxing / BoxRec), hashtag **#格闘技 #RIZIN**
 (Hàn: #격투기 #RIZIN), tìm ảnh "tên + RIZIN". Các nút 🥊 Boxing cũ không đổi.
+Muốn **chỉ chuyện lương / tiền thưởng / gia đình** của võ sĩ RIZIN: bấm nút 🥋 RIZIN rồi chọn ô **Kiểu ý tưởng** = 💴 lương, gia đình & chuyện đời /
+👨‍👩‍👧 chỉ gia đình / 💰 chỉ lương & tiền thưởng / 💸 chịu chơi – luật RIZIN chỉ quyết định NGƯỜI (võ sĩ RIZIN), kiểu chuyện theo ô bạn chọn.
 
 ### ➕ Gợi ý ý tưởng: đủ số bạn chọn, báo rõ vì sao ra ít
 Bấm ✨ Gợi ý ngay (hoặc 🔎 tìm theo yêu cầu) với 10 ý tưởng: tool xin AI dư (14), lọc trùng video đã làm / ý tưởng đã gợi ý, sai quốc tịch,

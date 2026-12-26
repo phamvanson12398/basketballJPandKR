@@ -25,9 +25,23 @@ class Rizin(Case):
         self.assertTrue(extras.rizin(re.search(r'data-n="([^"]+)"', a).group(1)))
         self.assertFalse(extras.rizin(re.search(r'data-n="([^"]+)"', chip("💰 Boxing: tiền bạc")[0]).group(1)))   # chế độ cũ giữ nguyên
 
-    def ask(self, niche, lang="ja"):
+    def ask(self, niche, lang="ja", story="any"):
         with mock.patch.object(extras, "ask", return_value=json.dumps(IDEAS, ensure_ascii=False)) as a:
-            return extras.suggest_ideas(lang, niche, count=1), a.call_args_list[0].args[0]
+            return extras.suggest_ideas(lang, niche, count=1, story=story), a.call_args_list[0].args[0]
+
+    def test_kieu_luong_gia_dinh(self):
+        for story in ("money", "family", "salary"):          # 💴 / 👨‍👩‍👧 / 💰 + RIZIN: kiểu chuyện theo bạn chọn, người là võ sĩ RIZIN
+            with self.subTest(story):
+                extras._save_history([])
+                r, q = self.ask("RIZIN – võ tổng hợp MMA", story=story)
+                self.assertIn("今回の指定", q)
+                self.assertIn("RIZIN（日本の総合格闘技 MMA）の企画", q)
+                rb = q.split("RIZIN（日本の総合格闘技 MMA）の企画")[1].split("## 調べ方")[0]
+                self.assertNotIn("題材をばらけさせる", rb)                   # luật RIZIN không trộn kiểu nữa
+                self.assertIn("今回の指定」が優先", rb)
+                self.assertEqual(r[0]["story_type"], "money")               # 👨‍👩‍👧 / 💰 thuộc nhóm 💴
+        _, q = self.ask("RIZIN – võ tổng hợp MMA")
+        self.assertIn("題材をばらけさせる", q)
 
     def test_goi_y(self):
         niche = re.search(r'data-n="([^"]+)"', chip("🥋 RIZIN")[0]).group(1)

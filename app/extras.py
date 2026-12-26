@@ -779,7 +779,11 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += BOXING_NAT[lang] + (BOXING_MONEY if story == "money" else "") \
             + ("- ただしユーザーの要望が特定の海外選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     elif rz:
-        prompt += RIZIN.get(lang, RIZIN["ja"]) + ("- ただしユーザーの要望が選手を名指ししている時は、要望を優先する。\n" if request else "")
+        rb = RIZIN.get(lang, RIZIN["ja"])
+        if story in ("money", "family", "salary", "spend"):     # bạn chọn 💴 / 👨‍👩‍👧 / 💰 / 💸 → RIZIN chỉ quy định NGƯỜI, kiểu chuyện theo bạn chọn
+            rb = re.sub(r"- 題材をばらけさせる:.*?\n(?=- 日付)", "- 題材（お金・家族などの型）は上の「今回の指定」に従う。RIZIN はその型に当てはまる人物を選ぶための条件。\n",
+                        rb, flags=re.S).replace("上の条件・例と食い違う時はこちらに従う", "人物の条件。題材の型は上の「今回の指定」が優先")
+        prompt += rb + ("- ただしユーザーの要望が選手を名指ししている時は、要望を優先する。\n" if request else "")
     elif any(w in (niche or "").lower() for w in BOXING_WORDS):
         prompt += BOXING_WORLD.get(lang, "") + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
