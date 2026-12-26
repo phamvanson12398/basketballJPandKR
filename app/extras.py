@@ -547,7 +547,10 @@ NAT_CODE = {"ja": ("JP", "JPN"), "ko": ("KR", "KOR")}
 BASEBALL_WORLD_WORDS = ("cầu thủ khắp thế giới", "世界中の野球選手", "전 세계 야구 선수")
 BOXING_NAT_WORDS = ("chỉ võ sĩ nhật", "chỉ võ sĩ hàn", "日本人ボクサーだけ", "한국 복서만")
 SCOPE_MARK = {"world": "【主役の範囲: 世界中の野球選手（日本人・韓国人に限らない）】",
-              "nat": "【主役の範囲: この国のボクサーだけ】"}
+              "nat": "【主役の範囲: この国のボクサーだけ】",
+              "rizin": "【主役の範囲: RIZIN（日本の総合格闘技MMA）のファイター】"}
+# 🥋 RIZIN / MMA Nhật: chế độ THÊM, dùng chung khung boxing (sport = "boxing": nhạc, màu, bố cục) nhưng luật & thuật ngữ MMA riêng
+RIZIN_WORDS = ("rizin", "ライジン", "라이진")
 
 
 def baseball_world(niche: str) -> bool:
@@ -559,8 +562,12 @@ def boxing_nat(niche: str) -> bool:
     return any(w in n for w in BOXING_NAT_WORDS) and any(w in n for w in BOXING_WORDS)
 
 
+def rizin(niche: str) -> bool:
+    return any(w in (niche or "").lower() for w in RIZIN_WORDS)
+
+
 def scope_of(p: dict) -> str:
-    """Phạm vi nhân vật của video: "world" (⚾ cầu thủ thế giới) / "nat" (🥊 chỉ võ sĩ trong nước) / ""."""
+    """Phạm vi nhân vật của video: "world" (⚾ cầu thủ thế giới) / "nat" (🥊 chỉ võ sĩ trong nước) / "rizin" (🥋 RIZIN) / ""."""
     t = p.get("topic") or ""
     return next((k for k, m in SCOPE_MARK.items() if m in t), "")
 
@@ -583,6 +590,20 @@ _BOX_NAT = """
 - 企画には必ず "subject_nat"（主役の国籍: {code} / US / MX など2文字）を付ける。
 """
 BOXING_NAT = {"ja": _BOX_NAT.format(who="日本人ボクサー", code="JP"), "ko": _BOX_NAT.format(who="韓国人ボクサー", code="KR")}
+_RIZIN = """
+## RIZIN（日本の総合格闘技 MMA）の企画（最重要。上の条件・例と食い違う時はこちらに従う。ボクシングの企画は出さない）
+- 主役は RIZIN に出たファイター（現役・引退・元王者・海外から来た選手・女子・YouTuber出身・他競技からの転向組）と、
+  RIZIN を作った人たち（運営・トレーナー・ジム）。{home}を中心に、RIZIN で戦った海外の選手も2〜3割入れてよい。
+- 前身の PRIDE・DREAM 時代とのつながり、大晦日（年末の大会）の歴史、他競技（キック・ボクシング・柔道・レスリング）からの挑戦、
+  ボクシングの大物とのエキシビション、UFC など海外へ挑戦した選手とその後、なども題材にしてよい。
+- 題材をばらけさせる: ファイトマネー・ボーナスとお金の話 / 生い立ち・家族・親の教え / 無名時代・アルバイト・ジム / 減量 /
+  YouTube と格闘技の両立 / ライバル関係（因縁は試合外の言葉・関係として。試合中の反則・事件の話にはしない）/ 引退と復帰 / 引退後の人生。
+- 日付・大会名（例: RIZIN.〇〇・大晦日の大会）・戦績・勝ち方は RIZIN 公式・Sherdog・Tapology・大手報道で確認し、topic に
+  大会名・年・相手の名前を書く（映像を探すため）。ファイトマネーは本人の発言・大手報道で確認できたものだけ。推定は「推定」と書く。
+- 各企画の "sport" は "boxing"（このツールでは格闘技全体をこのIDで扱う）。"subject_nat"（主役の国籍: JP / KR / BR / US など2文字）を付ける。
+"""
+RIZIN = {"ja": _RIZIN.format(home="日本人ファイター"), "ko": _RIZIN.format(home="韓国人ファイター（RIZIN・ROAD FC など）と日本人ファイター"),
+         "en": _RIZIN.format(home="日本人ファイター"), "en_gb": _RIZIN.format(home="日本人ファイター")}
 BOXING_MONEY = """
 ## ボクシングのお金（今回の題材）
 - ファイトマネーの中身を具体的に: 4回戦・6回戦の報酬、日本／東洋王座戦、世界戦、ビッグマッチ（PPV・放映権・配信契約）の金額、
@@ -631,7 +652,7 @@ LIFE_WORDS = ("bóng rổ", "バスケ", "nba", "b.league", "kbl", "농구", "b�
               "premier league", "bundesliga", "ligue 1", "nfl", "super bowl", "bóng bầu dục", "cricket", "tour de france",
               "đua xe đạp", "cycling", "grand slam",
               "cầu lông", "badminton", "バドミントン", "배드민턴", "bắn cung", "archery", "アーチェリー", "양궁",
-              "short track", "ショートトラック", "쇼트트랙",
+              "short track", "ショートトラック", "쇼트트랙", "rizin", "ライジン", "라이진", "総合格闘技",
               "プロレス", "프로레슬링", "wrestling", "競輪", "競艇", "ボートレース", "keirin", "경륜")
 LIFE_IDEAS = """
 ## この競技でも伸びる型: 選手本人が明かした「お金・家族・生い立ち・人間関係・人生」の話（企画の3〜4割をこの型に）
@@ -744,7 +765,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += SPEND_ONLY
         if W.is_west(lang):
             prompt += W.SPEND[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
-    if incident_ok(niche) or request:              # ⚡ đã bỏ ý tưởng sự cố trên sân
+    rz = rizin(niche)                              # 🥋 RIZIN / MMA Nhật
+    if incident_ok(niche) or request or rz:        # ⚡ đã bỏ ý tưởng sự cố trên sân
         prompt += NO_INCIDENT
     bb_world = baseball_world(niche) and lang in BASEBALL_WORLD     # 🌍 ⚾ chế độ cầu thủ thế giới
     box_nat = boxing_nat(niche) and lang in BOXING_NAT               # 🥊 chế độ chỉ võ sĩ Nhật / Hàn
@@ -756,6 +778,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     if box_nat:
         prompt += BOXING_NAT[lang] + (BOXING_MONEY if story == "money" else "") \
             + ("- ただしユーザーの要望が特定の海外選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
+    elif rz:
+        prompt += RIZIN.get(lang, RIZIN["ja"]) + ("- ただしユーザーの要望が選手を名指ししている時は、要望を優先する。\n" if request else "")
     elif any(w in (niche or "").lower() for w in BOXING_WORDS):
         prompt += BOXING_WORLD.get(lang, "") + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
@@ -778,6 +802,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 sp = str(x.get("sport") or "").strip().lower()
                 if field and sp in ("", "other"):         # ngách có luật riêng (cờ, 競輪, trúng số…) mà AI ghi "khác" → gắn đúng ngách
                     sp = field
+                if rz and sp in ("", "other", "mma", "boxing", "rizin"):   # 🥋 RIZIN: võ thuật dùng khung boxing
+                    sp = "boxing"
                 x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
                 x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
                 x["lang"] = lang
@@ -793,7 +819,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                     info["drop_nat"] += 1
                     continue
                 mark = SCOPE_MARK["world"] if bb_world and x["sport"] in ("", "baseball") else \
-                    SCOPE_MARK["nat"] if box_nat and x["sport"] in ("", "boxing") else ""
+                    SCOPE_MARK["nat"] if box_nat and x["sport"] in ("", "boxing") else \
+                    SCOPE_MARK["rizin"] if rz and x["sport"] == "boxing" else ""
                 if mark and mark not in str(x.get("topic") or ""):    # viết content giữ đúng phạm vi nhân vật
                     x["topic"] = mark + "\n" + str(x.get("topic") or "")
                 got.append(x)

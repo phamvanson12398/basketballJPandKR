@@ -150,7 +150,8 @@ SPORT_WORDS = {
     "esports": ("eスポーツ", "e스포츠", "LCK", "LJL", "Worlds", "월즈", "MSI", "EVO", "리그 오브 레전드", "LoL",
                 "格闘ゲーム", "スト6", "VALORANT"),
     # không dùng KO / WBC (bóng chày cũng dùng: ピッチャーKO, WBC = World Baseball Classic)
-    "boxing": ("ボクシング", "ボクサー", "WBA", "IBF", "WBO", "복싱", "권투", "boxing", "Boxing"),
+    "boxing": ("ボクシング", "ボクサー", "WBA", "IBF", "WBO", "복싱", "권투", "boxing", "Boxing",
+               "RIZIN", "総合格闘技", "格闘技", "라이진", "격투기", "MMA"),       # 🥋 RIZIN dùng chung khung boxing
     "horse": ("競馬", "JRA", "騎手", "厩舎", "ダービー", "有馬記念", "天皇賞", "ジャパンカップ", "G1", "GI", "牝馬", "牡馬",
               "경마"),
 }
@@ -286,6 +287,9 @@ def query_ladder(queries: list[str], scene: dict, proj: dict, limit: int = 5) ->
     sport = proj.get("sport") or ""
     if who:
         words = SPORT_WORDS.get(sport) or ()
+        from .extras import scope_of
+        if sport == "boxing" and scope_of(proj) == "rizin":      # 🥋 tìm "朝倉未来 RIZIN", không phải "… ボクシング"
+            words = ("RIZIN", "라이진")
         ko = proj.get("lang") == "ko"
         from .languages import get as _lg, is_latin
         if _lg(proj.get("lang")).get("latin"):     # Anh / Pháp / Đức: từ khóa Latin (NBA, MLB…), không trộn chữ Nhật

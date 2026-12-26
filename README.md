@@ -364,6 +364,13 @@ Bấm **🎬 Làm video này** → form tạo video điền sẵn và gắn **b�
 sự việc / lời trích / con số trong bài (phần bổ sung phải có nguồn khác xác nhận), và bài báo là nguồn đầu tiên.
 Ở bước Content có dòng **📰 Viết theo bài báo** (bấm ✕ để bỏ bài báo gốc).
 
+### 🥋 RIZIN: võ tổng hợp MMA Nhật (tab Nhật / Hàn – nút riêng, không gộp vào boxing)
+Nút **🥋 RIZIN: võ tổng hợp MMA Nhật** trong Gợi ý ý tưởng: chuyện võ sĩ RIZIN (Nhật là chính, có cả võ sĩ nước ngoài đánh ở RIZIN; tab Hàn
+thêm võ sĩ Hàn): tiền đấu & tiền thưởng, tuổi thơ, gia đình, thời vô danh, võ sĩ kiêm YouTuber, đổi môn sang MMA, sang UFC, giải nghệ… –
+không có chuyện sự cố trên sàn. Video dùng chung khung 🥊 Boxing (nhạc, màu, bố cục) nhưng bước viết content dùng **thuật ngữ MMA**
+(một / khóa siết, TKO, xử điểm, hạng cân RIZIN; gọi "ファイター", không dùng 4 tổ chức boxing / BoxRec), hashtag **#格闘技 #RIZIN**
+(Hàn: #격투기 #RIZIN), tìm ảnh "tên + RIZIN". Các nút 🥊 Boxing cũ không đổi.
+
 ### ➕ Gợi ý ý tưởng: đủ số bạn chọn, báo rõ vì sao ra ít
 Bấm ✨ Gợi ý ngay (hoặc 🔎 tìm theo yêu cầu) với 10 ý tưởng: tool xin AI dư (14), lọc trùng video đã làm / ý tưởng đã gợi ý, sai quốc tịch,
 sai kiểu chuyện. **Còn thiếu thì tự hỏi bù** (tối đa 3 lượt, chỉ xin phần còn thiếu và dặn AI không lặp lại ý tưởng đã có).

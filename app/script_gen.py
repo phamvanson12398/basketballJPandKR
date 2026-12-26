@@ -710,6 +710,18 @@ _BOX_LEAD = """
 - ただし下のタイトル・テーマ・元記事が特定の海外選手を主役に指定している時は、その指定に従う。
 """
 BOXING_NAT_LEAD = {"ja": _BOX_LEAD.format(who="日本人ボクサー"), "ko": _BOX_LEAD.format(who="韓国人ボクサー")}
+# 🥋 RIZIN / MMA Nhật (dấu 【主役の範囲: RIZIN…】 ở đầu topic): dùng khung boxing nhưng thay luật thuật ngữ
+RIZIN_LEAD = """
+## 競技: 総合格闘技 MMA・RIZIN（最重要。上の「競技: ボクシング」の用語・確認先と食い違う時はこちらに従う）
+- この動画はボクシングではなく総合格闘技（RIZIN）。選手は「ボクサー」ではなく「ファイター」「選手」と呼ぶ。
+  ボクシングの4団体（WBA・WBC・IBF・WBO）・BoxRec・JBC・「〇度目の防衛」などボクシング専用の言い方は使わない。
+- 用語を正確に: KO・TKO（パウンド・レフェリーストップ）・一本（サブミッション: 腕十字・三角絞め・リアネイキッドチョーク・ギロチン など）・
+  判定（ユナニマス／スプリット）、テイクダウン・グラウンド・パウンド・サッカーキック（ルールで認められている大会の時だけ）、
+  階級（フライ・バンタム・フェザー・ライト・ヘビー・女子スーパーアトム など）、RIZIN王者・タイトルマッチ、大会名（RIZIN.〇〇・大晦日の大会）。
+- 戦績・勝ち方・大会名・日付は RIZIN 公式・Sherdog・Tapology・大手報道で確認する。PRIDE・DREAM など前身の大会の話は年と大会名を書く。
+- 試合中の反則・事件・乱闘の話は主題にしない（お金・家族・生い立ち・挑戦・人生の話として描く）。
+- 海外の選手・試合は image_query / video_query を英語でも書く（例: 「RIZIN 45 Mikuru Asakura」）。call には英語の呼び名も入れる。
+"""
 SPORTS = {
     "baseball": {"vi": "⚾ Bóng chày", "ja": "野球", "rule": """## 競技: 野球（NPB / MLB / 高校野球 / KBO）
 - 用語は正確に（防御率・打率・本塁打・先発・救援・ドラフト・FA など）。成績の数字は公式記録や報道で確認。
@@ -1063,6 +1075,9 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log("🌍 Bóng chày: cầu thủ khắp thế giới")
     elif baseball and p.get("lang", "ja") in BASEBALL_LEAD:    # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
         extra += BASEBALL_LEAD[p.get("lang", "ja")]
+    if p.get("sport") == "boxing" and scope == "rizin":                    # 🥋 RIZIN / MMA Nhật
+        extra += RIZIN_LEAD
+        log("🥋 RIZIN / MMA Nhật")
     if p.get("sport") == "boxing" and scope == "nat" and p.get("lang", "ja") in BOXING_NAT_LEAD:   # 🥊 chỉ võ sĩ Nhật / Hàn
         extra += BOXING_NAT_LEAD[p.get("lang", "ja")]
         log("🥊 Boxing: chỉ võ sĩ " + ("Hàn" if p.get("lang") == "ko" else "Nhật"))
@@ -1614,8 +1629,15 @@ for _lg, _tags in FIELDS.TAGS.items():      # lĩnh vực mở rộng (golf, t�
     FIXED_TAGS.setdefault(_lg, {}).update(_tags)
 
 
+RIZIN_TAGS = {"ja": ("#格闘技", ("#RIZIN",)), "ko": ("#격투기", ("#RIZIN",)), "en": ("#MMA", ("#RIZIN",))}
+
+
 def fixed_tags(p: dict):
     """(tag 1, các lựa chọn cho tag 2) của môn này, hoặc None nếu môn không có tag cố định."""
+    if p.get("sport") == "boxing":                 # 🥋 RIZIN: tag võ tổng hợp thay cho #ボクシング
+        from .extras import scope_of
+        if scope_of(p) == "rizin":
+            return RIZIN_TAGS.get(p.get("lang") or "ja", RIZIN_TAGS["en"])
     return FIXED_TAGS.get(p.get("lang") or "ja", {}).get(p.get("sport") or "")
 
 
