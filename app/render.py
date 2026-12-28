@@ -4,6 +4,7 @@ Bố cục "sports" (giống video mẫu): nền trắng, khung ảnh/video ở 
 TRÊN/DƯỚI khung. Các thể loại khác dùng bố cục chuyển động trong layouts.py.
 Mọi phần dựng (ảnh, video, khung trống) nhận "g" = vị trí/màu nền của bố cục.
 """
+import time
 import functools
 import random
 import re
@@ -694,5 +695,5 @@ def render(pid: str, log) -> None:
     from .cleanup import temp_files
     temp_files(rdir)              # 🧹 file tạm: hình không tiếng, âm thanh thô, từng mảnh
     out_rel = Path(final_rel).relative_to(base.relative_to(ROOT)).as_posix()
-    P.update(pid, lambda pp: pp.__setitem__("output", out_rel))
+    P.update(pid, lambda pp: pp.update(output=out_rel, rendered_at=time.time()))   # rendered_at: xuất lại sau khi bạn 👀 xem → bỏ dấu
     log(f"Đã xuất: projects/{pid}/{out_rel} ({total:.1f}s)", 1.0)

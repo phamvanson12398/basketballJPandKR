@@ -364,6 +364,14 @@ Bấm **🎬 Làm video này** → form tạo video điền sẵn và gắn **b�
 sự việc / lời trích / con số trong bài (phần bổ sung phải có nguồn khác xác nhận), và bài báo là nguồn đầu tiên.
 Ở bước Content có dòng **📰 Viết theo bài báo** (bấm ✕ để bỏ bài báo gốc).
 
+### 👀 Dấu "Đã xem lại" (video tự chạy xong, bạn xem lại trước khi đăng)
+- Trang video (đã xuất) có nút **👀 Đánh dấu đã xem** → thành **👀 Đã xem ✓** (bấm lại để bỏ dấu).
+  📋 Tổng quan: tích nhiều video → **👀 Đánh dấu đã xem** (các video chọn đều đã xem rồi → bấm lại để bỏ dấu).
+- Danh sách bên trái: **🔵 chưa xem** (chữ đậm) · **👀 đã xem** · **⚠️ sửa sau khi xem**.
+- 📋 Tổng quan: "Chờ đăng" tách thành **🔵 Chờ xem lại** và **👀 Đã xem, chờ đăng** (bấm để lọc).
+- Đã xem rồi mà video bị **xuất lại / làm lại** (đổi ảnh, bố cục, sửa content, 🩺 sửa ảnh…) → dấu tự bỏ, hiện **⚠️ Đã sửa sau khi xem**
+  để bạn không lỡ đăng bản chưa xem. Video đã tích 📤 Đã đăng tự tính là đã xem.
+
 ### 🖼️ Bài viết ảnh Facebook (1 ảnh có chữ to)
 Ở chế độ **📘 Facebook**: 💡 Gợi ý ý tưởng → mỗi ý tưởng có nút **🖼️ Làm bài viết ảnh** (tích nhiều ý tưởng → **🖼️ Làm N bài viết ảnh**).
 Tool tự làm (chạy nền, lần lượt từng bài):

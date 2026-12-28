@@ -89,6 +89,25 @@ function langLabel(l) {
   const x = (LANGS || []).find(v => v.id === l);
   return x ? x.vi : ({ja: '🇯🇵 Tiếng Nhật', ko: '🇰🇷 Tiếng Hàn'}[l] || l);
 }
+// 👀 đã xem lại video đã xuất chưa (seen / new / changed – xem project.check_state)
+const CHECK_ICON = {new: '<span class="ck-dot" title="Chưa xem lại">🔵</span> ', changed: '<span title="Video đã bị xuất lại / làm lại sau khi bạn xem">⚠️</span> ', seen: '<span title="Đã xem lại">👀</span> '};
+const CHECK_TXT = {new: '🔵 chưa xem', changed: '⚠️ sửa sau khi xem', seen: '👀 đã xem'};
+function renderCheckBtn() {
+  const b = $('#btnChecked');
+  if (!b) return;
+  const st = P && P.output ? (P.check || 'new') : '';
+  b.classList.toggle('hidden', !st || !!P.posted);
+  b.classList.toggle('on', st === 'seen');
+  b.textContent = st === 'seen' ? '👀 Đã xem ✓' : st === 'changed' ? '⚠️ Đã sửa sau khi xem – đánh dấu lại' : '👀 Đánh dấu đã xem';
+  b.title = st === 'seen' ? 'Bạn đã xem lại bản video này. Bấm để bỏ dấu.' : 'Đánh dấu bạn đã xem lại video này (xuất lại / làm lại sau đó → dấu tự bỏ)';
+}
+$('#btnChecked').onclick = async () => {
+  if (!P) return;
+  try {
+    const r = await api(`/api/projects/${P.id}/checked`, {method: 'POST', json: {on: P.check !== 'seen'}});
+    P.check = r.check; P.checked = r.checked; renderCheckBtn(); loadList();
+  } catch (e) { alert(e.message); }
+};
 function drawList() {
   const q = ($('#projSearch').value || '').trim().toLowerCase();
   const mine = PROJECTS.filter(inPf);      // chỉ video của chế độ đang mở
@@ -123,9 +142,9 @@ function drawList() {
   }
   const list = mine.filter(p => (!LIST_FILTER || projTopic(p) === LIST_FILTER) && (!LIST_LANG || (p.lang || 'ja') === LIST_LANG)
     && (!q || `${p.title || ''} ${topicLabel(projTopic(p))} ${TAG_KIND[p.kind] || ''}`.toLowerCase().includes(q)));
-  const item = p => `<li data-id="${p.id}" class="${P && P.id === p.id ? 'active' : ''}">${esc(p.title || '(chưa có title)')}
+  const item = p => `<li data-id="${p.id}" class="${P && P.id === p.id ? 'active' : ''}${p.output && p.check !== 'seen' ? ' unseen' : ''}">${CHECK_ICON[p.check] || ''}${esc(p.title || '(chưa có title)')}
       <div class="ptags">${projTags(p)}</div>
-      <small>${p.duration}s${p.output ? ' · ✅ đã xuất' : ''}</small></li>`;
+      <small>${p.duration}s${p.output ? ' · ✅ đã xuất' : ''}${CHECK_TXT[p.check] ? ' · ' + CHECK_TXT[p.check] : ''}</small></li>`;
   const doing = list.filter(p => !p.output), done = list.filter(p => p.output);
   $('#projList').innerHTML =
     (doing.length ? `<div class="grp">Đang làm (${doing.length})</div>` + doing.map(item).join('') : '') +
@@ -183,6 +202,7 @@ function renderAll() {
   if (tab === 'render') renderRender();
   if (tab === 'tiktok') renderTiktok();
   renderFresh();
+  renderCheckBtn();
 }
 // 🔄 tin tức: content viết lúc nào, tin đã có diễn biến mới chưa (kiểm tra lại trước khi đọc giọng / xuất)
 const NEWS_STALE_H = 12;
@@ -2212,7 +2232,7 @@ let BOARD = [], BOARD_SEL = new Set();
 let BF = {status: '', lang: '', topic: ''};
 try { BF = Object.assign(BF, JSON.parse(localStorage.getItem('shorts_board_f') || '{}')); } catch {}
 const BSTATUS = {running: '⏳ Đang chạy', queued: '🕒 Xếp hàng', review: '👀 Cần duyệt', error: '❌ Lỗi',
-  ready: '✅ Chờ đăng', posted: '📤 Đã đăng', todo: '📝 Đang làm dở'};
+  ready: '🔵 Chờ xem lại', checked: '👀 Đã xem, chờ đăng', posted: '📤 Đã đăng', todo: '📝 Đang làm dở'};
 let BOARD_SIG = '';
 async function loadBoard() {
   let nb; try { nb = await api('/api/board'); } catch { return; }
@@ -2241,7 +2261,7 @@ function drawBoard() {
     && (skip === 'lang' || !BF.lang || x.lang === BF.lang) && (skip === 'topic' || !BF.topic || projTopic(x) === BF.topic)
     && (!q || (x.title || '').toLowerCase().includes(q));
   const cnt = (key, f) => { const c = {}; BOARD.filter(x => pass(x, key)).forEach(x => { const k = f(x); c[k] = (c[k] || 0) + 1; }); return c; };
-  const order = ['review', 'error', 'running', 'ready', 'todo', 'posted'];
+  const order = ['review', 'error', 'running', 'ready', 'checked', 'todo', 'posted'];
   const sc = cnt('status', stOf), sorted = {};
   order.forEach(k => { if (sc[k]) sorted[k] = sc[k]; });
   boardChips('#bfStatus', 'status', sorted, k => BSTATUS[k] || k, `Tất cả ${BOARD.filter(x => pass(x, 'status')).length}`);
@@ -2254,7 +2274,7 @@ function drawBoard() {
       <div class="muted tiny">${esc((j.last || '').replace(/^\[[\d:]+\]\s*/, '').slice(0, 90))}</div>`;
     if (x.status === 'error') return `<span class="auto-err">${esc((x.auto.error || j.error || 'Lỗi').slice(0, 160))}</span>`;
     if (x.status === 'queued') return `chờ tới lượt: ${STEP_VI[x.auto.step] || ''}`;
-    return (STEP_VI[x.stage] || x.stage) + (x.missing?.length ? `<div class="auto-err tiny">⚠️ thiếu ảnh ${x.missing.length} cảnh: ${esc(x.missing.slice(0, 6).join(', '))}</div>` : '');
+    return (STEP_VI[x.stage] || x.stage) + (x.check === 'changed' && !x.posted ? '<div class="auto-err tiny">⚠️ Đã xuất lại / làm lại sau khi bạn xem – xem lại nhé</div>' : '') + (x.missing?.length ? `<div class="auto-err tiny">⚠️ thiếu ảnh ${x.missing.length} cảnh: ${esc(x.missing.slice(0, 6).join(', '))}</div>` : '');
   };
   const when = t => t ? new Date(t * 1000).toLocaleString('vi-VN', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
   $('#boardBody').innerHTML = rows.map(x => `<tr class="${BOARD_SEL.has(x.id) ? 'sel' : ''}">

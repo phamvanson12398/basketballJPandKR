@@ -127,7 +127,18 @@ def get_project(pid: str):
     from .layouts import resolve as resolve_layout
     p["bgm_resolved"] = resolve_bgm(p)
     p["eff_layout"] = resolve_layout(p)      # bố cục thực tế (kể cả khi kiểu video được tự đoán)
+    p["check"] = P.check_state(p)            # 👀 đã xem lại chưa
     return p
+
+
+@app.post("/api/projects/{pid}/checked")
+def project_checked(pid: str, data: dict = Body(default={})):
+    """👀 Đánh dấu đã xem lại video đã xuất (on=false: bỏ dấu)."""
+    try:
+        p = P.set_checked(pid, bool(data.get("on", True)))
+        return {"check": P.check_state(p), "checked": p.get("checked")}
+    except Exception as e:  # noqa: BLE001
+        _err(e)
 
 
 @app.put("/api/projects/{pid}")
@@ -226,7 +237,7 @@ def board():
         elif st == "approve":
             status = "review"
         elif st in ("export", "done"):
-            status = "posted" if x["posted"] else "ready"     # đã xuất video + title/hashtag → chờ đăng
+            status = "posted" if x["posted"] else "checked" if x["check"] == "seen" else "ready"   # chờ đăng: 👀 đã xem / chưa xem
         else:
             status = "todo"
         x["status"] = status
@@ -248,7 +259,7 @@ def _board_item(p: dict) -> dict:
             "kind": story_type(p) if typed else "",
             "created": p.get("created"), "stage": st, "scenes": len(p.get("scenes") or []),
             "output": p.get("output", ""), "exported": p.get("exported", ""),
-            "posted": bool(p.get("posted")), "auto": p.get("auto") or {},
+            "posted": bool(p.get("posted")), "auto": p.get("auto") or {}, "check": P.check_state(p),
             "script_at": p.get("script_at"),
             "fresh": {k: (p.get("fresh") or {}).get(k) for k in ("status", "note_vi", "at", "rewritten", "script_at")}
             if p.get("fresh") else None,
@@ -302,6 +313,15 @@ def board_bulk(data: dict = Body(...)):
     from . import pipeline
     ids, act = [str(x) for x in (data.get("ids") or [])], data.get("action")
     done, errs, rer, pending = [], [], [], []
+    turn_on = True
+    if act == "checked":
+        ps = []
+        for i in ids:
+            try:
+                ps.append(P.load(i))
+            except Exception:  # noqa: BLE001
+                pass
+        turn_on = not all(P.check_state(x) == "seen" for x in ps if x.get("output")) if any(x.get("output") for x in ps) else True
     for pid in ids:
         try:
             if act in ("review", "full", "voice"):
@@ -344,6 +364,8 @@ def board_bulk(data: dict = Body(...)):
                 P.update(pid, setv)
             elif act == "posted":
                 P.update(pid, lambda pp: pp.__setitem__("posted", not pp.get("posted")))
+            elif act == "checked":      # 👀 đánh dấu đã xem (các video chọn đều đã xem rồi → bấm lại để bỏ dấu)
+                P.set_checked(pid, turn_on)
             elif act == "delete":        # 🗑️ vào thùng rác; video đang chạy → dừng hẳn rồi xóa
                 if jobs.running(pid):
                     jobs.cancel(pid)     # tắt trước, xóa sau (các video sau không phải chờ lần lượt)

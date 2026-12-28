@@ -383,7 +383,7 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .tiny{font-size:11.5px}
 .bst{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#f1f5f9;white-space:nowrap}
 .bst.running,.bst.queued{background:#e0f2fe;color:#075985}.bst.review{background:#fef3c7;color:#92400e}
-.bst.error{background:#fee2e2;color:#991b1b}.bst.ready{background:#dcfce7;color:#166534}.bst.posted{background:#ede9fe;color:#5b21b6}
+.bst.error{background:#fee2e2;color:#991b1b}.bst.ready{background:#dbeafe;color:#1e40af}.bst.posted{background:#ede9fe;color:#5b21b6}
 
 /* 🌅 ý tưởng mỗi ngày */
 .daily-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
@@ -504,3 +504,9 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .fp-log pre{white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto;background:#f9fafb;padding:6px;border-radius:6px}
 .btn-like{font-size:13px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none;color:inherit;border-radius:8px;padding:4px 10px;border:1px solid var(--line,#e5e7eb);background:#f8fafc}
 @media (max-width:800px){.fp-card{flex-direction:column}.fp-img,.fp-img>a>img,.fp-ph{width:100%}}
+
+/* 👀 đã xem lại video */
+#projList li.unseen{font-weight:600}
+.ck-dot{font-size:10px;vertical-align:1px}
+#btnChecked.on{background:#dcfce7;color:#166534;border-color:#86efac}
+.bst.checked{background:#dcfce7;color:#166534}

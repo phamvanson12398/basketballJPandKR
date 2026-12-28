@@ -110,8 +110,37 @@ def all_files() -> list[Path]:
     return fs
 
 
+def check_state(p: dict) -> str:
+    """👀 Bạn đã xem lại video đã xuất chưa: "seen" đã xem (hoặc đã đăng) · "new" chưa xem ·
+    "changed" đã xem nhưng sau đó video bị xuất lại / làm lại → cần xem lại · "" chưa xuất video."""
+    if p.get("posted"):
+        return "seen"
+    if not p.get("output"):
+        return ""
+    c = p.get("checked") or {}
+    if not c:
+        return "new"
+    if c.get("output") == p["output"] and float(c.get("at") or 0) >= float(p.get("rendered_at") or 0):
+        return "seen"
+    return "changed"
+
+
+def set_checked(pid: str, on: bool = True) -> dict:
+    """👀 Đánh dấu đã xem (gắn với bản video đang có) / bỏ dấu."""
+    import time
+
+    def fn(pp):
+        if not on:
+            pp.pop("checked", None)
+            return
+        if not pp.get("output"):
+            raise ValueError("video chưa xuất – xuất xong mới đánh dấu đã xem")
+        pp["checked"] = {"at": time.time(), "output": pp["output"]}
+    return update(pid, fn)
+
+
 def _list_item(p: dict) -> dict:
-    return {"id": p["id"], "title": p.get("title") or p.get("topic", ""),
+    return {"id": p["id"], "title": p.get("title") or p.get("topic", ""), "check": check_state(p),
             "duration": p.get("duration"), "output": p.get("output", ""),
             # để hiện nhãn chủ đề ở danh sách bên trái
             "genre": p.get("genre") or "sports", "sport": p.get("sport") or "other",
