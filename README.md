@@ -364,6 +364,13 @@ Bấm **🎬 Làm video này** → form tạo video điền sẵn và gắn **b�
 sự việc / lời trích / con số trong bài (phần bổ sung phải có nguồn khác xác nhận), và bài báo là nguồn đầu tiên.
 Ở bước Content có dòng **📰 Viết theo bài báo** (bấm ✕ để bỏ bài báo gốc).
 
+### 🇩🇪 ⚽ Tab Đức: bóng đá có đủ các ngách như bóng chày Nhật / Hàn
+Thêm nút (nút cũ của tab Đức giữ nguyên): **🇩🇪 Bóng đá: chỉ cầu thủ Đức** · **🔥 hồi sinh** · **👋 chia tay giải nghệ** ·
+**💴 lương, gia đình & chuyện đời** · **👨‍👩‍👧 bố mẹ & vợ con** · **💰 lương & tiền thưởng** (Handgeld, thưởng vô địch / World Cup, phí chuyển nhượng…) ·
+**💸 tiêu phung phí chịu chơi** · **🌍 cầu thủ thế giới** (cả cầu thủ nước ngoài).
+- Các nút "chỉ cầu thủ Đức": AI chỉ gợi ý cầu thủ / HLV người Đức, ý tưởng về cầu thủ nước ngoài bị lọc bỏ
+  (trừ khi bạn gõ tên cụ thể trong ô yêu cầu); lúc viết content cũng giữ nhân vật chính là người Đức.
+
 ### 👀 Dấu "Đã xem lại" (video tự chạy xong, bạn xem lại trước khi đăng)
 - Trang video (đã xuất) có nút **👀 Đánh dấu đã xem** → thành **👀 Đã xem ✓** (bấm lại để bỏ dấu).
   📋 Tổng quan: tích nhiều video → **👀 Đánh dấu đã xem** (các video chọn đều đã xem rồi → bấm lại để bỏ dấu).

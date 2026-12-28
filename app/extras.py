@@ -548,7 +548,11 @@ BASEBALL_WORLD_WORDS = ("cầu thủ khắp thế giới", "世界中の野球�
 BOXING_NAT_WORDS = ("chỉ võ sĩ nhật", "chỉ võ sĩ hàn", "日本人ボクサーだけ", "한국 복서만")
 SCOPE_MARK = {"world": "【主役の範囲: 世界中の野球選手（日本人・韓国人に限らない）】",
               "nat": "【主役の範囲: この国のボクサーだけ】",
-              "rizin": "【主役の範囲: RIZIN（日本の総合格闘技MMA）のファイター】"}
+              "rizin": "【主役の範囲: RIZIN（日本の総合格闘技MMA）のファイター】",
+              "de_nat": "【主役の範囲: ドイツ人のサッカー選手だけ】"}
+# 🇩🇪 ⚽ tab Đức: các nút bóng đá "chỉ cầu thủ Đức" (giống bóng chày Nhật / Hàn chỉ cầu thủ trong nước) → luật + lọc quốc tịch
+SOCCER_DE_NAT_WORDS = ("chỉ cầu thủ đức", "nur deutsche spieler")
+DE_NAT = ("DE", "GER")
 # 🥋 RIZIN / MMA Nhật: chế độ THÊM, dùng chung khung boxing (sport = "boxing": nhạc, màu, bố cục) nhưng luật & thuật ngữ MMA riêng
 RIZIN_WORDS = ("rizin", "ライジン", "라이진")
 
@@ -560,6 +564,17 @@ def baseball_world(niche: str) -> bool:
 def boxing_nat(niche: str) -> bool:
     n = (niche or "").lower()
     return any(w in n for w in BOXING_NAT_WORDS) and any(w in n for w in BOXING_WORDS)
+
+
+def soccer_de_nat(niche: str, lang: str) -> bool:
+    n = (niche or "").lower().replace("không chỉ cầu thủ đức", "")
+    return lang == "de" and any(w in n for w in SOCCER_DE_NAT_WORDS)
+
+
+def de_nat_ok(x: dict) -> bool:
+    """Ý tưởng bóng đá tab Đức (chỉ cầu thủ Đức) có nhân vật chính là người nước khác → bỏ (AI không ghi quốc tịch → giữ)."""
+    nats = re.findall(r"[A-Z]{2,3}", str(x.get("subject_nat") or "").upper())
+    return all(n in DE_NAT for n in nats)
 
 
 def rizin(niche: str) -> bool:
@@ -604,6 +619,17 @@ _RIZIN = """
 """
 RIZIN = {"ja": _RIZIN.format(home="日本人ファイター"), "ko": _RIZIN.format(home="韓国人ファイター（RIZIN・ROAD FC など）と日本人ファイター"),
          "en": _RIZIN.format(home="日本人ファイター"), "en_gb": _RIZIN.format(home="日本人ファイター")}
+SOCCER_DE_NAT = """
+## サッカーの人物（最重要。上の条件・例と食い違う時はこちらに従う）
+- 企画の主役はドイツ人のサッカー選手・監督だけ（ドイツ代表・ブンデスリーガ・2. Bundesliga・3. Liga・海外でプレーするドイツ人・
+  引退したレジェンド・女子代表・DDR（東ドイツ）時代の選手も可）。ドイツ代表を選んだ二重国籍の選手はドイツ人として扱う。
+- 外国人選手が主役の話は1本も入れない。外国人選手は対戦相手・チームメイト・比較の数字として出てくるだけならよい。
+- 本人の言葉は kicker・Bild・SPIEGEL・SZ・FAZ・Sport1・11Freunde のインタビュー、ポッドキャスト、テレビ番組、自伝で確認する。
+- 企画には必ず "subject_nat"（主役の国籍: DE / AT / TR など2文字）を付ける。
+"""
+SOCCER_DE_SALARY = """- ドイツのサッカーなら: Jahresgehalt（年俸）・Handgeld（契約金）・Siegprämie / Meisterprämie / WM-Prämie（勝利給・優勝・W杯ボーナス）・
+  Ablöse（移籍金）・Ausstiegsklausel（契約解除金）・2. Liga / 3. Liga の給料・Kreisliga の Aufwandsentschädigung・代理人の手数料 など。
+"""
 BOXING_MONEY = """
 ## ボクシングのお金（今回の題材）
 - ファイトマネーの中身を具体的に: 4回戦・6回戦の報酬、日本／東洋王座戦、世界戦、ビッグマッチ（PPV・放映権・配信契約）の金額、
@@ -766,6 +792,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         if W.is_west(lang):
             prompt += W.SPEND[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
     rz = rizin(niche)                              # 🥋 RIZIN / MMA Nhật
+    de_nat = soccer_de_nat(niche, lang)            # 🇩🇪 ⚽ chỉ cầu thủ Đức
     if incident_ok(niche) or request or rz:        # ⚡ đã bỏ ý tưởng sự cố trên sân
         prompt += NO_INCIDENT
     bb_world = baseball_world(niche) and lang in BASEBALL_WORLD     # 🌍 ⚾ chế độ cầu thủ thế giới
@@ -775,6 +802,9 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += BASEBALL_NAT[lang] + ("- ただしユーザーの要望が特定の外国人選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     if bb_world:
         prompt += BASEBALL_WORLD[lang]
+    if de_nat:                                     # 🇩🇪 ⚽ chỉ cầu thủ Đức
+        prompt += SOCCER_DE_NAT + (SOCCER_DE_SALARY if focus == "salary" else "") \
+            + ("- ただしユーザーの要望が特定の外国人選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     if box_nat:
         prompt += BOXING_NAT[lang] + (BOXING_MONEY if story == "money" else "") \
             + ("- ただしユーザーの要望が特定の海外選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
@@ -822,9 +852,13 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 if box_nat and not request and x["sport"] in ("", "boxing") and not nat_ok(x, lang):
                     info["drop_nat"] += 1
                     continue
+                if de_nat and not request and x["sport"] in ("", "soccer") and not de_nat_ok(x):
+                    info["drop_nat"] += 1
+                    continue
                 mark = SCOPE_MARK["world"] if bb_world and x["sport"] in ("", "baseball") else \
                     SCOPE_MARK["nat"] if box_nat and x["sport"] in ("", "boxing") else \
-                    SCOPE_MARK["rizin"] if rz and x["sport"] == "boxing" else ""
+                    SCOPE_MARK["rizin"] if rz and x["sport"] == "boxing" else \
+                    SCOPE_MARK["de_nat"] if de_nat and x["sport"] in ("", "soccer") else ""
                 if mark and mark not in str(x.get("topic") or ""):    # viết content giữ đúng phạm vi nhân vật
                     x["topic"] = mark + "\n" + str(x.get("topic") or "")
                 got.append(x)

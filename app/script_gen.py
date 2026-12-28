@@ -717,6 +717,12 @@ _BOX_LEAD = """
 - ただし下のタイトル・テーマ・元記事が特定の海外選手を主役に指定している時は、その指定に従う。
 """
 BOXING_NAT_LEAD = {"ja": _BOX_LEAD.format(who="日本人ボクサー"), "ko": _BOX_LEAD.format(who="韓国人ボクサー")}
+# 🇩🇪 ⚽ tab Đức, nút "chỉ cầu thủ Đức" (dấu 【主役の範囲: ドイツ人のサッカー選手だけ】)
+SOCCER_DE_NAT_LEAD = """
+## サッカーの主役（ドイツ人選手だけ）
+- 主役はドイツ人のサッカー選手・監督にする（ランキングに入れる選手も同じ）。外国人選手は対戦相手・チームメイト・比較として短く出すだけ。
+- ただし下のタイトル・テーマ・元記事が特定の外国人選手を主役に指定している時は、その指定に従う。
+"""
 # 🥋 RIZIN / MMA Nhật (dấu 【主役の範囲: RIZIN…】 ở đầu topic): dùng khung boxing nhưng thay luật thuật ngữ
 RIZIN_LEAD = """
 ## 競技: 総合格闘技 MMA・RIZIN（最重要。上の「競技: ボクシング」の用語・確認先と食い違う時はこちらに従う）
@@ -1082,6 +1088,9 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log("🌍 Bóng chày: cầu thủ khắp thế giới")
     elif baseball and p.get("lang", "ja") in BASEBALL_LEAD:    # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
         extra += BASEBALL_LEAD[p.get("lang", "ja")]
+    if p.get("sport") == "soccer" and scope == "de_nat":                   # 🇩🇪 ⚽ chỉ cầu thủ Đức
+        extra += SOCCER_DE_NAT_LEAD
+        log("🇩🇪 Bóng đá: chỉ cầu thủ Đức")
     if p.get("sport") == "boxing" and scope == "rizin":                    # 🥋 RIZIN / MMA Nhật
         extra += RIZIN_LEAD
         log("🥋 RIZIN / MMA Nhật")
