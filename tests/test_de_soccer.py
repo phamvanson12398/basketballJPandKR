@@ -64,3 +64,57 @@ class DeSoccer(Case):
         self.assertIn("ドイツ人のサッカー選手", script_gen.SOCCER_DE_NAT_LEAD)
         self.assertFalse(extras.soccer_de_nat("Bóng đá Đức, chỉ cầu thủ Đức", "ja"))       # chỉ tab Đức
         self.assertFalse(extras.soccer_de_nat("Bóng đá (không chỉ cầu thủ Đức)", "de"))
+
+
+from app import project as P
+from app import refs as R
+
+from .helpers import log, make
+from .test_content import SCRIPT
+
+
+class DeWriting(Case):
+    """✍️ Viết content tiếng Đức hay như Nhật / Hàn: mẫu tiếng Đức, luật bóng đá kiểu Đức, nhịp giữ người xem, 🔥 / 👋."""
+
+    def gen(self, **kw):
+        pid = make(0, sport="soccer", **kw)["id"]
+        with mock.patch.object(script_gen, "ask_writer", return_value=json.dumps(SCRIPT, ensure_ascii=False)) as a:
+            script_gen.generate(pid, log)
+        return a.call_args_list[0].args[1]
+
+    def test_mau_tieng_duc(self):
+        ids = lambda lang, kind=None: [x["id"] for x in R.pick(lang, "sports", "soccer", kind=kind)]
+        self.assertEqual(ids("de")[0], "de_klopp_zatsugaku")
+        self.assertEqual(ids("de", "money")[0], "de_klose_money")
+        self.assertEqual(ids("de", "comeback")[0], "de_goetze_comeback")
+        self.assertEqual(ids("de", "farewell")[0], "de_mueller_farewell")
+        for lang in ("ja", "ko"):                                   # Nhật / Hàn không bị mẫu tiếng Đức chen vào
+            for k in (None, "money", "comeback", "farewell"):
+                self.assertFalse([i for i in ids(lang, k) if i.startswith("de_")], (lang, k))
+        self.assertNotIn("umpire_revenge", ids("ja"))               # ⚡ đã bỏ → không gửi mẫu sự cố
+
+    def test_prompt_tieng_duc(self):
+        q = self.gen(lang="de")
+        self.assertIn("Bundesliga / 2. Bundesliga", q)               # luật bóng đá kiểu Đức
+        self.assertNotIn("Jリーグ / Kリーグ", q)
+        self.assertIn("サッカー動画の視聴維持", q)
+        self.assertIn("Jürgen Klopp war an einem Tag noch Spieler", q)
+        self.assertIn("この言語の語り口の見本", q)
+        q = self.gen(lang="ja")                                     # tiếng Nhật giữ nguyên
+        self.assertIn("Jリーグ / Kリーグ", q)
+        self.assertNotIn("サッカー動画の視聴維持", q)
+        self.assertNotIn("Jürgen Klopp", q)
+
+    def test_hoi_sinh_giai_nghe(self):
+        q = self.gen(lang="de", story_type="comeback")
+        self.assertIn("復活・カムバック", q)
+        self.assertIn("Mario Götze war noch nicht fertig", q)
+        q = self.gen(lang="de", story_type="farewell")
+        self.assertIn("引退・お別れ", q)
+        self.assertIn("Thomas Müller war bis zum Schluss", q)
+        self.assertEqual(script_gen.story_type({"sport": "soccer", "title": "Sein Abschied aus München"}), "farewell")
+        n, _ = chip("🔥 Bóng đá: hồi sinh")
+        extras._save_history([])
+        with mock.patch.object(extras, "ask", return_value=json.dumps(IDEAS[:1], ensure_ascii=False)):
+            r = extras.suggest_ideas("de", n, count=1)
+        self.assertEqual(r[0]["story_type"], "comeback")

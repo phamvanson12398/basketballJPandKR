@@ -186,6 +186,10 @@ STORY_TYPES_BY_SPORT = {
     **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
             "spend": "💸 Tiêu phung phí chịu chơi", "incident": "⚡ Sự cố / kịch tính trên sân"}
        for sp in ("basketball", "soccer", "boxing", "esports", "other", *FIELDS.SPORT_FIELDS)},
+    # ⚽ bóng đá: thêm 🔥 hồi sinh / 👋 giải nghệ giống bóng chày (cách kể riêng, có mẫu tiếng Đức)
+    "soccer": {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
+               "spend": "💸 Tiêu phung phí chịu chơi", "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ",
+               "incident": "⚡ Sự cố / kịch tính trên sân"},
     **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
             "spend": "💸 Tiêu phung phí chịu chơi"}
        for sp in FIELDS.LIFE_FIELDS},
@@ -210,8 +214,10 @@ _SUMO_WORDS = [("sumo_then", ("昭和と今", "今と比べ", "今の横綱と",
                ("sumo_showa", ("昭和", "栃若", "柏鵬", "千代の富士", "若貴", "名勝負", "黄金時代", "hoài niệm", "shōwa", "showa")),
                ("sumo_life", ("引退", "親方", "横綱になるまで", "少年", "その後", "chuyện đời"))]
 _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマウンド", "最後の打席", "ラストイヤー", "現役最後", "お別れ",
-                             "giải nghệ", "chia tay", "은퇴")),
-               ("comeback", ("よみがえ", "蘇", "復活", "復調", "再起", "カムバック", "完全復活", "hồi sinh", "trở lại", "부활")),
+                             "giải nghệ", "chia tay", "은퇴", "abschied", "karriereende", "letztes spiel", "bis zum schluss",
+                             "hört auf", "farewell", "retire")),
+               ("comeback", ("よみがえ", "蘇", "復活", "復調", "再起", "カムバック", "完全復活", "hồi sinh", "trở lại", "부활",
+                             "comeback", "noch nicht fertig", "zurück", "wiederauferstehung")),
                ("incident", ("退場", "乱闘", "報復", "復讐", "誤審", "審判", "因縁", "事件", "騒動", "死球", "ビーンボール",
                              "暴言", "抗議", "懲らしめ", "レッドカード", "一発退場", "VAR", "疑惑の", "反則", "失格",
                              "罰打", "ペナルティ", "フラグラント", "テクニカルファウル", "加撃", "ゴング後", "噛みつ", "頭突き", "ブーイング", "コードバイオレーション", "sự cố", "báo thù", "trọng tài", "퇴장", "난투", "보복", "판정", "심판")),
@@ -224,7 +230,8 @@ _TYPE_WORDS = [("farewell", ("引退", "ユニフォームを脱", "最後のマ
                ("money", ("万円", "億円", "年俸", "契約金", "仕送り", "借金", "両親", "親に", "お金", "父", "母", "生い立ち",
                           "育て", "教え", "恩師", "家族", "妻", "少年時代", "ファイトマネー", "賞金", "使い道", "年収", "給料",
                           "tiền", "lương", "gia đình", "bố mẹ", "chuyện đời",
-                          "억", "연봉", "부모", "아버지", "어머니", "가족", "가르침", "아내", "어린 시절", "상금"))]
+                          "억", "연봉", "부모", "아버지", "어머니", "가족", "가르침", "아내", "어린 시절", "상금",
+                          "gehalt", "millionen", "handgeld", "prämie", "vater", "mutter", "eltern", "familie", "kindheit", "lehre"))]
 
 
 _SPEND_WEAK = ("豪邸", "高級車", "総額", "破産", "お金の使い方", "siêu xe", "dinh thự", "tiêu tiền", "슈퍼카", "spent", "mansion", "bankrupt", "broke", "dépens")
@@ -328,7 +335,9 @@ TYPE_RULES = {
 6. 「そして興味深いのは、」→ 次の話題（新ポジション・契約・記録への挑戦など。報道で確認できたもの）とその理由、本人の反応。
 7. 締め: 年齢 +「まだ終わらない」＋ 冒頭の場所・チームをもう一度入れた一文（例:「フェニックスの地で復活を遂げた〇〇は、今もなお存在感を示している」）。
 - 語り口はスポーツニュース解説の常体。成績は必ず最新のシーズンまで WebSearch で確認する（記憶の数字を使わない）。
-- 数字の読み（tts）: 打率「2割5分5厘」、OPS「オーピーエス はちまるろく」など、ナレーターが読める形にする。""",
+- 数字の読み（tts）: 打率「2割5分5厘」、OPS「オーピーエス はちまるろく」など、ナレーターが読める形にする。
+- 野球以外の競技では、その競技の数字で同じ流れにする（サッカー: 得点・アシスト・出場試合数・代表キャップ・タイトル・移籍 /
+  衰え = ケガ・ベンチ外・代表落選・契約満了で所属先なし など）。参考台本にこの言語・この競技の見本があれば、その語り口を優先する。""",
     "farewell": """## 構成（最重要）: 引退・お別れ（参考台本「バーランダーは最後までバーランダーだった」と同じ語り方）
 1. 1文目:「〈名前〉は最後まで〈名前〉だった。」（最後の文で同じ言葉をもう一度言って締める）
 2. 「〈年月〉、一時代を築いた男がユニフォームを脱いだ。」
@@ -339,7 +348,10 @@ TYPE_RULES = {
 6. 最後の試合: 日付、成績（数字）、心を打つ場面（家族・ファン・チームメイト・相手チーム。報道で確認できたものだけ）、試合結果。
 7. 通算成績（勝利・奪三振・防御率 / 安打・本塁打・打率など）。
 8. 「〜し続けた男、〈フルネーム〉。」→ 最後の試合を象徴する数字1つ（例:「最後のマウンドで記録した最速は95マイル」）→ 1文目と同じ言葉で締める。
-- 語り口は落ち着いたスポーツドキュメンタリーの常体。引退発表・最後の試合の日付と数字は必ず WebSearch で確認する。""",
+- 語り口は落ち着いたスポーツドキュメンタリーの常体。引退発表・最後の試合の日付と数字は必ず WebSearch で確認する。
+- 野球以外の競技では、その競技の数字・場面で同じ流れにする（サッカー: 初出場・得点・タイトル・代表キャップ・最後のホーム試合・
+  セレモニー・ファンのチャント・移籍先 など）。クラブを去るだけで現役を続ける場合は「〇〇での最後」と正確に書く（引退と書かない）。
+  参考台本にこの言語・この競技の見本があれば、その語り口を優先する。""",
 }
 SUMO_TONE = """
 ## 語り口（大相撲・35歳以上の伝統的な相撲ファン向け）
@@ -429,6 +441,30 @@ FIRST_SECONDS = """
 
 # Bóng chày: số liệu TikTok (video 沢村賞投手 48本: đúng nhóm 35+ nhưng xem TB 18,75 giây, xem hết 9,2%)
 # → khán giả bỏ ở đoạn giữa: phần "ai cũng biết" quá dài, câu hỏi "なぜ" bị kéo tới cuối, 10–15 giây mới có gì mới.
+# 🇩🇪 ⚽ Luật bóng đá riêng cho video tiếng Đức (luật chung SPORTS["soccer"] viết cho Nhật / Hàn: J/K League, đọc tên bằng kana…)
+SOCCER_RULE_DE = """## 競技: サッカー（ドイツの視聴者向け: Bundesliga / 2. Bundesliga / DFB-Pokal / Nationalmannschaft / Champions League / WM・EM）
+- ドイツのファンが使う言葉で: Tor, Vorlage, Elfmeter (Elfer), Freistoß, Hattrick, Abseits, VAR, Ablöse, Vertrag, Länderspiel,
+  Torschützenkönig, Meisterschale, Abstieg, Klassenerhalt, Derby, Pokal, Bundestrainer, Kreisliga, Fankurve, Südtribüne。
+- 数字（得点・出場数・移籍金・順位）は kicker・transfermarkt・DFB・DFL・大手報道で確認。移籍の噂は „Berichten zufolge" と書き、確定扱いしない。
+- 外国の選手・クラブ名はドイツのメディアの表記（Real Madrid, Manchester City, Kylian Mbappé）。tts も同じ綴りでよい
+  （ドイツ語の音声がそのまま読める。読みにくい略語だけ言い換える: BVB→Borussia Dortmund, HSV→der HSV）。
+- ドイツの視聴者は自分のクラブへの愛着が強い → クラブ名・都市名・スタジアム名（Allianz Arena, Signal Iduna Park）を具体的に入れる。
+  特定のクラブ・ファンをバカにしない（ライバル関係はユーモア程度まで）。
+- action: Tor・Elfmeter・Paraden・Meisterfeier・Pokalsieg=高、Ablöse や Tabelle の説明=低。
+- image_query は「選手名 + クラブ名/Nationalmannschaft + 場面（Tor / Jubel / Meisterschale）+ 年」（ドイツ語・英語）、
+  video_query は「選手名 + Tor / Highlights + 試合（例: Götze Tor WM-Finale 2014, Müller Abschied Allianz Arena）」。
+- video_query は必ず試合・セレモニーの映像が出る言葉にする。Interview・Pressekonferenz・Talk・Podcast 系は狙わない。"""
+# 🇩🇪 ⚽ nhịp giữ chân người xem cho video bóng đá tiếng Đức kiểu "chuyện ít ai biết" (như BASEBALL_PACING của bóng chày)
+SOCCER_PACING_DE = """
+## サッカー動画の視聴維持（最重要。上の構成より優先）
+- 最初の10秒がすべて。1シーン目はフックだけ（2チャンク以内・約3秒）: 意外な事実か数字1つ（„Mit 20 hat er noch Dachstühle gebaut."）。
+  2シーン目ですぐ2つ目の驚き（対比の数字 / 本人の実際の言葉 / „Aber so fing alles an."）。前置き・挨拶は書かない。
+- 「みんなが知っている姿」（Weltmeister, Bayern-Legende など）は1文だけ。経歴の説明を2文以上続けない。
+- 7〜8秒ごとに必ず新しいもの（数字・反転・本人の言葉・具体的な場面）を出す（„Aber", „Und dann?", „Der Clou:", „Kein Witz."）。
+  説明の文が2つ続いたら、次は必ず場面か数字にする。
+- 20〜30秒あたりに2つ目のフック（„Und jetzt kommt's:"）を置く。数字は1シーンに1つまで、比較で見せる。
+- 終盤は短く: 答え → 冒頭につながる1文 → 短い問いかけ（„Hättest du's gewusst?"）で終える。目標秒数より長くしない。
+"""
 BASEBALL_PACING = """
 ## 野球動画の視聴維持（最重要。上の構成より優先。前回は平均18秒で離脱・完走9%だった）
 - 前回の視聴維持グラフ: 最初の9秒で約7割が離脱（特に6〜9秒）、その後は最後まで緩やかにしか減らなかった。
@@ -1117,6 +1153,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
                                layout=resolve_layout(p)),
         lang_rules=L["rules"] + __import__("app.western", fromlist=["SAFETY"]).SAFETY.get(p.get("lang") or "ja", "") + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype not in ("sumo_money", "sumo_then") else "")
         + (BASEBALL_PACING if baseball and btype == "zatsugaku"
+           else SOCCER_PACING_DE if p.get("sport") == "soccer" and p.get("lang") == "de" and btype in (None, "zatsugaku")
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
         line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
@@ -1128,7 +1165,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
                         if p.get("audience") == "35plus" else
                         "昔の話なら必ず入れる。今年の出来事の話なら空でよい。"))
                        if resolve_variant(p) not in ("history", "horse") and resolve_layout(p) == "sports" else ""),
-        sport_rule=SPORTS.get(p.get("sport") or "other", SPORTS["other"])["rule"].replace("{country}", L["country"]),
+        sport_rule=(SOCCER_RULE_DE if p.get("sport") == "soccer" and p.get("lang") == "de" else
+                    SPORTS.get(p.get("sport") or "other", SPORTS["other"])["rule"].replace("{country}", L["country"])),
         image_rule=hist["image"], video_rule=hist["video"],
         title=p.get("title") or "（なし。テーマから魅力的なタイトルを考える）",
         topic=p.get("topic") or "（なし）",
@@ -1292,6 +1330,10 @@ def retention_edit(pid: str, log) -> dict:
     elif p.get("sport") in STORY_TYPES_BY_SPORT and p.get("sport") != "baseball" and story_type(p) == "money":
         genre += ("（お金・家族・生い立ち・人間関係・人生の話。時系列の短文と本人や家族の実際の言葉、"
                   "本人がどこで語ったか、本人の言葉で締める形を崩さない。試合の成績の説明に書き換えない）")
+    elif p.get("sport") == "soccer" and story_type(p) in ("comeback", "farewell"):
+        genre += {"comeback": "（サッカー・復活の話。結論の1文→全盛期→衰え→転機→復活の場面と数字→冒頭の言葉で締める流れを崩さない）",
+                  "farewell": "（サッカー・お別れの話。1文目と最後の文が同じ言葉、年ごとのキャリア→最後の試合・セレモニー→"
+                              "通算の数字の流れを崩さない。問いかけを足さない）"}[story_type(p)]
     elif p.get("sport") == "baseball" and story_type(p) != "zatsugaku":
         genre += {"money": "（野球・お金と家族の話。時系列の短文とセリフの応酬、上段=前振り/下段=答えの字幕の組、相手側の言い分、"
                            "本人の言葉で締める形を崩さない。なぜ型・しかし実は型に書き換えない）",

@@ -507,7 +507,9 @@ $('#pStory').onchange = async () => {
 const STORY_OPTS = {
   baseball: [['zatsugaku', '🔎 Chuyện ít ai biết (雑学・裏話)'], ['money', '💴 Lương, gia đình & chuyện đời'],
              ['spend', '💸 Tiêu phung phí chịu chơi'], ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
-  ...Object.fromEntries(['basketball', 'soccer', 'boxing', 'esports', 'other', 'golf', 'volleyball', 'figure', 'tabletennis',
+  soccer: [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
+           ['spend', '💸 Tiêu phung phí chịu chơi'], ['comeback', '🔥 Hồi sinh / trở lại'], ['farewell', '👋 Chia tay giải nghệ'], ['incident', '⚡ Sự cố / kịch tính trên sân']],
+  ...Object.fromEntries(['basketball', 'boxing', 'esports', 'other', 'golf', 'volleyball', 'figure', 'tabletennis',
                          'tennis', 'rugby', 'ekiden', 'motorsport', 'badminton', 'archery', 'shorttrack', 'prowres', 'keirin'].map(sp =>
     [sp, [['zatsugaku', '🔎 Như cũ (chuyện ít ai biết)'], ['money', '💴 Lương, gia đình & chuyện đời'],
           ['spend', '💸 Tiêu phung phí chịu chơi'], ['incident', '⚡ Sự cố / kịch tính trên sân']]])),

@@ -170,6 +170,58 @@ DEFAULTS = [
              "で、江戸時代。将軍〔吉宗〕が「遠島」って言う、ガチの無期限島流しを始めちゃって、罪人たちは一生帰れない絶望的な生活に。"
              "それなのに同じ江戸時代の〔綱吉〕は、自分に糞を落としたカラスを島流しにする、という謎行動に出る。"
              "歴史を掘れば掘るほど島流しって、マジで奥が深い。"},
+    # 🇩🇪 Mẫu viết tiếng Đức (tự soạn, không phải video đối thủ): dạy GIỌNG VĂN tiếng Đức nói (câu ngắn, du, số liệu, khô mà dí dỏm)
+    # cho từng kiểu chuyện. only_lang: chỉ dùng cho video tiếng Đức (video Nhật / Hàn vẫn học mẫu tiếng Nhật như cũ).
+    {"id": "de_klopp_zatsugaku", "title": "Heute Spieler, morgen Trainer: Wie Jürgen Klopp Trainer wurde", "lang": "de",
+     "genre": "sports", "sport": "soccer", "kind": "zatsugaku", "sample": True, "only_lang": True,
+     "note": "Mẫu tiếng Đức – chuyện ít ai biết: sự thật lạ ngay câu đầu → 1 câu ai cũng biết → quay về quá khứ với chi tiết lạ "
+             "→ 'Der Clou:' ở giữa → kết quả bằng con số → câu kết nối lại câu đầu + câu hỏi ngắn cho người xem.",
+     "text": "Jürgen Klopp war an einem Tag noch Spieler. Am nächsten war er Trainer. Den Klopp aus Dortmund und Liverpool kennst du. "
+             "Aber so fing alles an. Februar 2001, Mainz 05, zweite Liga. Der Verein steht auf einem Abstiegsplatz. Der Trainer muss gehen. "
+             "Und der Manager hat eine verrückte Idee: Er fragt einen Spieler aus der eigenen Kabine. Einen Abwehrspieler, 33 Jahre alt, "
+             "technisch eher limitiert. Das sagt Klopp übrigens selbst. Der Clou: Klopp hatte nebenbei Sportwissenschaft studiert. "
+             "Seine Diplomarbeit? Über Walking. Kein Witz. Mainz hält die Klasse. Drei Jahre später steigt der Verein zum ersten Mal "
+             "in seiner Geschichte in die Bundesliga auf. Mit dem Mann, der eigentlich nur aushelfen sollte. Danach Dortmund: "
+             "zwei Meisterschaften. Dann Liverpool: Champions League und die erste Meisterschaft seit 30 Jahren. "
+             "Angefangen hat das alles mit einem Anruf in der eigenen Kabine. Hättest du's gewusst?"},
+    {"id": "de_klose_money", "title": "Vom Zimmermann zum WM-Rekordtorschützen: Miroslav Klose", "lang": "de",
+     "genre": "sports", "sport": "soccer", "kind": "money", "sample": True, "only_lang": True,
+     "note": "Mẫu tiếng Đức – tuổi thơ, gia đình & chuyện đời: kết cục + chi tiết đời thường ngay câu đầu → tên (câu ngắn) → "
+             "kể theo thời gian bằng câu rất ngắn, có năm và tuổi → gia đình cụ thể → bước ngoặt → kết bằng con số nối lại câu đầu. "
+             "Không kể diễn biến trận đấu.",
+     "text": "Mit 20 hat er noch Dachstühle gebaut. Mit 36 war er Weltmeister. Miroslav Klose. Geboren in Polen. "
+             "Die Mutter: Handball-Nationalspielerin. Der Vater: Fußballprofi, unter anderem in Frankreich bei AJ Auxerre. "
+             "1986 zieht die Familie nach Deutschland, in die Pfalz. Miro ist noch ein Kind und spricht kaum Deutsch. "
+             "Nach der Schule macht er keine Profikarriere. Er macht eine Lehre. Zimmermann. Morgens auf dem Bau, abends Training "
+             "im Dorfverein. Ein Nachwuchsleistungszentrum hat er nie von innen gesehen. Erst mit 21 holt ihn der 1. FC Kaiserslautern. "
+             "Nicht zu den Profis, sondern in die zweite Mannschaft. Ein Jahr später: Bundesliga. Zwei Jahre später: WM in Japan und Südkorea. "
+             "Fünf Tore, alle mit dem Kopf. Und 2014 in Brasilien trifft er zum 16. Mal bei einer WM. Rekord. Mehr als Ronaldo. "
+             "Der Junge vom Bau steht ganz oben."},
+    {"id": "de_goetze_comeback", "title": "Mario Götze war noch nicht fertig", "lang": "de",
+     "genre": "sports", "sport": "soccer", "kind": "comeback", "sample": True, "only_lang": True,
+     "note": "Mẫu tiếng Đức – hồi sinh: kết luận ngay câu đầu → đỉnh cao (ngày, phút, tuổi) → sa sút theo năm → "
+             "'Aber' + bước ngoặt cụ thể → ngày trở lại bằng con số ('fünf Jahre nach…') → câu kết lặp lại câu đầu.",
+     "text": "Er hat das wichtigste Tor der deutschen Fußballgeschichte geschossen. Danach ging es bergab. Mario Götze. "
+             "13. Juli 2014, Rio de Janeiro, 113. Minute. Götze nimmt den Ball mit der Brust an und trifft. Deutschland ist Weltmeister. "
+             "Er ist 22 Jahre alt. Und dann? Bei Bayern sitzt er oft draußen. 2016 geht er zurück nach Dortmund. "
+             "Anfang 2017 die Diagnose: eine Stoffwechselstörung. Monatelang kein Fußball. Das Nationalteam plant ohne ihn. "
+             "2020 läuft sein Vertrag aus, und er findet monatelang keinen neuen Verein. Der Weltmeister ist arbeitslos. "
+             "Aber Götze hört nicht auf. Er geht in die Niederlande, zur PSV Eindhoven. Er spielt wieder, Woche für Woche. "
+             "2022 holt ihn Eintracht Frankfurt. Und im November 2022 steht er wieder im WM-Kader. "
+             "Fünf Jahre nach seinem letzten Länderspiel. Das Tor von Rio ist lange her. Aber Mario Götze war noch nicht fertig."},
+    {"id": "de_mueller_farewell", "title": "Thomas Müller war bis zum Schluss Thomas Müller", "lang": "de",
+     "genre": "sports", "sport": "soccer", "kind": "farewell", "sample": True, "only_lang": True,
+     "note": "Mẫu tiếng Đức – chia tay giải nghệ: câu đầu = câu cuối ('X war bis zum Schluss X') → ngày chia tay → "
+             "sự nghiệp theo năm bằng con số → điều đặc biệt của người đó → trận / ngày cuối → tổng số → lặp lại câu đầu.",
+     "text": "Thomas Müller war bis zum Schluss Thomas Müller. Im Sommer 2025 endet nach 25 Jahren eine Ära beim FC Bayern. "
+             "Mit zehn kommt er aus Weilheim in die Jugend des FC Bayern. 2008 sein erstes Bundesligaspiel. "
+             "Zwei Jahre später, WM in Südafrika: fünf Tore, Torschützenkönig, mit 20. 2014 wird er Weltmeister. "
+             "Schnell war er nie. Dribbeln konnte er auch nicht besonders. Er nannte sich selbst einen Raumdeuter. "
+             "Und genau damit hat er alle anderen überdauert. 13 deutsche Meisterschaften, so viele wie kein anderer Spieler. "
+             "Zweimal die Champions League. Mehr als 750 Pflichtspiele für Bayern, Vereinsrekord. "
+             "Beim letzten Heimspiel in München bekommt er die Meisterschale, die Kurve singt seinen Namen, "
+             "und Müller macht, was er immer gemacht hat: Er redet, er lacht, er macht Witze. "
+             "Thomas Müller war bis zum Schluss Thomas Müller."},
 ]
 DELETED = ROOT / "library" / "reference_scripts_deleted.json"
 
@@ -191,7 +243,7 @@ def load() -> list[dict]:
         defs, touched = {d["id"]: d for d in DEFAULTS}, False
         for x in items:
             d = defs.get(x.get("id"))
-            for k in ("kind", "pin", "layout"):
+            for k in ("kind", "pin", "layout", "only_lang", "sample"):
                 if d and k in d and x.get(k) != d[k]:
                     x[k] = d[k]
                     touched = True
@@ -237,7 +289,9 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str 
     """Chọn kịch bản mẫu gần nhất: cùng thể loại (thể thao ≈ tiểu sử) → cùng môn → cùng ngôn ngữ → mới thêm trước."""
     def close(g):
         return g == genre or (g in STORY_GENRES and genre in STORY_GENRES)
-    items = [x for x in load() if close(x.get("genre"))]
+    items = [x for x in load() if close(x.get("genre")) and (not x.get("only_lang") or x.get("lang") == lang)]
+    if kind != "incident":             # ⚡ kiểu sự cố đã bỏ → không gửi mẫu này cho video kiểu khác
+        items = [x for x in items if x.get("kind") != "incident"]
     # mẫu gắn với một bố cục (VD 井上尚弥 = toàn màn hình): bố cục đó thì chỉ học mẫu này, bố cục khác thì bỏ mẫu này
     fmt = [x for x in items if layout and x.get("layout") == layout]
     if fmt and (not kind or kind == "zatsugaku"):
@@ -268,6 +322,13 @@ def pick(lang: str, genre: str, sport: str | None = None, n: int = 3, kind: str 
         if kind != "zatsugaku":
             return []      # kiểu này chưa có kịch bản mẫu (VD sumo: chanko, du lịch) → không gửi mẫu lạc đề (đỡ tốn chữ)
         items = [x for x in items if not x.get("kind") or x.get("kind") == "zatsugaku"]
+    if kind in (None, "zatsugaku"):        # mẫu tiếng Đức của kiểu khác (💴 / 🔥 / 👋) → không dùng cho video chuyện ít ai biết
+        items = [x for x in items if not (x.get("only_lang") and x.get("kind") not in (None, "zatsugaku"))]
+    if kind in (None, "zatsugaku") and any(x.get("only_lang") and x.get("sport") == sport for x in items):
+        # 🇩🇪 có mẫu viết đúng ngôn ngữ + đúng môn → đặt lên đầu (học giọng văn tiếng Đức thật, không dịch từ mẫu tiếng Nhật)
+        own = [x for x in items if x.get("only_lang") and x.get("sport") == sport and x.get("kind") in (None, "zatsugaku")]
+        rest = [x for x in items if x not in own and not x.get("only_lang")]
+        return (own + rest)[:n]
     items.sort(key=lambda x: (x.get("genre") != genre, bool(sport) and x.get("sport") != sport,
                               not (x.get("pin") and x.get("sport") == sport and not kind),   # mẫu nổ view của kênh
                               x.get("lang") != lang, -int(x.get("added") or 0)))
@@ -285,6 +346,7 @@ def prompt_block(lang: str, genre: str, sport: str | None = None, kind: str | No
     if any(r.get("lang") != lang for r in refs):
         parts.append("- 参考台本の言語が出力言語と違う場合も、型だけを学び、出力は指定の言語で自然に書く。")
     for i, r in enumerate(refs, 1):
-        parts.append(f"\n### 参考{i}: {r.get('title', '')}" + (f"（{r['views']}回再生）" if r.get("views") else ""))
+        parts.append(f"\n### 参考{i}: {r.get('title', '')}" + (f"（{r['views']}回再生）" if r.get("views") else "")
+                     + ("（この言語の語り口の見本。構成・文の長さ・言い回しの自然さを学ぶ）" if r.get("sample") else ""))
         parts.append(r["text"][:2500])
     return "\n".join(parts) + "\n"

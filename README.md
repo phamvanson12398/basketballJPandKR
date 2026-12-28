@@ -371,6 +371,16 @@ Thêm nút (nút cũ của tab Đức giữ nguyên): **🇩🇪 Bóng đá: ch�
 - Các nút "chỉ cầu thủ Đức": AI chỉ gợi ý cầu thủ / HLV người Đức, ý tưởng về cầu thủ nước ngoài bị lọc bỏ
   (trừ khi bạn gõ tên cụ thể trong ô yêu cầu); lúc viết content cũng giữ nhân vật chính là người Đức.
 
+### ✍️ Viết content tiếng Đức (hay như tiếng Nhật / Hàn)
+- **4 kịch bản mẫu tiếng Đức** (Klopp – chuyện ít ai biết · Klose – tuổi thơ & gia đình · Götze – hồi sinh · Müller – chia tay):
+  AI học giọng văn tiếng Đức nói thật (câu ngắn, xưng du, con số, dí dỏm khô kiểu Đức) thay vì dịch từ mẫu tiếng Nhật.
+  Mẫu này chỉ dùng cho video tiếng Đức; video Nhật / Hàn không đổi. Có thể sửa / xóa trong Cài đặt → Kịch bản mẫu.
+- **Luật bóng đá riêng cho tiếng Đức**: từ ngữ fan Đức (Elfer, Ablöse, Meisterschale…), tra kicker / transfermarkt, tên CLB / sân,
+  từ khóa tìm video kiểu Đức (thay luật cũ viết cho J-League / K-League).
+- **Nhịp giữ người xem** cho video bóng đá tiếng Đức: 10 giây đầu, 7–8 giây có cái mới, móc thứ 2 ở giây 20–30.
+- Bóng đá (mọi nước) có thêm kiểu **🔥 Hồi sinh** và **👋 Chia tay giải nghệ** như bóng chày; nút 🔥 / 👋 ở tab Đức tự viết đúng kiểu đó.
+- Không gửi kịch bản mẫu kiểu ⚡ sự cố cho video kiểu khác nữa (kiểu này đã bỏ).
+
 ### 👀 Dấu "Đã xem lại" (video tự chạy xong, bạn xem lại trước khi đăng)
 - Trang video (đã xuất) có nút **👀 Đánh dấu đã xem** → thành **👀 Đã xem ✓** (bấm lại để bỏ dấu).
   📋 Tổng quan: tích nhiều video → **👀 Đánh dấu đã xem** (các video chọn đều đã xem rồi → bấm lại để bỏ dấu).

@@ -844,6 +844,9 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 if (story == "money" and x.get("story_type") == "spend") or not no_incident(x):   # sai kiểu / ⚡ sự cố → bỏ
                     info["drop_type"] += 1
                     continue
+                if story == "any" and x["sport"] == "soccer" and x.get("story_type") in (None, "", "zatsugaku"):
+                    nl = (niche or "").lower()                              # ⚽ nút 🔥 hồi sinh / 👋 giải nghệ → viết đúng kiểu đó
+                    x["story_type"] = "comeback" if "hồi sinh" in nl else "farewell" if "giải nghệ" in nl else x.get("story_type")
                 if story in ("money", "spend"):                             # bạn đã chọn kiểu → video làm đúng kiểu đó
                     x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story
                 if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):
