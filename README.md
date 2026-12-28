@@ -153,6 +153,8 @@ hoặc **Xóa hẳn** / **Dọn sạch thùng rác** khi cần giải phóng ổ
 Xuất xong là xóa ngay file tạm. Sau **24 giờ** (đổi ở ⚙️ Cài đặt → 🤖 Tự chạy, 0 = tắt) kể từ lần xuất / sửa cuối, tool xóa video nguồn đã tải và
 ảnh ứng viên không dùng. Đoạn clip đang dùng được cắt riêng ra trước nên vẫn đổi bố cục / xuất lại được. Video chưa xuất, file bạn upload,
 ảnh AI tạo và video thành phẩm không bị xóa. Video đã xuất từ trước khi có tính năng này chỉ được dọn khi tích **Dọn cả các video đã xuất từ trước**.
+**Chỉ dọn video bạn đã 👀 đánh dấu đã xem** (hoặc 📤 đã đăng): video chưa xem, hay ⚠️ bị xuất lại sau khi xem, được giữ nguyên nguồn để bạn còn sửa ảnh / clip.
+Video xuất đã lâu mà giờ mới bấm 👀 thì được dọn ngay ở lượt sau, không phải chờ thêm.
 
 ### 🌫️ Nền mờ cho bố cục Bóng chày
 Ở trang video, ô **Nền** (cạnh 🎨 Bố cục, chỉ hiện khi video dùng bố cục Bóng chày): ⬜ **Trắng** (như cũ, mặc định) hoặc

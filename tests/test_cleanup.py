@@ -56,6 +56,7 @@ class Cleanup(Case):
             v.update(kind="video", items=[vid(3.0, 1)], candidates=[vid(3.0, 1), vid(12.0, 2), vid(20.0, 3)], picked=picked)
             u.update(items=[img("s03/u0123abcd.jpg")], candidates=[img("s03/goc.jpg")])
             pp["output"] = "render/x.mp4"
+            pp["checked"] = {"at": 0, "output": "render/x.mp4"}       # 👀 đã xem lại → được dọn
         P.update(p["id"], add)
         return p["id"], b
 
@@ -106,6 +107,9 @@ class Cleanup(Case):
         (P.pdir(pid) / "render" / "x.mp4").write_bytes(b"0")
         P.update(pid, lambda pp: pp.update(output="render/x.mp4"))
         save_settings({"clean_from": time.time() - 100 * H})
+        self.age(pid, 25)
+        self.assertEqual(cleanup.due(), [])                                    # 👀 chưa xem lại → không dọn
+        P.update(pid, lambda pp: pp.update(checked={"at": time.time() - 99 * H, "output": "render/x.mp4"}))   # xem từ lâu
         for h, ok in ((23, False), (25, True)):
             self.age(pid, h)
             self.assertEqual(cleanup.due(), [pid] if ok else [], h)
@@ -145,3 +149,29 @@ class Cleanup(Case):
         self.assertFalse([m for m in msgs if "để trống" in m])
         self.assertGreater((b / P.load(pid)["output"]).stat().st_size, 20000)
         self.assertFalse({"render/video.mp4", "render/mix.wav", "render/narration.wav"} & self.files(b))
+
+
+class SeenOnly(Case):
+    """🧹 Chỉ dọn video đã 👀 xem lại (hoặc 📤 đã đăng); xuất lại sau khi xem (⚠️) → chờ xem lại."""
+
+    def test_chi_don_video_da_xem(self):
+        pid = make(1)["id"]
+        (P.pdir(pid) / "render" / "x.mp4").write_bytes(b"0")
+        P.update(pid, lambda pp: pp.update(output="render/x.mp4"))
+        save_settings({"clean_hours": 24, "clean_old": True})
+        old = time.time() - 30 * H
+
+        def age():
+            for f in ("project.json", "render/x.mp4"):
+                os.utime(P.pdir(pid) / f, (old, old))
+        age()
+        self.assertEqual(cleanup.due(), [])
+        P.set_checked(pid)                     # vừa bấm 👀 (video xuất từ 30 giờ trước) → dọn luôn, không chờ thêm 24 giờ
+        os.utime(P.pdir(pid) / "render/x.mp4", (old, old))
+        self.assertEqual(cleanup.due(), [pid])
+        P.update(pid, lambda pp: pp.update(rendered_at=time.time()))       # ⚠️ xuất lại sau khi xem
+        age()
+        self.assertEqual(cleanup.due(), [])
+        P.update(pid, lambda pp: pp.update(posted=True))                   # 📤 đã đăng = đã xem
+        age()
+        self.assertEqual(cleanup.due(), [pid])

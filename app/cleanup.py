@@ -4,7 +4,8 @@
 - Sau `clean_hours` giờ (mặc định 24) kể từ lần xuất / sửa cuối: xóa video nguồn tải về và ảnh ứng viên không dùng.
   Đoạn clip đang dùng được CẮT RIÊNG ra file nhỏ trước → vẫn xuất lại được, không phải tải lại.
 - Luôn giữ: content, giọng đọc, ảnh / clip đang dùng, file bạn tự upload, ảnh AI tạo, video thành phẩm.
-- Không đụng: video chưa xuất, video đang chạy; video đã xuất từ trước khi có tính năng này (trừ khi bật `clean_old`).
+- Không đụng: video chưa xuất, video đang chạy; video đã xuất từ trước khi có tính năng này (trừ khi bật `clean_old`);
+  video bạn CHƯA 👀 xem lại (chưa đánh dấu đã xem / đã đăng, hoặc ⚠️ bị xuất lại sau khi xem) → xem xong mới dọn.
 """
 import re
 import shutil
@@ -134,10 +135,16 @@ def due() -> list[str]:
     for f in P.all_files():
         try:
             x = P.summary(f, "clean", lambda p: {"output": p.get("output") or "", "auto": (p.get("auto") or {}).get("state") or "",
-                                                 "at": float((p.get("cleaned") or {}).get("at") or 0)})
+                                                 "at": float((p.get("cleaned") or {}).get("at") or 0),
+                                                 "seen": P.check_state(p) == "seen",
+                                                 "seen_at": float((p.get("checked") or {}).get("at") or 0)})
             pid, edited = f.parent.name, f.stat().st_mtime
             if not x["output"] or x["auto"] in ("queued", "running", "waiting") or edited <= x["at"] + 10:
                 continue
+            if not x["seen"]:                    # 👀 chưa xem lại → giữ nguyên nguồn để bạn còn sửa ảnh / clip
+                continue
+            if abs(edited - x["seen_at"]) <= 5:  # thay đổi cuối chỉ là bấm 👀 → không tính lại giờ từ lúc bấm
+                edited = 0
             done = (f.parent / x["output"]).stat().st_mtime          # mất file thành phẩm → lỗi → bỏ qua, không dọn
             if done >= since and now - max(done, edited) >= hours * 3600 and _tried.get(pid) != f.stat().st_mtime_ns \
                     and not jobs.running(pid):
