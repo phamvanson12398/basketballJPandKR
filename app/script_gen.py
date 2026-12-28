@@ -187,9 +187,9 @@ STORY_TYPES_BY_SPORT = {
             "spend": "💸 Tiêu phung phí chịu chơi", "incident": "⚡ Sự cố / kịch tính trên sân"}
        for sp in ("basketball", "soccer", "boxing", "esports", "other", *FIELDS.SPORT_FIELDS)},
     # ⚽ bóng đá: thêm 🔥 hồi sinh / 👋 giải nghệ giống bóng chày (cách kể riêng, có mẫu tiếng Đức)
-    "soccer": {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
-               "spend": "💸 Tiêu phung phí chịu chơi", "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ",
-               "incident": "⚡ Sự cố / kịch tính trên sân"},
+    **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
+            "spend": "💸 Tiêu phung phí chịu chơi", "comeback": "🔥 Hồi sinh / trở lại", "farewell": "👋 Chia tay giải nghệ",
+            "incident": "⚡ Sự cố / kịch tính trên sân"} for sp in ("soccer", "boxing")},
     **{sp: {"zatsugaku": "🔎 Như cũ (chuyện ít ai biết)", "money": "💴 Lương, gia đình & chuyện đời",
             "spend": "💸 Tiêu phung phí chịu chơi"}
        for sp in FIELDS.LIFE_FIELDS},
@@ -336,7 +336,8 @@ TYPE_RULES = {
 7. 締め: 年齢 +「まだ終わらない」＋ 冒頭の場所・チームをもう一度入れた一文（例:「フェニックスの地で復活を遂げた〇〇は、今もなお存在感を示している」）。
 - 語り口はスポーツニュース解説の常体。成績は必ず最新のシーズンまで WebSearch で確認する（記憶の数字を使わない）。
 - 数字の読み（tts）: 打率「2割5分5厘」、OPS「オーピーエス はちまるろく」など、ナレーターが読める形にする。
-- 野球以外の競技では、その競技の数字で同じ流れにする（サッカー: 得点・アシスト・出場試合数・代表キャップ・タイトル・移籍 /
+- 野球以外の競技では、その競技の数字で同じ流れにする（ボクシング: 戦績・K.o. 数・王座・防衛回数・ブランクの年数・復帰戦の結果 /
+  サッカー: 得点・アシスト・出場試合数・代表キャップ・タイトル・移籍 /
   衰え = ケガ・ベンチ外・代表落選・契約満了で所属先なし など）。参考台本にこの言語・この競技の見本があれば、その語り口を優先する。""",
     "farewell": """## 構成（最重要）: 引退・お別れ（参考台本「バーランダーは最後までバーランダーだった」と同じ語り方）
 1. 1文目:「〈名前〉は最後まで〈名前〉だった。」（最後の文で同じ言葉をもう一度言って締める）
@@ -349,7 +350,8 @@ TYPE_RULES = {
 7. 通算成績（勝利・奪三振・防御率 / 安打・本塁打・打率など）。
 8. 「〜し続けた男、〈フルネーム〉。」→ 最後の試合を象徴する数字1つ（例:「最後のマウンドで記録した最速は95マイル」）→ 1文目と同じ言葉で締める。
 - 語り口は落ち着いたスポーツドキュメンタリーの常体。引退発表・最後の試合の日付と数字は必ず WebSearch で確認する。
-- 野球以外の競技では、その競技の数字・場面で同じ流れにする（サッカー: 初出場・得点・タイトル・代表キャップ・最後のホーム試合・
+- 野球以外の競技では、その競技の数字・場面で同じ流れにする（ボクシング: デビュー戦・王座獲得・防衛回数・通算戦績・最後の試合のゴング /
+  サッカー: 初出場・得点・タイトル・代表キャップ・最後のホーム試合・
   セレモニー・ファンのチャント・移籍先 など）。クラブを去るだけで現役を続ける場合は「〇〇での最後」と正確に書く（引退と書かない）。
   参考台本にこの言語・この競技の見本があれば、その語り口を優先する。""",
 }
@@ -752,7 +754,23 @@ _BOX_LEAD = """
 - 主役は{who}にする（ランキングに入れる選手も同じ）。海外の選手は対戦相手・比較の数字として短く出すだけ。
 - ただし下のタイトル・テーマ・元記事が特定の海外選手を主役に指定している時は、その指定に従う。
 """
-BOXING_NAT_LEAD = {"ja": _BOX_LEAD.format(who="日本人ボクサー"), "ko": _BOX_LEAD.format(who="韓国人ボクサー")}
+BOXING_NAT_LEAD = {"ja": _BOX_LEAD.format(who="日本人ボクサー"), "ko": _BOX_LEAD.format(who="韓国人ボクサー"),
+                   "de": _BOX_LEAD.format(who="ドイツ人ボクサー")}
+# 🇩🇪 🥊 Luật boxing riêng cho video tiếng Đức (luật chung viết cho Nhật / Hàn: JBC, đọc tên bằng kana, quy ra yên / won)
+BOXING_RULE_DE = """## 競技: ボクシング（ドイツの視聴者向け: ドイツの選手・ドイツで行われた試合・世界の名勝負）
+- ドイツのファンが使う言葉で: Gewichtsklasse（Fliegengewicht … Halbschwergewicht, Schwergewicht）, Weltmeister, Titelverteidigung,
+  K.o., technischer K.o., Punktsieg (einstimmig / geteilt), Niederschlag, Runde, Kampfbilanz（〇 Kämpfe, 〇 Siege, 〇 K.o.）,
+  Kampfbörse, Ringrichter, Ringecke, Trainer, Comeback, Rückkampf, die vier Verbände (WBA, WBC, IBF, WBO)。
+- 戦績・K.o. 数・試合日・会場は BoxRec・BDB・kicker・SPIEGEL・Bild・boxen.de・大手放送局（ARD・ZDF・RTL・Sat.1・DAZN）の報道で確認する。
+- ドイツの視聴者が懐かしむ時代: 90年代〜2000年代の „Boxboom" – 土曜夜のテレビ中継（RTL・ARD・ZDF・Sat.1）、Universum（ハンブルク）と
+  Sauerland の2大プロモーター、Henry Maske, Axel Schulz, Dariusz Michalczewski, Sven Ottke, Regina Halmich, Felix Sturm, Arthur Abraham,
+  ハンブルク拠点のクリチコ兄弟、Max Schmeling の伝説。今の話題なら Agit Kabayel など（必ず WebSearch で最新を確認）。
+- 外国の選手名はドイツのメディアの表記（Muhammad Ali, Mike Tyson, Wladimir Klitschko）。tts も同じ綴りでよい。金額はユーロ（ドル・ポンドならユーロの目安も）。
+- 海外の選手が主役の時は、最初に名前を出す時に一言で「どんな男か」を添える（„der Mexikaner Julio César Chávez – 89 Siege in Folge"）。
+- action: K.o. の瞬間・Niederschlag・逆転・判定の発表・王座ベルトを掲げる瞬間=高、戦績の説明=低。
+- image_query は「選手名 + Kampf / Gegner + 年 / Gürtel」（ドイツ語・英語）、video_query は「選手名 vs 相手 + 年 + Highlights / K.o.」。
+  インタビュー・Pressekonferenz・Talk 系は狙わない。
+- 選手の私生活のうわさ・未確認の犯罪歴は書かない。ボクシングの危険（脳へのダメージなど）を笑い話にしない。"""
 # 🇩🇪 ⚽ tab Đức, nút "chỉ cầu thủ Đức" (dấu 【主役の範囲: ドイツ人のサッカー選手だけ】)
 SOCCER_DE_NAT_LEAD = """
 ## サッカーの主役（ドイツ人選手だけ）
@@ -1132,7 +1150,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log("🥋 RIZIN / MMA Nhật")
     if p.get("sport") == "boxing" and scope == "nat" and p.get("lang", "ja") in BOXING_NAT_LEAD:   # 🥊 chỉ võ sĩ Nhật / Hàn
         extra += BOXING_NAT_LEAD[p.get("lang", "ja")]
-        log("🥊 Boxing: chỉ võ sĩ " + ("Hàn" if p.get("lang") == "ko" else "Nhật"))
+        log("🥊 Boxing: chỉ võ sĩ " + {"ko": "Hàn", "de": "Đức"}.get(p.get("lang"), "Nhật"))
     is_hist = p.get("sport") == "history" or p.get("genre") == "history"
     if not is_hist:                                   # 🎯 ảnh mở đầu: từ khóa ảnh cuốn nhất + chữ to + có phải chuyện tiền
         from .cover import rule as cover_rule
@@ -1153,7 +1171,9 @@ def generate(pid: str, log, feedback: str = "") -> None:
                                layout=resolve_layout(p)),
         lang_rules=L["rules"] + __import__("app.western", fromlist=["SAFETY"]).SAFETY.get(p.get("lang") or "ja", "") + audience_rule(p) + (SUMO_TONE if (btype or "").startswith("sumo_") and btype not in ("sumo_money", "sumo_then") else "")
         + (BASEBALL_PACING if baseball and btype == "zatsugaku"
-           else SOCCER_PACING_DE if p.get("sport") == "soccer" and p.get("lang") == "de" and btype in (None, "zatsugaku")
+           else SOCCER_PACING_DE.replace("サッカー動画", "サッカー動画" if p.get("sport") == "soccer" else "スポーツ動画")
+                if p.get("sport") in ("soccer", "boxing") and p.get("lang") == "de"
+                and btype in (None, "zatsugaku")
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
         line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
@@ -1166,6 +1186,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
                         "昔の話なら必ず入れる。今年の出来事の話なら空でよい。"))
                        if resolve_variant(p) not in ("history", "horse") and resolve_layout(p) == "sports" else ""),
         sport_rule=(SOCCER_RULE_DE if p.get("sport") == "soccer" and p.get("lang") == "de" else
+                    BOXING_RULE_DE if p.get("sport") == "boxing" and p.get("lang") == "de" and scope != "rizin" else
                     SPORTS.get(p.get("sport") or "other", SPORTS["other"])["rule"].replace("{country}", L["country"])),
         image_rule=hist["image"], video_rule=hist["video"],
         title=p.get("title") or "（なし。テーマから魅力的なタイトルを考える）",
@@ -1330,9 +1351,9 @@ def retention_edit(pid: str, log) -> dict:
     elif p.get("sport") in STORY_TYPES_BY_SPORT and p.get("sport") != "baseball" and story_type(p) == "money":
         genre += ("（お金・家族・生い立ち・人間関係・人生の話。時系列の短文と本人や家族の実際の言葉、"
                   "本人がどこで語ったか、本人の言葉で締める形を崩さない。試合の成績の説明に書き換えない）")
-    elif p.get("sport") == "soccer" and story_type(p) in ("comeback", "farewell"):
-        genre += {"comeback": "（サッカー・復活の話。結論の1文→全盛期→衰え→転機→復活の場面と数字→冒頭の言葉で締める流れを崩さない）",
-                  "farewell": "（サッカー・お別れの話。1文目と最後の文が同じ言葉、年ごとのキャリア→最後の試合・セレモニー→"
+    elif p.get("sport") in ("soccer", "boxing") and story_type(p) in ("comeback", "farewell"):
+        genre += {"comeback": "（復活の話。結論の1文→全盛期→衰え→転機→復活の場面と数字→冒頭の言葉で締める流れを崩さない）",
+                  "farewell": "（お別れの話。1文目と最後の文が同じ言葉、年ごとのキャリア→最後の試合・セレモニー→"
                               "通算の数字の流れを崩さない。問いかけを足さない）"}[story_type(p)]
     elif p.get("sport") == "baseball" and story_type(p) != "zatsugaku":
         genre += {"money": "（野球・お金と家族の話。時系列の短文とセリフの応酬、上段=前振り/下段=答えの字幕の組、相手側の言い分、"
@@ -1609,6 +1630,7 @@ ERA_TAGS = {
     ("en_gb", ""): "#throwback #legends #nostalgia #classic",
     ("fr", ""): "#nostalgie #légende #souvenirs #rétro",
     ("de", ""): "#nostalgie #legende #früher #kindheitserinnerungen",
+    ("de", "boxing"): "#boxlegende #90er #boxboom #samstagabend",
 }
 
 

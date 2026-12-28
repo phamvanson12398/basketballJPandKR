@@ -371,6 +371,15 @@ Thêm nút (nút cũ của tab Đức giữ nguyên): **🇩🇪 Bóng đá: ch�
 - Các nút "chỉ cầu thủ Đức": AI chỉ gợi ý cầu thủ / HLV người Đức, ý tưởng về cầu thủ nước ngoài bị lọc bỏ
   (trừ khi bạn gõ tên cụ thể trong ô yêu cầu); lúc viết content cũng giữ nhân vật chính là người Đức.
 
+### 🇩🇪 🥊 Tab Đức: boxing có đủ các ngách như Nhật / Hàn
+Thêm nút (nút 🥊 Boxen cũ giữ nguyên): **🥊 Boxing Đức: chỉ võ sĩ Đức** · **🔥 hồi sinh / tái xuất** · **👋 chia tay giải nghệ** ·
+**💴 lương, gia đình & chuyện đời** · **👨‍👩‍👧 bố mẹ & vợ con** · **💰 tiền đấu & tiền thưởng** (Kampfbörse, hợp đồng RTL / ARD / ZDF, Universum / Sauerland) ·
+**💸 tiêu phung phí chịu chơi** · **🌍 Boxing: thế giới** (Ali, Tyson, anh em Klitschko…).
+- Nút "chỉ võ sĩ Đức": ý tưởng về võ sĩ nước ngoài bị lọc bỏ (anh em Klitschko quốc tịch Ukraine → dùng nút 🌍).
+- Viết content: luật boxing riêng cho tiếng Đức (từ ngữ fan Đức, thời "Boxboom" thập niên 90, tra BoxRec / kicker),
+  nhịp giữ người xem, kịch bản mẫu tiếng Đức (Henry Maske & "Time to Say Goodbye").
+- Boxing (mọi nước) có thêm kiểu **🔥 Hồi sinh** và **👋 Chia tay giải nghệ**.
+
 ### ✍️ Viết content tiếng Đức (hay như tiếng Nhật / Hàn)
 - **4 kịch bản mẫu tiếng Đức** (Klopp – chuyện ít ai biết · Klose – tuổi thơ & gia đình · Götze – hồi sinh · Müller – chia tay):
   AI học giọng văn tiếng Đức nói thật (câu ngắn, xưng du, con số, dí dỏm khô kiểu Đức) thay vì dịch từ mẫu tiếng Nhật.

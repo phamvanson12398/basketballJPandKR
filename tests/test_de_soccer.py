@@ -118,3 +118,55 @@ class DeWriting(Case):
         with mock.patch.object(extras, "ask", return_value=json.dumps(IDEAS[:1], ensure_ascii=False)):
             r = extras.suggest_ideas("de", n, count=1)
         self.assertEqual(r[0]["story_type"], "comeback")
+
+
+BOX_IDEAS = [{"title": "Maskes letzter Kampf", "subject": "Henry Maske", "subject_nat": "DE", "sport": "boxing"},
+             {"title": "Klitschkos Millionen", "subject": "Wladimir Klitschko", "subject_nat": "UA", "sport": "boxing"}]
+
+
+def box_chip(label):
+    m = re.search(r'\["' + re.escape(label) + r'", \'boxing\', \'sports\', "([^"]+)"(?:, "(\w+)")?\]', DE)
+    assert m, label
+    return m.group(1), m.group(2) or "any"
+
+
+class DeBoxing(Case):
+    """🇩🇪 🥊 Tab Đức có boxing như Nhật / Hàn."""
+
+    def ask(self, label):
+        n, story = box_chip(label)
+        extras._save_history([])
+        with mock.patch.object(extras, "ask", return_value=json.dumps(BOX_IDEAS, ensure_ascii=False)) as a:
+            r = extras.suggest_ideas("de", n, count=2, story=story)
+        return r, a.call_args_list[0].args[0]
+
+    def test_chi_vo_si_duc(self):
+        for label in ("🥊 Boxing Đức: chỉ võ sĩ Đức", "💰 Boxing Đức: tiền đấu & tiền thưởng", "👨‍👩‍👧 Boxing Đức: bố mẹ & vợ con"):
+            r, q = self.ask(label)
+            self.assertIn("ドイツ人ボクサーだけ", q)
+            self.assertEqual([x["subject"] for x in r], ["Henry Maske"], label)     # Klitschko (UA) bị lọc
+            self.assertEqual(extras.scope_of(r[0]), "nat")
+        _, q = self.ask("💴 Boxing Đức: lương, gia đình & chuyện đời")
+        self.assertIn("Universum / Sauerland", q)
+        r, _ = self.ask("🔥 Boxing Đức: hồi sinh / tái xuất")
+        self.assertEqual(r[0]["story_type"], "comeback")
+        r, _ = self.ask("👋 Boxing Đức: chia tay giải nghệ")
+        self.assertEqual(r[0]["story_type"], "farewell")
+
+    def test_the_gioi(self):
+        r, q = self.ask("🌍 Boxing: thế giới")
+        self.assertNotIn("ドイツ人ボクサーだけ", q)
+        self.assertIn("ボクシングの企画だけ", q)
+        self.assertEqual(len(r), 2)
+
+    def test_viet_content(self):
+        pid = make(0, sport="boxing", lang="de")["id"]
+        with mock.patch.object(script_gen, "ask_writer", return_value=json.dumps(SCRIPT, ensure_ascii=False)) as a:
+            script_gen.generate(pid, log)
+        q = a.call_args_list[0].args[1]
+        self.assertIn("ドイツの視聴者向け: ドイツの選手", q)
+        self.assertIn("Henry Maske. Olympiasieger 1988", q)
+        self.assertIn("スポーツ動画の視聴維持", q)
+        self.assertNotIn("JBC", q)
+        self.assertEqual([x["id"] for x in R.pick("ja", "sports", "boxing") if x["id"].startswith("de_")], [])
+        self.assertIn("comeback", script_gen.STORY_TYPES_BY_SPORT["boxing"])

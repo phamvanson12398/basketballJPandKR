@@ -536,16 +536,19 @@ _BOX = """
 - 海外の話は、BoxRec と現地の大手報道（ESPN・BBC・The Ring など）で確認し、topic に選手名の英語表記と、試合名・年を必ず書く
   （映像・写真を探すため）。
 """
-BOXING_WORLD = {"ja": _BOX.format(home="日本人選手", country="日本"), "ko": _BOX.format(home="韓国人選手", country="韓国")}
-BOXING_WORDS = ("boxing", "ボクシング", "ボクサー", "복싱", "권투", "quyền anh")
-NAT_CODE = {"ja": ("JP", "JPN"), "ko": ("KR", "KOR")}
+BOXING_WORLD = {"ja": _BOX.format(home="日本人選手", country="日本"), "ko": _BOX.format(home="韓国人選手", country="韓国"),
+                # 🇩🇪 nút 🌍 Boxing thế giới ở tab Đức: được kể võ sĩ nước ngoài (thắng luật "chỉ chuyện trong nước Đức" của tab Đức)
+                "de": _BOX.format(home="ドイツ人選手（またはクリチコ兄弟・ハンブルクの Universum のようにドイツで戦った選手）", country="ドイツ")
+                + "- この指定は下の「ドイツ国内の話題だけ」の条件より優先する（ボクシングの企画だけ）。タイトル・語り口はドイツの視聴者向けのまま。\n"}
+BOXING_WORDS = ("boxing", "ボクシング", "ボクサー", "복싱", "권투", "quyền anh", "boxen", "boxer")
+NAT_CODE = {"ja": ("JP", "JPN"), "ko": ("KR", "KOR"), "de": ("DE", "GER")}
 
 # 🌍 / 🇯🇵🇰🇷 chế độ THÊM (không thay chế độ cũ): bật bằng chữ trong ô Ngách (nút ở tab Nhật / Hàn)
 #   ⚾ "cầu thủ khắp thế giới"  → bóng chày lấy cầu thủ mọi nước (bình thường: Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn)
 #   🥊 "chỉ võ sĩ Nhật / Hàn"   → boxing chỉ võ sĩ nước đó (bình thường: boxing khắp thế giới)
 # Ý tưởng tìm ở chế độ này mang dấu SCOPE_MARK ở đầu topic → bước viết content biết mà giữ đúng phạm vi.
 BASEBALL_WORLD_WORDS = ("cầu thủ khắp thế giới", "世界中の野球選手", "전 세계 야구 선수")
-BOXING_NAT_WORDS = ("chỉ võ sĩ nhật", "chỉ võ sĩ hàn", "日本人ボクサーだけ", "한국 복서만")
+BOXING_NAT_WORDS = ("chỉ võ sĩ nhật", "chỉ võ sĩ hàn", "chỉ võ sĩ đức", "日本人ボクサーだけ", "한국 복서만", "nur deutsche boxer")
 SCOPE_MARK = {"world": "【主役の範囲: 世界中の野球選手（日本人・韓国人に限らない）】",
               "nat": "【主役の範囲: この国のボクサーだけ】",
               "rizin": "【主役の範囲: RIZIN（日本の総合格闘技MMA）のファイター】",
@@ -604,7 +607,10 @@ _BOX_NAT = """
 - 海外の選手が主役の話は1本も入れない。海外の選手は対戦相手・比較の数字として出てくるだけならよい。
 - 企画には必ず "subject_nat"（主役の国籍: {code} / US / MX など2文字）を付ける。
 """
-BOXING_NAT = {"ja": _BOX_NAT.format(who="日本人ボクサー", code="JP"), "ko": _BOX_NAT.format(who="韓国人ボクサー", code="KR")}
+BOXING_NAT = {"ja": _BOX_NAT.format(who="日本人ボクサー", code="JP"), "ko": _BOX_NAT.format(who="韓国人ボクサー", code="KR"),
+              "de": _BOX_NAT.format(who="ドイツ人ボクサー", code="DE").replace("日本／東洋太平洋王者", "ドイツ王者・ヨーロッパ王者（EBU）")
+              + "- ドイツ国籍の選手はドイツ人として扱う（例: 旧東ドイツ出身・移民の家庭の出身）。クリチコ兄弟（ウクライナ国籍）は主役にしない。\n"
+              "- 確認先: BoxRec・BDB（Bund Deutscher Berufsboxer）・kicker・SPIEGEL・Bild・boxen.de・ARD / ZDF / RTL / Sat.1 / DAZN の報道。\n"}
 _RIZIN = """
 ## RIZIN（日本の総合格闘技 MMA）の企画（最重要。上の条件・例と食い違う時はこちらに従う。ボクシングの企画は出さない）
 - 主役は RIZIN に出たファイター（現役・引退・元王者・海外から来た選手・女子・YouTuber出身・他競技からの転向組）と、
@@ -636,6 +642,8 @@ BOXING_MONEY = """
   ジム・マネジメントの取り分と手取り、スポンサー料、減量・合宿の費用、アルバイトをしながら戦った時代、引退後の収入。
 - 金額は本人の発言・大手報道・公式発表で確認できたものだけ。推定は「推定」と書く。topic に年・金額・出典を書く。
 """
+BOXING_MONEY_DE = BOXING_MONEY.replace("日本／東洋王座戦", "ドイツ王座・ヨーロッパ王座（EBU）戦").replace(
+    "ビッグマッチ（PPV・放映権・配信契約）", "ビッグマッチ（RTL・ARD・ZDF・Sat.1 の放映権、Universum / Sauerland との契約、PPV・DAZN）")
 
 
 def nat_ok(x: dict, lang: str) -> bool:
@@ -806,7 +814,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += SOCCER_DE_NAT + (SOCCER_DE_SALARY if focus == "salary" else "") \
             + ("- ただしユーザーの要望が特定の外国人選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     if box_nat:
-        prompt += BOXING_NAT[lang] + (BOXING_MONEY if story == "money" else "") \
+        prompt += BOXING_NAT[lang] + ((BOXING_MONEY_DE if lang == "de" else BOXING_MONEY) if story == "money" else "") \
             + ("- ただしユーザーの要望が特定の海外選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     elif rz:
         rb = RIZIN.get(lang, RIZIN["ja"])
@@ -814,8 +822,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
             rb = re.sub(r"- 題材をばらけさせる:.*?\n(?=- 日付)", "- 題材（お金・家族などの型）は上の「今回の指定」に従う。RIZIN はその型に当てはまる人物を選ぶための条件。\n",
                         rb, flags=re.S).replace("上の条件・例と食い違う時はこちらに従う", "人物の条件。題材の型は上の「今回の指定」が優先")
         prompt += rb + ("- ただしユーザーの要望が選手を名指ししている時は、要望を優先する。\n" if request else "")
-    elif any(w in (niche or "").lower() for w in BOXING_WORDS):
-        prompt += BOXING_WORLD.get(lang, "") + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
+    elif any(w in (niche or "").lower() for w in BOXING_WORDS) and (lang != "de" or "khắp thế giới" in (niche or "").lower()):
+        prompt += BOXING_WORLD.get(lang, "")      # 🇩🇪 tab Đức: chỉ nút 🌍 Boxing thế giới mới mở ra võ sĩ nước ngoài + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
@@ -844,8 +852,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 if (story == "money" and x.get("story_type") == "spend") or not no_incident(x):   # sai kiểu / ⚡ sự cố → bỏ
                     info["drop_type"] += 1
                     continue
-                if story == "any" and x["sport"] == "soccer" and x.get("story_type") in (None, "", "zatsugaku"):
-                    nl = (niche or "").lower()                              # ⚽ nút 🔥 hồi sinh / 👋 giải nghệ → viết đúng kiểu đó
+                if story == "any" and x["sport"] in ("soccer", "boxing") and x.get("story_type") in (None, "", "zatsugaku"):
+                    nl = (niche or "").lower()                              # ⚽🥊 nút 🔥 hồi sinh / 👋 giải nghệ → viết đúng kiểu đó
                     x["story_type"] = "comeback" if "hồi sinh" in nl else "farewell" if "giải nghệ" in nl else x.get("story_type")
                 if story in ("money", "spend"):                             # bạn đã chọn kiểu → video làm đúng kiểu đó
                     x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story

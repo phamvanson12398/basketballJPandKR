@@ -184,6 +184,18 @@ DEFAULTS = [
              "in seiner Geschichte in die Bundesliga auf. Mit dem Mann, der eigentlich nur aushelfen sollte. Danach Dortmund: "
              "zwei Meisterschaften. Dann Liverpool: Champions League und die erste Meisterschaft seit 30 Jahren. "
              "Angefangen hat das alles mit einem Anruf in der eigenen Kabine. Hättest du's gewusst?"},
+    {"id": "de_maske_zatsugaku", "title": "Wie Henry Maske ein Lied zum Hit gemacht hat", "lang": "de",
+     "genre": "sports", "sport": "boxing", "kind": "zatsugaku", "sample": True, "only_lang": True,
+     "note": "Mẫu tiếng Đức – boxing, chuyện ít ai biết: sự thật lạ ngay câu đầu → bối cảnh thời đó (con số khán giả TV) → "
+             "đêm chia tay → 'Der Clou:' → kết quả bất ngờ → 11 năm sau → câu kết nối lại câu đầu + câu hỏi.",
+     "text": "Ein Boxer hat in Deutschland einen Song zum Hit gemacht. Ohne einen einzigen Ton zu singen. Henry Maske. "
+             "Olympiasieger 1988 für die DDR, später Weltmeister im Halbschwergewicht. In den Neunzigern sitzt halb Deutschland "
+             "am Samstagabend vor dem Fernseher, wenn er boxt. Sie nennen ihn den Gentleman. Im November 1996 soll sein Abschiedskampf "
+             "steigen, gegen den Amerikaner Virgil Hill. Und für seinen Einmarsch wünscht er sich ein Lied, das kaum jemand kennt: "
+             "Time to Say Goodbye. Der Clou: Maske verliert. Nach Punkten. Es ist die einzige Niederlage seiner Karriere. "
+             "Aber das Lied geht nicht mehr weg. Ein paar Wochen später steht es ganz oben in den deutschen Charts. "
+             "Und es kommt noch besser. Elf Jahre später, mit 43, steigt Maske noch einmal in den Ring. Gegen wen? Virgil Hill. "
+             "Diesmal gewinnt er. Ein Lied zum Abschied, und dann doch kein Abschied. Hättest du's gewusst?"},
     {"id": "de_klose_money", "title": "Vom Zimmermann zum WM-Rekordtorschützen: Miroslav Klose", "lang": "de",
      "genre": "sports", "sport": "soccer", "kind": "money", "sample": True, "only_lang": True,
      "note": "Mẫu tiếng Đức – tuổi thơ, gia đình & chuyện đời: kết cục + chi tiết đời thường ngay câu đầu → tên (câu ngắn) → "
