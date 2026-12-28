@@ -539,23 +539,45 @@ _BOX = """
 BOXING_WORLD = {"ja": _BOX.format(home="日本人選手", country="日本"), "ko": _BOX.format(home="韓国人選手", country="韓国"),
                 # 🇩🇪 nút 🌍 Boxing thế giới ở tab Đức: được kể võ sĩ nước ngoài (thắng luật "chỉ chuyện trong nước Đức" của tab Đức)
                 "de": _BOX.format(home="ドイツ人選手（またはクリチコ兄弟・ハンブルクの Universum のようにドイツで戦った選手）", country="ドイツ")
-                + "- この指定は下の「ドイツ国内の話題だけ」の条件より優先する（ボクシングの企画だけ）。タイトル・語り口はドイツの視聴者向けのまま。\n"}
+                + "- この指定は下の「ドイツ国内の話題だけ」の条件より優先する（ボクシングの企画だけ）。タイトル・語り口はドイツの視聴者向けのまま。\n",
+                "fr": _BOX.format(home="フランス人選手", country="フランス") + "- タイトル・語り口はフランスの視聴者向けのまま。\n",
+                "en_gb": _BOX.format(home="イギリス人選手", country="イギリス") + "- タイトル・語り口はイギリスの視聴者向けのまま。\n"}
 BOXING_WORDS = ("boxing", "ボクシング", "ボクサー", "복싱", "권투", "quyền anh", "boxen", "boxer")
-NAT_CODE = {"ja": ("JP", "JPN"), "ko": ("KR", "KOR"), "de": ("DE", "GER")}
+NAT_CODE = {"ja": ("JP", "JPN"), "ko": ("KR", "KOR"), "de": ("DE", "GER"), "fr": ("FR", "FRA"),
+            "en_gb": ("GB", "UK", "GBR", "ENG", "SCO", "WAL", "NIR")}
 
 # 🌍 / 🇯🇵🇰🇷 chế độ THÊM (không thay chế độ cũ): bật bằng chữ trong ô Ngách (nút ở tab Nhật / Hàn)
 #   ⚾ "cầu thủ khắp thế giới"  → bóng chày lấy cầu thủ mọi nước (bình thường: Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn)
 #   🥊 "chỉ võ sĩ Nhật / Hàn"   → boxing chỉ võ sĩ nước đó (bình thường: boxing khắp thế giới)
 # Ý tưởng tìm ở chế độ này mang dấu SCOPE_MARK ở đầu topic → bước viết content biết mà giữ đúng phạm vi.
 BASEBALL_WORLD_WORDS = ("cầu thủ khắp thế giới", "世界中の野球選手", "전 세계 야구 선수")
-BOXING_NAT_WORDS = ("chỉ võ sĩ nhật", "chỉ võ sĩ hàn", "chỉ võ sĩ đức", "日本人ボクサーだけ", "한국 복서만", "nur deutsche boxer")
+BOXING_NAT_WORDS = ("chỉ võ sĩ nhật", "chỉ võ sĩ hàn", "chỉ võ sĩ đức", "chỉ võ sĩ pháp", "chỉ võ sĩ anh",
+                    "日本人ボクサーだけ", "한국 복서만", "nur deutsche boxer")
 SCOPE_MARK = {"world": "【主役の範囲: 世界中の野球選手（日本人・韓国人に限らない）】",
               "nat": "【主役の範囲: この国のボクサーだけ】",
               "rizin": "【主役の範囲: RIZIN（日本の総合格闘技MMA）のファイター】",
-              "de_nat": "【主役の範囲: ドイツ人のサッカー選手だけ】"}
-# 🇩🇪 ⚽ tab Đức: các nút bóng đá "chỉ cầu thủ Đức" (giống bóng chày Nhật / Hàn chỉ cầu thủ trong nước) → luật + lọc quốc tịch
-SOCCER_DE_NAT_WORDS = ("chỉ cầu thủ đức", "nur deutsche spieler")
-DE_NAT = ("DE", "GER")
+              "de_nat": "【主役の範囲: ドイツ人のサッカー選手だけ】",
+              "fr_nat": "【主役の範囲: フランス人のサッカー選手だけ】",
+              "gb_nat": "【主役の範囲: イギリス人のサッカー選手だけ】"}
+# 🇩🇪🇫🇷🇬🇧 ⚽ tab Đức / Pháp / Anh: các nút bóng đá "chỉ cầu thủ nước đó" (giống bóng chày Nhật / Hàn) → luật + lọc quốc tịch
+HOME_SOCCER = {
+    "de": {"scope": "de_nat", "words": ("chỉ cầu thủ đức", "nur deutsche spieler"), "codes": ("DE", "GER"),
+           "who": "ドイツ人", "where": "ドイツ代表・ブンデスリーガ・2. Bundesliga・3. Liga・海外でプレーするドイツ人・引退したレジェンド・女子代表・DDR（東ドイツ）時代の選手",
+           "dual": "ドイツ代表を選んだ二重国籍の選手はドイツ人として扱う。",
+           "press": "kicker・Bild・SPIEGEL・SZ・FAZ・Sport1・11Freunde", "nat_eg": "DE / AT / TR"},
+    "fr": {"scope": "fr_nat", "words": ("chỉ cầu thủ pháp", "joueurs français uniquement"), "codes": ("FR", "FRA"),
+           "who": "フランス人", "where": "フランス代表（レ・ブルー）・リーグ・アン・リーグ・ドゥ・海外でプレーするフランス人・引退したレジェンド・女子代表",
+           "dual": "フランス代表を選んだ二重国籍の選手（海外県・旧植民地にルーツのある選手を含む）はフランス人として扱う。",
+           "press": "L'Équipe・RMC Sport・Le Parisien・France Football・Canal+・Téléfoot", "nat_eg": "FR / BE / SN"},
+    "en_gb": {"scope": "gb_nat", "words": ("chỉ cầu thủ anh", "british players only"), "codes": ("GB", "UK", "GBR", "ENG", "SCO", "WAL", "NIR"),
+              "who": "イギリス人（イングランド・スコットランド・ウェールズ・北アイルランド）",
+              "where": "イングランド代表（Three Lions）・スコットランド／ウェールズ／北アイルランド代表・プレミアリーグ・EFL（Championship 以下）・"
+                       "ノンリーグ出身・海外でプレーするイギリス人・引退したレジェンド・女子代表（Lionesses）",
+              "dual": "イギリスの代表を選んだ二重国籍の選手はイギリス人として扱う。アイルランド共和国の選手は主役にしない。",
+              "press": "BBC Sport・Sky Sports・The Athletic・The Guardian・The Times・The Telegraph・talkSPORT", "nat_eg": "GB / ENG / SCO / IE"},
+}
+SOCCER_DE_NAT_WORDS = HOME_SOCCER["de"]["words"]
+DE_NAT = HOME_SOCCER["de"]["codes"]
 # 🥋 RIZIN / MMA Nhật: chế độ THÊM, dùng chung khung boxing (sport = "boxing": nhạc, màu, bố cục) nhưng luật & thuật ngữ MMA riêng
 RIZIN_WORDS = ("rizin", "ライジン", "라이진")
 
@@ -569,15 +591,24 @@ def boxing_nat(niche: str) -> bool:
     return any(w in n for w in BOXING_NAT_WORDS) and any(w in n for w in BOXING_WORDS)
 
 
+def soccer_nat(niche: str, lang: str) -> bool:
+    """⚽ nút "chỉ cầu thủ Đức / Pháp / Anh" ở đúng tab đó."""
+    n = re.sub(r"không chỉ cầu thủ \w+", "", (niche or "").lower())
+    return lang in HOME_SOCCER and any(w in n for w in HOME_SOCCER[lang]["words"])
+
+
 def soccer_de_nat(niche: str, lang: str) -> bool:
-    n = (niche or "").lower().replace("không chỉ cầu thủ đức", "")
-    return lang == "de" and any(w in n for w in SOCCER_DE_NAT_WORDS)
+    return lang == "de" and soccer_nat(niche, lang)
+
+
+def home_nat_ok(x: dict, lang: str) -> bool:
+    """Ý tưởng bóng đá "chỉ cầu thủ trong nước" có nhân vật chính là người nước khác → bỏ (AI không ghi quốc tịch → giữ)."""
+    nats = re.findall(r"[A-Z]{2,3}", str(x.get("subject_nat") or "").upper())
+    return all(n in HOME_SOCCER[lang]["codes"] for n in nats)
 
 
 def de_nat_ok(x: dict) -> bool:
-    """Ý tưởng bóng đá tab Đức (chỉ cầu thủ Đức) có nhân vật chính là người nước khác → bỏ (AI không ghi quốc tịch → giữ)."""
-    nats = re.findall(r"[A-Z]{2,3}", str(x.get("subject_nat") or "").upper())
-    return all(n in DE_NAT for n in nats)
+    return home_nat_ok(x, "de")
 
 
 def rizin(niche: str) -> bool:
@@ -610,7 +641,14 @@ _BOX_NAT = """
 BOXING_NAT = {"ja": _BOX_NAT.format(who="日本人ボクサー", code="JP"), "ko": _BOX_NAT.format(who="韓国人ボクサー", code="KR"),
               "de": _BOX_NAT.format(who="ドイツ人ボクサー", code="DE").replace("日本／東洋太平洋王者", "ドイツ王者・ヨーロッパ王者（EBU）")
               + "- ドイツ国籍の選手はドイツ人として扱う（例: 旧東ドイツ出身・移民の家庭の出身）。クリチコ兄弟（ウクライナ国籍）は主役にしない。\n"
-              "- 確認先: BoxRec・BDB（Bund Deutscher Berufsboxer）・kicker・SPIEGEL・Bild・boxen.de・ARD / ZDF / RTL / Sat.1 / DAZN の報道。\n"}
+              "- 確認先: BoxRec・BDB（Bund Deutscher Berufsboxer）・kicker・SPIEGEL・Bild・boxen.de・ARD / ZDF / RTL / Sat.1 / DAZN の報道。\n",
+              "fr": _BOX_NAT.format(who="フランス人ボクサー", code="FR").replace("日本／東洋太平洋王者", "フランス王者・ヨーロッパ王者（EBU）")
+              + "- フランス国籍の選手はフランス人として扱う（海外県・旧植民地にルーツのある選手を含む）。\n"
+              "- 確認先: BoxRec・FFBoxe（Fédération française de boxe）・L'Équipe・RMC Sport・Le Parisien・Canal+ の報道。\n",
+              "en_gb": _BOX_NAT.format(who="イギリス人ボクサー（イングランド・スコットランド・ウェールズ・北アイルランド）", code="GB")
+              .replace("日本／東洋太平洋王者", "British・Commonwealth・European 王者")
+              + "- イギリス国籍の選手はイギリス人として扱う。アイルランド共和国の選手は主役にしない。\n"
+              "- 確認先: BoxRec・BBBofC（British Boxing Board of Control）・BBC Sport・Sky Sports・The Guardian・The Ring の報道。\n"}
 _RIZIN = """
 ## RIZIN（日本の総合格闘技 MMA）の企画（最重要。上の条件・例と食い違う時はこちらに従う。ボクシングの企画は出さない）
 - 主役は RIZIN に出たファイター（現役・引退・元王者・海外から来た選手・女子・YouTuber出身・他競技からの転向組）と、
@@ -625,15 +663,24 @@ _RIZIN = """
 """
 RIZIN = {"ja": _RIZIN.format(home="日本人ファイター"), "ko": _RIZIN.format(home="韓国人ファイター（RIZIN・ROAD FC など）と日本人ファイター"),
          "en": _RIZIN.format(home="日本人ファイター"), "en_gb": _RIZIN.format(home="日本人ファイター")}
-SOCCER_DE_NAT = """
+_SOCCER_NAT = """
 ## サッカーの人物（最重要。上の条件・例と食い違う時はこちらに従う）
-- 企画の主役はドイツ人のサッカー選手・監督だけ（ドイツ代表・ブンデスリーガ・2. Bundesliga・3. Liga・海外でプレーするドイツ人・
-  引退したレジェンド・女子代表・DDR（東ドイツ）時代の選手も可）。ドイツ代表を選んだ二重国籍の選手はドイツ人として扱う。
+- 企画の主役は{who}のサッカー選手・監督だけ（{where}も可）。{dual}
 - 外国人選手が主役の話は1本も入れない。外国人選手は対戦相手・チームメイト・比較の数字として出てくるだけならよい。
-- 本人の言葉は kicker・Bild・SPIEGEL・SZ・FAZ・Sport1・11Freunde のインタビュー、ポッドキャスト、テレビ番組、自伝で確認する。
-- 企画には必ず "subject_nat"（主役の国籍: DE / AT / TR など2文字）を付ける。
+- 本人の言葉は {press} のインタビュー、ポッドキャスト、テレビ番組、自伝で確認する。
+- 企画には必ず "subject_nat"（主役の国籍: {nat_eg} など2〜3文字）を付ける。
 """
-SOCCER_DE_SALARY = """- ドイツのサッカーなら: Jahresgehalt（年俸）・Handgeld（契約金）・Siegprämie / Meisterprämie / WM-Prämie（勝利給・優勝・W杯ボーナス）・
+SOCCER_NAT = {k: _SOCCER_NAT.format(**v) for k, v in HOME_SOCCER.items()}
+SOCCER_DE_NAT = SOCCER_NAT["de"]
+SOCCER_SALARY = {
+    "fr": """- フランスのサッカーなら: salaire mensuel brut（月給）・prime de signature（契約金）・primes de match / prime de victoire en Coupe du monde（勝利給・W杯ボーナス）・
+  indemnité de transfert（移籍金）・clause libératoire・Ligue 2 / National の給料・アマチュアの défraiement・代理人の手数料 など。
+""",
+    "en_gb": """- イギリスのサッカーなら: weekly wage（週給 £○○ a week）・signing-on fee・appearance / win bonus・relegation / promotion clause・
+  transfer fee・release clause・Championship / League Two の週給・non-league の part-time の報酬・代理人の手数料 など。
+""",
+}
+SOCCER_DE_SALARY = SOCCER_SALARY["de"] = """- ドイツのサッカーなら: Jahresgehalt（年俸）・Handgeld（契約金）・Siegprämie / Meisterprämie / WM-Prämie（勝利給・優勝・W杯ボーナス）・
   Ablöse（移籍金）・Ausstiegsklausel（契約解除金）・2. Liga / 3. Liga の給料・Kreisliga の Aufwandsentschädigung・代理人の手数料 など。
 """
 BOXING_MONEY = """
@@ -644,6 +691,13 @@ BOXING_MONEY = """
 """
 BOXING_MONEY_DE = BOXING_MONEY.replace("日本／東洋王座戦", "ドイツ王座・ヨーロッパ王座（EBU）戦").replace(
     "ビッグマッチ（PPV・放映権・配信契約）", "ビッグマッチ（RTL・ARD・ZDF・Sat.1 の放映権、Universum / Sauerland との契約、PPV・DAZN）")
+BOXING_MONEY_WEST = {
+    "de": BOXING_MONEY_DE,
+    "fr": BOXING_MONEY.replace("日本／東洋王座戦", "フランス王座・ヨーロッパ王座（EBU）戦").replace(
+        "ビッグマッチ（PPV・放映権・配信契約）", "ビッグマッチ（Canal+・RMC・DAZN の放映権、プロモーターとの契約、PPV）"),
+    "en_gb": BOXING_MONEY.replace("日本／東洋王座戦", "British・Commonwealth・European 王座戦").replace(
+        "ビッグマッチ（PPV・放映権・配信契約）", "ビッグマッチ（Sky Sports Box Office・BT Sport・DAZN の PPV、Matchroom / Queensberry との契約、Wembley の観客数）"),
+}
 
 
 def nat_ok(x: dict, lang: str) -> bool:
@@ -800,7 +854,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         if W.is_west(lang):
             prompt += W.SPEND[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
     rz = rizin(niche)                              # 🥋 RIZIN / MMA Nhật
-    de_nat = soccer_de_nat(niche, lang)            # 🇩🇪 ⚽ chỉ cầu thủ Đức
+    de_nat = soccer_nat(niche, lang)               # 🇩🇪🇫🇷🇬🇧 ⚽ chỉ cầu thủ Đức / Pháp / Anh
     if incident_ok(niche) or request or rz:        # ⚡ đã bỏ ý tưởng sự cố trên sân
         prompt += NO_INCIDENT
     bb_world = baseball_world(niche) and lang in BASEBALL_WORLD     # 🌍 ⚾ chế độ cầu thủ thế giới
@@ -810,11 +864,11 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += BASEBALL_NAT[lang] + ("- ただしユーザーの要望が特定の外国人選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     if bb_world:
         prompt += BASEBALL_WORLD[lang]
-    if de_nat:                                     # 🇩🇪 ⚽ chỉ cầu thủ Đức
-        prompt += SOCCER_DE_NAT + (SOCCER_DE_SALARY if focus == "salary" else "") \
+    if de_nat:                                     # 🇩🇪🇫🇷🇬🇧 ⚽ chỉ cầu thủ trong nước
+        prompt += SOCCER_NAT[lang] + (SOCCER_SALARY.get(lang, "") if focus == "salary" else "") \
             + ("- ただしユーザーの要望が特定の外国人選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     if box_nat:
-        prompt += BOXING_NAT[lang] + ((BOXING_MONEY_DE if lang == "de" else BOXING_MONEY) if story == "money" else "") \
+        prompt += BOXING_NAT[lang] + (BOXING_MONEY_WEST.get(lang, BOXING_MONEY) if story == "money" else "") \
             + ("- ただしユーザーの要望が特定の海外選手を名指ししている時だけは、その選手を扱ってよい。\n" if request else "")
     elif rz:
         rb = RIZIN.get(lang, RIZIN["ja"])
@@ -822,8 +876,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
             rb = re.sub(r"- 題材をばらけさせる:.*?\n(?=- 日付)", "- 題材（お金・家族などの型）は上の「今回の指定」に従う。RIZIN はその型に当てはまる人物を選ぶための条件。\n",
                         rb, flags=re.S).replace("上の条件・例と食い違う時はこちらに従う", "人物の条件。題材の型は上の「今回の指定」が優先")
         prompt += rb + ("- ただしユーザーの要望が選手を名指ししている時は、要望を優先する。\n" if request else "")
-    elif any(w in (niche or "").lower() for w in BOXING_WORDS) and (lang != "de" or "khắp thế giới" in (niche or "").lower()):
-        prompt += BOXING_WORLD.get(lang, "")      # 🇩🇪 tab Đức: chỉ nút 🌍 Boxing thế giới mới mở ra võ sĩ nước ngoài + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
+    elif any(w in (niche or "").lower() for w in BOXING_WORDS) and (lang not in ("de", "fr", "en_gb") or "khắp thế giới" in (niche or "").lower()):
+        prompt += BOXING_WORLD.get(lang, "")      # 🇩🇪🇫🇷🇬🇧: chỉ nút 🌍 Boxing thế giới mới mở ra võ sĩ nước ngoài + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
@@ -863,13 +917,13 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 if box_nat and not request and x["sport"] in ("", "boxing") and not nat_ok(x, lang):
                     info["drop_nat"] += 1
                     continue
-                if de_nat and not request and x["sport"] in ("", "soccer") and not de_nat_ok(x):
+                if de_nat and not request and x["sport"] in ("", "soccer") and not home_nat_ok(x, lang):
                     info["drop_nat"] += 1
                     continue
                 mark = SCOPE_MARK["world"] if bb_world and x["sport"] in ("", "baseball") else \
                     SCOPE_MARK["nat"] if box_nat and x["sport"] in ("", "boxing") else \
                     SCOPE_MARK["rizin"] if rz and x["sport"] == "boxing" else \
-                    SCOPE_MARK["de_nat"] if de_nat and x["sport"] in ("", "soccer") else ""
+                    SCOPE_MARK[HOME_SOCCER[lang]["scope"]] if de_nat and x["sport"] in ("", "soccer") else ""
                 if mark and mark not in str(x.get("topic") or ""):    # viết content giữ đúng phạm vi nhân vật
                     x["topic"] = mark + "\n" + str(x.get("topic") or "")
                 got.append(x)

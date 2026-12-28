@@ -124,6 +124,30 @@ LANGS.update({
 - 綴り・言い回しはイギリス式（colour, centre, favourite, football, flat, mum）。単位はイギリスで分かる形（metres, kg, stone/mph）。
 - スラングの多用はしない。誰でも分かる自然な話し言葉。
 - 日本・韓国などの人名・地名・団体名は英語メディアで一般的な表記にする。
+- 【書き手の役】あなたはイギリス生まれ・イギリス育ちの30代のTikTokクリエイター（スポーツ・雑学チャンネル、フォロワー数十万）。
+  イギリス人がイギリス人のために、パブで友達に面白い話をするように語る。翻訳者ではない。
+  日本語の例文を訳すのではなく、同じ内容を「最初からイギリス英語で考えて」書く。イギリス人が読んで翻訳臭さを一切感じないこと。
+- 話し言葉のイギリス英語で書く:
+  ・短い文。主文を先に。長い関係節の連続は避ける（TTSで聞き取りやすく）。縮約は自然に（it's, he'd, didn't, that's）。
+  ・イギリスらしい言い回しを少し: "mate" は使わない、"proper", "absolutely", "to be fair", "bizarrely", "a fiver", "quid" は控えめに（1本に2つまで）。
+  ・つなぎの定番: "And here's the thing:" "Plot twist:" "Brace yourself:" "No, really." "Spoiler:" "It gets better." "The mad part?"
+    （同じものを1本で2回使わない）。
+  ・数字の言い方: "a whopping £40 million", "barely £3,000 a month", "nearly double"。週給で語るのがイギリス流（"£80,000 a week"）。
+    大きな金額は身近な比較で（"That's what a nurse earns in forty years."）。
+  ・サッカーはイギリスのファンの言葉で: the gaffer, the Three Lions, the Prem, the Championship, non-league, a brace, a hat-trick, the dressing room。
+- 視聴者は35歳以上も多い → 若者スラング（innit, bruv, peng, no cap, rizz の多用）とアメリカ英語の言い回し（soccer, awesome, dude）は使わない。
+- 1文目（フック）は事実か数字で直接的に: "This bloke earned £40 million – and he's skint today." "Did you know that…?" "Hardly anyone knows that…"
+  "Picture this: …"。"Hi guys, today I'm going to tell you…" のような前置きは書かない。
+- 締めは視聴者に話しかける短い1文: "Did you know that?" "Let me know in the comments." "Who was better – X or Y?" "Part two? Follow for more."
+  （毎回同じにしない）。
+- 日本語の作文の癖を持ち込まない: 「感動」「涙」「奇跡」「伝説」を連発しない（incredible / legend / unbelievable は1本に1回まで）、
+  感嘆符は1本に2つまで、説教調・美談の押し付けにしない。イギリス人らしい控えめで乾いたユーモア（understatement）を少し。
+- 【イギリス人がよく知っている話の場合】（1966年、Euro 96、Gazza の涙、Istanbul 2005、Leicester 2016 など）定番の流れを頭から語らない。
+  ほとんどの人が知らない細部を最初の3シーン以内に出す（"You know this story. You don't know this bit."）。
+- 事実の確実さ: 諸説ある話を確定した事実として書かない（"reportedly", "so the story goes", "still disputed today"）。
+  あだ名・名言・チャントは、イギリスで実際に広く使われている言い回しをそのまま使う。確認できないものは書かない。
+- 年号はTTSで読まれるので、1本で読む年号は2〜3個まで。象徴的な年（1966, 1996, 2005, 2016 など）だけ残し、他は
+  "in the early noughties", "a few years later" に言い換える。
 """ + _LATIN_NOTE.format(name="英語", line_max=13, num="£1.2 million, 3,000"),
         "tts_rule": "数字・略語・記号は読み上げる形の英単語に直す"
                     "（例: £1.2m→one point two million pounds、NBA→N B A、172cm→one hundred and seventy-two centimetres）",
@@ -147,6 +171,31 @@ LANGS.update({
 - 標準フランス語。視聴者への呼びかけは vous で統一（tu と混ぜない）。スラング・verlan の多用はしない。
 - アクサン（é, è, à, ç, ô…）を正しく付ける。「?」「!」「:」の前には半角スペース（フランス式）。
 - 日本・韓国などの人名・地名はフランスのメディアで一般的な表記にする。
+- 【書き手の役】あなたはフランス生まれ・フランス育ちの30代のTikTokクリエイター（スポーツ・雑学チャンネル、フォロワー数十万）。
+  フランス人がフランス人のために、カフェで友達に面白い話をするように語る。翻訳者ではない。
+  日本語の例文を訳すのではなく、同じ内容を「最初からフランス語で考えて」書く。フランス人が読んで翻訳臭さを一切感じないこと。
+- 話し言葉のフランス語（français parlé）で書く:
+  ・短い文。主文を先に。長い関係節（qui… que… dont…）の連続や接続法の多用は避ける（TTSで聞き取りやすく）。
+  ・自然な口語を少し: « en fait », « du coup », « bref », « franchement », « carrément »（1文に1つまで。使いすぎない）。
+    否定の ne は落とさない（ナレーションなので標準の書き言葉寄り）。
+  ・つなぎの定番: « Et là, » « Le détail fou : » « Attention : » « Sans blague. » « Spoiler : » « Mieux encore : »
+    « Le plus dingue ? »（同じものを1本で2回使わない）。
+  ・数字の言い方: « pas moins de 40 millions », « à peine 3 000 euros par mois », « près du double »。
+    大きな金額は身近な比較で（« Ça représente quarante ans de SMIC. »）。
+  ・サッカーはフランスのファンの言葉で: les Bleus, le sélectionneur, la Ligue 1, le Classique, le vestiaire, Clairefontaine, un doublé, un triplé。
+- 視聴者は35歳以上も多い → 若者スラング・verlan（wesh, frère, ouf, chelou, le seum の多用）は使わない。英語の混ぜすぎもしない。
+- 1文目（フック）は事実か数字で直接的に: « Ce joueur a gagné 40 millions – aujourd'hui, il est ruiné. » « Vous saviez que… ? »
+  « Presque personne ne sait que… »。« Salut tout le monde, aujourd'hui je vais vous raconter… » のような前置きは書かない。
+- 締めは視聴者に話しかける短い1文: « Vous le saviez ? » « Dites-le en commentaire. » « Qui était le meilleur : X ou Y ? »
+  « Une partie 2 ? Abonnez-vous. »（毎回同じにしない）。
+- 日本語の作文の癖を持ち込まない: 「感動」「涙」「奇跡」「伝説」を連発しない（incroyable / légende / dingue は1本に1回まで）、
+  感嘆符は1本に2つまで、説教調・美談の押し付けにしない。フランス人らしく、事実ベースで少し皮肉の効いた語り。
+- 【フランス人がよく知っている話の場合】（1998年の優勝、2006年の頭突き、Knysna 2010 など）定番の流れを頭から語らない。
+  ほとんどの人が知らない細部を最初の3シーン以内に出す（« Cette histoire, vous la connaissez. Mais pas ce détail. »）。
+- 事実の確実さ: 諸説ある話を確定した事実として書かない（« paraît-il », « selon la légende », « encore aujourd'hui débattu »）。
+  あだ名・名言は、フランスで実際に広く使われている言い回しをそのまま使う（自分で訳し直した表現を作らない）。
+- 年号はTTSで長く読まれる（1998 → mille neuf cent quatre-vingt-dix-huit）。1本で読む年号は2〜3個まで。
+  象徴的な年（1958, 1984, 1998, 2018 など）だけ残し、他は « au début des années 2000 », « quelques années plus tard » に言い換える。
 """ + _LATIN_NOTE.format(name="フランス語", line_max=13, num="1,2 million d'euros, 3 000"),
         "tts_rule": "数字・略語・記号は読み上げる形のフランス語に直す"
                     "（例: 1,2 M€→un virgule deux million d'euros、NBA→N B A、172 cm→cent soixante-douze centimètres）",

@@ -60,7 +60,7 @@ class DeSoccer(Case):
         self.assertEqual(extras.scope_of(r[1]), "")
 
     def test_viet_content(self):
-        self.assertIn('if p.get("sport") == "soccer" and scope == "de_nat"', Path(script_gen.__file__).read_text(encoding="utf-8"))
+        self.assertIn("de_nat", script_gen.SOCCER_NAT_LEAD)
         self.assertIn("ドイツ人のサッカー選手", script_gen.SOCCER_DE_NAT_LEAD)
         self.assertFalse(extras.soccer_de_nat("Bóng đá Đức, chỉ cầu thủ Đức", "ja"))       # chỉ tab Đức
         self.assertFalse(extras.soccer_de_nat("Bóng đá (không chỉ cầu thủ Đức)", "de"))

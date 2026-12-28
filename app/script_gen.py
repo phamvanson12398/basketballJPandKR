@@ -467,6 +467,50 @@ SOCCER_PACING_DE = """
 - 20〜30秒あたりに2つ目のフック（„Und jetzt kommt's:"）を置く。数字は1シーンに1つまで、比較で見せる。
 - 終盤は短く: 答え → 冒頭につながる1文 → 短い問いかけ（„Hättest du's gewusst?"）で終える。目標秒数より長くしない。
 """
+# 🇫🇷 ⚽ / 🇬🇧 ⚽ Luật bóng đá riêng cho video tiếng Pháp / tiếng Anh (Anh)
+SOCCER_RULE_FR = """## 競技: サッカー（フランスの視聴者向け: Ligue 1 / Ligue 2 / Coupe de France / les Bleus / Ligue des champions / Coupe du monde・Euro）
+- フランスのファンが使う言葉で: but, passe décisive, penalty, coup franc, triplé, hors-jeu, VAR, transfert, indemnité, sélection,
+  Ballon d'Or, meilleur buteur, relégation, maintien, derby, Classique（PSG – OM）, sélectionneur, vestiaire, centre de formation（Clairefontaine）。
+- 数字（得点・出場数・移籍金・順位）は L'Équipe・Transfermarkt・FFF・LFP・大手報道で確認。移籍の噂は „selon la presse" と書き、確定扱いしない。
+- 外国の選手・クラブ名はフランスのメディアの表記（le Bayern Munich, Manchester City）。tts も同じ綴りでよい（略語だけ言い換える: OM→l'OM, PSG→le PSG）。
+- フランスの視聴者は1998年・2018年の優勝、banlieue（郊外）から世界へ、centre de formation の物語に強い愛着がある。
+  クラブ名・都市名・スタジアム名（Parc des Princes, Vélodrome, Stade de France）を具体的に入れる。特定のクラブ・ファンをバカにしない。
+- action: but・penalty・arrêt・titre・célébration=高、transfert や classement の説明=低。
+- image_query は「選手名 + クラブ名/équipe de France + 場面（but / célébration / trophée）+ 年」（フランス語・英語）、
+  video_query は「選手名 + but / résumé + 試合（例: Zidane but finale 1998, Mbappé triplé finale 2022）」。
+- video_query は必ず試合・セレモニーの映像が出る言葉にする。interview・conférence de presse・plateau 系は狙わない。"""
+SOCCER_RULE_GB = """## 競技: サッカー（イギリスの視聴者向け: Premier League / EFL / FA Cup / England・Scotland・Wales / Champions League / World Cup・Euros）
+- イギリスのファンが使う言葉で: goal, assist, penalty, free kick, hat-trick, offside, VAR, transfer fee, cap, Golden Boot,
+  relegation, survival, derby, the gaffer / manager, dressing room, academy, non-league, promotion, play-off final, "on a free"。
+- 数字（得点・出場数・移籍金・順位）は BBC Sport・Sky Sports・Transfermarkt・The Athletic・公式発表で確認。移籍の噂は "reportedly" と書き、確定扱いしない。
+- 給料は週給で語るのがイギリス流（£80,000 a week）。大きな金額は身近な比較で（"more than a nurse earns in ten years"）。
+- 外国の選手・クラブ名はイギリスのメディアの表記（Bayern Munich, Inter Milan）。tts も同じ綴りでよい（略語だけ言い換える: Man Utd→Manchester United）。
+- イギリスの視聴者は自分のクラブへの愛着とライバル意識が強い → クラブ名・都市名・スタジアム名（Old Trafford, Anfield, Wembley）を具体的に。
+  banter（軽い皮肉）は少しならよいが、特定のクラブ・ファン・地域をバカにしない。
+- action: goal・penalty・save・trophy lift・celebration=高、fees や league table の説明=低。
+- image_query は「選手名 + クラブ名/England + 場面（goal / celebration / trophy）+ 年」、
+  video_query は「選手名 + goal / highlights + 試合（例: Gerrard Istanbul 2005 goal, Rashford free kick）」。
+- video_query は必ず試合・セレモニーの映像が出る言葉にする。interview・press conference・podcast 系は狙わない。"""
+SOCCER_RULE = {"de": SOCCER_RULE_DE, "fr": SOCCER_RULE_FR, "en_gb": SOCCER_RULE_GB}
+# nhịp giữ người xem (bóng đá / boxing, kiểu chuyện ít ai biết) cho video tiếng Pháp / tiếng Anh
+_PACING_WEST = """
+## {what}動画の視聴維持（最重要。上の構成より優先）
+- 最初の10秒がすべて。1シーン目はフックだけ（2チャンク以内・約3秒）: 意外な事実か数字1つ（{hook}）。
+  2シーン目ですぐ2つ目の驚き（対比の数字 / 本人の実際の言葉 / {turn}）。前置き・挨拶は書かない。
+- 「みんなが知っている姿」は1文だけ。経歴の説明を2文以上続けない。
+- 7〜8秒ごとに必ず新しいもの（数字・反転・本人の言葉・具体的な場面）を出す（{links}）。
+  説明の文が2つ続いたら、次は必ず場面か数字にする。
+- 20〜30秒あたりに2つ目のフック（{second}）を置く。数字は1シーンに1つまで、比較で見せる。
+- 終盤は短く: 答え → 冒頭につながる1文 → 短い問いかけ（{ask}）で終える。目標秒数より長くしない。
+"""
+PACING_WEST = {
+    "fr": dict(hook="« Il a joué la Coupe du monde avec des chaussures prêtées. »", turn="« Mais tout a commencé ailleurs. »",
+               links="« Mais », « Et là ? », « Le détail fou : », « Sans blague. »", second="« Et c'est là que tout bascule : »",
+               ask="« Vous le saviez ? »"),
+    "en_gb": dict(hook="'He scored in eleven games in a row – a few years after playing non-league.'", turn="'But here's where it started.'",
+                  links="'But', 'And then?', 'Here's the thing:', 'No, really.'", second="'And this is where it gets mad:'",
+                  ask="'Did you know that?'"),
+}
 BASEBALL_PACING = """
 ## 野球動画の視聴維持（最重要。上の構成より優先。前回は平均18秒で離脱・完走9%だった）
 - 前回の視聴維持グラフ: 最初の9秒で約7割が離脱（特に6〜9秒）、その後は最後まで緩やかにしか減らなかった。
@@ -755,7 +799,8 @@ _BOX_LEAD = """
 - ただし下のタイトル・テーマ・元記事が特定の海外選手を主役に指定している時は、その指定に従う。
 """
 BOXING_NAT_LEAD = {"ja": _BOX_LEAD.format(who="日本人ボクサー"), "ko": _BOX_LEAD.format(who="韓国人ボクサー"),
-                   "de": _BOX_LEAD.format(who="ドイツ人ボクサー")}
+                   "de": _BOX_LEAD.format(who="ドイツ人ボクサー"), "fr": _BOX_LEAD.format(who="フランス人ボクサー"),
+                   "en_gb": _BOX_LEAD.format(who="イギリス人ボクサー")}
 # 🇩🇪 🥊 Luật boxing riêng cho video tiếng Đức (luật chung viết cho Nhật / Hàn: JBC, đọc tên bằng kana, quy ra yên / won)
 BOXING_RULE_DE = """## 競技: ボクシング（ドイツの視聴者向け: ドイツの選手・ドイツで行われた試合・世界の名勝負）
 - ドイツのファンが使う言葉で: Gewichtsklasse（Fliegengewicht … Halbschwergewicht, Schwergewicht）, Weltmeister, Titelverteidigung,
@@ -771,12 +816,43 @@ BOXING_RULE_DE = """## 競技: ボクシング（ドイツの視聴者向け: �
 - image_query は「選手名 + Kampf / Gegner + 年 / Gürtel」（ドイツ語・英語）、video_query は「選手名 vs 相手 + 年 + Highlights / K.o.」。
   インタビュー・Pressekonferenz・Talk 系は狙わない。
 - 選手の私生活のうわさ・未確認の犯罪歴は書かない。ボクシングの危険（脳へのダメージなど）を笑い話にしない。"""
+BOXING_RULE_FR = """## 競技: ボクシング（フランスの視聴者向け: フランスの選手・フランスで行われた試合・世界の名勝負）
+- フランスのファンが使う言葉で: catégorie de poids（mouche … mi-lourds, lourds）, champion du monde, défense du titre, K.-O., arrêt de l'arbitre,
+  victoire aux points (unanime / partagée), knock-down, round / reprise, palmarès（〇 combats, 〇 victoires dont 〇 avant la limite）,
+  bourse, coin, entraîneur, retour, revanche, les quatre fédérations (WBA, WBC, IBF, WBO)。
+- 戦績・K.-O. 数・試合日・会場は BoxRec・FFBoxe・L'Équipe・RMC Sport・Canal+ の報道で確認する。
+- フランスの視聴者が懐かしむ題材: Marcel Cerdan とエディット・ピアフ、Georges Carpentier、Jean-Claude Bouttier と Carlos Monzón、
+  Brahim Asloum、Jean-Marc Mormeck、五輪の金メダル（Tony Yoka・Estelle Mossely）、今の選手は必ず WebSearch で最新を確認。
+- 外国の選手名はフランスのメディアの表記（Mohamed Ali, Mike Tyson）。tts も同じ綴りでよい。金額はユーロ（ドルならユーロの目安も）。
+- 海外の選手が主役の時は、最初に名前を出す時に一言で「どんな男か」を添える（« l'Argentin Carlos Monzón, invaincu pendant treize ans »）。
+- action: K.-O. の瞬間・knock-down・逆転・判定の発表・ベルトを掲げる瞬間=高、戦績の説明=低。
+- image_query は「選手名 + combat / adversaire + 年 / ceinture」、video_query は「選手名 vs 相手 + 年 + résumé / K.-O.」。
+  interview・conférence de presse 系は狙わない。
+- 選手の私生活のうわさ・未確認の犯罪歴は書かない。ボクシングの危険（脳へのダメージなど）を笑い話にしない。"""
+BOXING_RULE_GB = """## 競技: ボクシング（イギリスの視聴者向け: イギリスの選手・イギリスで行われた試合・世界の名勝負）
+- イギリスのファンが使う言葉で: weight class（flyweight … light-heavyweight, heavyweight）, world champion, title defence, KO, TKO,
+  stoppage, points decision (unanimous / split), knockdown, round, record（〇 fights, 〇 wins, 〇 KOs）, purse, corner, trainer,
+  comeback, rematch, undisputed, the four belts (WBA, WBC, IBF, WBO), Lonsdale Belt, British title。
+- 戦績・KO 数・試合日・会場は BoxRec・BBBofC・BBC Sport・Sky Sports・The Ring・大手紙の報道で確認する。
+- イギリスの視聴者が懐かしむ題材: Henry Cooper と Cassius Clay（1963）、Frank Bruno、Chris Eubank と Nigel Benn、Lennox Lewis、
+  Naseem Hamed、Ricky Hatton、Joe Calzaghe、Carl Froch と George Groves の Wembley、Anthony Joshua、Tyson Fury（最新は必ず WebSearch で確認）。
+- 外国の選手名はイギリスのメディアの表記。tts も同じ綴りでよい。金額はポンド（ドルならポンドの目安も）。
+- 海外の選手が主役の時は、最初に名前を出す時に一言で「どんな男か」を添える（"Mexico's Julio César Chávez – 89 fights unbeaten"）。
+- action: KO の瞬間・knockdown・逆転・判定の発表・ベルトを掲げる瞬間=高、戦績の説明=低。
+- image_query は「選手名 + fight / opponent + 年 / belt」、video_query は「選手名 vs 相手 + 年 + highlights / knockout」。
+  interview・press conference・podcast 系は狙わない。
+- 選手の私生活のうわさ・未確認の犯罪歴は書かない。ボクシングの危険（脳へのダメージなど）を笑い話にしない。"""
+BOXING_RULE = {"de": BOXING_RULE_DE, "fr": BOXING_RULE_FR, "en_gb": BOXING_RULE_GB}
 # 🇩🇪 ⚽ tab Đức, nút "chỉ cầu thủ Đức" (dấu 【主役の範囲: ドイツ人のサッカー選手だけ】)
-SOCCER_DE_NAT_LEAD = """
-## サッカーの主役（ドイツ人選手だけ）
-- 主役はドイツ人のサッカー選手・監督にする（ランキングに入れる選手も同じ）。外国人選手は対戦相手・チームメイト・比較として短く出すだけ。
+_SOCCER_NAT_LEAD = """
+## サッカーの主役（{who}選手だけ）
+- 主役は{who}のサッカー選手・監督にする（ランキングに入れる選手も同じ）。外国人選手は対戦相手・チームメイト・比較として短く出すだけ。
 - ただし下のタイトル・テーマ・元記事が特定の外国人選手を主役に指定している時は、その指定に従う。
 """
+SOCCER_NAT_LEAD = {"de_nat": _SOCCER_NAT_LEAD.format(who="ドイツ人"), "fr_nat": _SOCCER_NAT_LEAD.format(who="フランス人"),
+                   "gb_nat": _SOCCER_NAT_LEAD.format(who="イギリス人")}
+SOCCER_DE_NAT_LEAD = SOCCER_NAT_LEAD["de_nat"]
+_NAT_VI = {"de_nat": "Đức", "fr_nat": "Pháp", "gb_nat": "Anh"}
 # 🥋 RIZIN / MMA Nhật (dấu 【主役の範囲: RIZIN…】 ở đầu topic): dùng khung boxing nhưng thay luật thuật ngữ
 RIZIN_LEAD = """
 ## 競技: 総合格闘技 MMA・RIZIN（最重要。上の「競技: ボクシング」の用語・確認先と食い違う時はこちらに従う）
@@ -1142,15 +1218,15 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log("🌍 Bóng chày: cầu thủ khắp thế giới")
     elif baseball and p.get("lang", "ja") in BASEBALL_LEAD:    # ⚾ Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
         extra += BASEBALL_LEAD[p.get("lang", "ja")]
-    if p.get("sport") == "soccer" and scope == "de_nat":                   # 🇩🇪 ⚽ chỉ cầu thủ Đức
-        extra += SOCCER_DE_NAT_LEAD
-        log("🇩🇪 Bóng đá: chỉ cầu thủ Đức")
+    if p.get("sport") == "soccer" and scope in SOCCER_NAT_LEAD:            # 🇩🇪🇫🇷🇬🇧 ⚽ chỉ cầu thủ trong nước
+        extra += SOCCER_NAT_LEAD[scope]
+        log(f"⚽ Bóng đá: chỉ cầu thủ {_NAT_VI[scope]}")
     if p.get("sport") == "boxing" and scope == "rizin":                    # 🥋 RIZIN / MMA Nhật
         extra += RIZIN_LEAD
         log("🥋 RIZIN / MMA Nhật")
     if p.get("sport") == "boxing" and scope == "nat" and p.get("lang", "ja") in BOXING_NAT_LEAD:   # 🥊 chỉ võ sĩ Nhật / Hàn
         extra += BOXING_NAT_LEAD[p.get("lang", "ja")]
-        log("🥊 Boxing: chỉ võ sĩ " + {"ko": "Hàn", "de": "Đức"}.get(p.get("lang"), "Nhật"))
+        log("🥊 Boxing: chỉ võ sĩ " + {"ko": "Hàn", "de": "Đức", "fr": "Pháp", "en_gb": "Anh"}.get(p.get("lang"), "Nhật"))
     is_hist = p.get("sport") == "history" or p.get("genre") == "history"
     if not is_hist:                                   # 🎯 ảnh mở đầu: từ khóa ảnh cuốn nhất + chữ to + có phải chuyện tiền
         from .cover import rule as cover_rule
@@ -1174,6 +1250,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
            else SOCCER_PACING_DE.replace("サッカー動画", "サッカー動画" if p.get("sport") == "soccer" else "スポーツ動画")
                 if p.get("sport") in ("soccer", "boxing") and p.get("lang") == "de"
                 and btype in (None, "zatsugaku")
+           else _PACING_WEST.format(what="サッカー" if p.get("sport") == "soccer" else "スポーツ", **PACING_WEST[p.get("lang")])
+                if p.get("sport") in ("soccer", "boxing") and p.get("lang") in PACING_WEST and btype in (None, "zatsugaku")
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
         line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
@@ -1185,8 +1263,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
                         if p.get("audience") == "35plus" else
                         "昔の話なら必ず入れる。今年の出来事の話なら空でよい。"))
                        if resolve_variant(p) not in ("history", "horse") and resolve_layout(p) == "sports" else ""),
-        sport_rule=(SOCCER_RULE_DE if p.get("sport") == "soccer" and p.get("lang") == "de" else
-                    BOXING_RULE_DE if p.get("sport") == "boxing" and p.get("lang") == "de" and scope != "rizin" else
+        sport_rule=(SOCCER_RULE[p.get("lang")] if p.get("sport") == "soccer" and p.get("lang") in SOCCER_RULE else
+                    BOXING_RULE[p.get("lang")] if p.get("sport") == "boxing" and p.get("lang") in BOXING_RULE and scope != "rizin" else
                     SPORTS.get(p.get("sport") or "other", SPORTS["other"])["rule"].replace("{country}", L["country"])),
         image_rule=hist["image"], video_rule=hist["video"],
         title=p.get("title") or "（なし。テーマから魅力的なタイトルを考える）",

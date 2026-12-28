@@ -373,6 +373,16 @@ Thêm nút (nút cũ của tab Đức giữ nguyên): **🇩🇪 Bóng đá: ch�
 - Các nút "chỉ cầu thủ Đức": AI chỉ gợi ý cầu thủ / HLV người Đức, ý tưởng về cầu thủ nước ngoài bị lọc bỏ
   (trừ khi bạn gõ tên cụ thể trong ô yêu cầu); lúc viết content cũng giữ nhân vật chính là người Đức.
 
+### 🇫🇷 🏴 Tab Pháp và tab Anh: bóng đá + boxing như tab Đức
+Mỗi tab thêm 16 nút (nút cũ giữ nguyên):
+- ⚽ **chỉ cầu thủ Pháp / Anh** · 🔥 hồi sinh · 👋 chia tay giải nghệ · 💴 lương, gia đình & chuyện đời · 👨‍👩‍👧 bố mẹ & vợ con ·
+  💰 lương & tiền thưởng · 💸 tiêu phung phí chịu chơi · 🌍 cầu thủ thế giới.
+- 🥊 **chỉ võ sĩ Pháp / Anh** và đủ các kiểu như trên · 🌍 Boxing thế giới.
+- Nút "chỉ … Pháp / Anh" lọc bỏ cầu thủ / võ sĩ nước ngoài ("Anh" = Anh, Scotland, xứ Wales, Bắc Ireland; không gồm Cộng hòa Ireland).
+- Viết content: luật bóng đá / boxing riêng cho tiếng Pháp và tiếng Anh (từ ngữ fan, nguồn tra L'Équipe / BBC Sport…, lương tuần kiểu Anh),
+  nhịp giữ người xem, luật văn phong "người bản xứ viết" như tiếng Đức, và 10 kịch bản mẫu
+  (🇫🇷 Fontaine, Mbappé, Zidane, Giroud, Cerdan · 🏴 chú chó Pickles 1966, Rashford, Southgate, Gerrard, Henry Cooper).
+
 ### 🇩🇪 🥊 Tab Đức: boxing có đủ các ngách như Nhật / Hàn
 Thêm nút (nút 🥊 Boxen cũ giữ nguyên): **🥊 Boxing Đức: chỉ võ sĩ Đức** · **🔥 hồi sinh / tái xuất** · **👋 chia tay giải nghệ** ·
 **💴 lương, gia đình & chuyện đời** · **👨‍👩‍👧 bố mẹ & vợ con** · **💰 tiền đấu & tiền thưởng** (Kampfbörse, hợp đồng RTL / ARD / ZDF, Universum / Sauerland) ·
