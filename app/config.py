@@ -67,6 +67,7 @@ DEFAULT_SETTINGS = {
     "cover_ai": "antigravity",     # 🎯 ảnh mở đầu chuyện tiền: ghép tiền bằng antigravity / gemini / local (ghép tại chỗ) / off
     "ai_media": "image",           # 🤖 cảnh không tìm được ảnh / video thật → AI tạo: image / both (thử cả video, cần plugin) / off
     "cover_labels": False,         # chữ vàng to (VD 年俸40億円) + nhãn năm đỏ (VD 1985年) đè lên ảnh mở đầu; mặc định KHÔNG hiện
+    "ai_edit_label": False,        # nhãn nhỏ “※AI加工イメージ” trên ảnh mở đầu do AI sửa; mặc định KHÔNG hiện (bạn tự bật nhãn AI khi đăng TikTok)
     "gemini_api_key": "",
     "gemini_model": "gemini-2.5-flash",
     "retention_edit": True,        # biên tập giữ chân người xem sau khi viết (thi 5 hook, sửa cảnh yếu)            # tự kiểm tra sự thật sau khi viết content (thêm ~2–5 phút)      # Claude xem ảnh ứng viên, chọn ảnh hợp nội dung (chậm hơn ~15–30s/cảnh ảnh)   # Claude xem hình xác nhận video có ĐÚNG nhân vật (chậm hơn ~20–40s/cảnh video)     # tìm thêm video công khai trên Facebook (qua công cụ tìm kiếm, không cần đăng nhập)

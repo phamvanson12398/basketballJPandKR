@@ -26,7 +26,15 @@ def ass(name, src="cover-gemini", lang="ja"):
 
 
 class Layout(Case):
+    def test_nhan_AI_sua_mac_dinh_tat(self):
+        """🏷️ Ảnh mở đầu AI sửa: mặc định không còn nhãn “※AI加工イメージ”; bật lại trong Cài đặt thì có."""
+        for lang in ("ja", "de"):
+            self.assertNotIn(cover.AI_LABEL[lang], ass("general", lang=lang))
+        save_settings({"ai_edit_label": True})
+        self.assertIn(cover.AI_LABEL["ja"], ass("general"))
+
     def test_nhan_AI_co_o_moi_bo_cuc(self):
+        save_settings({"ai_edit_label": True})                  # bạn bật nhãn trong Cài đặt
         for name in layouts.BUILDERS:
             for lang in ("ja", "ko", "de"):
                 with self.subTest(name=name, lang=lang):

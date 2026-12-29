@@ -362,6 +362,7 @@ def money_cover(pid: str, log) -> bool:
     P.update(pid, apply)
     name = {"antigravity": "Antigravity", "gemini": "Gemini", "local": "ghép dải ảnh núi tiền thật"}[used]
     if used != "local":
-        log("  🎯 Ảnh do AI sửa → góc ảnh có nhãn nhỏ “※AI加工イメージ”; khi đăng TikTok nhớ bật nhãn nội dung AI.")
+        log("  🎯 Ảnh do AI sửa" + (" → góc ảnh có nhãn nhỏ “※AI加工イメージ”" if load_settings().get("ai_edit_label") else "")
+            + "; khi đăng TikTok nhớ bật nhãn nội dung AI.")
     log(f"  🎯 Ảnh mở đầu: đã ghép tiền vào ảnh cầu thủ bằng {name} ({time.time() - t0:.0f}s). Ảnh gốc vẫn ở danh sách ảnh của cảnh 1.")
     return True

@@ -654,6 +654,8 @@ def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja", name: str =
         if any(is_ai(x) for x in items):
             lab = LABEL.get(lang or "ja", LABEL["ja"])
         elif i == 0 and str(items[0].get("src") or "") in ("cover-antigravity", "cover-gemini"):
+            if not load_settings().get("ai_edit_label"):     # ⚙️ bạn tắt nhãn “※AI加工イメージ” (mặc định tắt)
+                continue
             lab = AI_LABEL.get(lang or "ja", AI_LABEL["ja"])
         else:
             continue
