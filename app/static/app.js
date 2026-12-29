@@ -2389,6 +2389,20 @@ const BULK_ASK = {delete: n => `Xóa ${n} video? Các video vào 🗑️ Thùng 
   stop: n => `⏹ Dừng hẳn ${n} video? Bỏ khỏi hàng đợi tự chạy và tắt luôn bước đang chạy.`,
   full: n => `Cho ${n} video chạy thẳng ra video (tự duyệt content, không chờ bạn đọc)?`,
   fiximg: n => `🩺 Kiểm tra & sửa ảnh ${n} video?\n- Ảnh trùng / không thấy rõ mặt → thay ảnh khác, cảnh thiếu ảnh → tìm lại (cảnh bạn tự chọn ảnh giữ nguyên).\n- Video đã xuất mà chưa đánh dấu đã đăng → xuất lại (ảnh cắt theo mặt) và chép đè vào thư mục chờ đăng.\nChạy lần lượt theo hàng đợi, có thể mất khá lâu.`};
+// 🗂️ mở mỗi video đã tích ở 1 tab mới (link /?p=<mã video> mở thẳng trang video đó)
+$('#boardOpenTabs').onclick = () => {
+  const ids = [...BOARD_SEL];
+  if (!ids.length) return alert('Tích chọn video trước nhé');
+  if (ids.length > 15 && !confirm(`Mở ${ids.length} tab cùng lúc? Nhiều tab quá máy có thể chậm.`)) return;
+  let blocked = 0;
+  for (const id of ids) {
+    const w = window.open(`/?p=${encodeURIComponent(id)}`, '_blank');
+    if (!w) blocked++;
+  }
+  $('#boardMsg').textContent = blocked
+    ? `🗂️ Mở được ${ids.length - blocked}/${ids.length} tab. Trình duyệt đang chặn cửa sổ bật lên: bấm biểu tượng 🚫 ở cuối thanh địa chỉ → chọn "Luôn cho phép cửa sổ bật lên" cho trang này → bấm lại nút.`
+    : `🗂️ Đã mở ${ids.length} video, mỗi video 1 tab.`;
+};
 $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   const ids = [...BOARD_SEL];
   if (!ids.length) return alert('Tích chọn video trước nhé');

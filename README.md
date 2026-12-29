@@ -373,6 +373,11 @@ Thêm nút (nút cũ của tab Đức giữ nguyên): **🇩🇪 Bóng đá: ch�
 - Các nút "chỉ cầu thủ Đức": AI chỉ gợi ý cầu thủ / HLV người Đức, ý tưởng về cầu thủ nước ngoài bị lọc bỏ
   (trừ khi bạn gõ tên cụ thể trong ô yêu cầu); lúc viết content cũng giữ nhân vật chính là người Đức.
 
+### 🗂️ Mở nhiều video, mỗi video 1 tab
+📋 Tổng quan → tích các video → bấm **🗂️ Mở mỗi video 1 tab**: mỗi video mở ở một tab mới (link `/?p=<mã video>`), xem lại cho nhanh.
+Lần đầu trình duyệt có thể chặn (chỉ mở được 1 tab): bấm biểu tượng 🚫 ở cuối thanh địa chỉ → **Luôn cho phép cửa sổ bật lên** → bấm lại nút.
+Tích hơn 15 video thì tool hỏi lại trước khi mở.
+
 ### 🇫🇷 🏴 Tab Pháp và tab Anh: bóng đá + boxing như tab Đức
 Mỗi tab thêm 16 nút (nút cũ giữ nguyên):
 - ⚽ **chỉ cầu thủ Pháp / Anh** · 🔥 hồi sinh · 👋 chia tay giải nghệ · 💴 lương, gia đình & chuyện đời · 👨‍👩‍👧 bố mẹ & vợ con ·
