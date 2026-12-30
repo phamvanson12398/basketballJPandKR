@@ -1130,6 +1130,69 @@ JOURNEY_SCREEN_RULE = """## 画面表示用テキストと地図データ（JSON
 - 地図シーンの image_query は、その地点・その時代の本人の写真（例:「大谷翔平 花巻東 2012」「손흥민 함부르크 2010」）。
   その写真が地図の上に「ポラロイド写真」として出る。全画面シーンの image_query は一番迫力のある場面。"""
 
+# 🏟️ Sa bàn chiến thuật: giải thích chiến thuật / vị trí / luật trên sa bàn (tactics.py)
+HOOK_TACTICS = """## 構成（最重要。「戦術ボードで解説」型: 画面は本物の戦術ボード（{field}）。選手の丸・ボール・矢印が動いて、
+1つの戦術・ポジションの役割・ルールを、実際の試合の1場面と結びつけて解説する）
+### 0. 題材選び（台本を書く前に WebSearch で確認する）
+- 解説する対象を1つに絞る: 戦術（{tactic_eg}）、ポジションの役割、ルールとその理由。
+- 必ず「実際にあった有名な場面・試合・ルール変更」と結びつける（例: {real_eg}）。純粋な教科書の説明だけにしない。
+- ルール・数字（年、試合、成功率、勝率など）は公式記録・大手報道・リーグ公式で確認したものだけ。
+
+### 1. フック（1シーン目・ボードなし・約3秒）: 実際の場面 + 意外な一言 / 問い
+- 1シーン目はボードを出さない（全画面の写真・動画）。例:「2023年、MLBはある守り方を禁止した」「この9秒で、王者は崩れた」。
+### 2. 普通の形（2シーン目・ボード）: 基準になる配置を見せる（{normal_eg}）
+### 3. 戦術のステップ（3〜5シーン・各シーン1ステップのボード）: 1ステップ = 1つの動き + 1つの数字か驚き
+- 前のボードの続きとして動かす（選手の位置は前のシーンの最後から続く）。一度に動かすのは1〜4人まで。
+- 「なぜ効くのか」を、動きを見せながら一言で言う（例:「打球の7割が右側に飛ぶからだ」）。
+### 4. 実際の結果（ボードなし推奨・全画面の写真/動画）: その戦術で起きた実際の結果・数字
+### 5. 締め（最後のシーン）: コメントを呼ぶ問いかけを1つだけ
+- 次のどちらかの型を優先（その国の自然な言い方で、字幕1〜2行に収まる短さ）:
+  A. 二択:「シフト禁止、賛成？反対？」「여러분이 감독이라면, 번트? 강공?」「Gegenpressing oder Ballbesitz – was ist besser?」
+  B. 「あなたが監督なら」: 「9回裏1点差、ノーアウト三塁。あなたならスクイズする？」「Letzte Minute, 1:0 vorne – würdest du so verteidigen?」
+  （35歳以上向けなら「この戦術で一番覚えている試合は？」のような記憶の問いもよい）
+- 知識クイズ（「〇〇年の布陣を知ってる？」）、選手・チームをけなす問い、「YESとコメント」のような釣り、問いを2つ以上並べるのは禁止。
+
+## 語り口・字幕
+- ドキュメンタリーの常体、短い文。専門用語は一言で補足（例:「シフト、つまり守備位置を大きくずらす作戦」）。
+- 字幕はボードの下に出る: 1チャンク = 1〜2行、1行は最大11文字（ラテン文字の言語は約20文字）。
+- 強調: 〈〉= 黄色（戦術名・数字・選手名）、〔〕= 赤（失点・禁止・失敗）。tts には記号を入れない。
+"""
+TACTICS_BOARD_SOCCER = """## 戦術ボードのデータ（各シーンの "board"。サッカー・縦向きのピッチ）
+- 座標は 0〜100: x = 左→右、y = 0 が下のゴール（チームAの自陣）、100 が上のゴール（チームAが攻める方向）。
+- チームA = 赤（解説の主役・攻める側）、チームB = 青。
+- "view": "full"（全体）/ "top"（上半分）/ "bottom" / "center" / "box_top"（上のペナルティエリア）/ "box_bottom"。
+- "formation_a" / "formation_b": "4-3-3" などで11人を自動配置（id は A1〜A11 / B1〜B11、背番号 = 番号）。最初のボードで使う。
+- "players": 追加・移動させたい選手だけ [{"id": "A10", "team": "A", "label": "10", "x": 55, "y": 70}]。前のボードの選手はそのまま残る。
+- "ball": ボールを持つ選手の id（または [x, y]）。
+- "moves": 動き（最大6つ）。"t": [開始, 終了] はシーン内の割合 0〜1。
+  pass（from → to: 選手id か [x,y]）/ dribble（who → to）/ run（who → to、ボールなし）/ press（who → to: 相手id、詰める）/ shot（from → "GOAL"）。
+- "zones": 強調する範囲 [{"x": 60, "y": 70, "r": 12, "color": "red", "label": "密集"}] または長方形 {"x0","y0","x1","y1"}。color: red/blue/yellow/green。
+- "lines": 横線 [{"y": 72, "label": "オフサイドライン"}]。"focus": 光らせる選手 id。"note": ボード下の短い見出し（最大16文字）。
+- 例: {"view": "top", "ball": "B6", "moves": [{"type": "pass", "from": "B6", "to": "B10", "t": [0, 0.3]},
+  {"type": "press", "who": "A9", "to": "B10", "t": [0.25, 0.6]}], "zones": [{"x": 60, "y": 60, "r": 12, "color": "red", "label": "8秒で奪う"}],
+  "focus": ["A9"], "note": "失った瞬間に囲む"}"""
+TACTICS_BOARD_BASEBALL = """## 戦術ボードのデータ（各シーンの "board"。野球・上から見たグラウンド、本塁が下）
+- 座標は 0〜100: x = 左→右（三塁側が左、一塁側が右）、本塁 (50,12)、一塁 (66,28)、二塁 (50,44)、三塁 (34,28)、マウンド (50,28)、外野は上。
+- チームA = 赤（攻撃: 打者 "B"、走者 "R1" "R2" "R3"）、チームB = 青（守備）。
+- 守備位置は "pos" だけで自動配置: P C 1B 2B SS 3B LF CF RF（例: {"id": "SS", "team": "B", "pos": "SS"}）。
+  シフトなどで位置を変える時は x, y を書く。打者は {"id": "B", "team": "A", "pos": "B", "label": "打"}。
+- "view": "full"（全体）/ "infield"（内野）/ "home"（本塁付近）/ "outfield"（外野）。
+- "players": 最初のボードで全員、以降は動かす選手だけ（前のボードの選手はそのまま残る）。
+- "ball": ボールを持つ選手の id（最初は "P"）。
+- "moves": 動き（最大6つ）。"t": [開始, 終了] はシーン内の割合 0〜1。
+  pitch（投球: P → 本塁）/ hit（打球: from "B" → to [x,y]）/ throw（送球: from → to: 選手id か "1B" "2B" "3B" "HOME"）/
+  run（走者・野手の移動: who → to: 塁名か [x,y]）。
+- "zones": 強調範囲 [{"x0": 50, "y0": 30, "x1": 75, "y1": 55, "color": "red", "label": "内野3人が右側"}] または円 {"x","y","r"}。
+- "focus": 光らせる選手 id。"note": ボード下の短い見出し（最大16文字）。
+- 例: {"view": "infield", "moves": [{"type": "pitch", "t": [0, 0.2]}, {"type": "hit", "from": "B", "to": [60, 46], "t": [0.25, 0.5]},
+  {"type": "run", "who": "SS", "to": [60, 46], "t": [0.25, 0.5]}, {"type": "throw", "from": "SS", "to": "1B", "t": [0.6, 0.8]},
+  {"type": "run", "who": "B", "to": "1B", "t": [0.3, 0.95]}], "note": "ヒット性の当たりがアウトに"}"""
+TACTICS_SCREEN_RULE = """## 画面表示用テキスト（JSON の "screen"）
+- screen.title: ボードの上に常に出るタイトル（最大14文字。例:「シフト禁止の本当の理由」「Gegenpressing erklärt」）。
+- screen.team_a / screen.team_b: 赤チーム・青チームの名前（最大8文字。例:「攻撃」「守備」/「リバプール」「相手」）。
+- ボードを出すシーンにだけ "board" を入れる（上のデータ形式）。フック・実際の結果・写真で見せるシーンには入れない。
+- ボードのシーンは全体の半分以上（4〜7シーン）。ボードのない写真シーンの image_query は、実際の試合・選手の迫力ある場面。"""
+
 ERA_RULE = """## 1シーン目（最初の1秒で離脱させない。いちばん大事）
 - 1シーン目は写真1枚を止めて見せる（動画にしない）。その話の「当時」の写真になるよう、image_query に年と当時のチームを入れる
   （例:「バース 阪神 1985 優勝」「田畑一也 ヤクルト 1997」）。今の姿・今の試合の写真は狙わない。
@@ -1137,7 +1200,7 @@ ERA_RULE = """## 1シーン目（最初の1秒で離脱させない。いちば�
   {era_need}
 - 1シーン目の字幕は、フックの一番驚く部分が最初の1チャンクだけで伝わるようにする（文の前半だけで切らない）。"""
 SCENE_LABELS = ("stat", "split", "image_query2", "era", "mark", "mark_target",
-                "map_place", "map_lat", "map_lon", "map_info", "map_all",
+                "map_place", "map_lat", "map_lon", "map_info", "map_all", "board",
                 "story", "rank", "rank_label", "year", "chapter",
                 "banzuke", "name", "record", "kimarite", "score", "minute", "player", "team")
 
@@ -1217,6 +1280,20 @@ PROMPT = """あなたは{role}の人気ナレーション作家です。
 """
 
 
+def tactics_hook(baseball: bool) -> str:
+    if baseball:
+        return HOOK_TACTICS.format(
+            field="野球のグラウンドを上から見た図",
+            tactic_eg="守備シフト、スクイズ、ヒットエンドラン、バント処理、中継プレー、申告敬遠、ピッチクロック",
+            real_eg="2023年のMLBシフト禁止、1985年阪神のバックスクリーン3連発の配球、WBC決勝の継投",
+            normal_eg="9人の普通の守備位置、走者の位置")
+    return HOOK_TACTICS.format(
+        field="サッカーのピッチを上から見た図",
+        tactic_eg="ゲーゲンプレス、オフサイドトラップ、偽9番、3バックへの変更、ハイライン、カウンター",
+        real_eg="2022年W杯 日本がドイツを逆転した3バック変更、クロップのリバプール、ペップの偽9番",
+        normal_eg="両チームのフォーメーション（4-3-3 対 4-4-2 など）")
+
+
 def generate(pid: str, log, feedback: str = "") -> None:
     p = P.load(pid)
     L = LG.get(p.get("lang"))
@@ -1240,10 +1317,15 @@ def generate(pid: str, log, feedback: str = "") -> None:
     fullscreen = resolve_layout(p) == "fullscreen" and p.get("genre") in ("sports", "biography", "general", None)
     fs_plain = resolve_layout(p) == "fullscreen_plain"     # toàn màn hình KHÔNG tiêu đề 3 dòng: viết như thường, sub ngắn
     journey = resolve_layout(p) == "journey"                # 🗺️ bản đồ hành trình: cấu trúc 6 nhịp + địa điểm từng cảnh
+    tactics = resolve_layout(p) == "tactics"                # 🏟️ sa bàn chiến thuật: giải thích trên sa bàn + câu hỏi cuối
+    t_base = p.get("sport") == "baseball"
     typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     btype = story_type(p) if typed else None
     if btype and (fullscreen or korea_layout) and btype not in ("money", "spend"):
         btype = None
+    if tactics:
+        btype = None          # 🏟️ sa bàn: luôn theo cấu trúc riêng của bố cục
+        log(f"🏟️ Bố cục Sa bàn chiến thuật ({'bóng chày' if t_base else 'bóng đá'}): viết kiểu giải thích, có dữ liệu sa bàn từng cảnh")
     if journey:
         btype = None          # 🗺️ bản đồ hành trình: luôn theo cấu trúc riêng của bố cục
         log("🗺️ Bố cục Bản đồ hành trình: viết theo từng chặng, có địa điểm + tọa độ cho bản đồ")          # bố cục toàn màn hình / Hàn: giữ cách viết riêng của bố cục, trừ kiểu "lương, gia đình & chuyện đời"
@@ -1292,7 +1374,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
     prompt = PROMPT.format(
         role=gen["role"].format(country=L["country"]).replace("TikTok / YouTube Shorts", "Facebook リール" if PF.is_fb(p) else "TikTok / YouTube Shorts"), style=style, extra=extra, action_rule=hist["action"],
         hook_rule=(TYPE_RULES[btype] + (FULLSCREEN_MONEY if fullscreen else "") if btype in TYPE_RULES
-                   else HOOK_JOURNEY if journey else HOOK_FULLSCREEN if fullscreen else
+                   else HOOK_JOURNEY if journey else tactics_hook(t_base) if tactics else HOOK_FULLSCREEN if fullscreen else
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
@@ -1306,10 +1388,12 @@ def generate(pid: str, log, feedback: str = "") -> None:
            else _PACING_WEST.format(what="サッカー" if p.get("sport") == "soccer" else "スポーツ", **PACING_WEST[p.get("lang")])
                 if p.get("sport") in ("soccer", "boxing") and p.get("lang") in PACING_WEST and btype in (None, "zatsugaku")
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
-        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain or journey else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain or journey or tactics else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
-                     JOURNEY_SCREEN_RULE.replace("{lang_name}", L["name"]) if journey else "" if fs_plain else
+                     JOURNEY_SCREEN_RULE.replace("{lang_name}", L["name"]) if journey else
+                     TACTICS_SCREEN_RULE + "\n" + (TACTICS_BOARD_BASEBALL if t_base else TACTICS_BOARD_SOCCER) if tactics else
+                     "" if fs_plain else
                      SCREEN_RULES.get(p.get("genre"), "") or
                      (SPORT_SCREEN_RULES.get(p.get("sport"), "") if (p.get("genre") or "sports") == "sports" else ""))
                     + ("\n" + ERA_RULE.format(era_need=(
@@ -1364,6 +1448,18 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log(f"🎯 Ảnh mở đầu: tìm “{cv.get('query', '')}”" + (f" · chữ to “{cv['text']}”" if cv.get("text") else "")
             + (" · 💴 ghép tiền" if cv.get("money") else ""))
     P.rebalance(scenes, P.video_ratio(p), first_video=btype == "incident")
+    if tactics:
+        from .tactics import clean_board, plan as tplan
+        sp = "baseball" if t_base else "soccer"
+        for sc in scenes:
+            bd = clean_board(sc.get("board"), sp) if sc.get("board") else None
+            if bd:
+                sc["board"] = bd
+                sc["kind"] = "image"          # cảnh sa bàn không dùng ảnh / video
+            else:
+                sc.pop("board", None)
+        n_b = sum(1 for x in tplan(scenes, sp) if x)
+        log(f"🏟️ {n_b} cảnh sa bàn" + ("" if n_b else " – AI chưa ghi dữ liệu sa bàn, các cảnh sẽ là ảnh toàn màn hình"))
     if journey:
         from .journey import clean_scene, plan as jplan
         for sc in scenes:
@@ -1507,6 +1603,9 @@ def retention_edit(pid: str, log) -> dict:
                   "20〜30秒に2つ目のフック、「なぜ」の答えの入口は15秒までに出す、終盤は短く切る。"
                   "pacing は「7〜8秒ごと」で採点する）")
     from .layouts import resolve as _rl
+    if _rl(p) == "tactics":
+        genre += ("（戦術ボード解説型: シーンの順番と各シーンのボードの動きは変えない。1シーン目は実際の場面のフック、"
+                  "最後はコメントを呼ぶ問いかけ1つ（二択か「あなたが監督なら」）。この締めは消さない）")
     if _rl(p) == "journey":
         genre += ("（地図で追う旅路型: シーンの順番・各シーンの地点と数字は変えない。1シーン目は結末の数字を先に言うフック、"
                   "最後は全行程の一望＋問いかけ。この締めの問いかけは消さない）")

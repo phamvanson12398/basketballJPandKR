@@ -171,6 +171,15 @@ def put_project(pid: str, data: dict = Body(...)):
                                                "sticker", "sticker_pos", "era", "mark", "mark_target",
                                                "map_place", "map_lat", "map_lon", "map_info", "map_all") if k in s})
                 base["id"] = sid
+                if "board" in s:                          # 🏟️ sa bàn: JSON bạn sửa tay → chuẩn hóa; JSON hỏng → giữ bản cũ
+                    from .tactics import clean_board
+                    raw = s["board"]
+                    if raw in (None, "", {}):
+                        base.pop("board", None)
+                    else:
+                        bd = clean_board(raw, "baseball" if p.get("sport") == "baseball" else "soccer")
+                        if bd:
+                            base["board"] = bd
                 if text_changed and base.get("audio"):
                     base["audio_stale"] = True  # cần đọc lại
                 if text_changed and i == 0:

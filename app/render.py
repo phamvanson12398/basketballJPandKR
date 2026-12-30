@@ -530,7 +530,13 @@ def render(pid: str, log) -> None:
         g["blur"] = True
         log("🌫️ Nền mờ (thay cho nền trắng)")
     log(f"Bộ mã hóa video: {encoder()} · bố cục: {lay}")
-    jplan, jcard = [], None
+    jplan, jcard, tplan = [], None, []
+    if lay == "tactics":                     # 🏟️ sa bàn chiến thuật: cảnh có "board" → vẽ sa bàn
+        from . import tactics as T
+        tplan = T.plan(scenes, p.get("sport") or "")
+        n_b = sum(1 for x in tplan if x)
+        log(f"🏟️ Sa bàn chiến thuật ({'bóng chày' if p.get('sport') == 'baseball' else 'bóng đá'}): {n_b} cảnh sa bàn"
+            + (" (vẽ sa bàn mất thêm vài phút)" if n_b else " – chưa có cảnh nào có sa bàn → toàn bộ là ảnh toàn màn hình"))
     if lay == "journey":                     # 🗺️ bản đồ hành trình: cảnh có địa điểm → dựng bản đồ thật
         from . import journey as J
         jplan = J.plan(scenes)
@@ -571,6 +577,8 @@ def render(pid: str, log) -> None:
         log(f"Dựng cảnh {s['id']} ({D:.1f}s)", 0.05 + 0.75 * si / len(scenes))
         if jplan and jplan[si]:
             pieces = [("map", jplan[si], D)]
+        elif tplan and tplan[si]:
+            pieces = [("board", tplan[si], D)]
         elif not items:
             pieces = [("blank", None, D)]
         elif items[0]["kind"] == "video":
@@ -626,7 +634,11 @@ def render(pid: str, log) -> None:
             out = rdir / f"part_{len(parts):03d}.mp4"
             sticker = stk if pi == 0 else None
             try:
-                if kind == "map":
+                if kind == "board":
+                    scr = p.get("screen") or {}
+                    T.board_part(it, d, out, str(scr.get("title") or ""), p.get("lang") or "ja",
+                                 (str(scr.get("team_a") or "")[:16], str(scr.get("team_b") or "")[:16]), venc(False))
+                elif kind == "map":
                     card = (J.card_image(base / items[0]["file"])
                             if items and items[0].get("kind") == "image" and items[0].get("file") else None)
                     J.map_part(it, d, out, str((p.get("screen") or {}).get("title") or ""), p.get("lang") or "ja",

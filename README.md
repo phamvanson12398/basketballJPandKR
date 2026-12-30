@@ -390,6 +390,20 @@ Chọn ở **🎨 Bố cục → 🗺️ Bản đồ hành trình**, khi tạo v
   **Số km tool tự tính**, không lấy số của AI.
 - Dựng bản đồ mất thêm vài phút mỗi video (vẽ từng khung hình).
 
+### 🏟️ Bố cục Sa bàn chiến thuật
+Chọn ở **🎨 Bố cục → 🏟️ Sa bàn chiến thuật**, **trước khi viết content**.
+- Dùng để **giải thích chiến thuật, vai trò vị trí, luật** gắn với một trận đấu hoặc khoảnh khắc thật. VD: vì sao MLB cấm dàn lệch, Gegenpressing, bẫy việt vị.
+- **Sân bóng chày** khi môn là Bóng chày, **sân bóng đá** với các môn khác. Dùng được ở mọi tab ngôn ngữ.
+- Chấm cầu thủ (đội đỏ / xanh) có số áo hoặc vị trí, **đường chuyền, cú đánh, chạy chỗ, áp sát** vẽ dần, vùng tô màu, đường việt vị. Camera chuyển khung (toàn sân, nửa sân, vòng cấm, sân trong…).
+- Các cảnh sa bàn **nối tiếp nhau**: cầu thủ giữ vị trí cuối của cảnh trước. Cảnh không có sa bàn là **ảnh / video thật toàn màn hình** (mở đầu, kết quả thật).
+- **Content theo 5 nhịp:**
+  1. khoảnh khắc thật mở đầu;
+  2. đội hình bình thường;
+  3. 3–5 bước chiến thuật;
+  4. kết quả thật;
+  5. **một câu gọi comment** (chọn một trong hai, hoặc "nếu bạn là HLV").
+- Sửa sa bàn từng cảnh ở ô **Sa bàn (JSON)**. Gõ sai thì tool giữ bản cũ. Góc sa bàn có chữ nhỏ "図解 / Grafik / Diagram" (hình minh họa).
+
 ### 💥 Tool bị tắt đột ngột ("Press any key to continue")
 Đôi khi một thư viện bên dưới (card đồ họa, FFmpeg, OpenCV…) làm Python sập mà không kịp báo lỗi. Giờ:
 - `run.bat` **tự mở lại tool sau 5 giây** (không mở thêm tab mới; tab cũ tự kết nối lại). Video đang tự chạy sẽ chạy tiếp, bước bị ngắt làm lại.

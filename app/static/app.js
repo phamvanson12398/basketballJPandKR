@@ -254,7 +254,7 @@ function renderSources() {
     `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.date || '')} · ${esc(s.title || s.url)}</a>`).join('');
 }
 // ---- bố cục & chữ trên màn hình
-const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama', 'journey'];
+const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama', 'journey', 'tactics'];
 function effLayout() {
   if (P.layout && P.layout !== 'auto') return P.layout;
   if (P.story_type === 'incident') return 'drama';
@@ -273,7 +273,11 @@ function renderScreenBox() {
   if (noBox) return;
   const inp = (k, label, ph = '') => `<div><label>${label}</label><input data-s="${k}" value="${esc(S[k] || '')}" placeholder="${esc(ph)}"></div>`;
   let html = '<h3>🖥️ Chữ trên màn hình (tiêu đề cố định, nhãn…)</h3>';
-  if (lay === 'journey') {
+  if (lay === 'tactics') {
+    html += `${inp('title', 'Tiêu đề trên sa bàn (luôn hiện ở trên cùng)', 'シフト禁止の本当の理由')}
+      <div class="two">${inp('team_a', 'Tên đội đỏ', '攻撃 / リバプール')}${inp('team_b', 'Tên đội xanh', '守備 / 相手')}</div>
+      <p class="hint">Sa bàn của từng cảnh (vị trí cầu thủ, đường chuyền, vùng tô màu) chỉnh ở ô “Sa bàn” của cảnh bên dưới. Chỉ có sân bóng chày (khi môn là Bóng chày) và sân bóng đá (các môn khác).</p>`;
+  } else if (lay === 'journey') {
     html += `${inp('title', 'Tiêu đề trên bản đồ (luôn hiện ở trên cùng)', '大谷翔平の道のり')}
       <p class="hint">Địa điểm của từng chặng (tên, tọa độ, hộp chữ 2 dòng) chỉnh ở từng cảnh bên dưới. Số km tool tự tính.</p>`;
   } else if (lay === 'fullscreen') {
@@ -327,6 +331,11 @@ function sceneLabelFields(s) {
       + (mp.key ? `<div class="lbl"><label>AI đã tìm</label><span class="muted">${mp.found ? `✅ (${(+mp.x).toFixed(2)}, ${(+mp.y).toFixed(2)}) ${esc(mp.why || '')}` : '❌ không thấy trong khung hình'}</span></div>` : '');
   }
   if (lay === 'news') return f('story', 'Tin số', 'number', '1');
+  if (lay === 'tactics') {
+    const bj = s.board ? (typeof s.board === 'string' ? s.board : JSON.stringify(s.board)) : '';
+    return `<div class="lbl" style="grid-column:1/-1"><label>Sa bàn (JSON – để trống = ảnh / video toàn màn hình)</label>
+      <textarea data-k="board" rows="3" style="font-family:monospace;font-size:12px" placeholder='{"view":"full","formation_a":"4-3-3","formation_b":"4-4-2","ball":"A6","note":"..."}'>${esc(bj)}</textarea></div>`;
+  }
   if (lay === 'journey')
     return `<div class="lbl"><label>Cảnh cuối: cả hành trình</label><label class="check" style="margin:0"><input type="checkbox" data-k="map_all" ${s.map_all ? 'checked' : ''}> Thu nhỏ thấy cả hành trình + tổng km</label></div>`
       + (s.map_all ? '' : f('map_place', 'Địa điểm trên bản đồ (trống = ảnh toàn màn hình)', 'text', '花巻 / 함부르크 / London')
@@ -360,6 +369,8 @@ function renderScript() {
     ? 'Kiểu ⚡ kịch tính trên sân: mỗi dòng trong ô sub = 1 cụm hiện PHÍA TRÊN khung, chữ xám đậm dần theo giọng đọc (karaoke). Ô "Khoanh" của từng cảnh: circle (vòng tròn vàng) / arrow (mũi tên đỏ) / question (dấu ? đỏ) / none + "Khoanh cái gì" – AI xem ảnh sẽ tự tìm đúng chỗ ở bước Ảnh & video.'
     : effLayout() === 'fullscreen'
     ? 'Kiểu Shorts Nhật toàn màn hình: cảnh 1 = tiêu đề 3 dòng to (sửa ở 🖥️ Chữ trên màn hình: title1 vàng / title2 trắng / title3 đỏ). Các cảnh sau: mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình. <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
+    : effLayout() === 'tactics'
+    ? 'Sa bàn chiến thuật: cảnh có <b>Sa bàn</b> hiện sân (bóng chày / bóng đá) với chấm cầu thủ, đường chuyền, vùng tô màu – các cảnh nối tiếp nhau (cầu thủ giữ vị trí cuối của cảnh trước). Cảnh để trống ô Sa bàn = ảnh / video toàn màn hình (mở đầu, kết quả thật). Sub hiện dưới sa bàn: <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'journey'
     ? 'Bản đồ hành trình: cảnh có <b>Địa điểm + tọa độ</b> hiện bản đồ thật (camera bay từ điểm trước tới điểm này, ảnh của cảnh thành thẻ ảnh trên bản đồ). Cảnh để trống địa điểm = ảnh / video toàn màn hình (mở đầu, cú ngoặt, cao trào). Cảnh cuối tích “cả hành trình”. Sub hiện dưới bản đồ: <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'fullscreen_plain'
@@ -748,7 +759,7 @@ async function openCrop(sid, file, isCropped, video = null) {
   if (['sports', 'general'].includes(lay0) && (P.genre === 'history' || P.sport === 'history')) CROP.ratio = 1080 / 824;   // bố cục lịch sử
   else if (lay0 === 'sports' && P.sport === 'horse') CROP.ratio = 1080 / 724;   // bố cục đua ngựa
   // toàn màn hình (boxing / Shorts Nhật): khung cắt đúng tỉ lệ video xuất ra 9:16 → bạn tự chọn chỗ có nhân vật
-  const fs = lay0 === 'fullscreen' || lay0 === 'fullscreen_plain' || lay0 === 'journey';
+  const fs = ['fullscreen', 'fullscreen_plain', 'journey', 'tactics'].includes(lay0);
   if (fs) { CROP.ratio = 1080 / 1920; $('#cropLock').checked = true; }
   const sc0 = P.scenes.find(x => x.id === sid);
   $('#cropGuide').classList.toggle('hidden', !fs);
