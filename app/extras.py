@@ -794,9 +794,51 @@ REQUEST_BLOCK = """
 """
 
 
+# 🎨 Gợi ý ý tưởng hợp với 1 bố cục riêng (Dừng hình phân tích / Sa bàn chiến thuật / Bản đồ hành trình)
+LAYOUT_IDEAS = {
+    "analysis": """
+## 今回の動画の形式: 🔍 止めて解説（ここが最優先。上の「雑学・裏話」「お金」などの型より優先）
+実際の試合映像を決定的な瞬間で止め、丸・矢印・距離の線を描いて解説し、スロー再生、最後に要点まとめで終わる動画。
+- 企画は必ず「1つの具体的なプレー（1つの場面）」にする。人物の経歴・お金・家族・私生活の企画は出さない。
+- YouTube などに映像が多く残っている有名な場面だけ（例: 「北京五輪決勝 最後のダブルプレー」「손흥민 번리전 70m 단독 드리블 골」
+  「ワールドカップの三笘の1ミリ」「끝내기 도루」）。旬の試合の話題の場面を半分以上。
+- 止めて見ると「なぜ成功したか / なぜ際どかったか」の答えが映像に写っているものを優先（リード幅・立ち位置・コース・タイミング・空いたスペース）。
+- title は「〇〇はなぜ決まったのか」「〇〇の0.1秒を止めて見る」など分析の切り口。視聴者への問いかけ・二択・「あなたならどうする」にはしない。
+- topic には: 試合（大会・年・対戦相手・回/分）、その場面で何が起きたか、止める候補の瞬間2〜4つと、そこで見せる数字
+  （距離・秒・球速など、記録や報道で確かめられるもの）、映像を探す検索語を書く。
+- genre は sports、sport はその競技の ID。
+""",
+    "tactics": """
+## 今回の動画の形式: 🏟️ 作戦ボード（ここが最優先。上の「雑学・裏話」「お金」などの型より優先）
+野球場・サッカーのピッチの図の上で選手の位置・パス・走路を動かして解説する動画。
+- 企画は必ず「戦術・ポジションの役割・ルール・名采配」の解説にする（例: 「シフト禁止で何が変わったか」「ゲーゲンプレスの仕組み」
+  「オフサイドトラップ」「送りバントをしない理由」「偽9番の役割」）。人物の経歴・お金・家族の企画は出さない。
+- 野球場かサッカーのピッチの図で説明できるものだけ。sport は baseball か soccer。
+- 旬の試合・チーム・監督と結びつける（「〇〇監督の3バックはなぜ強い」）。
+- title は「〇〇の本当の理由」「〇〇の仕組み」など。
+- topic には: 説明する戦術、どのチーム・試合の例か、図で見せる場面（誰がどこからどこへ動くか）を書く。
+- genre は sports。
+""",
+    "journey": """
+## 今回の動画の形式: 🗺️ 道のりマップ（ここが最優先。上の「雑学・裏話」「お金」などの型より優先）
+実際の地図の上をカメラが移動しながら、出身地 → 学校 → プロ → 海外と人生をたどる動画。
+- 企画は必ず「1人の人物（またはチーム）の、場所の移動が多い道のり」にする。移動先が4か所以上あり、地図で見て面白いもの
+  （田舎から世界へ、国をまたぐ移籍、各地を転々）。
+- title は「〇〇から〇〇まで」「〇〇の道のり」など。
+- topic には: 立ち寄る場所を順に（地名・年・そこで起きたこと）書く。
+- genre は sports か biography。
+""",
+}
+
+
 def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all",
-                  story: str = "any", request: str = "", platform: str = "tiktok", info: dict | None = None) -> list[dict]:
-    """info (nếu đưa vào): tool ghi lại đã hỏi mấy lượt, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao → giao diện báo cho bạn."""
+                  story: str = "any", request: str = "", platform: str = "tiktok", info: dict | None = None,
+                  layout: str = "") -> list[dict]:
+    """info (nếu đưa vào): tool ghi lại đã hỏi mấy lượt, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao → giao diện báo cho bạn.
+    layout: 🎨 bố cục riêng (analysis / tactics / journey) → chỉ gợi ý đề tài hợp bố cục đó, video tạo ra dùng luôn bố cục đó."""
+    layout = layout if layout in LAYOUT_IDEAS else ""
+    if layout:                                     # bố cục quyết định kiểu ý tưởng → bỏ kiểu 💴 / 💸
+        story = "any"
     import random as _random
     from . import western as W
     L = LG.get(lang)
@@ -878,6 +920,9 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += rb + ("- ただしユーザーの要望が選手を名指ししている時は、要望を優先する。\n" if request else "")
     elif any(w in (niche or "").lower() for w in BOXING_WORDS) and (lang not in ("de", "fr", "en_gb") or "khắp thế giới" in (niche or "").lower()):
         prompt += BOXING_WORLD.get(lang, "")      # 🇩🇪🇫🇷🇬🇧: chỉ nút 🌍 Boxing thế giới mới mở ra võ sĩ nước ngoài + ("- ただしユーザーの要望が国や選手を指定している時は、要望を優先する。\n" if request and lang in BOXING_WORLD else "")
+    if layout:
+        prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
+        prompt += LAYOUT_IDEAS[layout]
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
@@ -903,6 +948,12 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 x["sport"] = sp if sp in _SP else ""      # môn AI ghi sai / không có → giao diện tự đoán
                 x["niche"] = niche                        # nhớ ngách lúc tìm (đổi ô Ngách sau đó không làm sai môn)
                 x["lang"] = lang
+                if layout:                                # 🎨 video tạo từ ý tưởng này dùng luôn bố cục đó
+                    x["layout"] = layout
+                    if layout != "journey" or x["genre"] not in ("sports", "biography"):
+                        x["genre"] = "sports"
+                    if layout == "tactics" and x["sport"] not in ("baseball", "soccer"):
+                        x["sport"] = "soccer" if x["sport"] else ""
                 if (story == "money" and x.get("story_type") == "spend") or not no_incident(x):   # sai kiểu / ⚡ sự cố → bỏ
                     info["drop_type"] += 1
                     continue

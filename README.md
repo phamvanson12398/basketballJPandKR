@@ -402,6 +402,10 @@ Chọn ở **🎨 Bố cục → 🔍 Dừng hình phân tích**, **trước khi
   - Tắt AI xem ảnh thì video vẫn dừng hình nhưng không có hình vẽ, cho tới khi bạn tự đặt.
 - Hình vẽ do tool vẽ lên video thật (không nhờ AI tạo ảnh mới), nên video gốc giữ nguyên, không cần nhãn ảnh AI.
 
+**💡 Gợi ý ý tưởng theo bố cục:** ở **💡 Gợi ý ý tưởng**, ô **🎨 Bố cục** chọn 🔍 Dừng hình phân tích / 🏟️ Sa bàn chiến thuật / 🗺️ Bản đồ hành trình
+→ AI chỉ gợi ý đề tài hợp bố cục đó (1 pha bóng nổi tiếng có video / 1 chiến thuật / 1 hành trình nhiều nơi), thẻ ý tưởng có nhãn bố cục,
+và video tạo từ ý tưởng (từng cái hay 🚀 hàng loạt) dùng luôn bố cục đó. Chọn bố cục riêng thì ô Kiểu ý tưởng không dùng.
+
 ### 🏟️ Bố cục Sa bàn chiến thuật
 Chọn ở **🎨 Bố cục → 🏟️ Sa bàn chiến thuật**, **trước khi viết content**.
 - Dùng để **giải thích chiến thuật, vai trò vị trí, luật** gắn với một trận đấu hoặc khoảnh khắc thật. VD: vì sao MLB cấm dàn lệch, Gegenpressing, bẫy việt vị.

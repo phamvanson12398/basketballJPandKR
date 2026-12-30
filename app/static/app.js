@@ -1695,6 +1695,7 @@ function renderIdeaCards(sel, list, before) {
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
       <div class="meta"><span class="badge">${GENRE_VI[x.genre] || x.genre}${x.genre === 'ranking' && x.ranking_n ? ' ' + x.ranking_n : ''}</span>
         ${x.timely ? '<span class="badge hot">🔥 đang hot</span>' : '<span class="badge">♻️ không lỗi thời</span>'}
+        ${x.layout ? `<span class="badge hot">${{analysis: '🔍 Dừng hình phân tích', tactics: '🏟️ Sa bàn chiến thuật', journey: '🗺️ Bản đồ hành trình'}[x.layout] || ''}</span>` : ''}
         ${x.hot ? `<span class="badge">📌 ${esc(x.hot)}</span>` : ''}${x.post_date ? `<span class="badge hot">📅 đăng ${esc(fmtPostDate(x.post_date))}</span>` : ''}${x.deadline_vi ? `<span class="badge">⏰ ${esc(x.deadline_vi)}</span>` : ''}
         điểm ${x.score ?? '-'}/10</div>
     </div>
@@ -1912,6 +1913,8 @@ function fillFromIdea(x) {
       const n = String(x.ranking_n); if ([...$('#rankN').options].some(o => o.value === n)) $('#rankN').value = n;
     }
     $('#newTitle').value = x.title; $('#newTopic').value = x.topic || '';
+    // 🎨 ý tưởng gợi ý cho 1 bố cục riêng → video dùng luôn bố cục đó
+    if (x.layout && [...$('#newLayout').options].some(o => o.value === x.layout)) $('#newLayout').value = x.layout;
     // môn theo CHÍNH ý tưởng: AI ghi sẵn → đoán theo title / nội dung ý tưởng → "Khác"
     // (không dựa vào ô Ngách lúc gợi ý, không giữ môn của lần tạo trước)
     const sp = (x.sport && SPORT_IDS.includes(x.sport) && x.sport)
@@ -2122,7 +2125,8 @@ $('#btnIdeaReq').onclick = async () => {
   const pf = PF;
   try {
     const r = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: '', request: req,
-      genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value, story: $('#ideaStory').value}});
+      genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value, story: $('#ideaStory').value,
+      layout: $('#ideaLayout').value}});
     const list = Array.isArray(r) ? r : (r.ideas || []), info = r.info;
     try { localStorage.setItem(pk('shorts_ideas', pf), JSON.stringify(list)); } catch {}
     notify("✍️", `Đã có ${list.length}${info && list.length < info.asked ? "/" + info.asked : ""} ý tưởng theo yêu cầu`, 'Bấm “Làm video này” ở ý tưởng bạn thích', 'ok', () => showOnly('#ideas'));
@@ -2132,13 +2136,18 @@ $('#btnIdeaReq').onclick = async () => {
   } finally { b.disabled = false; b.textContent = '🔎 Tìm ý tưởng theo yêu cầu'; }
 };
 try { const r = localStorage.getItem('shorts_idea_req'); if (r) $('#ideaRequest').value = r; } catch {}
+// 🎨 bố cục cho gợi ý ý tưởng: nhớ lựa chọn; chọn bố cục riêng thì ô Kiểu ý tưởng không dùng
+function ideaLayoutUi() { $('#ideaStory').disabled = !!$('#ideaLayout').value; }
+try { const v = localStorage.getItem('shorts_idea_layout'); if (v && [...$('#ideaLayout').options].some(o => o.value === v)) $('#ideaLayout').value = v; } catch {}
+$('#ideaLayout').onchange = () => { try { localStorage.setItem('shorts_idea_layout', $('#ideaLayout').value); } catch {} ideaLayoutUi(); };
+ideaLayoutUi();
 $('#btnIdeas').onclick = async () => {
   const b = $('#btnIdeas'); b.disabled = true; b.textContent = '⏳ Claude đang tra cứu (2–6 phút)...';
   const pf = PF;
   try {
     const r = await api('/api/ideas', {method: 'POST', json: {lang: $('#ideaLang').value, niche: $('#ideaNiche').value,
       genre: $('#ideaGenre').value, count: +$('#ideaCount').value, audience: $('#ideaAudience').value,
-      story: $('#ideaStory').value}});
+      story: $('#ideaStory').value, layout: $('#ideaLayout').value}});
     const list = Array.isArray(r) ? r : (r.ideas || []), info = r.info;
     if (IDEA_SP) list.forEach(x => { x.sport = IDEA_SP; });
     try { localStorage.setItem(pk('shorts_ideas', pf), JSON.stringify(list)); } catch {}

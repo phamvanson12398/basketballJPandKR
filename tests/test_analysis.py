@@ -212,3 +212,25 @@ class Render(Case):
         self.assertGreater(out.stat().st_size, 20000)
         self.assertTrue(any("dừng ở" in m for m in msgs), msgs[:6])
         self.assertTrue(A.pos_ok(P.load(p["id"])["scenes"][1]))
+
+
+class Ideas(Case):
+    def test_goi_y_theo_bo_cuc(self):
+        from app import extras
+        got = [{"title": "끝내기 도루 0.04초", "subject": "A", "sport": "baseball", "genre": "biography"},
+               {"title": "게겐프레스", "subject": "B", "sport": "basketball", "genre": "sports"}]
+        with mock.patch.object(extras, "used_material", return_value=([], [])), \
+                mock.patch.object(extras, "told_stories", return_value=[]), \
+                mock.patch.object(extras, "ask", return_value=json.dumps(got, ensure_ascii=False)) as a:
+            r = extras.suggest_ideas("ko", "", story="money", layout="analysis")
+            q = a.call_args.args[0]
+            self.assertIn("止めて解説", q)
+            self.assertNotIn("雑学・裏話」型を中心", q)
+            self.assertEqual({x["layout"] for x in r}, {"analysis"})
+            self.assertEqual({x["genre"] for x in r}, {"sports"})
+            a.return_value = json.dumps(got, ensure_ascii=False)
+            r = extras.suggest_ideas("ko", "", layout="tactics")
+            self.assertEqual(r[1]["sport"], "soccer")                          # sa bàn chỉ có sân bóng chày / bóng đá
+            r = extras.suggest_ideas("ko", "", layout="")
+            self.assertNotIn("layout", r[0])
+            self.assertNotIn("止めて解説", a.call_args.args[0])
