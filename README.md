@@ -390,6 +390,14 @@ Chọn ở **🎨 Bố cục → 🗺️ Bản đồ hành trình**, khi tạo v
   **Số km tool tự tính**, không lấy số của AI.
 - Dựng bản đồ mất thêm vài phút mỗi video (vẽ từng khung hình).
 
+### 🎥 Lia máy cho ảnh ngang (bố cục tràn màn)
+Ở các bố cục ảnh phủ kín màn hình (Tràn màn hình, Sa bàn chiến thuật, Dừng hình phân tích, Bản đồ hành trình), ảnh ngang 16:9 cắt thành khung dọc
+chỉ còn khoảng 1/3 bề ngang. Tool giờ tự **lia máy**: ảnh vẫn tràn màn hình nhưng trượt ngang chậm, chậm dần ở 2 đầu, để người xem thấy hết ảnh.
+- **Tự động:** ảnh cảnh rộng (sân, khán đài, pha bóng) hoặc nhiều người đứng xa nhau → lia (từ người bên trái sang người bên phải).
+  Ảnh dọc / gần vuông, ảnh 1 người, hoặc chỗ AI khoanh vừa 1 khung → cắt tràn như cũ. Các ảnh lia xen kẽ chiều trái → phải / phải → trái.
+- **Chọn tay** ở bước **3. Ảnh & video**, ô **🎥 Ảnh ngang** của từng cảnh: Tự động / Luôn lia máy / Cắt tràn, không lia.
+- Ảnh đầu tiên của bố cục Tràn màn hình vẫn đứng yên (để đọc nhãn năm). Video không lia.
+
 ### 🔍 Bố cục Dừng hình phân tích
 Chọn ở **🎨 Bố cục → 🔍 Dừng hình phân tích**, **trước khi viết content**. Dùng được cho mọi môn và mọi tab ngôn ngữ.
 - Lấy **một pha bóng thật** (cướp gôn sát nút, bàn thắng, cú ném 160km/h…). Video chạy tới khoảnh khắc quan trọng thì **dừng lại**: xung quanh tối đi, hiện vòng tròn, đường đo, mũi tên, vùng sáng, kèm hộp số liệu đếm số chạy lên.

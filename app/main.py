@@ -170,6 +170,8 @@ def put_project(pid: str, data: dict = Body(...)):
                                                "stat", "split", "image_query2", "who", "query_alt", "uniform", "call",
                                                "sticker", "sticker_pos", "era", "mark", "mark_target",
                                                "map_place", "map_lat", "map_lon", "map_info", "map_all", "play") if k in s})
+                if "fit" in s:                            # 🎥 ảnh ngang: tự động / luôn lia máy / cắt tràn
+                    base["fit"] = s["fit"] if s["fit"] in ("pan", "fill") else ""
                 base["id"] = sid
                 if "board" in s:                          # 🏟️ sa bàn: JSON bạn sửa tay → chuẩn hóa; JSON hỏng → giữ bản cũ
                     from .tactics import clean_board

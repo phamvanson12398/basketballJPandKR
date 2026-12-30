@@ -153,6 +153,91 @@ def prepare_image(src: Path, dst: Path, g: dict, focus=None) -> Path:
     return dst
 
 
+# ------------------------------------------------------------------ 🎥 lia máy (ảnh ngang trên bố cục tràn màn)
+PAN_SCALE = 2          # ảnh dải chuẩn bị ở 2x → lia mượt (mỗi bước nửa điểm ảnh)
+PAN_SPEED = 260        # cảnh rộng: tối đa ~260 điểm ảnh / giây (khung 1080) → người xem kịp nhìn
+PAN_SPEED_PEOPLE = 420  # lia từ người này sang người kia: cho nhanh hơn để tới được cả 2 người
+PAN_MIN = 0.10         # quãng lia ngắn hơn 10% bề ngang khung → không đáng lia, cắt tràn như cũ
+
+
+def is_full(g: dict) -> bool:
+    """Bố cục ảnh phủ kín màn hình dọc (Tràn màn hình, Sa bàn, Dừng hình, Bản đồ)."""
+    return g.get("w") == W and g.get("h") == H and not g.get("still") and not g.get("illust_fit")
+
+
+def pan_plan(src: Path, dur: float, focus=None, fit: str = "", flip: bool = False) -> tuple[float, float] | None:
+    """Ảnh ngang bị cắt dọc sẽ mất chi tiết → lia máy từ chỗ này sang chỗ kia thay vì cắt.
+    Trả về (x đầu, x cuối) theo tỉ lệ 0–1 của quãng lia được (0 = sát trái, 1 = sát phải), hoặc None = cắt tràn như cũ.
+    - ảnh dọc / gần vuông, hoặc bạn chọn "cắt tràn" → None
+    - AI đã khoanh chỗ cần giữ: vừa khung → cắt; rộng hơn khung → lia từ đầu này sang đầu kia vùng đó
+    - có mặt người: các mặt vừa 1 khung → cắt; rải rộng → lia từ mặt bên trái sang mặt bên phải
+    - không có mặt (cảnh rộng: sân, khán đài, pha bóng) → lia qua giữa ảnh"""
+    if fit == "fill":
+        return None
+    try:
+        im = _on_white(Image.open(src))
+    except Exception:  # noqa: BLE001
+        return None
+    w, h = im.size
+    if w / max(h, 1) < (1.0 if fit == "pan" else 1.15):
+        return None
+    cw = h * W / H                        # bề ngang khung dọc tính theo điểm ảnh của ảnh gốc
+    room = w - cw                         # quãng lia được
+    if room < cw * PAN_MIN:
+        return None
+    span = None
+    try:
+        x0, _, x1, _ = (float(v) for v in focus)
+        if 0 <= x0 < x1 <= 1.001:
+            span = (x0 * w, x1 * w)
+    except Exception:  # noqa: BLE001
+        pass
+    if span is None:
+        from .face import main_faces
+        faces = main_faces(im)
+        if faces:
+            span = (min(f[0] for f in faces), max(f[0] + f[2] for f in faces))
+            if len(faces) > 1:            # tâm mặt trái nhất → tâm mặt phải nhất
+                span = (min(f[0] + f[2] / 2 for f in faces) - cw * 0.3, max(f[0] + f[2] / 2 for f in faces) + cw * 0.3)
+    if span is not None and fit != "pan" and span[1] - span[0] <= cw * 0.9:
+        return None                       # chỗ quan trọng vừa 1 khung → cắt tràn giữ trọn
+    people = span is not None
+    if span is None:
+        span = (0.0, float(w))
+    a = min(max(0.0, span[0]), room)      # mép trái khung lúc đầu / lúc cuối
+    b = min(max(0.0, span[1] - cw), room)
+    if b < a:
+        a = b = (a + b) / 2
+    cap = (PAN_SPEED_PEOPLE if people else PAN_SPEED) * max(dur, 0.5) * h / H     # không lia nhanh quá
+    if b - a > cap:
+        mid = (a + b) / 2
+        a, b = mid - cap / 2, mid + cap / 2
+    if b - a < cw * PAN_MIN:
+        if fit != "pan":
+            return None
+        mid = min(max((a + b) / 2, cw * PAN_MIN / 2), room - cw * PAN_MIN / 2)
+        a, b = mid - cw * PAN_MIN / 2, mid + cw * PAN_MIN / 2
+    a, b = a / room, b / room
+    return (b, a) if flip else (a, b)
+
+
+def pan_part(src: Path, plan: tuple[float, float], dur: float, out: Path, g: dict, tmp: Path, sticker=None) -> None:
+    """Dựng đoạn lia máy: ảnh phóng cho kín chiều cao màn hình, khung dọc trượt ngang (chậm dần ở 2 đầu)."""
+    n = max(2, round(dur * FPS))
+    im = _on_white(Image.open(src))
+    sh = H * PAN_SCALE
+    sw = max(W * PAN_SCALE, round(im.width * sh / im.height))
+    im.resize((sw, sh), Image.LANCZOS).save(tmp, "JPEG", quality=92)
+    room = sw - W * PAN_SCALE
+    a, b = plan[0] * room, plan[1] * room
+    p = f"min(1,t/{max(dur, 0.1):.3f})"
+    x = f"{a:.1f}+({b - a:.1f})*(3*pow({p},2)-2*pow({p},3))"
+    extra_in, st_fc = _sticker_fc(sticker)
+    fc = (f"[0:v]crop={W * PAN_SCALE}:{sh}:'{x}':0,scale={W}:{H},fps={FPS},setsar=1[m0];" + st_fc + compose(g, n))
+    run([ffmpeg_bin(), "-v", "error", "-y", "-framerate", str(FPS), "-loop", "1", "-t", f"{dur + 0.5:.3f}", "-i", str(tmp),
+         *extra_in, "-filter_complex", fc, "-map", "[v]", "-frames:v", str(n), "-r", str(FPS), *venc(False), "-an", str(out)])
+
+
 def prepare_split(src1: Path, src2: Path, dst: Path, g: dict) -> Path:
     """2 ảnh đặt cạnh nhau (so sánh 2 người), mỗi nửa được cắt thông minh vào người."""
     gap = 6
@@ -576,6 +661,7 @@ def render(pid: str, log) -> None:
 
     # 2) từng phần hình
     parts, starts, t = [], [], 0.0
+    n_pan = 0
     topped: dict = {}
     variant = random.randint(0, 3)
     for si, s in enumerate(scenes):
@@ -660,6 +746,11 @@ def render(pid: str, log) -> None:
                     J.map_part(it, d, out, str((p.get("screen") or {}).get("title") or ""), p.get("lang") or "ja",
                                card, jcard, venc(False))
                     jcard = card or jcard
+                elif kind == "image" and is_full(g) and not (si == 0 and pi == 0 and lay == "fullscreen") \
+                        and (plan := pan_plan(base / it["file"], d, it.get("focus"), s.get("fit") or "", variant % 2 == 1)):
+                    pan_part(base / it["file"], plan, d, out, g, rdir / f"pan_{len(parts):03d}.jpg", sticker)
+                    n_pan += 1
+                    variant += 1
                 elif kind == "image":
                     prep = prepare_image(base / it["file"], rdir / f"img_{len(parts):03d}.jpg", g, it.get("focus"))
                     first_still = si == 0 and pi == 0 and (lay == "fullscreen" or (lay == "sports" and sport != "history"))   # cảnh đầu: ảnh đứng yên
@@ -679,6 +770,8 @@ def render(pid: str, log) -> None:
             parts.append(out)
         t += float(s["duration"])
 
+    if n_pan:
+        log(f"🎥 Lia máy {n_pan} ảnh ngang (thay vì cắt mất 2 bên)")
     if topped:
         def _save_items(pp):
             for sc in pp["scenes"]:

@@ -717,6 +717,8 @@ function renderMedia() {
       <div class="top"><b>${s.id}</b><span class="tag ${s.kind}" data-act="kind">${s.kind === 'video' ? '🎞 Video' : '🖼 Ảnh'}</span>
         <span class="text">${esc(plain(s))}</span><span class="muted">~${est(s).toFixed(1)}s · ${s.kind === 'image' ? `cần ${need} ảnh (${(est(s) / need).toFixed(1)}s/ảnh)` : '1 đoạn video'}</span></div>
       ${chosen}${typeof fzTool === 'string' ? fzTool : ''}
+      ${['fullscreen', 'fullscreen_plain', 'journey', 'tactics', 'analysis'].includes(effLayout()) && s.kind !== 'video' ? `<div class="fittool small" title="Ảnh ngang 16:9 cắt thành khung dọc sẽ mất 2 bên. Lia máy: ảnh vẫn tràn màn hình nhưng trượt ngang để thấy hết">🎥 Ảnh ngang:
+        <select data-act="fit"><option value="">Tự động (rộng / nhiều người → lia máy)</option><option value="pan" ${s.fit === 'pan' ? 'selected' : ''}>Luôn lia máy</option><option value="fill" ${s.fit === 'fill' ? 'selected' : ''}>Cắt tràn, không lia</option></select></div>` : ''}
       <div class="thumbs">${thumbs || (s.media_error ? `<span class="auto-err">⚠️ ${esc(s.media_error)}</span>` : '<span class="muted">Chưa có ảnh/video</span>')}</div>
       <div class="mtools">
         <input class="q" placeholder="Từ khóa khác..." value="${esc(s.kind === 'video' ? s.video_query : s.image_query)}">
@@ -737,6 +739,8 @@ function renderMedia() {
       if (c && c.kind === 'video') openCrop(sid, c.file, !!c.crop, c);
       else openCrop(sid, b.dataset.crop, !!(c && c.cropped_from));
     });
+    const fit = el.querySelector('[data-act=fit]');
+    if (fit) fit.onchange = async () => { s.fit = fit.value; await saveScript(); };
     const fzb = el.querySelector('[data-act=fzedit]');
     if (fzb) fzb.onclick = () => openFreezeEditor(el.querySelector('.fzbox'), s);
     el.querySelectorAll('.thumb').forEach(t => t.onclick = async () => {
