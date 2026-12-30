@@ -169,7 +169,7 @@ def put_project(pid: str, data: dict = Body(...)):
                                                "kimarite", "score", "minute", "player", "team",
                                                "stat", "split", "image_query2", "who", "query_alt", "uniform", "call",
                                                "sticker", "sticker_pos", "era", "mark", "mark_target",
-                                               "map_place", "map_lat", "map_lon", "map_info", "map_all") if k in s})
+                                               "map_place", "map_lat", "map_lon", "map_info", "map_all", "play") if k in s})
                 base["id"] = sid
                 if "board" in s:                          # 🏟️ sa bàn: JSON bạn sửa tay → chuẩn hóa; JSON hỏng → giữ bản cũ
                     from .tactics import clean_board
@@ -180,6 +180,7 @@ def put_project(pid: str, data: dict = Body(...)):
                         bd = clean_board(raw, "baseball" if p.get("sport") == "baseball" else "soccer")
                         if bd:
                             base["board"] = bd
+                _analysis_fields(base, s)                 # 🔍 dừng hình phân tích (JSON bạn sửa tay, chỗ vẽ bạn kéo)
                 if text_changed and base.get("audio"):
                     base["audio_stale"] = True  # cần đọc lại
                 if text_changed and i == 0:
@@ -884,6 +885,63 @@ def gen_tts(pid: str, data: dict = Body(default={})):
         return jobs.start(pid, "tts", synth, only=data.get("only"))
     except RuntimeError as e:
         _err(e)
+
+
+def _analysis_fields(base: dict, s: dict) -> None:
+    """🔍 Cảnh của bố cục Dừng hình phân tích: chuẩn hóa JSON gõ tay (hỏng → giữ bản cũ), lưu chỗ vẽ bạn kéo chỉnh."""
+    from . import analysis as A
+    for k, fn in (("freeze", A.clean_freeze), ("summary", A.clean_summary), ("badge", A.clean_badge)):
+        if k not in s:
+            continue
+        if s[k] in (None, "", {}):
+            base.pop(k, None)
+        else:
+            v = fn(s[k])
+            if v:
+                base[k] = v
+    if "slow" in s:
+        if s["slow"]:
+            base["slow"] = True
+        else:
+            base.pop("slow", None)
+    fp = s.get("freeze_pos")
+    if isinstance(fp, dict) and isinstance(fp.get("marks"), list) and isinstance(base.get("freeze_pos"), dict):
+        old = base["freeze_pos"].get("marks") or []
+        keys = {"x", "y", "r", "rx", "ry", "x0", "y0", "x1", "y1"}
+        changed = False
+        for m, q in zip(old, fp["marks"]):
+            if isinstance(q, dict):
+                for k2 in keys & set(m):
+                    try:
+                        v = max(0.0, min(1.0, float(q.get(k2, m[k2]))))
+                    except (TypeError, ValueError):
+                        continue
+                    if abs(v - float(m[k2])) > 1e-4:
+                        m[k2], changed = round(v, 4), True
+                if "found" in q and bool(q["found"]) != bool(m.get("found")):
+                    m["found"], changed = bool(q["found"]), True
+        if changed:
+            base["freeze_pos"]["manual"] = True
+
+
+@app.post("/api/projects/{pid}/freeze")
+def gen_freeze(pid: str):
+    """🔍 Nhờ AI xem ảnh chọn lại lúc dừng hình + chỗ vẽ (bố cục Dừng hình phân tích)."""
+    from .analysis import job
+    try:
+        return jobs.start(pid, "freeze", job)
+    except RuntimeError as e:
+        _err(e)
+
+
+@app.get("/api/projects/{pid}/freeze_frame/{sid}")
+def freeze_frame(pid: str, sid: str):
+    """Khung hình dừng của 1 cảnh (ô kéo chỉnh chỗ vẽ)."""
+    from .analysis import editor_frame
+    f = editor_frame(pid, sid)
+    if not f:
+        raise HTTPException(404, "Cảnh này chưa có video để dừng hình")
+    return FileResponse(f, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/projects/{pid}/marks")

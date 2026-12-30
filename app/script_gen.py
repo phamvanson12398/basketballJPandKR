@@ -1130,6 +1130,54 @@ JOURNEY_SCREEN_RULE = """## 画面表示用テキストと地図データ（JSON
 - 地図シーンの image_query は、その地点・その時代の本人の写真（例:「大谷翔平 花巻東 2012」「손흥민 함부르크 2010」）。
   その写真が地図の上に「ポラロイド写真」として出る。全画面シーンの image_query は一番迫力のある場面。"""
 
+# 🔍 Dừng hình phân tích: dừng hình trên video thật, vẽ lên, siêu chậm, tóm tắt (analysis.py)
+ANALYSIS_TONE = {
+    "ja": "隣で一緒に映像を見ている友達が解説するような、くだけた口調（「ここ見て」「ほら」「〜なんだよ」）。",
+    "ko": "옆에서 같이 영상 보는 친구가 설명하듯 편한 반말（「여기 봐봐」「자, 멈춰볼게」「~거든」）。",
+    "en": "casual, like a friend next to you pausing the clip (\"look here\", \"see that?\", \"watch his feet\")。",
+    "en_gb": "casual British, like a mate pausing the clip next to you (\"look at this\", \"watch his feet\")。",
+    "de": "locker, du-Form, wie ein Kumpel, der neben dir das Video anhält („Schau mal hier“, „Achte auf seine Füße“)。",
+    "fr": "familier, tutoiement, comme un pote qui met la vidéo en pause à côté de toi (« regarde ici », « vise ses pieds »)。",
+}
+HOOK_ANALYSIS = """## 構成（最重要。「止めて解説」型: 実際の試合映像を一時停止し、画面に丸・矢印・線を描いて、
+たった数秒のワンプレーを、隣で一緒に見ている友達のように分かりやすく解説する）
+### 0. 題材選び（台本を書く前に WebSearch で確認する）
+- 有名なワンプレー1つに絞る（例: 際どい盗塁、決勝ゴールの直前の動き、160km/hの1球、伝説の守備、判定が割れた場面）。
+- 数字（秒数・距離・球速・記録）は公式記録・大手報道・リーグ公式で確認したものだけ。分からない数字は使わない。
+### 1. フック（1シーン目・約3秒）: そのプレーの映像 + 結果への驚きの一言（例:「이게 세이프라고?」「この1点、実は1秒前に決まっていた」）
+### 2. 状況（1シーン）: いつ・どこ・誰・スコア・なぜ大事な場面か
+### 3. 止めて解説（3〜4シーン、各シーン = 1つの瞬間で一時停止）
+- 各シーンの "freeze" に、止める瞬間と画面に描くもの（最大3つ）を書く。1シーン = 1つの気づき + 1つの数字。
+- 数字には必ず身近なたとえを付ける（例:「3.8m = 乗用車1台分」「0.04秒 = まばたきより短い」「160km/h = 高速道路の車より速い」）。
+  たとえは "badge" の note にも入れる。
+- 「〜を見て」「ここで止めるね」のように視線を誘導する。
+### 4. スーパースロー（1シーン・"slow": true）: 決定的な瞬間をとてもゆっくり見せる
+### 5. 結果（1シーン）: そのプレーで実際に起きたこと（数字があれば入れる）
+### 6. まとめ（最後のシーン・"summary"）: 勝負を分けたポイント2〜3個を短い言葉 + 数字で。最後の一言は「気づき・結論」（例:「결국 승부는 출발 전에 갈렸어」）。
+## 禁止（他のどの指示より優先）
+- 視聴者への問いかけ・コメントのお願い・二択・「あなたならどうする？」は一切入れない。最後も問いかけで終わらない。
+- 選手・審判をけなす言い方、判定への断定的な批判。
+## 語り口・字幕
+- {tone}
+- 字幕は画面の下に出る: 1チャンク = 1〜2行、1行は最大11文字（ラテン文字の言語は約20文字）。
+- 強調: 〈〉= 黄色（数字・選手名）、〔〕= 赤（アウト・失点・ミス）。tts には記号を入れない。
+"""
+ANALYSIS_SCREEN_RULE = """## 映像と一時停止のデータ（各シーン）
+- 同じプレーを映すシーンには同じ "play"（例: "A"）を付け、video_query も同じにする（同じ映像の別の瞬間で止める）。
+  video_query はそのプレーの試合映像が出る言葉（例:「이정후 도루 끝내기 2024」「Son Heung-min goal Burnley 2019 solo」）。
+- 止めて解説するシーン: "freeze": {"moment": "止める瞬間を具体的に（例: 投手が足を上げた瞬間、1塁走者がリードを取っている）",
+  "marks": [{"type": "ring", "target": "1塁走者", "label": "주자"},
+            {"type": "line", "target": "1塁ベース", "to": "1塁走者", "label": "3.8m"},
+            {"type": "arrow", "target": "捕手", "to": "2塁ベース", "label": "송구"},
+            {"type": "zone", "target": "守備ラインの裏の空いたスペース", "label": "빈 공간"}],
+  "badge": {"label": "리드 폭", "value": "3.8m", "note": "≈ 승용차 1대 길이"}, "zoom": false}
+  - type: ring = 人・物を丸で囲む / line = 2点の距離 / arrow = 動き・送球・走る方向 / zone = 空いたスペース・範囲。
+  - target / to は画面で見分けられる物（選手・ベース・ボール・ゴール・ライン）を日本語か英語で具体的に。label は字幕と同じ言語で最大8文字。
+  - badge の value は数字（例: "1.3초" "158km/h" "2.0s"）、note は身近なたとえ（字幕と同じ言語・最大14文字）。
+- スーパースローのシーン: "slow": true（必要なら "badge" も）。
+- 最後のシーン: "summary": {"title": "（字幕と同じ言語・最大14文字。例: 이 도루를 만든 3가지）", "points": [{"label": "리드 폭", "value": "3.8m"}, …2〜3個]}
+- freeze / slow のシーンは必ず kind が動画になるよう video_query を書く。"""
+
 # 🏟️ Sa bàn chiến thuật: giải thích chiến thuật / vị trí / luật trên sa bàn (tactics.py)
 HOOK_TACTICS = """## 構成（最重要。「戦術ボードで解説」型: 画面は本物の戦術ボード（{field}）。選手の丸・ボール・矢印が動いて、
 1つの戦術・ポジションの役割・ルールを、実際の試合の1場面と結びつけて解説する）
@@ -1200,7 +1248,7 @@ ERA_RULE = """## 1シーン目（最初の1秒で離脱させない。いちば�
   {era_need}
 - 1シーン目の字幕は、フックの一番驚く部分が最初の1チャンクだけで伝わるようにする（文の前半だけで切らない）。"""
 SCENE_LABELS = ("stat", "split", "image_query2", "era", "mark", "mark_target",
-                "map_place", "map_lat", "map_lon", "map_info", "map_all", "board",
+                "map_place", "map_lat", "map_lon", "map_info", "map_all", "board", "play", "freeze", "slow", "summary", "badge",
                 "story", "rank", "rank_label", "year", "chapter",
                 "banzuke", "name", "record", "kimarite", "score", "minute", "player", "team")
 
@@ -1319,10 +1367,14 @@ def generate(pid: str, log, feedback: str = "") -> None:
     journey = resolve_layout(p) == "journey"                # 🗺️ bản đồ hành trình: cấu trúc 6 nhịp + địa điểm từng cảnh
     tactics = resolve_layout(p) == "tactics"                # 🏟️ sa bàn chiến thuật: giải thích trên sa bàn + câu hỏi cuối
     t_base = p.get("sport") == "baseball"
+    analysis = resolve_layout(p) == "analysis"              # 🔍 dừng hình phân tích: video thật + vẽ + tóm tắt, không hỏi khán giả
     typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     btype = story_type(p) if typed else None
     if btype and (fullscreen or korea_layout) and btype not in ("money", "spend"):
         btype = None
+    if analysis:
+        btype = None          # 🔍 dừng hình phân tích: luôn theo cấu trúc riêng của bố cục
+        log("🔍 Bố cục Dừng hình phân tích: viết kiểu bạn bè giải thích, chọn khoảnh khắc dừng + chỗ vẽ, không hỏi khán giả")
     if tactics:
         btype = None          # 🏟️ sa bàn: luôn theo cấu trúc riêng của bố cục
         log(f"🏟️ Bố cục Sa bàn chiến thuật ({'bóng chày' if t_base else 'bóng đá'}): viết kiểu giải thích, có dữ liệu sa bàn từng cảnh")
@@ -1374,7 +1426,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
     prompt = PROMPT.format(
         role=gen["role"].format(country=L["country"]).replace("TikTok / YouTube Shorts", "Facebook リール" if PF.is_fb(p) else "TikTok / YouTube Shorts"), style=style, extra=extra, action_rule=hist["action"],
         hook_rule=(TYPE_RULES[btype] + (FULLSCREEN_MONEY if fullscreen else "") if btype in TYPE_RULES
-                   else HOOK_JOURNEY if journey else tactics_hook(t_base) if tactics else HOOK_FULLSCREEN if fullscreen else
+                   else HOOK_JOURNEY if journey else tactics_hook(t_base) if tactics else
+                   HOOK_ANALYSIS.replace("{tone}", ANALYSIS_TONE.get(p.get("lang") or "ja", ANALYSIS_TONE["ja"])) if analysis else HOOK_FULLSCREEN if fullscreen else
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
@@ -1384,15 +1437,16 @@ def generate(pid: str, log, feedback: str = "") -> None:
         + (BASEBALL_PACING if baseball and btype == "zatsugaku"
            else SOCCER_PACING_DE.replace("サッカー動画", "サッカー動画" if p.get("sport") == "soccer" else "スポーツ動画")
                 if p.get("sport") in ("soccer", "boxing") and p.get("lang") == "de"
-                and btype in (None, "zatsugaku")
+                and btype in (None, "zatsugaku") and not analysis
            else _PACING_WEST.format(what="サッカー" if p.get("sport") == "soccer" else "スポーツ", **PACING_WEST[p.get("lang")])
-                if p.get("sport") in ("soccer", "boxing") and p.get("lang") in PACING_WEST and btype in (None, "zatsugaku")
+                if p.get("sport") in ("soccer", "boxing") and p.get("lang") in PACING_WEST and btype in (None, "zatsugaku") and not analysis
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
-        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain or journey or tactics else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain or journey or tactics or analysis else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
                      JOURNEY_SCREEN_RULE.replace("{lang_name}", L["name"]) if journey else
                      TACTICS_SCREEN_RULE + "\n" + (TACTICS_BOARD_BASEBALL if t_base else TACTICS_BOARD_SOCCER) if tactics else
+                     ANALYSIS_SCREEN_RULE if analysis else
                      "" if fs_plain else
                      SCREEN_RULES.get(p.get("genre"), "") or
                      (SPORT_SCREEN_RULES.get(p.get("sport"), "") if (p.get("genre") or "sports") == "sports" else ""))
@@ -1448,6 +1502,28 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log(f"🎯 Ảnh mở đầu: tìm “{cv.get('query', '')}”" + (f" · chữ to “{cv['text']}”" if cv.get("text") else "")
             + (" · 💴 ghép tiền" if cv.get("money") else ""))
     P.rebalance(scenes, P.video_ratio(p), first_video=btype == "incident")
+    if analysis:
+        from . import analysis as A
+        for sc in scenes:
+            fz = A.clean_freeze(sc.get("freeze")) if sc.get("freeze") else None
+            sm = A.clean_summary(sc.get("summary")) if sc.get("summary") else None
+            bd = A.clean_badge(sc.get("badge"))
+            for k, v in (("freeze", fz), ("summary", sm), ("badge", bd)):
+                if v:
+                    sc[k] = v
+                else:
+                    sc.pop(k, None)
+            sc["slow"] = bool(sc.get("slow")) or None
+            if not sc["slow"]:
+                sc.pop("slow")
+            if sc.get("play"):
+                sc["play"] = str(sc["play"]).strip()[:8]
+            if (fz or sc.get("slow")) and (sc.get("video_query") or sc.get("image_query")):
+                sc["kind"] = "video"          # dừng hình / siêu chậm cần video thật
+        n_f = sum(1 for sc in scenes if sc.get("freeze"))
+        log(f"🔍 {n_f} cảnh dừng hình · {sum(1 for sc in scenes if sc.get('slow'))} cảnh siêu chậm"
+            + (" · có bảng tóm tắt" if any(sc.get("summary") for sc in scenes) else "")
+            + ("" if n_f else " – AI chưa ghi cảnh dừng hình nào"))
     if tactics:
         from .tactics import clean_board, plan as tplan
         sp = "baseball" if t_base else "soccer"
@@ -1603,6 +1679,9 @@ def retention_edit(pid: str, log) -> dict:
                   "20〜30秒に2つ目のフック、「なぜ」の答えの入口は15秒までに出す、終盤は短く切る。"
                   "pacing は「7〜8秒ごと」で採点する）")
     from .layouts import resolve as _rl
+    if _rl(p) == "analysis":
+        genre += ("（止めて解説型: シーンの順番、freeze / slow / summary / play の内容は変えない。友達が隣で解説するくだけた口調、"
+                  "数字には身近なたとえ。視聴者への問いかけ・コメントのお願いは足さない（あれば消す）。最後はまとめの気づきで終える）")
     if _rl(p) == "tactics":
         genre += ("（戦術ボード解説型: シーンの順番と各シーンのボードの動きは変えない。1シーン目は実際の場面のフック、"
                   "最後はコメントを呼ぶ問いかけ1つ（二択か「あなたが監督なら」）。この締めは消さない）")

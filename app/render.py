@@ -514,6 +514,14 @@ def render(pid: str, log) -> None:
     if missing:
         raise RuntimeError(f"Các cảnh chưa có giọng đọc: {', '.join(missing)}")
     lay = LAY.resolve(p)
+    if lay == "analysis":                    # 🔍 dừng hình phân tích: AI xem ảnh chọn lúc dừng + chỗ vẽ (nếu chưa có)
+        from . import analysis as A
+        try:
+            if A.locate(pid, log):
+                p = P.load(pid)
+                scenes = p["scenes"]
+        except Exception as e:  # noqa: BLE001
+            log(f"  🔍 tìm chỗ vẽ lỗi: {str(e)[:120]} → dừng hình không có hình vẽ ở cảnh đó")
     if lay == "drama":
         try:
             from .marks import locate_marks
@@ -579,6 +587,8 @@ def render(pid: str, log) -> None:
             pieces = [("map", jplan[si], D)]
         elif tplan and tplan[si]:
             pieces = [("board", tplan[si], D)]
+        elif lay == "analysis" and A.scene_kind(s):
+            pieces = [(A.scene_kind(s), s, D)]
         elif not items:
             pieces = [("blank", None, D)]
         elif items[0]["kind"] == "video":
@@ -634,7 +644,13 @@ def render(pid: str, log) -> None:
             out = rdir / f"part_{len(parts):03d}.mp4"
             sticker = stk if pi == 0 else None
             try:
-                if kind == "board":
+                if kind == "freeze":
+                    A.freeze_part(base, it, d, out, venc(False))
+                elif kind == "slow":
+                    A.slow_part(base, it, d, out, venc(False), p.get("lang") or "ja")
+                elif kind == "summary":
+                    A.summary_part(A.summary_bg(base, it, rdir), it, d, out, venc(False))
+                elif kind == "board":
                     scr = p.get("screen") or {}
                     T.board_part(it, d, out, str(scr.get("title") or ""), p.get("lang") or "ja",
                                  (str(scr.get("team_a") or "")[:16], str(scr.get("team_b") or "")[:16]), venc(False))

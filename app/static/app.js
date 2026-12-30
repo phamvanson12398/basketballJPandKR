@@ -254,7 +254,7 @@ function renderSources() {
     `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.date || '')} · ${esc(s.title || s.url)}</a>`).join('');
 }
 // ---- bố cục & chữ trên màn hình
-const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama', 'journey', 'tactics'];
+const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama', 'journey', 'tactics', 'analysis'];
 function effLayout() {
   if (P.layout && P.layout !== 'auto') return P.layout;
   if (P.story_type === 'incident') return 'drama';
@@ -273,7 +273,9 @@ function renderScreenBox() {
   if (noBox) return;
   const inp = (k, label, ph = '') => `<div><label>${label}</label><input data-s="${k}" value="${esc(S[k] || '')}" placeholder="${esc(ph)}"></div>`;
   let html = '<h3>🖥️ Chữ trên màn hình (tiêu đề cố định, nhãn…)</h3>';
-  if (lay === 'tactics') {
+  if (lay === 'analysis') {
+    html += `<p class="hint">Dừng hình phân tích: video thật chạy tới khoảnh khắc quan trọng thì dừng lại, vẽ vòng tròn / đường đo / mũi tên / vùng sáng, có cảnh siêu chậm và bảng tóm tắt ở cuối (không hỏi khán giả). Chỗ vẽ do AI xem ảnh tìm (Cài đặt → AI xem ảnh/video, VD Antigravity) – kéo chỉnh ở bước Ảnh &amp; video.</p>`;
+  } else if (lay === 'tactics') {
     html += `${inp('title', 'Tiêu đề trên sa bàn (luôn hiện ở trên cùng)', 'シフト禁止の本当の理由')}
       <div class="two">${inp('team_a', 'Tên đội đỏ', '攻撃 / リバプール')}${inp('team_b', 'Tên đội xanh', '守備 / 相手')}</div>
       <p class="hint">Sa bàn của từng cảnh (vị trí cầu thủ, đường chuyền, vùng tô màu) chỉnh ở ô “Sa bàn” của cảnh bên dưới. Chỉ có sân bóng chày (khi môn là Bóng chày) và sân bóng đá (các môn khác).</p>`;
@@ -331,6 +333,15 @@ function sceneLabelFields(s) {
       + (mp.key ? `<div class="lbl"><label>AI đã tìm</label><span class="muted">${mp.found ? `✅ (${(+mp.x).toFixed(2)}, ${(+mp.y).toFixed(2)}) ${esc(mp.why || '')}` : '❌ không thấy trong khung hình'}</span></div>` : '');
   }
   if (lay === 'news') return f('story', 'Tin số', 'number', '1');
+  if (lay === 'analysis') {
+    const js = v => v ? (typeof v === 'string' ? v : JSON.stringify(v)) : '';
+    return `<div class="lbl"><label>Pha bóng <span class="opt">(cảnh cùng chữ = dùng chung đoạn video)</span></label><input data-k="play" value="${esc(s.play || '')}" placeholder="A"></div>
+      <div class="lbl"><label>Siêu chậm</label><label class="check" style="margin:0"><input type="checkbox" data-k="slow" ${s.slow ? 'checked' : ''}> Xem lại pha bóng thật chậm</label></div>
+      <div class="lbl" style="grid-column:1/-1"><label>Dừng hình (JSON – để trống = không dừng)</label>
+      <textarea data-k="freeze" rows="3" style="font-family:monospace;font-size:12px" placeholder='{"moment":"1塁走者がリードを取っている","marks":[{"type":"ring","target":"1塁走者","label":"주자"},{"type":"line","target":"1塁ベース","to":"1塁走者","label":"3.8m"}],"badge":{"label":"리드 폭","value":"3.8m","note":"≈ 승용차 1대"}}'>${esc(js(s.freeze))}</textarea></div>
+      <div class="lbl" style="grid-column:1/-1"><label>Bảng tóm tắt (JSON – chỉ cảnh cuối)</label>
+      <textarea data-k="summary" rows="2" style="font-family:monospace;font-size:12px" placeholder='{"title":"이 도루를 만든 3가지","points":[{"label":"리드 폭","value":"3.8m"},{"label":"퀵모션","value":"1.3초"}]}'>${esc(js(s.summary))}</textarea></div>`;
+  }
   if (lay === 'tactics') {
     const bj = s.board ? (typeof s.board === 'string' ? s.board : JSON.stringify(s.board)) : '';
     return `<div class="lbl" style="grid-column:1/-1"><label>Sa bàn (JSON – để trống = ảnh / video toàn màn hình)</label>
@@ -369,6 +380,8 @@ function renderScript() {
     ? 'Kiểu ⚡ kịch tính trên sân: mỗi dòng trong ô sub = 1 cụm hiện PHÍA TRÊN khung, chữ xám đậm dần theo giọng đọc (karaoke). Ô "Khoanh" của từng cảnh: circle (vòng tròn vàng) / arrow (mũi tên đỏ) / question (dấu ? đỏ) / none + "Khoanh cái gì" – AI xem ảnh sẽ tự tìm đúng chỗ ở bước Ảnh & video.'
     : effLayout() === 'fullscreen'
     ? 'Kiểu Shorts Nhật toàn màn hình: cảnh 1 = tiêu đề 3 dòng to (sửa ở 🖥️ Chữ trên màn hình: title1 vàng / title2 trắng / title3 đỏ). Các cảnh sau: mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình. <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
+    : effLayout() === 'analysis'
+    ? 'Dừng hình phân tích: cảnh có <b>Dừng hình</b> chạy video thật tới khoảnh khắc đó rồi dừng, vẽ vòng tròn / đường đo / mũi tên (AI xem ảnh đặt chỗ vẽ, bạn kéo chỉnh ở bước Ảnh &amp; video). Cảnh <b>Siêu chậm</b> xem lại pha bóng thật chậm. Cảnh cuối có <b>Bảng tóm tắt</b>. Sub hiện dưới cùng: <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'tactics'
     ? 'Sa bàn chiến thuật: cảnh có <b>Sa bàn</b> hiện sân (bóng chày / bóng đá) với chấm cầu thủ, đường chuyền, vùng tô màu – các cảnh nối tiếp nhau (cầu thủ giữ vị trí cuối của cảnh trước). Cảnh để trống ô Sa bàn = ảnh / video toàn màn hình (mở đầu, kết quả thật). Sub hiện dưới sa bàn: <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'journey'
@@ -691,6 +704,11 @@ function renderMedia() {
         ${c.kind === 'video' ? `<span class="t">${(+c.start).toFixed(1)}s</span>` : ''}</div>`;
     }).join('');
     $('#btnMarks').classList.toggle('hidden', effLayout() !== 'drama');
+    $('#btnFreeze').classList.toggle('hidden', effLayout() !== 'analysis');
+    const fzTool = effLayout() === 'analysis' && s.freeze && isVid
+      ? `<div class="fztool"><button data-act="fzedit">✏️ Chỉnh chỗ vẽ trên khung dừng</button>
+         <span class="muted small">${s.freeze_pos ? (s.freeze_pos.manual ? 'bạn đã chỉnh tay' : s.freeze_pos.ai ? `AI: ${esc(s.freeze_pos.why || '')}` : 'chưa có AI đặt chỗ vẽ') : 'chưa đặt chỗ vẽ – bấm 🔍 AI đặt lại chỗ vẽ'}</span>
+         <div class="fzbox"></div></div>` : '';
   const sw = (P.genre === 'history' || (P.sport === 'history' && !['news', 'brand'].includes(P.genre))
       || (P.sport === 'baseball' && ['sports', 'biography'].includes(P.genre || 'sports'))) ? 2.5 : 3;   // lịch sử / bóng chày đổi ảnh nhanh hơn
     const need = s.kind === 'image' ? Math.max(1, Math.round(est(s) / sw)) : 1;
@@ -698,7 +716,7 @@ function renderMedia() {
     return `<div class="mscene" data-i="${i}" data-sid="${s.id}">
       <div class="top"><b>${s.id}</b><span class="tag ${s.kind}" data-act="kind">${s.kind === 'video' ? '🎞 Video' : '🖼 Ảnh'}</span>
         <span class="text">${esc(plain(s))}</span><span class="muted">~${est(s).toFixed(1)}s · ${s.kind === 'image' ? `cần ${need} ảnh (${(est(s) / need).toFixed(1)}s/ảnh)` : '1 đoạn video'}</span></div>
-      ${chosen}
+      ${chosen}${typeof fzTool === 'string' ? fzTool : ''}
       <div class="thumbs">${thumbs || (s.media_error ? `<span class="auto-err">⚠️ ${esc(s.media_error)}</span>` : '<span class="muted">Chưa có ảnh/video</span>')}</div>
       <div class="mtools">
         <input class="q" placeholder="Từ khóa khác..." value="${esc(s.kind === 'video' ? s.video_query : s.image_query)}">
@@ -719,6 +737,8 @@ function renderMedia() {
       if (c && c.kind === 'video') openCrop(sid, c.file, !!c.crop, c);
       else openCrop(sid, b.dataset.crop, !!(c && c.cropped_from));
     });
+    const fzb = el.querySelector('[data-act=fzedit]');
+    if (fzb) fzb.onclick = () => openFreezeEditor(el.querySelector('.fzbox'), s);
     el.querySelectorAll('.thumb').forEach(t => t.onclick = async () => {
       P = Object.assign(await api(`/api/projects/${P.id}/scenes/${sid}/pick`, {method: 'POST', json: {index: +t.dataset.k}}), {job: P.job});
       renderMedia();
@@ -759,7 +779,7 @@ async function openCrop(sid, file, isCropped, video = null) {
   if (['sports', 'general'].includes(lay0) && (P.genre === 'history' || P.sport === 'history')) CROP.ratio = 1080 / 824;   // bố cục lịch sử
   else if (lay0 === 'sports' && P.sport === 'horse') CROP.ratio = 1080 / 724;   // bố cục đua ngựa
   // toàn màn hình (boxing / Shorts Nhật): khung cắt đúng tỉ lệ video xuất ra 9:16 → bạn tự chọn chỗ có nhân vật
-  const fs = ['fullscreen', 'fullscreen_plain', 'journey', 'tactics'].includes(lay0);
+  const fs = ['fullscreen', 'fullscreen_plain', 'journey', 'tactics', 'analysis'].includes(lay0);
   if (fs) { CROP.ratio = 1080 / 1920; $('#cropLock').checked = true; }
   const sc0 = P.scenes.find(x => x.id === sid);
   $('#cropGuide').classList.toggle('hidden', !fs);
@@ -863,6 +883,79 @@ function vresBind(el, sid) {
   el.querySelectorAll('.vres a').forEach(a => a.onclick = () => runJob(`/api/projects/${P.id}/media`, {only: [sid], url: a.dataset.url}));
 }
 $('#btnMarks').onclick = () => runJob(`/api/projects/${P.id}/marks`, {});
+$('#btnFreeze').onclick = () => runJob(`/api/projects/${P.id}/freeze`, {});
+
+// 🔍 kéo chỉnh chỗ vẽ (vòng tròn / đường / mũi tên / vùng) trên khung hình dừng – tọa độ 0–1 của khung dọc 1080×1920
+function openFreezeEditor(box, s) {
+  if (!s.freeze_pos || !(s.freeze_pos.marks || []).length) {
+    box.innerHTML = '<p class="muted small">Chưa có chỗ vẽ – bấm “🔍 AI đặt lại chỗ vẽ” (hoặc xuất video, tool tự tìm) rồi chỉnh ở đây.</p>';
+    return;
+  }
+  const marks = JSON.parse(JSON.stringify(s.freeze_pos.marks));
+  const CW = 300, CH = 533;
+  box.innerHTML = `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+    <canvas width="${CW}" height="${CH}" style="border-radius:8px;touch-action:none;cursor:crosshair;background:#000"></canvas>
+    <div style="min-width:220px"><p class="muted small">Kéo các chấm tròn để dời chỗ vẽ. Bỏ tích = không vẽ cái đó.</p>
+    ${marks.map((m, k) => `<label class="check"><input type="checkbox" data-m="${k}" ${m.found ? 'checked' : ''}> ${k + 1}. ${{ring: '⭕ vòng tròn', line: '📏 đường đo', arrow: '➜ mũi tên', zone: '🟨 vùng'}[m.type]} ${esc(m.label || '')}</label>`).join('')}
+    <div style="margin-top:8px"><button class="primary" data-act="fzsave">💾 Lưu chỗ vẽ</button> <button data-act="fzclose">Đóng</button></div></div></div>`;
+  const cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
+  const img = new Image();
+  img.onload = draw;
+  img.src = `/api/projects/${P.id}/freeze_frame/${s.id}?t=${Date.now()}`;
+  const col = m => ({gold: '#ffd246', white: '#fff', red: '#f03c3c', cyan: '#5adcff', green: '#5ae678'}[m.color] || '#ffd246');
+  function handles() {
+    const out = [];
+    marks.forEach((m, k) => {
+      if (m.type === 'ring') { out.push([k, 'c', m.x * CW, m.y * CH]); out.push([k, 'r', (m.x + m.r) * CW, m.y * CH]); }
+      else if (m.type === 'zone') { out.push([k, 'c', m.x * CW, m.y * CH]); out.push([k, 'e', (m.x + m.rx) * CW, (m.y + m.ry) * CH]); }
+      else { out.push([k, 'a', m.x0 * CW, m.y0 * CH]); out.push([k, 'b', m.x1 * CW, m.y1 * CH]); }
+    });
+    return out;
+  }
+  function draw() {
+    ctx.clearRect(0, 0, CW, CH);
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, 0, CW, CH);
+    marks.forEach(m => {
+      ctx.globalAlpha = m.found ? 1 : 0.35;
+      ctx.strokeStyle = col(m); ctx.fillStyle = col(m); ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (m.type === 'ring') ctx.arc(m.x * CW, m.y * CH, m.r * CW, 0, 7);
+      else if (m.type === 'zone') ctx.ellipse(m.x * CW, m.y * CH, m.rx * CW, m.ry * CH, 0, 0, 7);
+      else { ctx.moveTo(m.x0 * CW, m.y0 * CH); ctx.lineTo(m.x1 * CW, m.y1 * CH); }
+      ctx.stroke();
+      if (m.label) { ctx.font = 'bold 13px sans-serif'; const p = m.type === 'ring' || m.type === 'zone' ? [m.x * CW, m.y * CH - (m.r || m.ry || 0) * CW - 6] : [(m.x0 + m.x1) / 2 * CW, (m.y0 + m.y1) / 2 * CH - 8]; ctx.fillText(m.label, p[0] - 20, p[1]); }
+    });
+    ctx.globalAlpha = 1;
+    handles().forEach(([k, , x, y]) => { ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.stroke(); });
+  }
+  let drag = null;
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CH / r.height]; };
+  cv.onpointerdown = e => {
+    const [x, y] = at(e);
+    let best = null, bd = 18;
+    handles().forEach(h => { const d = Math.hypot(h[2] - x, h[3] - y); if (d < bd) { bd = d; best = h; } });
+    if (best) { drag = best; cv.setPointerCapture(e.pointerId); }
+  };
+  cv.onpointermove = e => {
+    if (!drag) return;
+    const [x, y] = at(e), m = marks[drag[0]], cl = v => Math.max(0, Math.min(1, v));
+    const nx = cl(x / CW), ny = cl(y / CH);
+    if (drag[1] === 'c') { m.x = nx; m.y = ny; }
+    else if (drag[1] === 'r') m.r = Math.max(0.03, Math.min(0.25, Math.hypot(nx - m.x, (ny - m.y) * CH / CW)));
+    else if (drag[1] === 'e') { m.rx = Math.max(0.05, Math.min(0.45, Math.abs(nx - m.x))); m.ry = Math.max(0.05, Math.min(0.45, Math.abs(ny - m.y))); }
+    else if (drag[1] === 'a') { m.x0 = nx; m.y0 = ny; } else { m.x1 = nx; m.y1 = ny; }
+    if (!m.found) { m.found = true; const c = box.querySelector(`[data-m="${drag[0]}"]`); if (c) c.checked = true; }
+    draw();
+  };
+  cv.onpointerup = () => { drag = null; };
+  box.querySelectorAll('[data-m]').forEach(c => c.onchange = () => { marks[+c.dataset.m].found = c.checked; draw(); });
+  box.querySelector('[data-act=fzsave]').onclick = async () => {
+    s.freeze_pos = Object.assign({}, s.freeze_pos, {marks});
+    await saveScript();
+    renderMedia();
+  };
+  box.querySelector('[data-act=fzclose]').onclick = () => { box.innerHTML = ''; };
+}
 $('#btnMedia').onclick = () => {
   if (P.scenes.some(s => s.items?.length) && !confirm('Tìm lại toàn bộ? Ảnh/video đã chọn sẽ bị thay.')) return;
   if (!P.scenes.every(s => s.audio)) alert('Mẹo: nên đọc giọng trước để tool biết chính xác mỗi cảnh dài bao nhiêu giây.');

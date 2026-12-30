@@ -1255,9 +1255,20 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
                 used_windows.setdefault(f, []).append((it["start"], it["start"] + P.scene_est_sec(s)))
     todo = [s for s in scenes if not only or s["id"] in only]
 
+    from .layouts import resolve as _resolve
+    analysis = _resolve(p) == "analysis"
+
     def one(s, again=False):
         try:
-            if s["kind"] == "video" and not again:
+            same = next((x for x in scenes if analysis and s.get("play") and x is not s and x.get("play") == s.get("play")
+                         and (x.get("items") or [{}])[0].get("kind") == "video"), None)
+            if same and s["kind"] == "video" and not again:
+                # 🔍 cùng một pha bóng → dùng chung đoạn video (mỗi cảnh dừng ở một khoảnh khắc khác)
+                s["items"] = [dict(same["items"][0])]
+                s["candidates"] = list(same.get("candidates") or [])
+                s["picked"] = False
+                log(f"  {s['id']}: cùng pha bóng “{s['play']}” với {same['id']} → dùng chung đoạn video")
+            elif s["kind"] == "video" and not again:
                 try:
                     fill_video(pid, s, used_urls, used_windows, log, query=query, url=url, recent=recent)
                 except Exception as e:  # noqa: BLE001
@@ -1306,6 +1317,11 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
             money_cover(pid, log)
         except Exception as e:  # noqa: BLE001
             log(f"  🎯 ảnh mở đầu lỗi: {str(e)[:120]}")
+    try:   # 🔍 dừng hình phân tích: AI xem ảnh chọn lúc dừng + chỗ vẽ
+        from .analysis import locate
+        locate(pid, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"  🔍 tìm chỗ vẽ lỗi: {str(e)[:120]}")
     try:   # ⚡ kiểu sự cố: AI tìm chỗ khoanh (vòng tròn / mũi tên / ?) trên đúng khung hình vừa chọn
         from .marks import locate_marks
         locate_marks(pid, log)

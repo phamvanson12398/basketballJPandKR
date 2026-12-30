@@ -390,6 +390,18 @@ Chọn ở **🎨 Bố cục → 🗺️ Bản đồ hành trình**, khi tạo v
   **Số km tool tự tính**, không lấy số của AI.
 - Dựng bản đồ mất thêm vài phút mỗi video (vẽ từng khung hình).
 
+### 🔍 Bố cục Dừng hình phân tích
+Chọn ở **🎨 Bố cục → 🔍 Dừng hình phân tích**, **trước khi viết content**. Dùng được cho mọi môn và mọi tab ngôn ngữ.
+- Lấy **một pha bóng thật** (cướp gôn sát nút, bàn thắng, cú ném 160km/h…). Video chạy tới khoảnh khắc quan trọng thì **dừng lại**: xung quanh tối đi, hiện vòng tròn, đường đo, mũi tên, vùng sáng, kèm hộp số liệu đếm số chạy lên.
+- Có cảnh **siêu chậm** (×0,3) và cuối video là **bảng tóm tắt 2–3 điểm mấu chốt**. Video **không hỏi khán giả**.
+- **Content:** giọng như bạn bè ngồi cạnh giải thích (Hàn: 반말, Đức: du, Pháp: tu…). Mỗi con số kèm một so sánh đời thường, ví dụ "3.8m ≈ 승용차 1대", "0.04초 < 눈 깜빡임".
+- Các cảnh cùng một pha bóng có cùng ô **Pha bóng** (VD `A`) và **dùng chung một đoạn video**; mỗi cảnh dừng ở một khoảnh khắc khác.
+- **Lúc dừng và chỗ vẽ do AI xem ảnh tìm.** Nên chọn **Antigravity** ở **⚙️ Cài đặt → AI xem ảnh/video**. AI xem 6 khung hình của đoạn video, chọn khung đúng khoảnh khắc rồi chỉ chỗ khoanh, chỗ kẻ.
+  - Tool tự làm sau bước tìm ảnh & video (và lúc xuất nếu còn thiếu). Bấm **🔍 AI đặt lại chỗ vẽ** để làm lại.
+  - Ở bước **3. Ảnh & video**, bấm **✏️ Chỉnh chỗ vẽ trên khung dừng** để **kéo** chỗ vẽ cho đúng. Bỏ tích = không vẽ cái đó.
+  - Tắt AI xem ảnh thì video vẫn dừng hình nhưng không có hình vẽ, cho tới khi bạn tự đặt.
+- Hình vẽ do tool vẽ lên video thật (không nhờ AI tạo ảnh mới), nên video gốc giữ nguyên, không cần nhãn ảnh AI.
+
 ### 🏟️ Bố cục Sa bàn chiến thuật
 Chọn ở **🎨 Bố cục → 🏟️ Sa bàn chiến thuật**, **trước khi viết content**.
 - Dùng để **giải thích chiến thuật, vai trò vị trí, luật** gắn với một trận đấu hoặc khoảnh khắc thật. VD: vì sao MLB cấm dàn lệch, Gegenpressing, bẫy việt vị.
