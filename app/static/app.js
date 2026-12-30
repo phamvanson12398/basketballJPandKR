@@ -254,7 +254,7 @@ function renderSources() {
     `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.date || '')} · ${esc(s.title || s.url)}</a>`).join('');
 }
 // ---- bố cục & chữ trên màn hình
-const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama'];
+const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama', 'journey'];
 function effLayout() {
   if (P.layout && P.layout !== 'auto') return P.layout;
   if (P.story_type === 'incident') return 'drama';
@@ -273,7 +273,10 @@ function renderScreenBox() {
   if (noBox) return;
   const inp = (k, label, ph = '') => `<div><label>${label}</label><input data-s="${k}" value="${esc(S[k] || '')}" placeholder="${esc(ph)}"></div>`;
   let html = '<h3>🖥️ Chữ trên màn hình (tiêu đề cố định, nhãn…)</h3>';
-  if (lay === 'fullscreen') {
+  if (lay === 'journey') {
+    html += `${inp('title', 'Tiêu đề trên bản đồ (luôn hiện ở trên cùng)', '大谷翔平の道のり')}
+      <p class="hint">Địa điểm của từng chặng (tên, tọa độ, hộp chữ 2 dòng) chỉnh ở từng cảnh bên dưới. Số km tool tự tính.</p>`;
+  } else if (lay === 'fullscreen') {
     html += `<div class="two">${inp('title1', 'Tiêu đề dòng 1 – tên (vàng cam)', '井上尚弥')}${inp('title2', 'Dòng 2 – chuyện gì (trắng)', 'オリンピックを')}</div>
       ${inp('title3', 'Dòng 3 – kết cục sốc (đỏ)', '一晩で諦めた')}
       <p class="hint">Hiện rất to trên ảnh của cảnh 1 (thay cho sub cảnh 1). Mỗi dòng ≤ 8 chữ.</p>`;
@@ -324,6 +327,11 @@ function sceneLabelFields(s) {
       + (mp.key ? `<div class="lbl"><label>AI đã tìm</label><span class="muted">${mp.found ? `✅ (${(+mp.x).toFixed(2)}, ${(+mp.y).toFixed(2)}) ${esc(mp.why || '')}` : '❌ không thấy trong khung hình'}</span></div>` : '');
   }
   if (lay === 'news') return f('story', 'Tin số', 'number', '1');
+  if (lay === 'journey')
+    return `<div class="lbl"><label>Cảnh cuối: cả hành trình</label><label class="check" style="margin:0"><input type="checkbox" data-k="map_all" ${s.map_all ? 'checked' : ''}> Thu nhỏ thấy cả hành trình + tổng km</label></div>`
+      + (s.map_all ? '' : f('map_place', 'Địa điểm trên bản đồ (trống = ảnh toàn màn hình)', 'text', '花巻 / 함부르크 / London')
+        + f('map_lat', 'Vĩ độ', 'text', '39.39') + f('map_lon', 'Kinh độ', 'text', '141.12')
+        + f('map_info', 'Hộp chữ cạnh điểm (dấu / = xuống dòng)', 'text', '15歳・花巻東高校へ/寮生活'));
   if (lay === 'korea')
     return f('stat', 'Hộp số liệu', 'text', '타율 2할 8리 / 1홈런') +
       `<div class="lbl"><label>Chia đôi khung</label><label class="check" style="margin:0"><input type="checkbox" data-k="split" ${s.split ? 'checked' : ''}> So sánh 2 người (2 ảnh cạnh nhau)</label></div>` +
@@ -352,6 +360,8 @@ function renderScript() {
     ? 'Kiểu ⚡ kịch tính trên sân: mỗi dòng trong ô sub = 1 cụm hiện PHÍA TRÊN khung, chữ xám đậm dần theo giọng đọc (karaoke). Ô "Khoanh" của từng cảnh: circle (vòng tròn vàng) / arrow (mũi tên đỏ) / question (dấu ? đỏ) / none + "Khoanh cái gì" – AI xem ảnh sẽ tự tìm đúng chỗ ở bước Ảnh & video.'
     : effLayout() === 'fullscreen'
     ? 'Kiểu Shorts Nhật toàn màn hình: cảnh 1 = tiêu đề 3 dòng to (sửa ở 🖥️ Chữ trên màn hình: title1 vàng / title2 trắng / title3 đỏ). Các cảnh sau: mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình. <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
+    : effLayout() === 'journey'
+    ? 'Bản đồ hành trình: cảnh có <b>Địa điểm + tọa độ</b> hiện bản đồ thật (camera bay từ điểm trước tới điểm này, ảnh của cảnh thành thẻ ảnh trên bản đồ). Cảnh để trống địa điểm = ảnh / video toàn màn hình (mở đầu, cú ngoặt, cao trào). Cảnh cuối tích “cả hành trình”. Sub hiện dưới bản đồ: <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'fullscreen_plain'
     ? 'Toàn màn hình, không tiêu đề 3 dòng: ảnh / video phủ kín màn hình, mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình (cả cảnh 1). <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'korea'
@@ -738,7 +748,7 @@ async function openCrop(sid, file, isCropped, video = null) {
   if (['sports', 'general'].includes(lay0) && (P.genre === 'history' || P.sport === 'history')) CROP.ratio = 1080 / 824;   // bố cục lịch sử
   else if (lay0 === 'sports' && P.sport === 'horse') CROP.ratio = 1080 / 724;   // bố cục đua ngựa
   // toàn màn hình (boxing / Shorts Nhật): khung cắt đúng tỉ lệ video xuất ra 9:16 → bạn tự chọn chỗ có nhân vật
-  const fs = lay0 === 'fullscreen' || lay0 === 'fullscreen_plain';
+  const fs = lay0 === 'fullscreen' || lay0 === 'fullscreen_plain' || lay0 === 'journey';
   if (fs) { CROP.ratio = 1080 / 1920; $('#cropLock').checked = true; }
   const sc0 = P.scenes.find(x => x.id === sid);
   $('#cropGuide').classList.toggle('hidden', !fs);

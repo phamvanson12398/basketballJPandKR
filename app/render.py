@@ -530,6 +530,16 @@ def render(pid: str, log) -> None:
         g["blur"] = True
         log("🌫️ Nền mờ (thay cho nền trắng)")
     log(f"Bộ mã hóa video: {encoder()} · bố cục: {lay}")
+    jplan, jcard = [], None
+    if lay == "journey":                     # 🗺️ bản đồ hành trình: cảnh có địa điểm → dựng bản đồ thật
+        from . import journey as J
+        jplan = J.plan(scenes)
+        n_map = sum(1 for x in jplan if x)
+        if n_map:
+            log(f"🗺️ Bản đồ hành trình: {n_map} cảnh bản đồ · tổng {int(next(x for x in jplan if x)['total']):,} km"
+                " (dựng bản đồ mất thêm vài phút)")
+        else:
+            log("🗺️ Chưa có cảnh nào có địa điểm (map_place / tọa độ) → toàn bộ là ảnh toàn màn hình")
 
     # 1) ghép giọng đọc
     from . import audio_check as AC
@@ -559,7 +569,9 @@ def render(pid: str, log) -> None:
         D = float(s["duration"]) + (0.6 if si == len(scenes) - 1 else 0)
         items = s.get("items") or []
         log(f"Dựng cảnh {s['id']} ({D:.1f}s)", 0.05 + 0.75 * si / len(scenes))
-        if not items:
+        if jplan and jplan[si]:
+            pieces = [("map", jplan[si], D)]
+        elif not items:
             pieces = [("blank", None, D)]
         elif items[0]["kind"] == "video":
             # cảnh video dài → cắt thành nhiều đoạn hay (~3 giây/đoạn) từ các đoạn ứng viên
@@ -614,7 +626,13 @@ def render(pid: str, log) -> None:
             out = rdir / f"part_{len(parts):03d}.mp4"
             sticker = stk if pi == 0 else None
             try:
-                if kind == "image":
+                if kind == "map":
+                    card = (J.card_image(base / items[0]["file"])
+                            if items and items[0].get("kind") == "image" and items[0].get("file") else None)
+                    J.map_part(it, d, out, str((p.get("screen") or {}).get("title") or ""), p.get("lang") or "ja",
+                               card, jcard, venc(False))
+                    jcard = card or jcard
+                elif kind == "image":
                     prep = prepare_image(base / it["file"], rdir / f"img_{len(parts):03d}.jpg", g, it.get("focus"))
                     first_still = si == 0 and pi == 0 and (lay == "fullscreen" or (lay == "sports" and sport != "history"))   # cảnh đầu: ảnh đứng yên
                     image_part(prep, d, out, variant, dict(g, still=True) if first_still else g, sticker)

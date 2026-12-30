@@ -373,6 +373,23 @@ Thêm nút (nút cũ của tab Đức giữ nguyên): **🇩🇪 Bóng đá: ch�
 - Các nút "chỉ cầu thủ Đức": AI chỉ gợi ý cầu thủ / HLV người Đức, ý tưởng về cầu thủ nước ngoài bị lọc bỏ
   (trừ khi bạn gõ tên cụ thể trong ô yêu cầu); lúc viết content cũng giữ nhân vật chính là người Đức.
 
+### 🗺️ Bố cục Bản đồ hành trình
+Chọn ở **🎨 Bố cục → 🗺️ Bản đồ hành trình**, khi tạo video mới hoặc trong video, **trước khi viết content**.
+- **Bản đồ thật:** dữ liệu Natural Earth (miễn phí, dùng tự do), có sẵn trong tool, không cần mạng.
+  Camera bay từ điểm trước tới điểm sau, đường bay vàng phát sáng, nước đã đi qua được tô sáng, bộ đếm km chạy theo.
+- **Ảnh của từng cảnh** thành **thẻ ảnh** kiểu ảnh in trên bản đồ. Cảnh không có địa điểm thì là **ảnh / video toàn màn hình**: mở đầu, cú ngoặt, cao trào.
+- **Cờ quốc gia** tải từ flagcdn.com lần đầu rồi lưu ở `library\flags`. Không có mạng thì bỏ qua cờ.
+- **Content viết theo 6 nhịp:**
+  1. mở bằng cái kết (con số lớn nhất);
+  2. quê nhà;
+  3. 5–7 điểm dừng, mỗi điểm có tuổi + 1 con số;
+  4. cú ngoặt giữa video;
+  5. chặng vượt biển là con số lớn nhất;
+  6. cảnh cuối thu nhỏ thấy cả hành trình + tổng km + câu hỏi.
+- AI ghi **địa điểm + tọa độ** cho từng cảnh. Bạn sửa được ở từng cảnh (ô Địa điểm, Vĩ độ, Kinh độ, Hộp chữ; cảnh cuối tích "cả hành trình").
+  **Số km tool tự tính**, không lấy số của AI.
+- Dựng bản đồ mất thêm vài phút mỗi video (vẽ từng khung hình).
+
 ### 💥 Tool bị tắt đột ngột ("Press any key to continue")
 Đôi khi một thư viện bên dưới (card đồ họa, FFmpeg, OpenCV…) làm Python sập mà không kịp báo lỗi. Giờ:
 - `run.bat` **tự mở lại tool sau 5 giây** (không mở thêm tab mới; tab cũ tự kết nối lại). Video đang tự chạy sẽ chạy tiếp, bước bị ngắt làm lại.

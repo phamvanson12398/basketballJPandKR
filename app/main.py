@@ -168,7 +168,8 @@ def put_project(pid: str, data: dict = Body(...)):
                                                "year", "chapter", "banzuke", "name", "record",
                                                "kimarite", "score", "minute", "player", "team",
                                                "stat", "split", "image_query2", "who", "query_alt", "uniform", "call",
-                                               "sticker", "sticker_pos", "era", "mark", "mark_target") if k in s})
+                                               "sticker", "sticker_pos", "era", "mark", "mark_target",
+                                               "map_place", "map_lat", "map_lon", "map_info", "map_all") if k in s})
                 base["id"] = sid
                 if text_changed and base.get("audio"):
                     base["audio_stale"] = True  # cần đọc lại

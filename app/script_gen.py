@@ -1082,6 +1082,54 @@ HOOK_FULLSCREEN = """## 構成（最重要。日本の人気スポーツショ�
 FULLSCREEN_SCREEN_RULE = """## 画面表示用テキスト（JSON の "screen"）
 - screen.title1 / title2 / title3: 1シーン目に大きく出す3行タイトル（上の構成ルール参照。各8文字以内）。"""
 
+# 🗺️ Bản đồ hành trình: bản đồ thật + camera bay theo từng chặng (journey.py)
+HOOK_JOURNEY = """## 構成（最重要。「地図で追う人生の旅路」型: 画面は本物の世界地図。カメラが主役の移動を1区間ずつ追い、各地点で写真と数字が出る）
+### 0. 題材選び（台本を書く前に WebSearch で経歴を調べる）
+- 地理的な移動がドラマになる人物を選ぶ: 小さな町の出身 → 複数の土地・チームを渡り歩く → 海を渡る。
+  1つのチーム・1つの町で一生を終えた人物はこの型に向かない（テーマがそういう人物なら、少年時代〜プロ〜代表・海外遠征など移動のある切り口を探す）。
+- 地点（map_place）は全部で5〜7か所。少なすぎると単調、多すぎると追えない。
+
+### 1. フック（1シーン目・地図なし・約3秒）: 結末を先に見せる
+- 1シーン目は地図を出さない（全画面の写真）。旅の「終点」の一番すごい数字・姿を先に言う
+  （例:「人口3万の町から、年俸100億円の男へ。その距離、8500km。」）。距離は概算でよい（正確な合計は画面に自動で出る）。
+- 1シーン目の image_query は「今の姿・一番の晴れ舞台」（例:「大谷翔平 ドジャース ホームラン」）。
+
+### 2. 出発点（2シーン目〜・地図あり）: 故郷の具体的な貧しさ・家族・環境
+- 2シーン目から地図が始まる。最初の地点 = 生まれた町 / 育った町。
+  親の職業、町の人口、練習環境などの具体的な1点で「ここから始まった」と感じさせる。
+
+### 3. 各地点（1地点 = 1〜2シーン）: 「年齢 + 場所 + 意外な事実1つ + 数字1つ」
+- 地名だけの地点は作らない。年俸・移籍金・成績・年齢・距離・人数など、必ず数字か驚きを入れる。
+- 同じ地点で2シーン続けてもよい（2シーン目は同じ map_place・同じ座標を入れる → カメラはその場にとどまる）。
+
+### 4. 中盤の反転（全体の40〜55%あたり・地図なし推奨）: 挫折・故障・不振・反対
+- 「だが、ここで選手生命が止まりかけた」のような一文で空気を変える。このシーンは地図を出さず全画面の写真にする
+  （map_place を空にする）。事実として報道されたことだけ。
+
+### 5. 最大の移動（海を渡る区間）= 一番大きな数字
+- 一番遠い移動（海外移籍など）の到着シーンで、動画で一番大きな数字（年俸・移籍金・記録）を出す。
+- その直後の1シーンは地図なしの全画面写真で山場を見せてよい（晴れ舞台・優勝・記録達成の写真）。
+
+### 6. 締め（最後のシーン・"map_all": true）: 全行程を一望 + 故郷へのつながり + 問いかけ
+- 最後のシーンは "map_all": true（地図が引いて旅の全体と合計距離が出る）。map_place は空にする。
+- 故郷とのつながりの一言（「今もオフには必ずあの町に帰る」など、確認できる事実だけ）→ 問いかけで終える
+  （例:「あなたの地元から一番遠くへ行った人は誰？」）。
+
+## 語り口・字幕
+- ドキュメンタリーの常体、短い文。字幕は地図の下に出る: 1チャンク = 1〜2行、1行は最大11文字（ラテン文字の言語は約20文字）。
+- 強調: 〈〉= 黄色（地名・数字・人名）、〔〕= 赤（挫折・故障・衝撃の結果）。tts には記号を入れない。
+"""
+JOURNEY_SCREEN_RULE = """## 画面表示用テキストと地図データ（JSON の "screen" と各シーン。地図は本物の座標で描くので正確に）
+- screen.title: 地図の上に常に出るタイトル（最大12文字。例:「大谷翔平の道のり」「손흥민의 여정」「Kloses langer Weg」）。
+- 地図に出すシーンにだけ次を入れる:
+  - "map_place": 地点の名前（{lang_name}で、最大8文字程度。例:「花巻」「함부르크」「Leverkusen」）。都市名か町名。
+  - "map_lat" / "map_lon": その地点の緯度・経度（数値、小数2桁。例: 39.39 / 141.12）。スタジアム・学校・町の中心の実際の座標を調べて入れる。
+  - "map_info": 地点の横の小さな箱に出す2行まで（"/" で改行。各行最大14文字。例:「15歳・花巻東高校へ/寮生活で160km」）。年齢か年 + 一番の数字。
+- 地図を出さないシーン（1シーン目のフック・中盤の反転・山場の全画面写真）は map_place / map_lat / map_lon を入れない。
+- 最後のシーンだけ "map_all": true。
+- 地図シーンの image_query は、その地点・その時代の本人の写真（例:「大谷翔平 花巻東 2012」「손흥민 함부르크 2010」）。
+  その写真が地図の上に「ポラロイド写真」として出る。全画面シーンの image_query は一番迫力のある場面。"""
+
 ERA_RULE = """## 1シーン目（最初の1秒で離脱させない。いちばん大事）
 - 1シーン目は写真1枚を止めて見せる（動画にしない）。その話の「当時」の写真になるよう、image_query に年と当時のチームを入れる
   （例:「バース 阪神 1985 優勝」「田畑一也 ヤクルト 1997」）。今の姿・今の試合の写真は狙わない。
@@ -1089,6 +1137,7 @@ ERA_RULE = """## 1シーン目（最初の1秒で離脱させない。いちば�
   {era_need}
 - 1シーン目の字幕は、フックの一番驚く部分が最初の1チャンクだけで伝わるようにする（文の前半だけで切らない）。"""
 SCENE_LABELS = ("stat", "split", "image_query2", "era", "mark", "mark_target",
+                "map_place", "map_lat", "map_lon", "map_info", "map_all",
                 "story", "rank", "rank_label", "year", "chapter",
                 "banzuke", "name", "record", "kimarite", "score", "minute", "player", "team")
 
@@ -1190,10 +1239,14 @@ def generate(pid: str, log, feedback: str = "") -> None:
     # bố cục toàn màn hình (Shorts Nhật): cấu trúc riêng cho câu chuyện (không dùng cho tin tức / top)
     fullscreen = resolve_layout(p) == "fullscreen" and p.get("genre") in ("sports", "biography", "general", None)
     fs_plain = resolve_layout(p) == "fullscreen_plain"     # toàn màn hình KHÔNG tiêu đề 3 dòng: viết như thường, sub ngắn
+    journey = resolve_layout(p) == "journey"                # 🗺️ bản đồ hành trình: cấu trúc 6 nhịp + địa điểm từng cảnh
     typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     btype = story_type(p) if typed else None
     if btype and (fullscreen or korea_layout) and btype not in ("money", "spend"):
-        btype = None          # bố cục toàn màn hình / Hàn: giữ cách viết riêng của bố cục, trừ kiểu "lương, gia đình & chuyện đời"
+        btype = None
+    if journey:
+        btype = None          # 🗺️ bản đồ hành trình: luôn theo cấu trúc riêng của bố cục
+        log("🗺️ Bố cục Bản đồ hành trình: viết theo từng chặng, có địa điểm + tọa độ cho bản đồ")          # bố cục toàn màn hình / Hàn: giữ cách viết riêng của bố cục, trừ kiểu "lương, gia đình & chuyện đời"
     baseball = p.get("sport") == "baseball"
     if btype:
         log(f"Kiểu video: {STORY_TYPES[btype]}")
@@ -1239,7 +1292,7 @@ def generate(pid: str, log, feedback: str = "") -> None:
     prompt = PROMPT.format(
         role=gen["role"].format(country=L["country"]).replace("TikTok / YouTube Shorts", "Facebook リール" if PF.is_fb(p) else "TikTok / YouTube Shorts"), style=style, extra=extra, action_rule=hist["action"],
         hook_rule=(TYPE_RULES[btype] + (FULLSCREEN_MONEY if fullscreen else "") if btype in TYPE_RULES
-                   else HOOK_FULLSCREEN if fullscreen else
+                   else HOOK_JOURNEY if journey else HOOK_FULLSCREEN if fullscreen else
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
@@ -1253,9 +1306,10 @@ def generate(pid: str, log, feedback: str = "") -> None:
            else _PACING_WEST.format(what="サッカー" if p.get("sport") == "soccer" else "スポーツ", **PACING_WEST[p.get("lang")])
                 if p.get("sport") in ("soccer", "boxing") and p.get("lang") in PACING_WEST and btype in (None, "zatsugaku")
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
-        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain or journey else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
-        screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else "" if fs_plain else
+        screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
+                     JOURNEY_SCREEN_RULE.replace("{lang_name}", L["name"]) if journey else "" if fs_plain else
                      SCREEN_RULES.get(p.get("genre"), "") or
                      (SPORT_SCREEN_RULES.get(p.get("sport"), "") if (p.get("genre") or "sports") == "sports" else ""))
                     + ("\n" + ERA_RULE.format(era_need=(
@@ -1310,6 +1364,15 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log(f"🎯 Ảnh mở đầu: tìm “{cv.get('query', '')}”" + (f" · chữ to “{cv['text']}”" if cv.get("text") else "")
             + (" · 💴 ghép tiền" if cv.get("money") else ""))
     P.rebalance(scenes, P.video_ratio(p), first_video=btype == "incident")
+    if journey:
+        from .journey import clean_scene, plan as jplan
+        for sc in scenes:
+            clean_scene(sc)
+            if sc.get("map_place") or sc.get("map_all"):
+                sc["kind"] = "image"          # cảnh bản đồ chỉ cần 1 ảnh (thẻ ảnh trên bản đồ)
+        pl = [x for x in jplan(scenes) if x]
+        log(f"🗺️ {len(pl)} cảnh bản đồ" + (f" · tổng {int(pl[0]['total']):,} km" if pl else
+                                           " – AI chưa ghi địa điểm, các cảnh sẽ là ảnh toàn màn hình"))
 
     def apply(pp):
         if not pp.get("title"):
@@ -1444,6 +1507,9 @@ def retention_edit(pid: str, log) -> dict:
                   "20〜30秒に2つ目のフック、「なぜ」の答えの入口は15秒までに出す、終盤は短く切る。"
                   "pacing は「7〜8秒ごと」で採点する）")
     from .layouts import resolve as _rl
+    if _rl(p) == "journey":
+        genre += ("（地図で追う旅路型: シーンの順番・各シーンの地点と数字は変えない。1シーン目は結末の数字を先に言うフック、"
+                  "最後は全行程の一望＋問いかけ。この締めの問いかけは消さない）")
     if _rl(p) == "fullscreen":
         genre += ("（日本式全画面ショート: 1シーン目は3行タイトル。〈〉黄色・〔〕赤の強調はほぼ毎チャンク残す。"
                   "最後の「〜と思う人はいいねで教えて」はこの型の締めなので消さない）")
