@@ -623,7 +623,13 @@ def render(pid: str, log) -> None:
         g["blur"] = True
         log("🌫️ Nền mờ (thay cho nền trắng)")
     log(f"Bộ mã hóa video: {encoder()} · bố cục: {lay}")
-    jplan, jcard, tplan = [], None, []
+    jplan, jcard, tplan, dplan = [], None, [], []
+    if lay == "dohyo":                       # ⚪ võ đài sumo: cảnh có "bout" → vẽ võ đài
+        from . import dohyo as DH
+        dplan = DH.plan(scenes, p.get("screen") or {})
+        n_d = sum(1 for x in dplan if x)
+        log(f"⚪ Võ đài sumo: {n_d} cảnh võ đài · kỹ thuật thắng {DH.clean_screen(p.get('screen')).get('kimarite') or '?'}"
+            + (" (vẽ võ đài mất thêm vài phút)" if n_d else " – chưa có cảnh nào có dữ liệu võ đài → toàn bộ là ảnh toàn màn hình"))
     if lay == "tactics":                     # 🏟️ sa bàn chiến thuật: cảnh có "board" → vẽ sa bàn
         from . import tactics as T
         tplan = T.plan(scenes, p.get("sport") or "")
@@ -673,6 +679,8 @@ def render(pid: str, log) -> None:
             pieces = [("map", jplan[si], D)]
         elif tplan and tplan[si]:
             pieces = [("board", tplan[si], D)]
+        elif dplan and dplan[si]:
+            pieces = [("bout", dplan[si], D)]
         elif lay == "analysis" and A.scene_kind(s):
             pieces = [(A.scene_kind(s), s, D)]
         elif not items:
@@ -736,6 +744,8 @@ def render(pid: str, log) -> None:
                     A.slow_part(base, it, d, out, venc(False), p.get("lang") or "ja")
                 elif kind == "summary":
                     A.summary_part(A.summary_bg(base, it, rdir), it, d, out, venc(False))
+                elif kind == "bout":
+                    DH.bout_part(it, d, out, str((p.get("screen") or {}).get("title") or ""), p.get("lang") or "ja", venc(False))
                 elif kind == "board":
                     scr = p.get("screen") or {}
                     T.board_part(it, d, out, str(scr.get("title") or ""), p.get("lang") or "ja",

@@ -390,6 +390,20 @@ Chọn ở **🎨 Bố cục → 🗺️ Bản đồ hành trình**, khi tạo v
   **Số km tool tự tính**, không lấy số của AI.
 - Dựng bản đồ mất thêm vài phút mỗi video (vẽ từng khung hình).
 
+### ⚪ Bố cục Võ đài sumo (土俵図解)
+Chọn ở **🎨 Bố cục → ⚪ Võ đài sumo**, **trước khi viết content** (môn Sumo). Có cho mọi tab ngôn ngữ.
+- Phân tích **1 trận sumo có thật**. Cảnh mở đầu là **ảnh / video thật** của trận đó; các cảnh sau là **võ đài nhìn từ trên xuống**.
+  Hai rikishi đi từng bước: giới thiệu (tên, cân nặng) → "nếu lao thẳng vào nhau" → 立ち合い → né chéo → nắm まわし → đẩy / quăng → dấu triện **決まり手**.
+  Cuối video là **bảng tóm tắt 2–3 điểm**. Giọng bạn bè giải thích, mỗi con số kèm so sánh đời thường, **không hỏi khán giả**.
+- **Số liệu là thật** (cân nặng, thứ hạng, kỹ thuật thắng – AI tra hồ sơ chính thức); **chuyển động trên võ đài là hình mô phỏng** tool vẽ theo kỹ thuật thắng,
+  không đo từ video. Góc / khoảng cách không có trong hồ sơ thì chỉ nói "ななめ", "半歩", không đưa số.
+- **🖥️ Chữ trên màn hình:** tiêu đề, tên + cân nặng 2 bên Đông / Tây, người thắng, kỹ thuật thắng, kiểu thắng
+  (đẩy ra / ép ra / quăng / kéo ngã / xoay ở mép – để trống thì tool đoán theo tên kỹ thuật). Người thắng luôn ở phía dưới võ đài.
+- Mỗi cảnh có ô **Võ đài (JSON)**: `phase` = intro / ifstraight / tachiai / dodge / grip / drive / throw / slap / finish / summary,
+  thêm `grip` (shitate 下手 / uwate 上手 / morozashi もろ差し), `note` (nhãn ngắn), `badge` (hộp số liệu). Để trống = ảnh / video thật.
+- Cảnh võ đài tool tự vẽ nên **không tìm ảnh / video** cho các cảnh đó.
+- Ở **💡 Gợi ý ý tưởng**, ô 🎨 Bố cục có **⚪ Võ đài sumo** → AI chỉ gợi ý các trận sumo nổi tiếng.
+
 ### 🎥 Lia máy cho ảnh ngang (bố cục tràn màn)
 Ở các bố cục ảnh phủ kín màn hình (Tràn màn hình, Sa bàn chiến thuật, Dừng hình phân tích, Bản đồ hành trình), ảnh ngang 16:9 cắt thành khung dọc
 chỉ còn khoảng 1/3 bề ngang. Tool giờ tự **lia máy**: ảnh vẫn tràn màn hình nhưng trượt ngang chậm, chậm dần ở 2 đầu, để người xem thấy hết ảnh.

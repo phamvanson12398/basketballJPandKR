@@ -46,7 +46,7 @@ def _media(pid, log):
     """Tìm ảnh & video. Đã có ảnh ở 1 số cảnh (VD chạy lại sau khi thiếu ảnh) → chỉ tìm các cảnh còn thiếu."""
     from .media import fill_all
     sc = P.load(pid).get("scenes") or []
-    miss = [s["id"] for s in sc if not s.get("items")]
+    miss = [s["id"] for s in sc if P.needs_media(s)]
     fill_all(pid, log, only=miss if miss and len(miss) < len(sc) else None)
 
 
@@ -109,7 +109,7 @@ def start_rerender(pid: str) -> bool:
 
 
 def missing_media(p: dict) -> list[str]:
-    return [s["id"] for s in p.get("scenes") or [] if not s.get("items")]
+    return [s["id"] for s in p.get("scenes") or [] if P.needs_media(s)]
 
 
 def _fn(step):
@@ -146,7 +146,7 @@ def stage(p: dict) -> str:
         return "approve"
     if not all(s.get("audio") and not s.get("audio_stale") for s in sc):
         return "tts"
-    if not all(s.get("items") for s in sc):
+    if any(P.needs_media(s) for s in sc):
         return "media"
     if not p.get("output"):
         return "render"
@@ -190,7 +190,7 @@ def stage_needs(p: dict, st: str) -> bool:
     if st == "tts":
         return not all(s.get("audio") and not s.get("audio_stale") for s in sc)
     if st == "media":
-        return not all(s.get("items") for s in sc)
+        return any(P.needs_media(s) for s in sc)
     if st == "render":
         return not p.get("output")
     if st == "tiktok":

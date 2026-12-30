@@ -158,6 +158,14 @@ def list_all() -> list[dict]:
     return out
 
 
+def needs_media(s: dict) -> bool:
+    """Cảnh còn thiếu ảnh / video. Cảnh võ đài sumo (⚪ có "bout") do tool tự vẽ → không cần."""
+    if s.get("items"):
+        return False
+    b = s.get("bout")
+    return not (isinstance(b, dict) and b.get("phase"))
+
+
 def scene_plain_text(scene: dict) -> str:
     from .markup import strip
     return strip("".join(c.replace("\n", "") for c in scene.get("chunks", [])))

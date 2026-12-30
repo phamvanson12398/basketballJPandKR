@@ -1257,6 +1257,14 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
 
     from .layouts import resolve as _resolve
     analysis = _resolve(p) == "analysis"
+    if _resolve(p) == "dohyo":                    # ⚪ cảnh võ đài tool tự vẽ → không cần tìm ảnh / video
+        from .dohyo import has_bout
+        skip = [s for s in todo if has_bout(s)]
+        if skip:
+            log(f"⚪ {len(skip)} cảnh võ đài tool tự vẽ → không tìm ảnh/video cho các cảnh đó")
+        todo = [s for s in todo if not has_bout(s)]
+        if not todo:
+            return
 
     def one(s, again=False):
         try:
@@ -1291,7 +1299,7 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
         log(f"Cảnh {s['id']} ({'video' if s['kind'] == 'video' else 'ảnh'}) {i + 1}/{len(todo)}",
             0.9 * i / len(todo))
         one(s)
-    miss = [s for s in todo if not s.get("items")]
+    miss = [s for s in todo if P.needs_media(s)]
     if miss and not url:
         # 🔁 tìm lại các cảnh thiếu ảnh sau khi làm xong cảnh khác (nguồn bị chặn lúc nãy có thể đã mở lại)
         from .image_sources import wait_available
@@ -1444,7 +1452,7 @@ def fix_images(pid: str, log) -> dict:
                 nfocus = len(boxes)
             else:
                 log("  (AI không trả lời → cắt theo khuôn mặt / chỗ có người như trước)")
-    left = [s["id"] for s in P.load(pid).get("scenes") or [] if not s.get("items")]
+    left = [s["id"] for s in P.load(pid).get("scenes") or [] if P.needs_media(s)]
     msg = (f"🩺 Xong: sửa {len(fixed)} cảnh bằng ảnh có sẵn, tìm lại {len(research)} cảnh"
            + (f", giữ nguyên {len(kept)} cảnh bạn tự chọn ({', '.join(kept)})" if kept else "")
            + (f" · ⚠️ vẫn thiếu ảnh: {', '.join(left)}" if left else "")

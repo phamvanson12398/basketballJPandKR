@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .config import FONTS, H, W, layout as frame_layout, load_settings
 
-LAYOUTS = ["sports", "news", "ranking", "biography", "general", "korea", "fullscreen", "fullscreen_plain", "drama", "journey", "tactics", "analysis"]
+LAYOUTS = ["sports", "news", "ranking", "biography", "general", "korea", "fullscreen", "fullscreen_plain", "drama", "journey", "tactics", "analysis", "dohyo"]
 K = 1.45          # đổi cỡ chữ px → cỡ ASS
 FPS_FLASH = 0.12  # chớp chuyển cảnh (giây)
 
@@ -107,7 +107,7 @@ def geometry(name: str, sport: str | None = None, light: bool = False) -> dict:
     if name == "drama":
         # đo từ video mẫu (1080×1920): nền kem #EAE8C7, khung video 1080×810 từ y=605
         g.update(bg="0xEAE8C7", x=0, y=DR_MEDIA_Y, w=W, h=DR_MEDIA_H)
-    if name in ("fullscreen", "fullscreen_plain", "journey", "tactics", "analysis"):
+    if name in ("fullscreen", "fullscreen_plain", "journey", "tactics", "analysis", "dohyo"):
         # kiểu Shorts Nhật (video mẫu 井上尚弥): ảnh / video phủ KÍN màn hình dọc
         g.update(bg="black", x=0, y=0, w=W, h=H)
     if name == "korea":
@@ -551,6 +551,12 @@ def journey(e: Ev, p, scenes, starts, total, g):
     _drawn_subs(e, scenes, starts, is_map, SUB_Y)
 
 
+def dohyo(e: Ev, p, scenes, starts, total, g):
+    """⚪ Võ đài vẽ sẵn trong từng mảnh (dohyo.py); phụ đề dưới võ đài + chớp trắng khi đổi võ đài ↔ ảnh/video thật."""
+    from .dohyo import SUB_Y, has_bout
+    _drawn_subs(e, scenes, starts, has_bout, SUB_Y)
+
+
 def tactics(e: Ev, p, scenes, starts, total, g):
     """🏟️ Sa bàn vẽ sẵn trong từng mảnh (tactics.py); phụ đề dưới sa bàn + chớp trắng khi đổi sa bàn ↔ ảnh."""
     from .tactics import SUB_Y, has_board
@@ -676,7 +682,8 @@ def drama(e: Ev, p, scenes, starts, total, g):
 
 BUILDERS = {"news": news, "ranking": ranking, "biography": biography, "general": general, "korea": korea,
             "fullscreen": fullscreen, "drama": drama,
-            "fullscreen_plain": lambda *a: fullscreen(*a, title=False), "journey": journey, "tactics": tactics, "analysis": analysis}
+            "fullscreen_plain": lambda *a: fullscreen(*a, title=False), "journey": journey, "tactics": tactics, "analysis": analysis,
+            "dohyo": dohyo}
 
 
 def cover_overlay(e: Ev, scenes, starts, total, g, lang: str = "ja", name: str = "") -> None:
@@ -750,7 +757,7 @@ def first_frame_rows(rows: list[str]) -> list[str]:
 def build_ass(name: str, p: dict, scenes: list, starts: list, total: float, out: Path) -> None:
     g = geometry(name, light=is_light(p))
     e = Ev()
-    if name not in ("korea", "fullscreen", "fullscreen_plain", "drama", "journey", "tactics", "analysis"):   # kiểu Hàn / toàn màn hình / kịch tính: cắt cảnh thẳng
+    if name not in ("korea", "fullscreen", "fullscreen_plain", "drama", "journey", "tactics", "analysis", "dohyo"):   # kiểu Hàn / toàn màn hình / kịch tính: cắt cảnh thẳng
         scene_flash(e, starts, g)
     BUILDERS[name](e, p, scenes, starts, total, g)
     cover_overlay(e, scenes, starts, total, g, p.get("lang") or "ja", name)

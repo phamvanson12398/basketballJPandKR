@@ -819,6 +819,16 @@ LAYOUT_IDEAS = {
 - topic には: 説明する戦術、どのチーム・試合の例か、図で見せる場面（誰がどこからどこへ動くか）を書く。
 - genre は sports。
 """,
+    "dohyo": """
+## 今回の動画の形式: ⚪ 土俵図解（ここが最優先。上の「雑学・裏話」「お金」などの型より優先）
+真上から見た土俵の図で、実際の1番を 立ち合い → 動き → まわし → 決まり手 と一歩ずつ解説する動画。
+- 企画は必ず「大相撲の実際の1番（1つの取組）」にする。力士の経歴・お金・家族・私生活の企画は出さない。
+- 例: 小兵が大きな力士を投げた1番、横綱を倒した金星、優勝を決めた1番、珍しい決まり手、立ち合いの変化で決まった1番。旬の場所の話題の取組を半分以上。
+- 場所・年・何日目・東西の力士・決まり手・体重が記録で確認できるものだけ。
+- title は「体重差〇kg、それでも勝てた理由」「〇〇はなぜ投げられたのか」など分析の切り口。視聴者への問いかけ・二択にはしない。
+- topic には: 場所・日目・東西の力士と体重・決まり手、取組の流れ（立ち合い → 動き → 決着）、取組の写真・映像を探す検索語を書く。
+- genre は sports、sport は sumo。
+""",
     "journey": """
 ## 今回の動画の形式: 🗺️ 道のりマップ（ここが最優先。上の「雑学・裏話」「お金」などの型より優先）
 実際の地図の上をカメラが移動しながら、出身地 → 学校 → プロ → 海外と人生をたどる動画。
@@ -952,6 +962,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                     x["layout"] = layout
                     if layout != "journey" or x["genre"] not in ("sports", "biography"):
                         x["genre"] = "sports"
+                    if layout == "dohyo":
+                        x["sport"] = "sumo"
                     if layout == "tactics" and x["sport"] not in ("baseball", "soccer"):
                         x["sport"] = "soccer" if x["sport"] else ""
                 if (story == "money" and x.get("story_type") == "spend") or not no_incident(x):   # sai kiểu / ⚡ sự cố → bỏ

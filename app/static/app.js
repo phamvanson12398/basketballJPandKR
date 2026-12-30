@@ -254,7 +254,7 @@ function renderSources() {
     `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.date || '')} · ${esc(s.title || s.url)}</a>`).join('');
 }
 // ---- bố cục & chữ trên màn hình
-const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama', 'journey', 'tactics', 'analysis'];
+const LAYOUT_NAMES = ['sports', 'news', 'ranking', 'biography', 'general', 'korea', 'fullscreen', 'fullscreen_plain', 'drama', 'journey', 'tactics', 'analysis', 'dohyo'];
 function effLayout() {
   if (P.layout && P.layout !== 'auto') return P.layout;
   if (P.story_type === 'incident') return 'drama';
@@ -273,7 +273,15 @@ function renderScreenBox() {
   if (noBox) return;
   const inp = (k, label, ph = '') => `<div><label>${label}</label><input data-s="${k}" value="${esc(S[k] || '')}" placeholder="${esc(ph)}"></div>`;
   let html = '<h3>🖥️ Chữ trên màn hình (tiêu đề cố định, nhãn…)</h3>';
-  if (lay === 'analysis') {
+  if (lay === 'dohyo') {
+    const sel = (k, label, opts) => `<div><label>${label}</label><select data-s="${k}">${opts.map(([v, t]) => `<option value="${v}" ${(S[k] || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+    html += `${inp('title', 'Tiêu đề trên võ đài (luôn hiện ở trên cùng)', '体重差65kg、それでも勝てた理由')}
+      <div class="two">${inp('east', 'Tên rikishi bên Đông (東)', '翔の山')}${inp('east_kg', 'Cân nặng Đông (kg)', '110')}</div>
+      <div class="two">${inp('west', 'Tên rikishi bên Tây (西)', '大海')}${inp('west_kg', 'Cân nặng Tây (kg)', '175')}</div>
+      <div class="two">${sel('winner', 'Người thắng', [['east', 'Đông (東)'], ['west', 'Tây (西)']])}${inp('kimarite', 'Kỹ thuật thắng (決まり手) – hiện trên dấu triện', '下手投げ')}</div>
+      ${sel('family', 'Kiểu thắng (để tool biên đạo chuyển động)', [['', 'Tự đoán theo tên kỹ thuật'], ['push', 'Đẩy ra (押し出し, 突き出し)'], ['force', 'Ép ra khi nắm まわし (寄り切り, 吊り出し)'], ['throw', 'Quăng ngã (投げ技, 掛け技)'], ['slap', 'Kéo / đập cho ngã về trước (はたき込み, 突き落とし)'], ['pivot', 'Xoay người ở mép (うっちゃり)']])}
+      <p class="hint">Cảnh có ô <b>Võ đài</b> hiện võ đài nhìn từ trên xuống, 2 rikishi chuyển động nối tiếp từ cảnh trước. Cảnh để trống = ảnh / video thật toàn màn hình (nên dùng cho cảnh mở đầu). Người thắng luôn ở phía dưới võ đài.</p>`;
+  } else if (lay === 'analysis') {
     html += `<p class="hint">Dừng hình phân tích: video thật chạy tới khoảnh khắc quan trọng thì dừng lại, vẽ vòng tròn / đường đo / mũi tên / vùng sáng, có cảnh siêu chậm và bảng tóm tắt ở cuối (không hỏi khán giả). Chỗ vẽ do AI xem ảnh tìm (Cài đặt → AI xem ảnh/video, VD Antigravity) – kéo chỉnh ở bước Ảnh &amp; video.</p>`;
   } else if (lay === 'tactics') {
     html += `${inp('title', 'Tiêu đề trên sa bàn (luôn hiện ở trên cùng)', 'シフト禁止の本当の理由')}
@@ -342,6 +350,13 @@ function sceneLabelFields(s) {
       <div class="lbl" style="grid-column:1/-1"><label>Bảng tóm tắt (JSON – chỉ cảnh cuối)</label>
       <textarea data-k="summary" rows="2" style="font-family:monospace;font-size:12px" placeholder='{"title":"이 도루를 만든 3가지","points":[{"label":"리드 폭","value":"3.8m"},{"label":"퀵모션","value":"1.3초"}]}'>${esc(js(s.summary))}</textarea></div>`;
   }
+  if (lay === 'dohyo') {
+    const js = v => v ? (typeof v === 'string' ? v : JSON.stringify(v)) : '';
+    return `<div class="lbl" style="grid-column:1/-1"><label>Võ đài (JSON – để trống = ảnh / video thật toàn màn hình). phase: intro / ifstraight / tachiai / dodge / grip / drive / throw / slap / finish / summary</label>
+      <textarea data-k="bout" rows="2" style="font-family:monospace;font-size:12px" placeholder='{"phase":"grip","grip":"shitate","note":"まわしの内側","badge":{"label":"体重差","value":"65kg","note":"≈ 大人ひとり分"}}'>${esc(js(s.bout))}</textarea></div>
+      <div class="lbl" style="grid-column:1/-1"><label>Bảng tóm tắt (JSON – chỉ cảnh cuối, kèm phase summary)</label>
+      <textarea data-k="summary" rows="2" style="font-family:monospace;font-size:12px" placeholder='{"title":"この一番を決めた3つ","points":[{"label":"ななめに当たる","value":"正面で受けない"}]}'>${esc(js(s.summary))}</textarea></div>`;
+  }
   if (lay === 'tactics') {
     const bj = s.board ? (typeof s.board === 'string' ? s.board : JSON.stringify(s.board)) : '';
     return `<div class="lbl" style="grid-column:1/-1"><label>Sa bàn (JSON – để trống = ảnh / video toàn màn hình)</label>
@@ -380,6 +395,8 @@ function renderScript() {
     ? 'Kiểu ⚡ kịch tính trên sân: mỗi dòng trong ô sub = 1 cụm hiện PHÍA TRÊN khung, chữ xám đậm dần theo giọng đọc (karaoke). Ô "Khoanh" của từng cảnh: circle (vòng tròn vàng) / arrow (mũi tên đỏ) / question (dấu ? đỏ) / none + "Khoanh cái gì" – AI xem ảnh sẽ tự tìm đúng chỗ ở bước Ảnh & video.'
     : effLayout() === 'fullscreen'
     ? 'Kiểu Shorts Nhật toàn màn hình: cảnh 1 = tiêu đề 3 dòng to (sửa ở 🖥️ Chữ trên màn hình: title1 vàng / title2 trắng / title3 đỏ). Các cảnh sau: mỗi dòng trong ô sub = 1 cụm hiện giữa màn hình. <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
+    : effLayout() === 'dohyo'
+    ? 'Võ đài sumo: cảnh có ô <b>Võ đài</b> hiện võ đài nhìn từ trên xuống, 2 rikishi đi từng bước của trận (立ち合い → né → nắm まわし → quăng / đẩy ra) kèm mũi tên, vòng khoanh, dấu triện 決まり手. Cảnh để trống ô Võ đài = ảnh / video thật (cảnh mở đầu). Cảnh cuối có <b>Bảng tóm tắt</b>. Sub hiện dưới võ đài: <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'analysis'
     ? 'Dừng hình phân tích: cảnh có <b>Dừng hình</b> chạy video thật tới khoảnh khắc đó rồi dừng, vẽ vòng tròn / đường đo / mũi tên (AI xem ảnh đặt chỗ vẽ, bạn kéo chỉnh ở bước Ảnh &amp; video). Cảnh <b>Siêu chậm</b> xem lại pha bóng thật chậm. Cảnh cuối có <b>Bảng tóm tắt</b>. Sub hiện dưới cùng: <code>〈chữ〉</code> = vàng, <code>〔chữ〕</code> = đỏ, <code>/</code> = xuống dòng.'
     : effLayout() === 'tactics'
@@ -717,9 +734,9 @@ function renderMedia() {
       <div class="top"><b>${s.id}</b><span class="tag ${s.kind}" data-act="kind">${s.kind === 'video' ? '🎞 Video' : '🖼 Ảnh'}</span>
         <span class="text">${esc(plain(s))}</span><span class="muted">~${est(s).toFixed(1)}s · ${s.kind === 'image' ? `cần ${need} ảnh (${(est(s) / need).toFixed(1)}s/ảnh)` : '1 đoạn video'}</span></div>
       ${chosen}${typeof fzTool === 'string' ? fzTool : ''}
-      ${['fullscreen', 'fullscreen_plain', 'journey', 'tactics', 'analysis'].includes(effLayout()) && s.kind !== 'video' ? `<div class="fittool small" title="Ảnh ngang 16:9 cắt thành khung dọc sẽ mất 2 bên. Lia máy: ảnh vẫn tràn màn hình nhưng trượt ngang để thấy hết">🎥 Ảnh ngang:
+      ${['fullscreen', 'fullscreen_plain', 'journey', 'tactics', 'analysis', 'dohyo'].includes(effLayout()) && s.kind !== 'video' && !(s.bout && s.bout.phase) ? `<div class="fittool small" title="Ảnh ngang 16:9 cắt thành khung dọc sẽ mất 2 bên. Lia máy: ảnh vẫn tràn màn hình nhưng trượt ngang để thấy hết">🎥 Ảnh ngang:
         <select data-act="fit"><option value="">Tự động (rộng / nhiều người → lia máy)</option><option value="pan" ${s.fit === 'pan' ? 'selected' : ''}>Luôn lia máy</option><option value="fill" ${s.fit === 'fill' ? 'selected' : ''}>Cắt tràn, không lia</option></select></div>` : ''}
-      <div class="thumbs">${thumbs || (s.media_error ? `<span class="auto-err">⚠️ ${esc(s.media_error)}</span>` : '<span class="muted">Chưa có ảnh/video</span>')}</div>
+      <div class="thumbs">${thumbs || (s.bout && s.bout.phase && effLayout() === 'dohyo' ? '<span class="muted">⚪ Cảnh võ đài – tool tự vẽ, không cần ảnh</span>' : '') || (s.media_error ? `<span class="auto-err">⚠️ ${esc(s.media_error)}</span>` : '<span class="muted">Chưa có ảnh/video</span>')}</div>
       <div class="mtools">
         <input class="q" placeholder="Từ khóa khác..." value="${esc(s.kind === 'video' ? s.video_query : s.image_query)}">
         <button data-act="search">🔎 Tìm lại</button>
@@ -783,7 +800,7 @@ async function openCrop(sid, file, isCropped, video = null) {
   if (['sports', 'general'].includes(lay0) && (P.genre === 'history' || P.sport === 'history')) CROP.ratio = 1080 / 824;   // bố cục lịch sử
   else if (lay0 === 'sports' && P.sport === 'horse') CROP.ratio = 1080 / 724;   // bố cục đua ngựa
   // toàn màn hình (boxing / Shorts Nhật): khung cắt đúng tỉ lệ video xuất ra 9:16 → bạn tự chọn chỗ có nhân vật
-  const fs = ['fullscreen', 'fullscreen_plain', 'journey', 'tactics', 'analysis'].includes(lay0);
+  const fs = ['fullscreen', 'fullscreen_plain', 'journey', 'tactics', 'analysis', 'dohyo'].includes(lay0);
   if (fs) { CROP.ratio = 1080 / 1920; $('#cropLock').checked = true; }
   const sc0 = P.scenes.find(x => x.id === sid);
   $('#cropGuide').classList.toggle('hidden', !fs);
@@ -1699,7 +1716,7 @@ function renderIdeaCards(sel, list, before) {
       <div class="why">💬 ${esc(x.why_vi || '')}</div>
       <div class="meta"><span class="badge">${GENRE_VI[x.genre] || x.genre}${x.genre === 'ranking' && x.ranking_n ? ' ' + x.ranking_n : ''}</span>
         ${x.timely ? '<span class="badge hot">🔥 đang hot</span>' : '<span class="badge">♻️ không lỗi thời</span>'}
-        ${x.layout ? `<span class="badge hot">${{analysis: '🔍 Dừng hình phân tích', tactics: '🏟️ Sa bàn chiến thuật', journey: '🗺️ Bản đồ hành trình'}[x.layout] || ''}</span>` : ''}
+        ${x.layout ? `<span class="badge hot">${{analysis: '🔍 Dừng hình phân tích', tactics: '🏟️ Sa bàn chiến thuật', journey: '🗺️ Bản đồ hành trình', dohyo: '⚪ Võ đài sumo'}[x.layout] || ''}</span>` : ''}
         ${x.hot ? `<span class="badge">📌 ${esc(x.hot)}</span>` : ''}${x.post_date ? `<span class="badge hot">📅 đăng ${esc(fmtPostDate(x.post_date))}</span>` : ''}${x.deadline_vi ? `<span class="badge">⏰ ${esc(x.deadline_vi)}</span>` : ''}
         điểm ${x.score ?? '-'}/10</div>
     </div>

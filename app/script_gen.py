@@ -1178,6 +1178,47 @@ ANALYSIS_SCREEN_RULE = """## 映像と一時停止のデータ（各シーン）
 - 最後のシーン: "summary": {"title": "（字幕と同じ言語・最大14文字。例: 이 도루를 만든 3가지）", "points": [{"label": "리드 폭", "value": "3.8m"}, …2〜3個]}
 - freeze / slow のシーンは必ず kind が動画になるよう video_query を書く。"""
 
+# ⚪ Võ đài sumo (土俵図解): trận thật, võ đài nhìn từ trên, 2 rikishi chuyển động theo từng bước (dohyo.py)
+HOOK_DOHYO = """## 構成（最重要。「土俵図解」型: 実際の1番を、真上から見た土俵の図で解説する。力士は丸い人形で、
+立ち合い → 動き → まわしを取る → 決まり手 と、図の上で一歩ずつ動く。隣で一緒に見ている友達のように分かりやすく）
+### 0. 題材選び（台本を書く前に WebSearch で確認する）
+- 実際にあった有名な1番に絞る（場所・年・何日目・東西の力士・決まり手まで確認できるもの）。
+  例: 小兵が大きな力士を投げた1番、横綱を倒した金星、優勝を決めた1番、珍しい決まり手。
+- 力士の体重・身長・番付は、その場所の時点の公式記録（日本相撲協会・大手報道）で確認する。決まり手は公式発表のもの。
+- 角度・距離・秒数など、記録にない数字は作らない（図では「ななめ」「半歩」のような言葉で表す）。
+### 1. フック（1シーン目・図なし・約3秒）: その1番の本物の写真か映像 + 結果への驚きの一言
+- 1シーン目は "bout" を入れない（全画面の写真・動画）。video_query / image_query はその取組が出る言葉
+  （例:「炎鵬 下手投げ 2019 名古屋場所」「宇良 伊勢ヶ濱 2017」）。
+### 2. 紹介（図・"phase": "intro"）: 東西の力士・番付・体重。体重差などは "badge" に（たとえ付き）。
+### 3. 図解のステップ（3〜5シーン、各シーン = 1つの動き）: 1ステップ = 1つの気づき + 1つの数字か身近なたとえ
+- 使える phase: "ifstraight"（もしも正面からぶつかったら…体重の重い方が押し勝つ。軽い方が勝った1番で使う）/
+  "tachiai"（立ち合い）/ "dodge"（勝った力士がななめ横へ動く・変化）/ "grip"（まわしを取る。"grip": "shitate" 下手 / "uwate" 上手 /
+  "morozashi" もろ差し）/ "drive"（前へ出る・寄る・押す）/ "throw"（投げ）/ "slap"（はたく・引く・突き落とす）。
+- 実際の取組の流れに合うものだけを、起きた順に使う。前のシーンの続きとして動く（位置は前のシーンの最後から続く）。
+### 4. 決着（図・"phase": "finish"）: 決まり手のハンコが出る。字幕で決まり手の名前と「なぜ決まったか」を一言で。
+### 5. 本物の場面（任意・図なし・写真/動画）: 勝った後の表情、懸賞金、優勝など実際の結果。
+### 6. まとめ（最後のシーン・"phase": "summary" + "summary"）: 勝負を分けたポイント2〜3個。最後の一言は気づき・結論。
+## 禁止（他のどの指示より優先）
+- 視聴者への問いかけ・コメントのお願い・二択・「あなたならどうする？」は一切入れない。最後も問いかけで終わらない。
+- 負けた力士をけなす言い方。
+## 語り口・字幕
+- {tone}
+- 字幕は図の下に出る: 1チャンク = 1〜2行、1行は最大11文字（ラテン文字の言語は約20文字）。
+- 強調: 〈〉= 黄色（数字・力士名・決まり手）、〔〕= 赤（黒星・負け）。tts には記号を入れない。
+- 動画は全体で60秒以上になる長さにする。
+"""
+DOHYO_SCREEN_RULE = """## 画面表示用テキスト（JSON の "screen"）と図のデータ
+- screen.title: 図の上に常に出るタイトル（最大14文字。例:「体重差65kg、それでも勝てた理由」）。
+- screen.east / screen.west: 東・西の力士のしこ名（字幕と同じ言語・最大8文字）。screen.east_kg / screen.west_kg: 体重（数字だけ。例: 99）。
+- screen.winner: "east" か "west"（勝った方）。screen.kimarite: 決まり手（字幕と同じ言語。例:「下手投げ」「하테나게」「Shitatenage」）。
+- screen.kimarite_ja: 決まり手の日本語の正式名（例:「下手投げ」）。
+- screen.family: 決まり手の型。push（押し出し・突き出し）/ force（寄り切り・寄り倒し・吊り出し）/ throw（投げ技・掛け技）/
+  slap（はたき込み・引き落とし・突き落とし・肩透かし）/ pivot（うっちゃり）。
+- 図を出すシーンにだけ "bout" を入れる: {"phase": "grip", "grip": "shitate", "note": "まわしの内側", "badge": {"label": "体重差", "value": "65kg", "note": "≈ 大人ひとり分"}}
+  - note: 図の上の短い見出し（字幕と同じ言語・最大16文字。なくてもよい）。badge は数字を見せたい時だけ。
+- 最後のシーン: "bout": {"phase": "summary"} と "summary": {"title": "（最大14文字。例: この一番を決めた3つ）", "points": [{"label": "ななめに当たる", "value": "正面で受けない"}, …2〜3個]}
+- 図のシーンは全体の半分以上。図のないシーン（フック・本物の場面）の video_query / image_query は、その取組・その力士の実際の場面。"""
+
 # 🏟️ Sa bàn chiến thuật: giải thích chiến thuật / vị trí / luật trên sa bàn (tactics.py)
 HOOK_TACTICS = """## 構成（最重要。「戦術ボードで解説」型: 画面は本物の戦術ボード（{field}）。選手の丸・ボール・矢印が動いて、
 1つの戦術・ポジションの役割・ルールを、実際の試合の1場面と結びつけて解説する）
@@ -1248,7 +1289,7 @@ ERA_RULE = """## 1シーン目（最初の1秒で離脱させない。いちば�
   {era_need}
 - 1シーン目の字幕は、フックの一番驚く部分が最初の1チャンクだけで伝わるようにする（文の前半だけで切らない）。"""
 SCENE_LABELS = ("stat", "split", "image_query2", "era", "mark", "mark_target",
-                "map_place", "map_lat", "map_lon", "map_info", "map_all", "board", "play", "freeze", "slow", "summary", "badge",
+                "map_place", "map_lat", "map_lon", "map_info", "map_all", "board", "play", "freeze", "slow", "summary", "badge", "bout",
                 "story", "rank", "rank_label", "year", "chapter",
                 "banzuke", "name", "record", "kimarite", "score", "minute", "player", "team")
 
@@ -1368,10 +1409,14 @@ def generate(pid: str, log, feedback: str = "") -> None:
     tactics = resolve_layout(p) == "tactics"                # 🏟️ sa bàn chiến thuật: giải thích trên sa bàn + câu hỏi cuối
     t_base = p.get("sport") == "baseball"
     analysis = resolve_layout(p) == "analysis"              # 🔍 dừng hình phân tích: video thật + vẽ + tóm tắt, không hỏi khán giả
+    dohyo = resolve_layout(p) == "dohyo"                    # ⚪ võ đài sumo: trận thật trên võ đài vẽ từ trên xuống
     typed = p.get("sport") in STORY_TYPES_BY_SPORT and (p.get("genre") or "sports") in ("sports", "biography")
     btype = story_type(p) if typed else None
     if btype and (fullscreen or korea_layout) and btype not in ("money", "spend"):
         btype = None
+    if dohyo:
+        btype = None          # ⚪ võ đài sumo: luôn theo cấu trúc riêng của bố cục
+        log("⚪ Bố cục Võ đài sumo: 1 trận thật, cảnh đầu ảnh/video thật, các bước trên võ đài vẽ, không hỏi khán giả")
     if analysis:
         btype = None          # 🔍 dừng hình phân tích: luôn theo cấu trúc riêng của bố cục
         log("🔍 Bố cục Dừng hình phân tích: viết kiểu bạn bè giải thích, chọn khoảnh khắc dừng + chỗ vẽ, không hỏi khán giả")
@@ -1427,7 +1472,8 @@ def generate(pid: str, log, feedback: str = "") -> None:
         role=gen["role"].format(country=L["country"]).replace("TikTok / YouTube Shorts", "Facebook リール" if PF.is_fb(p) else "TikTok / YouTube Shorts"), style=style, extra=extra, action_rule=hist["action"],
         hook_rule=(TYPE_RULES[btype] + (FULLSCREEN_MONEY if fullscreen else "") if btype in TYPE_RULES
                    else HOOK_JOURNEY if journey else tactics_hook(t_base) if tactics else
-                   HOOK_ANALYSIS.replace("{tone}", ANALYSIS_TONE.get(p.get("lang") or "ja", ANALYSIS_TONE["ja"])) if analysis else HOOK_FULLSCREEN if fullscreen else
+                   HOOK_ANALYSIS.replace("{tone}", ANALYSIS_TONE.get(p.get("lang") or "ja", ANALYSIS_TONE["ja"])) if analysis else
+                   HOOK_DOHYO.replace("{tone}", ANALYSIS_TONE.get(p.get("lang") or "ja", ANALYSIS_TONE["ja"])) if dohyo else HOOK_FULLSCREEN if fullscreen else
                    HOOK_HORSE if (p.get("genre") or "sports") == "sports" and p.get("sport") == "horse"
                    else HOOK_RULES.get(p.get("genre") or "sports", HOOK_DEFAULT)).replace("{country}", L["country"]),
         refs=REFS.prompt_block(p.get("lang") or "ja", p.get("genre") or "sports", p.get("sport"),
@@ -1441,12 +1487,13 @@ def generate(pid: str, log, feedback: str = "") -> None:
            else _PACING_WEST.format(what="サッカー" if p.get("sport") == "soccer" else "スポーツ", **PACING_WEST[p.get("lang")])
                 if p.get("sport") in ("soccer", "boxing") and p.get("lang") in PACING_WEST and btype in (None, "zatsugaku") and not analysis
            else FIRST_SECONDS if btype and btype not in ("zatsugaku", "incident") else ""),
-        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain or journey or tactics or analysis else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
+        line_max=L["line_max"] if L.get("latin") else 10 if korea_layout or btype == "incident" else 11 if fullscreen or fs_plain or journey or tactics or analysis or dohyo else (13 if resolve_variant(p) == "history" else L["line_max"]), tts_rule=L["tts_rule"],
         query_lang=L["query_lang"],
         screen_rule=(KOREA_SCREEN_RULE if korea_layout else FULLSCREEN_SCREEN_RULE if fullscreen else
                      JOURNEY_SCREEN_RULE.replace("{lang_name}", L["name"]) if journey else
                      TACTICS_SCREEN_RULE + "\n" + (TACTICS_BOARD_BASEBALL if t_base else TACTICS_BOARD_SOCCER) if tactics else
                      ANALYSIS_SCREEN_RULE if analysis else
+                     DOHYO_SCREEN_RULE if dohyo else
                      "" if fs_plain else
                      SCREEN_RULES.get(p.get("genre"), "") or
                      (SPORT_SCREEN_RULES.get(p.get("sport"), "") if (p.get("genre") or "sports") == "sports" else ""))
@@ -1524,6 +1571,27 @@ def generate(pid: str, log, feedback: str = "") -> None:
         log(f"🔍 {n_f} cảnh dừng hình · {sum(1 for sc in scenes if sc.get('slow'))} cảnh siêu chậm"
             + (" · có bảng tóm tắt" if any(sc.get("summary") for sc in scenes) else "")
             + ("" if n_f else " – AI chưa ghi cảnh dừng hình nào"))
+    if dohyo:
+        from . import dohyo as DH
+        from .analysis import clean_summary
+        for sc in scenes:
+            bt = DH.clean_bout(sc.get("bout")) if sc.get("bout") else None
+            sm = clean_summary(sc.get("summary")) if sc.get("summary") else None
+            if sm and not bt:
+                bt = {"phase": "summary"}             # bảng tóm tắt luôn hiện trên võ đài
+            if bt:
+                sc["bout"] = bt
+                sc["kind"] = "image"                   # cảnh võ đài không cần ảnh / video
+            else:
+                sc.pop("bout", None)
+            if sm:
+                sc["summary"] = sm
+            else:
+                sc.pop("summary", None)
+        data["screen"] = DH.clean_screen(data.get("screen"))
+        n_b = sum(1 for x in DH.plan(scenes, data["screen"]) if x)
+        log(f"⚪ {n_b} cảnh võ đài · kỹ thuật thắng: {data['screen'].get('kimarite') or '?'} ({DH.family(data['screen'])})"
+            + ("" if n_b else " – AI chưa ghi dữ liệu võ đài, các cảnh sẽ là ảnh toàn màn hình"))
     if tactics:
         from .tactics import clean_board, plan as tplan
         sp = "baseball" if t_base else "soccer"
@@ -1682,6 +1750,10 @@ def retention_edit(pid: str, log) -> dict:
     if _rl(p) == "analysis":
         genre += ("（止めて解説型: シーンの順番、freeze / slow / summary / play の内容は変えない。友達が隣で解説するくだけた口調、"
                   "数字には身近なたとえ。視聴者への問いかけ・コメントのお願いは足さない（あれば消す）。最後はまとめの気づきで終える）")
+    if _rl(p) == "dohyo":
+        genre += ("（土俵図解型: シーンの順番、bout / summary の内容は変えない。1シーン目は本物の取組の写真・映像のフック。"
+                  "友達が隣で解説するくだけた口調、数字には身近なたとえ。視聴者への問いかけ・コメントのお願いは足さない（あれば消す）。"
+                  "最後はまとめの気づきで終える）")
     if _rl(p) == "tactics":
         genre += ("（戦術ボード解説型: シーンの順番と各シーンのボードの動きは変えない。1シーン目は実際の場面のフック、"
                   "最後はコメントを呼ぶ問いかけ1つ（二択か「あなたが監督なら」）。この締めは消さない）")

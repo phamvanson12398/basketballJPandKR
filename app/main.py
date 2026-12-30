@@ -183,6 +183,14 @@ def put_project(pid: str, data: dict = Body(...)):
                         if bd:
                             base["board"] = bd
                 _analysis_fields(base, s)                 # 🔍 dừng hình phân tích (JSON bạn sửa tay, chỗ vẽ bạn kéo)
+                if "bout" in s:                           # ⚪ võ đài sumo: JSON bạn sửa tay → chuẩn hóa; JSON hỏng → giữ bản cũ
+                    from .dohyo import clean_bout
+                    if s["bout"] in (None, "", {}):
+                        base.pop("bout", None)
+                    else:
+                        bt = clean_bout(s["bout"])
+                        if bt:
+                            base["bout"] = bt
                 if text_changed and base.get("audio"):
                     base["audio_stale"] = True  # cần đọc lại
                 if text_changed and i == 0:
