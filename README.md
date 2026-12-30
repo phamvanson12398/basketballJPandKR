@@ -373,6 +373,13 @@ Thêm nút (nút cũ của tab Đức giữ nguyên): **🇩🇪 Bóng đá: ch�
 - Các nút "chỉ cầu thủ Đức": AI chỉ gợi ý cầu thủ / HLV người Đức, ý tưởng về cầu thủ nước ngoài bị lọc bỏ
   (trừ khi bạn gõ tên cụ thể trong ô yêu cầu); lúc viết content cũng giữ nhân vật chính là người Đức.
 
+### 💥 Tool bị tắt đột ngột ("Press any key to continue")
+Đôi khi một thư viện bên dưới (card đồ họa, FFmpeg, OpenCV…) làm Python sập mà không kịp báo lỗi. Giờ:
+- `run.bat` **tự mở lại tool sau 5 giây** (không mở thêm tab mới; tab cũ tự kết nối lại). Video đang tự chạy sẽ chạy tiếp, bước bị ngắt làm lại.
+  Sập 5 lần liên tiếp thì dừng để bạn xem.
+- Mỗi lần sập, tool ghi lại lúc đó từng phần đang chạy dòng code nào vào `library\_crash\<giờ>.log` (giữ 10 lần gần nhất).
+  Lần mở sau sẽ báo đường dẫn file. Bị lặp lại thì gửi file đó để sửa đúng chỗ.
+
 ### 🗂️ Mở nhiều video, mỗi video 1 tab
 📋 Tổng quan → tích các video → bấm **🗂️ Mở mỗi video 1 tab**: mỗi video mở ở một tab mới (link `/?p=<mã video>`), xem lại cho nhanh.
 Lần đầu trình duyệt có thể chặn (chỉ mở được 1 tab): bấm biểu tượng 🚫 ở cuối thanh địa chỉ → **Luôn cho phép cửa sổ bật lên** → bấm lại nút.

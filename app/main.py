@@ -1,6 +1,7 @@
 """Server web: chạy `python -m app.main` rồi mở http://127.0.0.1:7860"""
 import re
 import shutil
+import time
 import webbrowser
 from pathlib import Path
 
@@ -1378,6 +1379,31 @@ def _free_port(port: int) -> int:
     return port
 
 
+CRASH_DIR = PROJECTS.parent / "library" / "_crash"
+_crash_file = None
+
+
+def crash_guard() -> str:
+    """💥 Tool bị sập ở tầng thư viện (card đồ họa, FFmpeg, OpenCV…) thì Python tắt mà không kịp báo lỗi.
+    faulthandler ghi lại mỗi luồng đang chạy dòng nào lúc sập vào library/_crash/<giờ>.log → biết sửa chỗ nào.
+    Trả về đường dẫn file log của LẦN SẬP TRƯỚC (nếu có) để báo cho bạn."""
+    global _crash_file
+    import faulthandler
+    CRASH_DIR.mkdir(parents=True, exist_ok=True)
+    logs = sorted(CRASH_DIR.glob("*.log"))
+    prev = ""
+    for f in logs:
+        if f.stat().st_size == 0:
+            f.unlink(missing_ok=True)          # lần chạy trước tắt bình thường → file trống, xóa
+        else:
+            prev = str(f)
+    for f in sorted(CRASH_DIR.glob("*.log"))[:-10]:
+        f.unlink(missing_ok=True)              # giữ 10 lần sập gần nhất
+    _crash_file = open(CRASH_DIR / (time.strftime("%Y%m%d-%H%M%S") + ".log"), "w", encoding="utf-8")
+    faulthandler.enable(file=_crash_file, all_threads=True)
+    return prev if prev and prev != _crash_file.name else ""
+
+
 def main():
     import argparse
     import threading
@@ -1393,6 +1419,12 @@ def main():
             print(f"  📁 Tool đã sang folder mới → đổi {n} đường dẫn cũ.")
     except Exception as e:  # noqa: BLE001
         print("  ⚠️ Không đổi được đường dẫn cũ:", e)
+    try:
+        prev = crash_guard()
+        if prev:
+            print(f"  💥 Lần trước tool bị tắt đột ngột. Chi tiết ở: {prev}\n     (gửi file này cho người sửa tool nếu bị lặp lại)")
+    except Exception as e:  # noqa: BLE001
+        print("  ⚠️ Không bật được ghi lỗi sập:", e)
     port = _free_port(a.port)
     url = f"http://127.0.0.1:{port}"
     print(f"\n  Shorts Maker – bản {VERSION}\n  Mở trình duyệt: {url}\n")
