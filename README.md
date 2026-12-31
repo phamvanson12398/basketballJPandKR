@@ -1032,10 +1032,13 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
 - bật / tắt hỏi A/B cuối video;
 - câu chào riêng của kênh.
 
-**Giọng đọc:**
-- Tool dùng giọng mặc định tiếng Việt trong ⚙️ Cài đặt → Giọng mặc định, nếu bạn đã tải giọng mẫu tiếng Việt lên.
-- Chưa có thì tool tự tạo giọng nam trẻ.
-- Nên upload 1 giọng mẫu tiếng Việt (10–20 giây, đọc rõ) để giọng tự nhiên nhất.
+**Giọng đọc** (giống TikTok):
+- Khung **🎙️ Giọng đọc mặc định cho video YouTube mới** ở trang YouTube:
+  - **🎤 Giọng mẫu:** chọn giọng có sẵn (nghe thử được) hoặc **＋ Upload giọng mẫu mới** (3–10 giây, giọng tiếng Việt, rõ, không nhạc nền);
+  - hoặc **🎛️ Mô tả giọng:** chọn giới tính / tuổi / cao độ;
+  - chỉnh tốc độ đọc 0.8–1.3x.
+- Mỗi video có khung **🎙️ Giọng đọc của video này** để đổi riêng. Đổi giọng thì các cảnh đã đọc được đánh dấu cần đọc lại → bấm 🎙️ Đọc giọng → 🎬 Dựng video.
+- Chưa chọn gì thì tool dùng giọng mặc định tiếng Việt trong ⚙️ Cài đặt; không có nữa thì tự tạo giọng nam trẻ.
 
 **Lưu ý:**
 - Video 10 phút dựng mất khá lâu.

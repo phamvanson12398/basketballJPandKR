@@ -75,7 +75,17 @@ def slug(name: str) -> str:
 def settings() -> dict:
     s = C.load_settings()
     return {"channel": _s(s.get("yt_channel"), 24), "subs": bool(s.get("yt_subs", False)), "ab": bool(s.get("yt_ab", True)),
-            "greeting": _s(s.get("yt_greeting"), 200), "minutes": int(_num(s.get("yt_minutes"), 4, 20, 10))}
+            "greeting": _s(s.get("yt_greeting"), 200), "minutes": int(_num(s.get("yt_minutes"), 4, 20, 10)),
+            "voice": clean_voice(s.get("yt_voice")) if s.get("yt_voice") else {}}
+
+
+def clean_voice(v) -> dict:
+    """Giọng đọc YouTube: 🎤 giọng mẫu (clone, file bạn upload) hoặc 🎛️ mô tả giọng (design). Không tự chỉnh tốc độ (video dài)."""
+    v = v if isinstance(v, dict) else {}
+    mode = "design" if v.get("mode") == "design" else "clone"
+    return {"mode": mode, "voice": _s(v.get("voice"), 80) if mode == "clone" else "",
+            "instruct": _s(v.get("instruct"), 120) or "male, young adult, moderate pitch",
+            "speed": round(_num(v.get("speed"), 0.8, 1.3, 1.0), 2), "auto_speed": False}
 
 
 # ================================================================== dữ liệu hình của cảnh
@@ -1544,9 +1554,15 @@ def create(data: dict) -> dict:
     topic = _s(data.get("topic") or idea.get("angle") or title, 2000)
     p = P.create(title, topic, minutes * 60, genre="sports", video_pct=0, lang="vi", sport="soccer", platform="youtube")
     from . import tts
-    dv = tts.default_voice("vi")
-    voice_ = {"mode": "clone", "voice": dv, "instruct": "", "speed": 1.0, "auto_speed": False} if dv else \
-        {"mode": "design", "voice": "", "instruct": "male, young adult, moderate pitch", "speed": 1.0, "auto_speed": False}
+    if isinstance(data.get("voice"), dict):           # chọn giọng ngay lúc tạo
+        voice_ = clean_voice(data["voice"])
+    elif st["voice"]:                                 # giọng mặc định YouTube (Cài đặt kênh)
+        voice_ = dict(st["voice"])
+    else:
+        dv = tts.default_voice("vi")                  # giọng mặc định tiếng Việt (⚙️ Cài đặt)
+        voice_ = clean_voice({"mode": "clone", "voice": dv} if dv else {"mode": "design"})
+    if voice_["mode"] == "clone" and not tts.voice_file(voice_["voice"]):
+        voice_ = clean_voice({"mode": "design", "speed": voice_["speed"]})   # giọng mẫu đã bị xóa → mô tả giọng
     yt = {k: idea.get(k) for k in ("subject", "question", "opening", "hot", "angle", "thumb", "chapters", "sources") if idea.get(k)}
     yt.update(minutes=minutes, subs=bool(data.get("subs", st["subs"])), ab=bool(data.get("ab", st["ab"])),
               channel=_s(data.get("channel") or st["channel"], 24))

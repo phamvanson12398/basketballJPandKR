@@ -200,5 +200,24 @@ class Pipeline(YT_Base):
         self.assertTrue((P.pdir(p["id"]) / "render" / "youtube.mp4").stat().st_size > 1000)
 
 
+class Voice(unittest.TestCase):
+    def test_chon_va_doi_giong(self):
+        from app.main import yt_save, yt_settings_put
+        (C.VOICES / "nam_bac.wav").write_bytes(b"RIFF0000")
+        yt_settings_put({"yt_voice": {"mode": "clone", "voice": "nam_bac", "speed": 1.1}})
+        p = YT.create({"title": "Giọng"})
+        self.assertEqual((p["voice"]["mode"], p["voice"]["voice"], p["voice"]["speed"], p["voice"]["auto_speed"]), ("clone", "nam_bac", 1.1, False))
+        p = YT.create({"title": "Giọng 2", "voice": {"mode": "design", "instruct": "female, young adult, high pitch", "speed": 3}})
+        self.assertEqual((p["voice"]["mode"], p["voice"]["instruct"], p["voice"]["speed"]), ("design", "female, young adult, high pitch", 1.3))
+        P.update(p["id"], lambda pp: pp.update(scenes=[{"id": "s001", "text": "a", "chunks": ["a"], "audio": "audio/s001.wav", "visual": {"type": "question", "line1": "a"}}],
+                                                 output="render/youtube.mp4"))
+        q = yt_save(p["id"], {"voice": {"mode": "clone", "voice": "nam_bac"}})
+        self.assertTrue(q["scenes"][0]["audio_stale"])                  # đổi giọng → đọc lại
+        self.assertEqual((q["output"], YT.stage(q)), ("", "voice"))
+        (C.VOICES / "nam_bac.wav").unlink()
+        self.assertEqual(YT.create({"title": "Giọng 3"})["voice"]["mode"], "design")   # giọng mẫu đã xóa → mô tả giọng
+        yt_settings_put({"yt_voice": {}})
+
+
 if __name__ == "__main__":
     unittest.main()

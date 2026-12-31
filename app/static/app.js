@@ -3249,6 +3249,7 @@ async function ytHome() {
     : '🧩 Chưa cài bộ tách nền → thumbnail cắt mềm quanh người. <button id="ytBtnRembg" class="soft small">🧩 Cài bộ tách nền (1 lần, ~400 MB)</button>';
   if ($('#ytBtnRembg')) $('#ytBtnRembg').onclick = async () => { await api('/api/yt/rembg', {method: 'POST'}); $('#ytRembgRow').textContent = '🧩 Đang cài bộ tách nền (vài phút)… mở lại trang này để xem đã xong chưa.'; };
   ytDrawIdeas();
+  ytVoiceUI($('#ytVoiceHome'), s.voice, v => api('/api/yt/settings', {method: 'PUT', json: {yt_voice: v}}));
 }
 async function ytSaveSettings() {
   await api('/api/yt/settings', {method: 'PUT', json: {yt_channel: $('#ytChannel').value.trim(), yt_subs: $('#ytSubs').checked,
@@ -3339,6 +3340,11 @@ function ytOpen(p) {
           <textarea class="yt-tts" rows="2" placeholder="Lời máy đọc (số viết thành chữ)">${esc(s.tts || '')}</textarea>
           <textarea class="yt-visual mono" rows="4">${esc(JSON.stringify(v))}</textarea></details></div></div>`;
   }).join('') : '<p class="hint">Chưa có content – bấm ✍️ Viết content (hoặc ▶ Làm hết).</p>';
+  ytVoiceUI($('#ytVoiceProj'), p.voice, async v => {
+    const had = (YT.scenes || []).some(s => s.audio);
+    YT = await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {voice: v}});
+    if (had) ytRefresh();         // đổi giọng → các cảnh đánh dấu cần đọc lại, nút 🎙️ Đọc giọng sáng lên
+  });
   ytShowJob(p.job);
   clearInterval(ytTimer);
   if (running) ytTimer = setInterval(ytPoll, 2000);
@@ -3371,3 +3377,56 @@ $('#ytBtnSave').onclick = async () => {
     thumb: {line1: $('#ytTh1').value, line2: $('#ytTh2').value, who: $('#ytThWho').value}}});
   ytRefresh(); loadList();
 };
+
+
+// ---- 🎙️ giọng đọc YouTube: chọn giọng mẫu (nghe thử) / upload giọng mới / mô tả giọng – giống TikTok
+let YT_VLIB = null;
+async function ytVoiceLib(force) {
+  if (!YT_VLIB || force) { YT_VLIB = await api('/api/voices'); VOICE_LIB = YT_VLIB.voices || []; }
+  return YT_VLIB;
+}
+async function ytVoiceUI(box, voice, onSave) {
+  const lib = await ytVoiceLib(), v = voice || {}, mode = v.mode === 'design' ? 'design' : 'clone';
+  const cur = (v.instruct || 'male, young adult, moderate pitch').split(',').map(x => x.trim());
+  const sel = (k, arr, label) => `<select data-d="${k}">${arr.map(x => `<option value="${esc(x)}" ${cur.includes(x) ? 'selected' : ''}>${esc(x || label)}</option>`).join('')}</select>`;
+  const d = lib.design || {};
+  box.innerHTML = `<div class="mode-cards">
+      <label class="radio mode"><input type="radio" name="${box.id}_m" value="clone" ${mode === 'clone' ? 'checked' : ''}><b>🎤 Giọng mẫu</b><small>Nhân bản từ file bạn upload. Tự nhiên, ổn định nhất.</small></label>
+      <label class="radio mode"><input type="radio" name="${box.id}_m" value="design" ${mode === 'design' ? 'checked' : ''}><b>🎛️ Mô tả giọng</b><small>Tự chọn giới tính, tuổi, cao độ.</small></label></div>
+    <div class="sub yt-vclone ${mode === 'clone' ? '' : 'hidden'}">
+      <select class="yt-vsel"><option value="">— chọn giọng mẫu —</option>${(lib.voices || []).map(x => `<option ${x.name === v.voice ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      <audio class="yt-vprev" controls></audio>
+      <details class="upload"><summary>＋ Upload giọng mẫu mới</summary>
+        <div class="grid2"><div><label>Tên giọng</label><input class="yt-vname" placeholder="VD: nam_mien_bac"></div>
+          <div><label>File giọng (3–10 giây, rõ, không nhạc nền)</label><input class="yt-vfile" type="file" accept="audio/*,video/*"></div></div>
+        <label>Lời trong file giọng <span class="opt">(để trống thì tool tự nghe)</span></label><input class="yt-vtext">
+        <button class="soft yt-vup">⬆ Upload</button></details></div>
+    <div class="sub yt-vdesign ${mode === 'design' ? '' : 'hidden'}">${sel('g', d.gender || [], '')}${sel('a', d.age || [], '')}${sel('p', d.pitch || [], '')}</div>
+    <p class="hint">⚠️ Giọng mẫu nên là <b>giọng tiếng Việt</b> (đọc rõ, không nhạc nền). Với “Mô tả giọng”, tool tạo giọng ở cảnh đầu rồi dùng đúng giọng đó cho cả video.</p>
+    <label class="range-label">Tốc độ đọc: <b class="yt-spv">${(+v.speed || 1).toFixed(2)}</b>x</label>
+    <input class="yt-speed" type="range" min="0.8" max="1.3" step="0.05" value="${+v.speed || 1}">`;
+  const q = s => box.querySelector(s);
+  const prev = () => { const x = (lib.voices || []).find(x => x.name === q('.yt-vsel').value); q('.yt-vprev').src = x ? `/library/voices/${encodeURIComponent(x.file)}` : ''; };
+  const read = () => ({mode: box.querySelector(`input[name=${box.id}_m]:checked`).value, voice: q('.yt-vsel').value,
+    instruct: ['g', 'a', 'p'].map(k => q(`[data-d=${k}]`)?.value).filter(Boolean).join(', '), speed: +q('.yt-speed').value});
+  const save = () => onSave(read());
+  prev();
+  box.querySelectorAll(`input[name=${box.id}_m]`).forEach(r => r.onchange = () => {
+    const m = read().mode; q('.yt-vclone').classList.toggle('hidden', m !== 'clone'); q('.yt-vdesign').classList.toggle('hidden', m !== 'design');
+    save();
+  });
+  q('.yt-vsel').onchange = () => { prev(); save(); };
+  box.querySelectorAll('[data-d]').forEach(s => s.onchange = save);
+  q('.yt-speed').oninput = () => { q('.yt-spv').textContent = (+q('.yt-speed').value).toFixed(2); };
+  q('.yt-speed').onchange = save;
+  q('.yt-vup').onclick = async () => {
+    const file = q('.yt-vfile').files[0], name = q('.yt-vname').value.trim();
+    if (!file || !name) return alert('Nhập tên và chọn file giọng');
+    const fd = new FormData(); fd.append('name', name); fd.append('ref_text', q('.yt-vtext').value); fd.append('file', file);
+    const r = await api('/api/voices', {method: 'POST', body: fd});
+    await ytVoiceLib(true);
+    const nv = {...read(), mode: 'clone', voice: r.name};
+    await onSave(nv);
+    ytVoiceUI(box, nv, onSave);
+  };
+}

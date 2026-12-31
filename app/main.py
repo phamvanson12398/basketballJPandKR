@@ -758,7 +758,9 @@ def yt_settings_get():
 @app.put("/api/yt/settings")
 def yt_settings_put(data: dict = Body(...)):
     from . import youtube as YT
-    save_settings({k: data[k] for k in ("yt_channel", "yt_subs", "yt_ab", "yt_greeting", "yt_minutes") if k in data})
+    if "yt_voice" in data:
+        data["yt_voice"] = YT.clean_voice(data["yt_voice"])
+    save_settings({k: data[k] for k in ("yt_channel", "yt_subs", "yt_ab", "yt_greeting", "yt_minutes", "yt_voice") if k in data})
     return YT.settings()
 
 
@@ -821,6 +823,16 @@ def yt_save(pid: str, data: dict = Body(...)):
                 y["minutes"] = max(4, min(20, int(data["minutes"])))
             except (TypeError, ValueError):
                 pass
+        if isinstance(data.get("voice"), dict):       # đổi giọng → các cảnh đã đọc cần đọc lại
+            nv = YT.clean_voice(data["voice"])
+            ov = pp.get("voice") or {}
+            if any(nv.get(k) != ov.get(k) for k in ("mode", "voice", "instruct", "speed")):
+                pp["voice"] = nv
+                for sc in pp.get("scenes") or []:
+                    if sc.get("audio"):
+                        sc["audio_stale"] = True
+                if any(sc.get("audio") for sc in pp.get("scenes") or []):
+                    pp["output"] = ""
         if isinstance(data.get("thumb"), dict):
             o = y.setdefault("outline", {})
             th = o.setdefault("thumb", {})
