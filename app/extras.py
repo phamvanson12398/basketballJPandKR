@@ -841,6 +841,51 @@ LAYOUT_IDEAS = {
 }
 
 
+# 🧭 Kiểu ý tưởng theo góc kể (không phải chuyện tiền): luật lạ / vô danh → ngôi sao / kình địch & tình bạn / sốc văn hóa
+TOPIC_IDEAS = {
+    "rules": """
+## 今回の企画の型: ⚖️ ルールの裏側（ここが最優先。上の「お金・家族」「雑学・裏話」などの型より優先）
+- 企画はすべて「ルール」が主役の話: 最近変わったルール、なぜ変わったのか、変わった後に何が起きたか（数字で）、
+  または、ほとんどの人が知らない珍しいルール・その競技だけの不思議な決まりと、それが実際に試合を動かした場面。
+- 例（野球）: ピッチクロックで試合時間はどう変わったか / 守備シフト禁止の本当の理由 / タイブレークの走者2塁 / ベースが大きくなった理由 /
+  めったに起きない珍しいルールが実際に適用された試合。ほかの競技も同じ型で。
+- お金・年俸・家族の話にはしない。ルールの名前・導入年・前後の数字は、リーグ公式・大手報道で確認できたものだけ。
+- title は「〇〇が禁止された本当の理由」「このルールで〇〇が変わった」「〇〇のルール、知ってた人は少ない」など。視聴者への二択にはしない。
+- topic には: ルールの内容、導入・変更の年と理由、前後の数字、そのルールが関わった実際の試合・場面を書く。
+""",
+    "rise": """
+## 今回の企画の型: 📈 無名からスターへ（ここが最優先。上の「お金・家族」「雑学・裏話」などの型より優先）
+- 企画はすべて「最初は誰にも期待されていなかった人がスターになるまで」: ドラフトで指名されなかった・最下位指名・育成契約、
+  別の仕事（工場・建設・配達・会社員など）をしていた、大けがで一度あきらめた、テストで入団した、など。
+- 転機（誰に見いだされたか・何を変えたか・どの試合で人生が変わったか）を1つはっきりさせる。
+- お金・年俸の話を主役にしない（数字は出してもよいが、話の中心は「どうやって這い上がったか」）。
+- 経歴・前職・指名順位・成績は公式記録・本人インタビュー・大手報道で確認できたものだけ。
+- title は「〇〇だった男が〇〇になるまで」「誰も指名しなかった男」など。
+- topic には: 無名時代の状況（具体的に）、転機の出来事と人物、その後の実績（数字）、本人が語った言葉と出典を書く。
+""",
+    "rival": """
+## 今回の企画の型: 🤝 ライバル・友情（ここが最優先。上の「お金・家族」「雑学・裏話」などの型より優先）
+- 企画はすべて「2人の関係」が主役: 学生時代からのライバルがプロでも戦い続けた、元チームメイトが敵になった、
+  ライバルなのに実は親友、師匠と弟子、引退の時に相手が贈った言葉、など。2人とも名前のある実在の人物。
+- 2人の関係が分かる具体的な場面（直接対決の結果・交わしたセリフ・贈り物・SNSのやりとり）を必ず1つ入れる。
+- お金・年俸の話を主役にしない。相手をけなす話・不仲のうわさ・ゴシップは使わない。
+- 対戦成績・年・発言は公式記録・本人インタビュー・大手報道で確認できたものだけ。
+- title は「〇〇と〇〇、〇年続いた〇〇」「ライバルが最後に言った一言」など。
+- topic には: 2人の出会い、関係が分かる場面とセリフ（出典付き）、直接対決の数字、今の関係を書く。
+""",
+    "abroad": """
+## 今回の企画の型: 🌏 海外でのカルチャーショック（ここが最優先。上の「お金・家族」「雑学・裏話」などの型より優先）
+- 企画はすべて「選手が別の国でプレーして驚いたこと・苦労したこと・笑えた出来事」: 食事、言葉、移動の距離、練習・上下関係の違い、
+  応援のしかた、ボールや道具の違い、チームメイトとの交流、家族の暮らし。
+  （日本・韓国の選手がアメリカやヨーロッパへ、アメリカや中南米の選手が日本・韓国へ、どちら向きでもよい）
+- 本人がインタビュー・番組・YouTube・SNSで語った具体的なエピソードを1つに絞る。国や文化を見下す書き方はしない。
+- お金・年俸の話を主役にしない。発言・出来事は出典で確認できたものだけ。
+- title は「〇〇が〇〇で一番驚いたこと」「〇〇に来て最初の〇日間」など。
+- topic には: どの国で・いつ、何に驚いたか（本人の言葉と出典）、どう慣れたか、その後の活躍を書く。
+""",
+}
+
+
 def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, audience: str = "all",
                   story: str = "any", request: str = "", platform: str = "tiktok", info: dict | None = None,
                   layout: str = "") -> list[dict]:
@@ -859,7 +904,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     focus, sumo_niche = (story if story in ("family", "salary") else ""), any(w in (niche or "").lower() for w in SUMO_WORDS)
     if focus:
         story = "money" if focus == "salary" or not sumo_niche else "any"
-    variety = "- 今回は特に: " + " / ".join(_random.sample(VARIETY, 3)) if story not in ("money", "spend") else ""
+    topic_kind = story if story in TOPIC_IDEAS else ""   # 🧭 ⚖️ luật lạ / 📈 vô danh → ngôi sao / 🤝 kình địch / 🌏 sốc văn hóa
+    variety = "- 今回は特に: " + " / ".join(_random.sample(VARIETY, 3)) if story not in ("money", "spend") and not topic_kind else ""
     if audience == "35plus":
         niche = (niche or "") + (W.nostalgia(lang) or
                                  "（視聴者は35歳以上の大人。1980〜2000年代の名選手・名場面・商品・出来事など、"
@@ -933,6 +979,11 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     if layout:
         prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
         prompt += LAYOUT_IDEAS[layout]
+    elif topic_kind:                               # 🧭 góc kể riêng: bỏ khuôn "tiền & gia đình" của bóng chày và khuôn 雑学 chung
+        prompt = _strip_between(prompt.replace(BASEBALL_HIT, ""), "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
+        prompt = prompt.replace("時代（昔〜最近）・分野・切り口の型（意外な過去 / 誕生秘話 / 逆転劇 / 名言の裏側 / 引き際 / ライバル / 素顔）もばらけさせる。",
+                                "時代（昔〜最近）・人物・国をばらけさせる。")
+        prompt += TOPIC_IDEAS[topic_kind]
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
@@ -972,6 +1023,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 if story == "any" and x["sport"] in ("soccer", "boxing") and x.get("story_type") in (None, "", "zatsugaku"):
                     nl = (niche or "").lower()                              # ⚽🥊 nút 🔥 hồi sinh / 👋 giải nghệ → viết đúng kiểu đó
                     x["story_type"] = "comeback" if "hồi sinh" in nl else "farewell" if "giải nghệ" in nl else x.get("story_type")
+                if topic_kind and x["sport"] != "sumo":                     # 🧭 góc kể riêng → video viết kiểu chuyện ít ai biết
+                    x["story_type"] = "zatsugaku"
                 if story in ("money", "spend"):                             # bạn đã chọn kiểu → video làm đúng kiểu đó
                     x["story_type"] = ("sumo_money" if story == "money" else x.get("story_type")) if x["sport"] == "sumo" else story
                 if nat and not request and x["sport"] in ("", "baseball") and not nat_ok(x, lang):

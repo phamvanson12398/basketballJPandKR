@@ -234,3 +234,20 @@ class Ideas(Case):
             r = extras.suggest_ideas("ko", "", layout="")
             self.assertNotIn("layout", r[0])
             self.assertNotIn("止めて解説", a.call_args.args[0])
+
+
+class TopicKinds(Case):
+    def test_kieu_y_tuong_goc_ke(self):
+        """🧭 ⚖️ luật lạ / 📈 vô danh → ngôi sao / 🤝 kình địch / 🌏 sốc văn hóa: bỏ khuôn tiền bạc bóng chày, video viết kiểu 雑学."""
+        from app import extras
+        got = [{"title": "ピッチクロックの真実", "subject": "MLB", "sport": "baseball", "genre": "sports", "story_type": "money"}]
+        for kind, word in (("rules", "ルールの裏側"), ("rise", "無名からスターへ"), ("rival", "ライバル・友情"), ("abroad", "カルチャーショック")):
+            with mock.patch.object(extras, "used_material", return_value=([], [])), \
+                    mock.patch.object(extras, "told_stories", return_value=[]), \
+                    mock.patch.object(extras, "ask", return_value=json.dumps(got, ensure_ascii=False)) as a:
+                r = extras.suggest_ideas("ja", "プロ野球", story=kind)
+            q = a.call_args.args[0]
+            self.assertIn(word, q)
+            self.assertNotIn("一番伸びた野球動画の型", q)                  # khuôn "tiền & gia đình" bị bỏ
+            self.assertNotIn("雑学・裏話」型を中心", q)
+            self.assertEqual(r[0]["story_type"], "zatsugaku")

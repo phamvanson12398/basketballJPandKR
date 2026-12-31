@@ -806,6 +806,15 @@ Chọn ở ô Kiểu video, hoặc ô **Kiểu ý tưởng = 💸 Chỉ tiêu ph
 tiếng Hàn chỉ kể cầu thủ Hàn (KBO / MLB) – không lấy cầu thủ nước ngoài; các môn khác không giới hạn quốc tịch. Để 🤖 Tự động thì title có 散財・豪邸・高級車・爆買い・おごっ・phung phí・chịu chơi・siêu xe・
 splurge・mansion… sẽ tự vào kiểu này. Kiểu 💴 Lương, gia đình cũng có thêm khoảng 2/10 ý tưởng về cách tiêu tiền.
 
+### 🧭 Kiểu ý tưởng theo góc kể (không phải chuyện tiền)
+Ở **💡 Gợi ý ý tưởng → Kiểu ý tưởng** có thêm 4 kiểu, dùng được cho mọi môn. Khi chọn, AI bỏ khuôn "lương, tiền & gia đình" của bóng chày,
+nên ra đề tài mới hẳn so với ngách đã làm nhiều:
+- **⚖️ Luật lạ & vì sao luật bị đổi**: luật mới đổi, lý do và chuyện xảy ra sau đó (có số liệu), hoặc luật hiếm gặp từng quyết định một trận.
+- **📈 Từ vô danh thành ngôi sao**: không được chọn ở kỳ tuyển chọn, từng làm nghề khác, chấn thương tưởng bỏ nghề → bước ngoặt → thành công.
+- **🤝 Kình địch & tình bạn**: 2 người thật, có cảnh cụ thể (đối đầu, câu nói, món quà); không chuyện bất hòa đồn đoán.
+- **🌏 Sốc văn hóa khi sang nước khác**: chuyện chính cầu thủ kể khi sang nước khác thi đấu (đồ ăn, ngôn ngữ, cách cổ vũ…), không chê bai nước nào.
+Video tạo từ các ý tưởng này viết theo kiểu 🔎 Chuyện ít ai biết.
+
 ### ⚾ Bóng chày: Nhật → cầu thủ Nhật, Hàn → cầu thủ Hàn
 Áp dụng cho **mọi** nơi tìm ý tưởng bóng chày (✨ gợi ý, 🔥 đang hot, 📅 lịch sự kiện, 📰 bài báo tự động, ⚡ tin nóng, gợi ý hằng ngày) và lúc viết content:
 nhân vật chính chỉ là cầu thủ của nước đang chọn (giải trong nước hoặc MLB). Người nước ngoài chỉ xuất hiện làm đối thủ, trọng tài, đồng đội hoặc
