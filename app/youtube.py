@@ -2,19 +2,19 @@
 
 Phong cách học từ 2 video mẫu bạn gửi (kênh phân tích bóng đá Việt):
 - Mở đầu kể như phim 1 trận có thật (chính xác tới phút, tỉ số) → con số sốc → câu hỏi lớn của cả video.
-- 5–7 chương, mỗi chương mở bằng 1 phản biện / câu hỏi, kết bằng câu hỏi dẫn sang chương sau.
+- Kể LIỀN 1 MẠCH như kể chuyện (không chia chương, không thẻ chương, không đánh số) – chuyển ý bằng câu nối tự nhiên.
 - So sánh đời thường, "anh em thử đặt mình vào…", "nói cho công bằng", "theo góc nhìn của mình".
 - Kết: trả lời câu hỏi đầu video + câu chốt + hỏi A/B (bật / tắt được).
 - Hình: ảnh thật lia chậm, sa bàn nghiêng có mặt thật cầu thủ, dựng lại pha bóng, số chạy, cột so sánh, chuỗi kết quả…
   đổi hình ~4–6 giây; thumbnail nền sa bàn neon + mặt thật tách nền + chữ 2 dòng trắng / vàng.
 
 Quy trình (mỗi bước bấm riêng được, hoặc ▶ Làm hết):
-  write  → AI viết dàn ý rồi viết từng chương (có tra web)
+  write  → AI viết dàn ý (mạch kể) rồi viết nối tiếp từng đoạn (có tra web) – người xem thấy 1 mạch liền
   voice  → đọc giọng (OmniVoice, tiếng Việt) – dùng chung tts.synth
   media  → tìm ảnh cho cảnh ảnh, cắt mặt thật cho sa bàn / thẻ đối đầu / câu nói, ảnh cho thumbnail
   render → dựng từng cảnh 1920x1080 (chạy song song) → ghép giọng → render/youtube.mp4
   thumb  → render/thumbnail.jpg (tách nền bằng rembg nếu đã cài, không thì cắt mềm quanh mặt)
-  desc   → render/description.txt (mô tả + mốc chương + hashtag)
+  desc   → render/description.txt (mô tả + hashtag)
 """
 from __future__ import annotations
 
@@ -231,7 +231,7 @@ Hãy đề xuất {count} ý tưởng video. CHỈ BÓNG ĐÁ.
 - Số liệu, sự kiện phải có thật, kiểm tra được (WebSearch). Không tin đồn, không bôi nhọ.
 - title tiếng Việt ≤ 70 ký tự, dạng nghịch lý / "vì sao" / "đang … ra sao". Không giật tít sai sự thật.
 - thumb: 2 dòng chữ thumbnail, mỗi dòng 2–3 chữ, viết HOA, dòng 1 trắng dòng 2 vàng, KHẲNG ĐỊNH mạnh (VD "KHÔNG AI" / "CẢN NỔI").
-- chapters: 4–6 tên chương ngắn (theo mạch: mở đầu kể như phim → nguồn gốc → thay đổi / bí mật → tranh cãi → hiện tại → kết).
+- chapters: 4–6 ý chính theo mạch kể liền (mở đầu kể như phim → nguồn gốc → thay đổi / bí mật → tranh cãi → hiện tại → kết). Đây chỉ là mạch kể, video KHÔNG chia chương.
 
 ## Trả về JSON (chỉ JSON):
 {{"ideas": [{{"title": "...", "subject": "nhân vật / đội chính", "angle": "góc nhìn 1–2 câu", "question": "câu hỏi lớn của video",
@@ -310,8 +310,10 @@ STYLE = """## Giọng kể (rất quan trọng – học từ kênh mẫu)
 - Xưng "mình", gọi người xem là "anh em". Giọng kể chuyện cuốn hút như kể cho bạn bè nghe, câu ngắn, dễ đọc thành tiếng.
 - Mở đầu KỂ NHƯ PHIM 1 khoảnh khắc thật: địa điểm, ngày, phút, tỉ số, ai làm gì ("Sân Camp Nou, đêm 25/10… phút 87, tỉ số vẫn 1-1…").
   Dừng ở cao trào → tung 2–3 con số sốc → nêu định kiến / nghịch lý → đặt CÂU HỎI LỚN của cả video.
-- Mỗi chương mở bằng 1 phản biện hoặc câu hỏi ("Nhiều anh em sẽ bảo…", "Phải chăng…?") và KẾT bằng 1 câu hỏi dẫn sang chương sau.
-- Mỗi chương có ít nhất: 1 so sánh đời thường dễ hình dung (VD "bán biệt thự ngoại ô để mua căn hộ nhỏ ngay trung tâm – nhỏ nhưng đúng chỗ đắt nhất"),
+- KỂ LIỀN 1 MẠCH như đang nói chuyện với bạn bè, KHÔNG chia chương: không nói "chương", "phần 1", "phần tiếp theo", "đầu tiên / thứ hai / cuối cùng",
+  không tiêu đề, không tóm tắt kiểu liệt kê. Chuyển ý bằng câu nối tự nhiên của người kể ("Nhưng chuyện chưa dừng ở đó…", "Mà khoan…",
+  "Nghe thì vô lý, nhưng…", "Nhiều anh em sẽ bảo…") – mỗi lần một kiểu, không lặp công thức. Thỉnh thoảng mới gợi tò mò cho đoạn sau, đừng đoạn nào cũng hỏi.
+- Mỗi ý lớn có ít nhất: 1 so sánh đời thường dễ hình dung (VD "bán biệt thự ngoại ô để mua căn hộ nhỏ ngay trung tâm – nhỏ nhưng đúng chỗ đắt nhất"),
   1 lần kéo người xem vào cuộc ("Anh em thử đặt mình vào vị trí trung vệ đang kèm anh ấy xem…"), 1–3 con số thật.
 - Có đoạn "nói cho công bằng" (phản biện, số liệu hai chiều) và "theo góc nhìn của mình" (quan điểm riêng, có lý do).
 - Có 1 khoảnh khắc cảm xúc thật nếu có (giọt nước mắt, câu nói, cái ôm) – kể ngắn, không sến.
@@ -330,17 +332,17 @@ Hãy lên DÀN Ý cho 1 video dài khoảng {minutes} phút.
 
 ## Việc cần làm
 1. Tra WebSearch kỹ (ít nhất 6 lần): số liệu, ngày, tỉ số, câu nói thật, bối cảnh mới nhất. Ghi lại các sự thật dùng được kèm nguồn.
-2. Chia {n_ch} phần: phần đầu là "Mở đầu" (kể như phim + câu hỏi lớn), phần cuối là kết ("… chứng minh điều gì?" / "Đáp án…"),
-   ở giữa là các chương có số ("Chương 1: …").
+2. Lên mạch kể {n_ch} đoạn nối liền (chỉ để chia việc viết – người xem KHÔNG thấy ranh giới, KHÔNG có chương): đoạn đầu kể như phim + câu hỏi lớn,
+   đoạn cuối trả lời + câu chốt, ở giữa là các ý theo dòng chảy câu chuyện. "title" của mỗi đoạn chỉ là ghi chú ngắn cho người viết.
 3. Viết tiêu đề YouTube cuối cùng (≤ 70 ký tự, nghịch lý / "vì sao"), 2 dòng chữ thumbnail (mỗi dòng 2–3 chữ, viết HOA, khẳng định), mô tả YouTube.
 
 ## Trả về JSON (chỉ JSON):
 {{"title": "...", "subject": "nhân vật / đội chính", "question": "câu hỏi lớn", "answer": "câu trả lời ở cuối (1–2 câu) + câu chốt",
   "thumb": {{"line1": "...", "line2": "...", "who": "người trên thumbnail (tên thật)"}},
-  "chapters": [{{"title": "Mở đầu: …", "goal": "phần này kể gì, kết bằng câu hỏi gì", "facts": ["sự thật dùng ở phần này + số liệu"]}}],
+  "chapters": [{{"title": "ghi chú ngắn ý của đoạn", "goal": "đoạn này kể gì, nối sang đoạn sau thế nào", "facts": ["sự thật dùng ở đoạn này + số liệu"]}}],
   "facts": [{{"fact": "...", "source": "url"}}],
   "choice": {{"a": "đáp án A (1 câu)", "b": "đáp án B (1 câu)"}},
-  "description": "mô tả YouTube 3–5 câu (không có mốc thời gian – tool tự thêm)", "tags": ["tag", "..."]}}
+  "description": "mô tả YouTube 3–5 câu", "tags": ["tag", "..."]}}
 """
 
 VISUAL_GUIDE = """## Hình của mỗi cảnh ("visual") – chọn 1 kiểu hợp nhất với lời của cảnh đó
@@ -360,9 +362,8 @@ VISUAL_GUIDE = """## Hình của mỗi cảnh ("visual") – chọn 1 kiểu h�
 - versus: thẻ đối đầu 2 người (ảnh mặt thật). {"type":"versus","title":"PELÉ & ROMÁRIO","a":{"name":"Pelé","note":"bàn 1000 · 1969"},"b":{"name":"Romário","note":"bàn 1000 · 2007"}}
 - quote: câu nói thật (có nguồn). {"type":"quote","text":"…","who":"José Mourinho","sub":"họp báo, 12/2026"}
 - question: câu hỏi lớn. {"type":"question","line1":"Làm sao một đội suýt xuống hạng","line2":"lại vô địch nước Anh?"}
-- chapter: thẻ tên chương (cảnh ĐẦU TIÊN của mỗi chương có số). {"type":"chapter","n":1,"title":"CẬU BÉ CHỈ BIẾT CHẠY"}
 - choice: hỏi A/B cuối video. {"type":"choice","title":"ANH EM CHỌN GÌ?","a":"…","b":"…"}
-Gợi ý tỉ lệ: ảnh ~40%, sa bàn / dựng lại pha bóng ~25%, đồ họa số liệu ~25%, còn lại question / quote / chapter. Không để 3 cảnh liền nhau cùng kiểu (trừ ảnh)."""
+Gợi ý tỉ lệ: ảnh ~40%, sa bàn / dựng lại pha bóng ~25%, đồ họa số liệu ~25%, còn lại question / quote. KHÔNG dùng thẻ chương. Không để 3 cảnh liền nhau cùng kiểu (trừ ảnh)."""
 
 CHAPTER_PROMPT = """Bạn là biên kịch của một kênh YouTube phân tích bóng đá tiếng Việt. Video: "{title}" (~{minutes} phút).
 Câu hỏi lớn: {question}
@@ -375,8 +376,10 @@ Câu hỏi lớn: {question}
 
 {style}
 
-## Nhiệm vụ: viết phần {idx}/{n}: "{chapter}"
-- Mục tiêu phần này: {goal}
+## Nhiệm vụ: viết đoạn {idx}/{n} của mạch kể (ý: {chapter})
+- Nội dung đoạn này: {goal}
+- Đây là 1 đoạn trong câu chuyện kể liền: KHÔNG mở bằng tiêu đề, KHÔNG nói "chương / phần", KHÔNG chào lại, KHÔNG tóm tắt lại đoạn trước.
+{prev}
 - Độ dài lời đọc: khoảng {chars} ký tự (≈ {sec} giây). Không ngắn hơn {min_chars} ký tự.
 - Chia thành các cảnh, mỗi cảnh 1–2 câu (40–170 ký tự, ≈ 4–9 giây đọc).
 {special}
@@ -389,6 +392,14 @@ Câu hỏi lớn: {question}
 ## Trả về JSON (chỉ JSON):
 {{"scenes": [{{"text": "...", "tts": "...", "visual": {{...}}}}]}}
 """
+
+
+def _prev(scenes: list) -> str:
+    """Câu cuối của đoạn trước → đoạn sau viết nối tiếp liền mạch (không có ranh giới chương)."""
+    if not scenes:
+        return "- Đây là đoạn mở đầu của video."
+    tail = " ".join(s["text"] for s in scenes[-3:])
+    return f"- Đoạn trước vừa kết thúc bằng: “…{tail[-400:]}” → viết NỐI TIẾP ngay sau câu đó, mạch lạc như cùng 1 hơi kể."
 
 
 def _plan(minutes: int, n_ch: int) -> list[float]:
@@ -449,18 +460,14 @@ def write(pid: str, log) -> None:
     cps = 15.0
     ol = "\n".join(f"{i + 1}. {c['title']} – {c['goal']}" for i, c in enumerate(o["chapters"]))
     facts = "\n".join(f"- {f['fact']} ({f['source']})" for f in o["facts"]) or "(chưa có – tự tra)"
-    scenes, n_num = [], 0
+    scenes = []
     for i, c in enumerate(o["chapters"]):
         first, last = i == 0, i == len(o["chapters"]) - 1
-        numbered = not first and not last
-        n_num += numbered
         special = []
         if first:
             special.append("- Đây là MỞ ĐẦU: kể như phim khoảnh khắc thật (có thể dùng 'replay' cho bàn thắng), rồi số liệu sốc, rồi cảnh 'question' với câu hỏi lớn.")
             if y.get("greeting", st["greeting"]):
                 special.append(f"- Ngay sau câu hỏi lớn, thêm 1 cảnh câu chào riêng của kênh: “{y.get('greeting') or st['greeting']}” (hình: photo hoặc question).")
-        if numbered:
-            special.append(f'- Cảnh ĐẦU TIÊN của phần này là thẻ chương: visual {{"type":"chapter","n":{n_num},"title":"(tên chương viết HOA, ngắn)"}} – lời đọc cảnh đó là câu mở chương.')
         if last:
             special.append(f"- Đây là PHẦN KẾT: quay lại câu hỏi lớn, trả lời ({o['answer']}), câu chốt đáng nhớ.")
             if ab and o["choice"]["a"]:
@@ -472,7 +479,7 @@ def write(pid: str, log) -> None:
         prompt = CHAPTER_PROMPT.format(title=o["title"], minutes=minutes, question=o["question"], outline=ol, facts=facts, style=STYLE,
                                        idx=i + 1, n=len(o["chapters"]), chapter=c["title"],
                                        goal=c["goal"] + ("\n- Sự thật cho phần này: " + " / ".join(c["facts"]) if c["facts"] else ""),
-                                       chars=chars, sec=int(secs[i]), min_chars=int(chars * 0.8), special="\n".join(special),
+                                       prev=_prev(scenes), chars=chars, sec=int(secs[i]), min_chars=int(chars * 0.8), special="\n".join(special),
                                        visuals=VISUAL_GUIDE)
         log(f"✍️ Viết phần {i + 1}/{len(o['chapters'])}: {c['title']}", 0.1 + 0.85 * i / len(o["chapters"]))
         data = ask_writer_json(p, prompt, log, ["WebSearch", "WebFetch"], 900)
@@ -481,7 +488,9 @@ def write(pid: str, log) -> None:
             if not isinstance(sc, dict) or not _s(sc.get("text"), 10):
                 continue
             text = _s(sc["text"], 400)
-            vis = clean_visual(sc.get("visual")) or {"type": "photo", "query": f"{o['subject']} football"}
+            vis = clean_visual(sc.get("visual"))
+            if not vis or vis["type"] == "chapter":       # không chia chương → thẻ chương đổi thành ảnh
+                vis = {"type": "photo", "query": f"{o['subject']} football"}
             scenes.append({"text": text, "tts": _s(sc.get("tts"), 600) or text, "visual": vis, "chapter": i})
             got += 1
         if not got:
@@ -1474,9 +1483,6 @@ def description(pid: str, log=None) -> str:
     ch = o.get("choice") or {}
     if y.get("ab", settings()["ab"]) and ch.get("a"):
         lines += ["", f"👉 Anh em chọn: A. {ch['a']} hay B. {ch['b']}? Bình luận A hoặc B nhé!"]
-    cs = chapters(p)
-    if len(cs) >= 3:
-        lines += [""] + [f"{_ts(t)} {n}" for t, n in cs]
     tags = [t for t in o.get("tags") or []]
     if tags:
         lines += ["", " ".join("#" + re.sub(r"\s+", "", unicodedata.normalize("NFC", t)) for t in tags[:8])]
@@ -1486,7 +1492,7 @@ def description(pid: str, log=None) -> str:
     out.write_text(f"{p.get('title', '')}\n\n{txt}\nTags: {', '.join(tags)}\n", encoding="utf-8")
     P.update(pid, lambda pp: pp.setdefault("yt", {}).__setitem__("desc", txt))
     if log:
-        log(f"✅ Mô tả YouTube: {len(cs)} mốc chương · render/description.txt")
+        log("✅ Mô tả YouTube: render/description.txt")
     return txt
 
 

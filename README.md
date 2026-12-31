@@ -1002,18 +1002,18 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
 
 - **Kiểu video** (học từ 2 video mẫu của kênh phân tích bóng đá Việt):
   - mở đầu kể như phim 1 trận thật (phút, tỉ số), rồi tung số liệu sốc và **câu hỏi lớn**;
-  - 4–6 chương, mỗi chương kết bằng 1 câu hỏi dẫn sang chương sau;
+  - kể **liền 1 mạch** như kể chuyện, **không chia chương** (không thẻ chương, không đọc "chương 1…"), chuyển ý bằng câu nối tự nhiên;
   - giọng "mình – anh em", so sánh đời thường, có đoạn "nói cho công bằng";
   - kết: trả lời câu hỏi đầu video, 1 câu chốt, (tùy chọn) hỏi anh em chọn A / B.
 - **Hình đổi liên tục (~5 giây):**
   - ảnh thật lia chậm (chuyện quá khứ thì đen trắng);
   - sa bàn nghiêng có **mặt thật cầu thủ**;
   - dựng lại bàn thắng có bảng tỉ số;
-  - số chạy, cột so sánh, chuỗi trận thắng, bậc thang sự nghiệp, thẻ đối đầu 2 người, câu nói thật, thẻ chương, câu hỏi, chọn A/B.
+  - số chạy, cột so sánh, chuỗi trận thắng, bậc thang sự nghiệp, thẻ đối đầu 2 người, câu nói thật, câu hỏi, chọn A/B.
 - **Thumbnail:** nền sa bàn xanh neon, ảnh người thật viền sáng xanh, chữ 2 dòng trắng / vàng nghiêng.
   - Muốn tách người khỏi nền giống hệt video mẫu: bấm **🧩 Cài bộ tách nền** (1 lần).
   - Chưa cài thì tool cắt mềm quanh người.
-- **Mô tả YouTube:** tự viết, có mốc thời gian từng chương (YouTube tự chia chương), câu hỏi A/B và hashtag. Bấm **📋 Copy**.
+- **Mô tả YouTube:** tự viết, có câu hỏi A/B và hashtag. Bấm **📋 Copy**.
 
 **Cách làm:**
 1. **💡 Gợi ý 6 ý tưởng.**
@@ -1100,7 +1100,7 @@ app/
   render.py      ghép video bằng FFmpeg (layout + sub ASS + nhạc nền)
   stats.py       số liệu TikTok: nhập, so sánh, đưa vào prompt
   extend.py      tự viết thêm khi video dưới 55 giây
-  youtube.py     📺 video YouTube dài 16:9 tiếng Việt: ý tưởng, viết theo chương, ảnh + mặt thật, dựng, thumbnail, mô tả
+  youtube.py     📺 video YouTube dài 16:9 tiếng Việt: ý tưởng, viết kể liền 1 mạch, ảnh + mặt thật, dựng, thumbnail, mô tả
   static/        giao diện web
 tests/           bộ kiểm tra tự động (kiem_tra.bat)
 library/voices   giọng mẫu đã upload

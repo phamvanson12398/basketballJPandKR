@@ -124,11 +124,14 @@ class Pipeline(YT_Base):
         prompts = [c.args[1] for c in m.call_args_list]
         self.assertIn("Hazard", json.dumps(CH0))
         self.assertIn("MỞ ĐẦU", prompts[1])
-        self.assertIn('"type":"chapter","n":1', prompts[2])
+        self.assertNotIn('"type":"chapter"', "".join(prompts))
+        self.assertIn("NỐI TIẾP", prompts[2])                        # đoạn sau viết nối câu cuối đoạn trước
+        self.assertIn("lại vô địch?", prompts[2])
         self.assertIn("Phép màu", prompts[3])                       # hỏi A/B (bật mặc định)
         p = P.load(p["id"])
         self.assertEqual(len(p["scenes"]), 9)
         self.assertEqual(p["scenes"][6]["visual"]["type"], "photo")   # kiểu hình sai → ảnh
+        self.assertEqual(p["scenes"][2]["visual"]["type"], "photo")   # không chia chương: thẻ chương → ảnh
         self.assertEqual(p["scenes"][0]["chunks"], [p["scenes"][0]["text"]])
         self.assertEqual(p["title"], OUTLINE["title"])
         self.assertEqual(YT.stage(p), "voice")
@@ -153,8 +156,7 @@ class Pipeline(YT_Base):
         th = Image.open(base / "render" / "thumbnail.jpg")
         self.assertEqual(th.size, (1280, 720))
         d = (base / "render" / "description.txt").read_text(encoding="utf-8")
-        self.assertIn("0:00 Mở đầu: Đêm Stamford Bridge", d)
-        self.assertIn("Chương 1: Tỉ lệ 5000 ăn 1", d)
+        self.assertNotIn("0:00", d)                                   # không mốc chương
         self.assertIn("#NgoạihạngAnh", d)
         self.assertIn("Bình luận A hoặc B", d)
 

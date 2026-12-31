@@ -3263,7 +3263,7 @@ function ytDrawIdeas() {
       <div class="muted">${esc(x.angle)}</div>
       ${x.question ? `<div>❓ ${esc(x.question)}</div>` : ''}
       ${x.opening ? `<div>🎬 Mở đầu: ${esc(x.opening)}</div>` : ''}
-      ${x.chapters.length ? `<div class="muted">📖 ${x.chapters.map(esc).join(' · ')}</div>` : ''}
+      ${x.chapters.length ? `<div class="muted">🧵 Mạch kể: ${x.chapters.map(esc).join(' → ')}</div>` : ''}
       ${x.hot ? `<div class="muted">🔥 ${esc(x.hot)}</div>` : ''}
     </div>
     <div class="yt-idea-btns"><button class="primary" data-i="${i}" data-run="1">▶ Làm video này</button>
@@ -3322,14 +3322,14 @@ function ytOpen(p) {
     <div class="yt-row"><label class="chk"><input type="checkbox" id="ytPSubs" ${y.subs ? 'checked' : ''}> Phụ đề trên video</label>
     <label class="chk"><input type="checkbox" id="ytPAb" ${y.ab !== false ? 'checked' : ''}> Hỏi A/B cuối video</label></div>`;
   $('#ytDescBox').innerHTML = y.desc ? `<h3>📄 Mô tả YouTube <button class="soft small" id="ytCopyDesc">📋 Copy</button></h3><pre class="yt-desc">${esc(p.title)}\n\n${esc(y.desc)}</pre>`
-    : '<h3>📄 Mô tả YouTube</h3><p class="hint">Có sau khi dựng video (mốc thời gian chương tự điền).</p>';
+    : '<h3>📄 Mô tả YouTube</h3><p class="hint">Có sau khi dựng video.</p>';
   if ($('#ytCopyDesc')) $('#ytCopyDesc').onclick = () => navigator.clipboard.writeText(`${p.title}\n\n${y.desc}`).then(() => alert('Đã copy mô tả'));
   const sc = p.scenes || [], names = (y.outline || {}).chapters || [];
   const total = sc.reduce((a, s) => a + (s.duration || (s.text || '').length / 15), 0);
   $('#ytSceneMeta').textContent = sc.length ? `${sc.length} cảnh · ≈ ${(total / 60).toFixed(1)} phút` : '';
   let lastCh = -1;
   $('#ytScenes').innerHTML = sc.length ? sc.map(s => {
-    const v = s.visual || {}, head = s.chapter !== lastCh ? `<h4 class="yt-ch">${esc((names[s.chapter] || {}).title || 'Phần ' + (s.chapter + 1))}</h4>` : '';
+    const v = s.visual || {}, head = s.chapter !== lastCh ? `<h4 class="yt-ch" title="Chỉ để dễ tìm khi sửa – video kể liền, không chia chương">🧵 ${esc((names[s.chapter] || {}).title || 'Đoạn ' + (s.chapter + 1))}</h4>` : '';
     lastCh = s.chapter;
     const img = (s.items || [])[0];
     return `${head}<div class="yt-scene" data-id="${s.id}">
