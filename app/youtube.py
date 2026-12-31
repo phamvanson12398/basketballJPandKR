@@ -546,6 +546,23 @@ def voice(pid: str, log) -> None:
     tts.synth(pid, log, only=todo if len(todo) < len(p["scenes"]) else None)
 
 
+def reread(pid: str, log, only: list[str]) -> None:
+    """Đọc lại chỉ vài lời thoại; video đã dựng thì cần 🎬 Dựng lại (giọng đã đổi)."""
+    from . import tts
+    p = P.load(pid)
+    ids = [s["id"] for s in p.get("scenes") or [] if s["id"] in only]
+    if not ids:
+        raise RuntimeError("Không thấy lời thoại cần đọc lại")
+    log(f"🎙️ Đọc lại {len(ids)} lời thoại: {', '.join(ids)}")
+    tts.synth(pid, log, only=ids)
+
+    def apply(pp):
+        pp["output"] = ""
+        pp.setdefault("yt", {})["desc"] = ""
+    P.update(pid, apply)
+    log("✅ Đọc lại xong → bấm 🎬 Dựng video để cập nhật video")
+
+
 # ================================================================== 🖼️ ảnh + mặt thật
 def _search(query: str, log) -> list[dict]:
     from .media import search_images

@@ -3334,12 +3334,22 @@ function ytOpen(p) {
     return `<div class="yt-scene" data-id="${s.id}">
       <div class="yt-sc-side">${img ? `<img src="${ytf(img.file)}">` : `<div class="yt-vis">${YT_VIS[v.type] || v.type || ''}</div>`}
         <div class="muted small">${s.id}${s.duration ? ' · ' + s.duration.toFixed(1) + 's' : ''}${s.audio_stale ? ' · ⚠️ cần đọc lại' : ''}${s.media_error ? ' · ⚠️ ' + esc(s.media_error) : ''}</div>
-        ${s.audio ? `<audio src="${ytf(s.audio)}" controls preload="none"></audio>` : ''}</div>
+        ${s.audio ? `<audio src="${ytf(s.audio)}" controls preload="none"></audio>` : ''}
+        <button class="soft small yt-reread" ${running ? 'disabled' : ''} title="Lưu lời thoại này rồi chỉ đọc lại đúng câu này">🎙️ Đọc lại câu này</button></div>
       <div class="grow"><textarea class="yt-text" rows="2">${esc(s.text)}</textarea>
         <details><summary>${YT_VIS[v.type] || v.type} · lời máy đọc / dữ liệu hình</summary>
           <textarea class="yt-tts" rows="2" placeholder="Lời máy đọc (số viết thành chữ)">${esc(s.tts || '')}</textarea>
           <textarea class="yt-visual mono" rows="4">${esc(JSON.stringify(v))}</textarea></details></div></div>`;
   }).join('') : '<p class="hint">Chưa có content – bấm ✍️ Viết content (hoặc ▶ Làm hết).</p>';
+  $$('#ytScenes .yt-reread').forEach(b => b.onclick = async () => {
+    const e = b.closest('.yt-scene'), id = e.dataset.id;
+    const one = {id, text: e.querySelector('.yt-text').value, tts: e.querySelector('.yt-tts').value};
+    try { one.visual = JSON.parse(e.querySelector('.yt-visual').value); } catch {}
+    b.disabled = true; b.textContent = '⏳ Đang đọc…';
+    await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {scenes: [one]}});
+    await api(`/api/yt/${YT.id}/tts`, {method: 'POST', json: {only: [id]}});
+    ytRefresh();
+  });
   ytVoiceUI($('#ytVoiceProj'), p.voice, async v => {
     const had = (YT.scenes || []).some(s => s.audio);
     YT = await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {voice: v}});

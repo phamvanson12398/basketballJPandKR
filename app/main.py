@@ -798,6 +798,19 @@ def yt_run(pid: str, data: dict = Body(...)):
         _err(e)
 
 
+@app.post("/api/yt/{pid}/tts")
+def yt_tts(pid: str, data: dict = Body(...)):
+    """🎙️ Đọc lại đúng các lời thoại được chọn (VD vừa sửa 1 câu) – các câu khác giữ nguyên."""
+    from . import youtube as YT
+    only = [str(x) for x in data.get("only") or [] if x]
+    if not only:
+        raise HTTPException(400, "chưa chọn lời thoại")
+    try:
+        return jobs.start(pid, "yt_tts", YT.reread, only)
+    except RuntimeError as e:
+        _err(e)
+
+
 @app.post("/api/yt/{pid}/stop")
 def yt_stop(pid: str):
     jobs.cancel(pid)
@@ -846,14 +859,16 @@ def yt_save(pid: str, data: dict = Body(...)):
                 n = by.get(sc["id"])
                 if not n:
                     continue
-                for k in ("text", "tts"):
-                    if k in n and str(n[k] or "").strip() != sc.get(k, ""):
-                        sc[k] = str(n[k] or "").strip()
-                        if k == "text":
-                            sc["chunks"] = [sc["text"]]
-                        if sc.get("audio"):
-                            sc["audio_stale"] = True
-                        pp["output"] = ""
+                old_text, old_tts = sc.get("text", ""), sc.get("tts", "")
+                new_text = str(n.get("text", old_text) or "").strip() or old_text
+                new_tts = str(n.get("tts", old_tts) or "").strip()
+                if new_text != old_text and new_tts == old_tts:
+                    new_tts = new_text       # sửa lời mà không sửa "lời máy đọc" → máy đọc đúng lời mới
+                if new_text != old_text or new_tts != old_tts:
+                    sc.update(text=new_text, tts=new_tts or new_text, chunks=[new_text])
+                    if sc.get("audio"):
+                        sc["audio_stale"] = True
+                    pp["output"] = ""
                 if "visual" in n:
                     v = YT.clean_visual(n["visual"])
                     if v and v != sc.get("visual"):

@@ -219,5 +219,25 @@ class Voice(unittest.TestCase):
         yt_settings_put({"yt_voice": {}})
 
 
+class RereadOne(unittest.TestCase):
+    def test_sua_va_doc_lai_1_cau(self):
+        from app.main import yt_save
+        p = YT.create({"title": "Đọc lại"})
+        P.update(p["id"], lambda pp: pp.update(output="render/youtube.mp4", scenes=[
+            {"id": f"s00{i}", "text": f"Câu {i}.", "tts": f"Câu {i}.", "chunks": [f"Câu {i}."], "audio": f"audio/s00{i}.wav", "duration": 1.0,
+             "visual": {"type": "question", "line1": "a"}} for i in (1, 2)]))
+        q = yt_save(p["id"], {"scenes": [{"id": "s002", "text": "Câu hai đã sửa.", "tts": "Câu 2."}]})
+        self.assertEqual((q["scenes"][1]["tts"], q["scenes"][1]["chunks"]), ("Câu hai đã sửa.", ["Câu hai đã sửa."]))   # máy đọc theo lời mới
+        self.assertTrue(q["scenes"][1]["audio_stale"])
+        self.assertNotIn("audio_stale", q["scenes"][0])
+        q = yt_save(p["id"], {"scenes": [{"id": "s002", "text": "Câu hai đã sửa.", "tts": "câu hai, đọc thế này"}]})
+        self.assertEqual(q["scenes"][1]["tts"], "câu hai, đọc thế này")
+        seen = {}
+        with mock.patch("app.tts.synth", side_effect=lambda pid, log, only=None: seen.setdefault("only", only)):
+            YT.reread(p["id"], log, ["s002"])
+        self.assertEqual(seen["only"], ["s002"])                         # chỉ đọc đúng câu đó
+        self.assertEqual(P.load(p["id"])["output"], "")                  # cần dựng lại video
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1023,7 +1023,11 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
    - Gõ yêu cầu riêng nếu muốn, VD "về Mbappé", "về đội tuyển Việt Nam".
 2. Bấm **▶ Làm video này** (làm hết từ đầu tới cuối) hoặc **＋ Chỉ tạo** để bấm từng bước:
    ✍️ Viết content → 🎙️ Đọc giọng → 🖼️ Tìm ảnh + mặt thật → 🎬 Dựng video → 🖼️ Thumbnail → 📄 Mô tả.
-3. Sửa lời / hình cảnh nào thì bấm **💾 Lưu chỉnh sửa**, rồi bấm lại 🎙️ Đọc giọng (chỉ đọc lại cảnh đã sửa) → 🎬 Dựng video.
+3. Sửa từng lời thoại:
+   - sửa 1 câu → bấm **🎙️ Đọc lại câu này** ngay dưới câu đó: tool tự lưu và chỉ đọc lại đúng câu đó, nghe thử được ngay;
+   - sửa nhiều câu một lúc → **💾 Lưu chỉnh sửa** rồi 🎙️ Đọc giọng (chỉ đọc các câu đã sửa);
+   - câu có số: sửa cả ô “lời máy đọc” (số viết thành chữ). Không sửa ô đó thì máy đọc đúng theo lời mới;
+   - sửa xong hết thì bấm 🎬 Dựng video để cập nhật video.
 
 **Cài đặt kênh** (đầu trang YouTube):
 - tên kênh hiện ở góc video;
