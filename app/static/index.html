@@ -14,15 +14,17 @@
   <div class="pf-tabs" id="pfTabs" role="group" aria-label="Làm video cho">
     <button data-pf="tiktok" class="on" title="Video TikTok (60–90 giây)">🎵 TikTok</button>
     <button data-pf="facebook" title="Video ngắn Facebook (25–45 giây, giật gân, 1 cú sốc)">📘 Facebook</button>
+    <button data-pf="youtube" title="Video dài YouTube 16:9 tiếng Việt (8–15 phút) – phân tích bóng đá">📺 YouTube</button>
   </div>
-  <button class="primary" id="btnNew">＋ Video mới</button>
-  <button id="btnIdeasOpen" class="soft">💡 Gợi ý ý tưởng</button>
-  <button id="btnNewsOpen" class="soft" title="Tin nóng thời sự Nhật / Hàn / Đức: quét tin, làm video, tự quét tin nóng">📰 Tin tức</button>
+  <button class="primary no-yt" id="btnNew">＋ Video mới</button>
+  <button id="btnIdeasOpen" class="soft no-yt">💡 Gợi ý ý tưởng</button>
+  <button id="btnYtHome" class="primary only-yt hidden" title="Gợi ý ý tưởng + tạo video YouTube dài">📺 Video YouTube mới</button>
+  <button id="btnNewsOpen" class="soft no-yt" title="Tin nóng thời sự Nhật / Hàn / Đức: quét tin, làm video, tự quét tin nóng">📰 Tin tức</button>
   <button id="btnFbPosts" class="soft pf-only-fb hidden" title="Bài viết ảnh Facebook: 1 ảnh có chữ to + nội dung bài + hashtag – duyệt, copy, tải ảnh rồi đăng">🖼️ Bài viết ảnh</button>
-  <button id="btnStats" class="soft" title="Nhập số liệu thật của video đã đăng → tool biết kiểu nào đang ăn và ưu tiên gợi ý theo đó">📊 Số liệu</button>
+  <button id="btnStats" class="soft no-yt" title="Nhập số liệu thật của video đã đăng → tool biết kiểu nào đang ăn và ưu tiên gợi ý theo đó">📊 Số liệu</button>
   <button id="btnPause" class="soft" title="Dừng khẩn cấp mọi thứ đang chạy (viết content, đọc giọng, tìm ảnh, xuất video, tự chạy). Bấm lại để tiếp tục đúng chỗ đó">⏸ Tạm dừng tất cả</button>
   <button id="btnStopAll" class="soft" title="Dừng HẲN mọi việc đang chạy và bỏ mọi video khỏi hàng đợi tự chạy (không chạy tiếp được như ⏸). Sau đó xóa được các video đó">⏹ Dừng hẳn tất cả</button>
-  <button id="btnBoard" class="soft" title="Xem mọi video: đang ở bước nào, lọc theo trạng thái / quốc gia / môn, làm hàng loạt">📋 Tổng quan</button>
+  <button id="btnBoard" class="soft no-yt" title="Xem mọi video: đang ở bước nào, lọc theo trạng thái / quốc gia / môn, làm hàng loạt">📋 Tổng quan</button>
   <div id="pauseBanner" class="pause-banner hidden">⏸ <b>ĐANG TẠM DỪNG</b> – mọi việc đang chạy đứng yên, không bắt đầu việc mới.
     <button id="btnResume" class="primary">▶ Tiếp tục</button>
     <button id="btnStopAll2" class="ghost danger">⏹ Dừng hẳn (không chạy tiếp)</button></div>
@@ -574,6 +576,63 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
     <p class="hint">Mỗi bài = <b>1 ảnh có chữ to</b> (ảnh dọc 4:5) + nội dung + hashtag + bình luận đầu. Tạo bài: <b>💡 Gợi ý ý tưởng</b> (chế độ 📘 Facebook)
       → bấm <b>🖼️ Làm bài viết ảnh</b> ở ý tưởng (hoặc tích nhiều ý tưởng). Duyệt xong: <b>📋 Copy nội dung</b>, <b>⬇️ Tải ảnh</b> rồi đăng lên Page.</p>
     <div id="fpList"></div>
+  </div>
+
+  <!-- ============================ 📺 YOUTUBE VIDEO DÀI ============================ -->
+  <div id="ytPage" class="hidden">
+    <div id="ytHome">
+      <div class="page-head"><h2>📺 Video YouTube dài <span class="muted" style="font-size:15px;font-weight:400">16:9 · tiếng Việt · bóng đá</span></h2></div>
+      <p class="hint">Kiểu video học từ 2 video mẫu: mở đầu kể như phim 1 trận thật → câu hỏi lớn → 5–6 chương (mỗi chương kết bằng câu hỏi) → trả lời + câu chốt.
+        Hình đổi liên tục: ảnh thật lia chậm, sa bàn có mặt thật cầu thủ, dựng lại bàn thắng, số chạy, cột so sánh… Thumbnail sa bàn neon + mặt thật + chữ 2 dòng.</p>
+      <div class="panel">
+        <h3>⚙️ Cài đặt kênh</h3>
+        <div class="yt-row">
+          <label>Tên kênh (góc trên phải)<input id="ytChannel" placeholder="VD: Bóng Đá Cùng Anh Em"></label>
+          <label>Độ dài mặc định<select id="ytMinutes"><option value="6">6 phút</option><option value="8">8 phút</option><option value="10">10 phút</option><option value="12">12 phút</option><option value="15">15 phút</option></select></label>
+          <label class="chk"><input type="checkbox" id="ytSubs"> Hiện phụ đề trên video</label>
+          <label class="chk"><input type="checkbox" id="ytAb" checked> Cuối video hỏi anh em chọn A / B</label>
+        </div>
+        <label>Câu chào riêng của kênh (không bắt buộc – đọc ngay sau câu hỏi mở đầu)<input id="ytGreeting" placeholder="VD: Xin chào anh em, chào mừng anh em quay lại với kênh…"></label>
+        <p class="hint" id="ytRembgRow"></p>
+      </div>
+      <div class="panel">
+        <h3>💡 Gợi ý ý tưởng (chỉ bóng đá)</h3>
+        <p class="hint">AI tra tin bóng đá đang hot rồi đề xuất ý tưởng kiểu “1 ngôi sao / 1 HLV + nghịch lý” – kiểu video ăn nhất của kênh mẫu. Không lặp lại ý tưởng đã gợi ý / đã làm.</p>
+        <div class="yt-row">
+          <input id="ytReq" placeholder="Yêu cầu riêng (không bắt buộc) – VD: về Mbappé, về đội tuyển Việt Nam, về Ngoại hạng Anh mùa này…" style="flex:1">
+          <button id="ytBtnIdeas" class="primary">💡 Gợi ý 6 ý tưởng</button>
+        </div>
+        <div id="ytIdeas"></div>
+      </div>
+      <div class="panel">
+        <h3>✍️ Hoặc tự gõ chủ đề</h3>
+        <input id="ytTitle" placeholder="Tiêu đề / chủ đề – VD: Vì sao Leicester vô địch Ngoại hạng Anh 2016?">
+        <textarea id="ytTopic" rows="2" placeholder="Góc nhìn, ý chính muốn nói (không bắt buộc)"></textarea>
+        <div class="yt-row"><button id="ytBtnCreate" class="primary">▶ Tạo &amp; làm hết</button><button id="ytBtnCreateOnly" class="soft">＋ Chỉ tạo (làm từng bước)</button></div>
+      </div>
+    </div>
+    <div id="ytProj" class="hidden">
+      <div class="page-head">
+        <input id="ytPTitle" class="title-input" style="flex:1">
+        <button id="ytBtnBack" class="ghost">✕ Đóng</button>
+      </div>
+      <div class="yt-steps" id="ytSteps"></div>
+      <div id="ytJob" class="job hidden">
+        <div class="job-row"><span class="spinner"></span><span id="ytJobLast"></span></div>
+        <div class="bar"><div id="ytJobBar"></div></div>
+        <details><summary>Xem chi tiết</summary><pre id="ytJobLog"></pre></details></div>
+      <div class="yt-out">
+        <div class="panel" id="ytVideoBox"></div>
+        <div class="panel" id="ytThumbBox"></div>
+      </div>
+      <div class="panel" id="ytDescBox"></div>
+      <div class="panel">
+        <h3>📝 Content từng cảnh <span class="muted" id="ytSceneMeta" style="font-weight:400"></span></h3>
+        <p class="hint">Sửa lời đọc / hình của cảnh nào thì bấm 💾 Lưu, rồi bấm lại 🎙️ Đọc giọng (chỉ đọc lại cảnh đã sửa) → 🎬 Dựng video.</p>
+        <div id="ytScenes"></div>
+        <button id="ytBtnSave" class="primary">💾 Lưu chỉnh sửa</button>
+      </div>
+    </div>
   </div>
 
   <div id="statsPage" class="hidden view-narrow">

@@ -996,6 +996,52 @@ Chỉ áp dụng cho video **bóng chày**:
   tiêu đề, câu mở đầu, tóm tắt tiếng Việt, thời điểm, mức độ "ít người biết", **link nguồn** và nút **🎬 Làm video này**
   (điền sẵn tiêu đề + ghi chú + nguồn cho AI viết). Tìm lại lần nữa → ra chuyện **khác**.
 
+### 📺 Chế độ YouTube – video dài 16:9 tiếng Việt (bóng đá)
+
+Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook). Danh sách bên trái chỉ hiện video YouTube.
+
+- **Kiểu video** (học từ 2 video mẫu của kênh phân tích bóng đá Việt):
+  - mở đầu kể như phim 1 trận thật (phút, tỉ số), rồi tung số liệu sốc và **câu hỏi lớn**;
+  - 4–6 chương, mỗi chương kết bằng 1 câu hỏi dẫn sang chương sau;
+  - giọng "mình – anh em", so sánh đời thường, có đoạn "nói cho công bằng";
+  - kết: trả lời câu hỏi đầu video, 1 câu chốt, (tùy chọn) hỏi anh em chọn A / B.
+- **Hình đổi liên tục (~5 giây):**
+  - ảnh thật lia chậm (chuyện quá khứ thì đen trắng);
+  - sa bàn nghiêng có **mặt thật cầu thủ**;
+  - dựng lại bàn thắng có bảng tỉ số;
+  - số chạy, cột so sánh, chuỗi trận thắng, bậc thang sự nghiệp, thẻ đối đầu 2 người, câu nói thật, thẻ chương, câu hỏi, chọn A/B.
+- **Thumbnail:** nền sa bàn xanh neon, ảnh người thật viền sáng xanh, chữ 2 dòng trắng / vàng nghiêng.
+  - Muốn tách người khỏi nền giống hệt video mẫu: bấm **🧩 Cài bộ tách nền** (1 lần).
+  - Chưa cài thì tool cắt mềm quanh người.
+- **Mô tả YouTube:** tự viết, có mốc thời gian từng chương (YouTube tự chia chương), câu hỏi A/B và hashtag. Bấm **📋 Copy**.
+
+**Cách làm:**
+1. **💡 Gợi ý 6 ý tưởng.**
+   - Hiện tại chỉ có bóng đá.
+   - AI tra tin đang hot, đề xuất kiểu "1 ngôi sao / 1 HLV + nghịch lý" (kiểu video ăn nhất của kênh mẫu).
+   - Không lặp lại ý tưởng đã gợi ý / đã làm.
+   - Gõ yêu cầu riêng nếu muốn, VD "về Mbappé", "về đội tuyển Việt Nam".
+2. Bấm **▶ Làm video này** (làm hết từ đầu tới cuối) hoặc **＋ Chỉ tạo** để bấm từng bước:
+   ✍️ Viết content → 🎙️ Đọc giọng → 🖼️ Tìm ảnh + mặt thật → 🎬 Dựng video → 🖼️ Thumbnail → 📄 Mô tả.
+3. Sửa lời / hình cảnh nào thì bấm **💾 Lưu chỉnh sửa**, rồi bấm lại 🎙️ Đọc giọng (chỉ đọc lại cảnh đã sửa) → 🎬 Dựng video.
+
+**Cài đặt kênh** (đầu trang YouTube):
+- tên kênh hiện ở góc video;
+- độ dài mặc định (6–15 phút);
+- bật / tắt phụ đề trên video;
+- bật / tắt hỏi A/B cuối video;
+- câu chào riêng của kênh.
+
+**Giọng đọc:**
+- Tool dùng giọng mặc định tiếng Việt trong ⚙️ Cài đặt → Giọng mặc định, nếu bạn đã tải giọng mẫu tiếng Việt lên.
+- Chưa có thì tool tự tạo giọng nam trẻ.
+- Nên upload 1 giọng mẫu tiếng Việt (10–20 giây, đọc rõ) để giọng tự nhiên nhất.
+
+**Lưu ý:**
+- Video 10 phút dựng mất khá lâu.
+- Tool dựng song song nhiều cảnh một lúc (theo số nhân CPU).
+- File ra: `projects/<video>/render/youtube.mp4`, `thumbnail.jpg`, `description.txt`.
+
 ## 3. Cài đặt thêm (⚙️ ở góc dưới bên trái)
 - **🧠 Model Claude**: chọn Mặc định / Opus / Sonnet / Haiku, hoặc gõ tên model khác (VD `claude-opus-5-6`). Dùng cho mọi việc tool
   giao cho Claude, có tác dụng từ việc kế tiếp sau khi Lưu. Bấm **🔍 Kiểm tra model** để xem model thật đang chạy.
@@ -1054,6 +1100,7 @@ app/
   render.py      ghép video bằng FFmpeg (layout + sub ASS + nhạc nền)
   stats.py       số liệu TikTok: nhập, so sánh, đưa vào prompt
   extend.py      tự viết thêm khi video dưới 55 giây
+  youtube.py     📺 video YouTube dài 16:9 tiếng Việt: ý tưởng, viết theo chương, ảnh + mặt thật, dựng, thumbnail, mô tả
   static/        giao diện web
 tests/           bộ kiểm tra tự động (kiem_tra.bat)
 library/voices   giọng mẫu đã upload

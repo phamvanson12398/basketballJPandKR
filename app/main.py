@@ -1,4 +1,5 @@
 """Server web: chạy `python -m app.main` rồi mở http://127.0.0.1:7860"""
+import subprocess
 import re
 import shutil
 import time
@@ -652,7 +653,7 @@ def news_regions():
     from .script_gen import NEWS_REGIONS, NEWS_CATEGORIES, SPORTS
     return {"regions": NEWS_REGIONS, "categories": NEWS_CATEGORIES,
             "sports": [{"id": k, "vi": v["vi"]} for k, v in SPORTS.items()],
-            "langs": [{"id": k, "vi": v["vi"], "flag": v.get("flag", "")} for k, v in LANGS.items()]}
+            "langs": [{"id": k, "vi": v["vi"], "flag": v.get("flag", "")} for k, v in LANGS.items() if not v.get("youtube_only")]}
 
 
 @app.post("/api/news/suggest")
@@ -739,6 +740,138 @@ def ideas(data: dict = Body(...)):
                               layout=str(data.get("layout") or ""))
         return {"ideas": ideas, "info": info}      # info: mấy lượt hỏi, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao
     except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+# ---------------------------------------------------------------- 📺 YouTube video dài 16:9 tiếng Việt (youtube.py)
+@app.get("/api/yt/settings")
+def yt_settings_get():
+    from . import youtube as YT
+    try:
+        import rembg  # noqa: F401
+        has_rembg = True
+    except Exception:  # noqa: BLE001
+        has_rembg = False
+    return dict(YT.settings(), rembg=has_rembg, rembg_job=jobs.get("yt_rembg"))
+
+
+@app.put("/api/yt/settings")
+def yt_settings_put(data: dict = Body(...)):
+    from . import youtube as YT
+    save_settings({k: data[k] for k in ("yt_channel", "yt_subs", "yt_ab", "yt_greeting", "yt_minutes") if k in data})
+    return YT.settings()
+
+
+@app.post("/api/yt/ideas")
+def yt_ideas(data: dict = Body(...)):
+    """💡 Gợi ý ý tưởng video YouTube dài – chỉ bóng đá, tiếng Việt (mất vài phút)."""
+    from . import youtube as YT
+    try:
+        return {"ideas": YT.suggest_ideas(int(data.get("count") or 6), str(data.get("request") or ""))}
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/yt/projects")
+def yt_create(data: dict = Body(...)):
+    from . import youtube as YT
+    try:
+        p = YT.create(data)
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+    if data.get("run"):
+        jobs.start(p["id"], "yt_all", YT.run, step="all")
+    return p
+
+
+@app.post("/api/yt/{pid}/run")
+def yt_run(pid: str, data: dict = Body(...)):
+    from . import youtube as YT
+    step = data.get("step") or "all"
+    if step not in YT.STEPS + ("all",):
+        raise HTTPException(400, "bước không hợp lệ")
+    try:
+        return jobs.start(pid, "yt_" + step, YT.run, step=step)
+    except RuntimeError as e:
+        _err(e)
+
+
+@app.post("/api/yt/{pid}/stop")
+def yt_stop(pid: str):
+    jobs.cancel(pid)
+    return {"ok": True}
+
+
+@app.put("/api/yt/{pid}")
+def yt_save(pid: str, data: dict = Body(...)):
+    """Lưu chỉnh sửa: tiêu đề, chữ thumbnail, tùy chọn, lời / hình từng cảnh (JSON hình gõ sai → giữ bản cũ)."""
+    from . import youtube as YT
+
+    def apply(pp):
+        y = pp.setdefault("yt", {})
+        if data.get("title"):
+            pp["title"] = str(data["title"]).strip()[:90]
+        for k in ("subs", "ab"):
+            if k in data:
+                y[k] = bool(data[k])
+        if "channel" in data:
+            y["channel"] = str(data["channel"] or "").strip()[:24]
+        if "minutes" in data:
+            try:
+                y["minutes"] = max(4, min(20, int(data["minutes"])))
+            except (TypeError, ValueError):
+                pass
+        if isinstance(data.get("thumb"), dict):
+            o = y.setdefault("outline", {})
+            th = o.setdefault("thumb", {})
+            for k in ("line1", "line2", "who"):
+                if k in data["thumb"]:
+                    th[k] = str(data["thumb"][k] or "").strip()[:40].upper() if k != "who" else str(data["thumb"][k] or "").strip()[:40]
+            y["thumb_file"] = ""
+        if isinstance(data.get("scenes"), list):
+            by = {s.get("id"): s for s in data["scenes"] if isinstance(s, dict)}
+            for sc in pp.get("scenes") or []:
+                n = by.get(sc["id"])
+                if not n:
+                    continue
+                for k in ("text", "tts"):
+                    if k in n and str(n[k] or "").strip() != sc.get(k, ""):
+                        sc[k] = str(n[k] or "").strip()
+                        if k == "text":
+                            sc["chunks"] = [sc["text"]]
+                        if sc.get("audio"):
+                            sc["audio_stale"] = True
+                        pp["output"] = ""
+                if "visual" in n:
+                    v = YT.clean_visual(n["visual"])
+                    if v and v != sc.get("visual"):
+                        if v.get("query") != (sc.get("visual") or {}).get("query"):
+                            sc["items"] = []
+                            sc.pop("media_error", None)
+                        sc["visual"] = v
+                        pp["output"] = ""
+        if pp.get("output") == "":
+            y["desc"] = ""
+    try:
+        return P.update(pid, apply)
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.post("/api/yt/rembg")
+def yt_rembg():
+    """🧩 Cài bộ tách nền (rembg) 1 lần để thumbnail tách người khỏi nền như video mẫu."""
+    import sys
+
+    def install(_pid, log):
+        log("🧩 Đang cài rembg (bộ tách nền, ~200 MB, vài phút)...")
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "rembg[cpu]"], capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError("Cài không được: " + (r.stderr or r.stdout)[-300:])
+        log("✅ Đã cài rembg. Lần tạo thumbnail đầu tiên sẽ tải thêm mô hình tách nền (~170 MB).")
+    try:
+        return jobs.start("yt_rembg", "rembg", install)
+    except RuntimeError as e:
         _err(e)
 
 

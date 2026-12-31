@@ -274,6 +274,15 @@ LANGS.update({
         "labels": {"breaking": "EILMELDUNG", "source": "Quelle: ", "rank": "Platz {n}", "rank_short": "Platz {n}"},
     },
 })
+# 📺 Tiếng Việt: chỉ dùng cho chế độ YouTube video dài (youtube.py) – không hiện ở các ô chọn ngôn ngữ của TikTok / Facebook
+LANGS["vi"] = {
+    "vi": "🇻🇳 Tiếng Việt", "flag": "🇻🇳", "name": "ベトナム語", "country": "ベトナム", "people": "ベトナム人",
+    "tts": "vi", "cps": 15.0, "line_max": 40, "latin": True, "query_lang": "ベトナム語", "youtube_only": True,
+    "rules": "- 出力（字幕・tts・タイトル）はすべてベトナム語（標準語・北部の言い回し）。日本語では書かないこと。",
+    "tts_rule": "数字・略語・記号はベトナム語の読みに直す（例: 2-1→hai một、phút 87→phút tám mươi bảy、5000:1→năm nghìn ăn một、UEFA→u-ê-pha）",
+    "anchor": "", "discover": "",
+    "labels": {"breaking": "NÓNG", "source": "Nguồn: ", "rank": "Hạng {n}", "rank_short": "#{n}"},
+}
 LANGS["ja"].update(flag="🇯🇵", labels={"breaking": "速報", "source": "出典: ", "rank": "第{n}位", "rank_short": "{n}位"})
 LANGS["ko"].update(flag="🇰🇷", labels={"breaking": "속보", "source": "출처: ", "rank": "{n}위", "rank_short": "{n}위"})
 

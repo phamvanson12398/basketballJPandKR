@@ -7,9 +7,10 @@ let voiceInfo = {voices: [], design: {}};
 let LANGS = [];
 // 🎵 TikTok / 📘 Facebook: 2 chế độ làm việc, bấm ở thanh trên cùng. Chủ đề dùng chung; thời lượng, danh sách video, ý tưởng, số liệu tách riêng.
 let PF = 'tiktok';
-try { if (localStorage.getItem('shorts_platform') === 'facebook') PF = 'facebook'; } catch {}
+try { const v = localStorage.getItem('shorts_platform'); if (v === 'facebook' || v === 'youtube') PF = v; } catch {}
 const isFb = x => ((x && x.platform) || 'tiktok') === 'facebook';
-const inPf = x => isFb(x) === (PF === 'facebook');
+const pfOf = x => ((x && x.platform) || 'tiktok');
+const inPf = x => pfOf(x) === PF;
 const pk = (k, pf = PF) => k + (pf === 'facebook' ? '_fb' : '');       // khóa ghi nhớ riêng từng chế độ
 // các yêu cầu này cần biết đang làm cho nền tảng nào
 const PF_API = ['/api/projects', '/api/ideas', '/api/stories', '/api/trending', '/api/calendar/ideas', '/api/articles', '/api/news/make'];
@@ -32,6 +33,7 @@ async function api(url, opt = {}) {
   if (!r.ok) { alert('⚠️ ' + (d.detail || t)); throw new Error(d.detail || t); }
   return d;
 }
+let YT = null, ytTimer = null, YT_IDEAS = [];   // 📺 video YouTube đang mở (youtube.py)
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f = path => `/files/${P.id}/${path}?v=${Date.now() % 1e7}`;
 const plain = sc => (sc.chunks || []).join('').replace(/\n/g, '').replace(/[〔〕【】《》]/g, '');
@@ -142,9 +144,9 @@ function drawList() {
   }
   const list = mine.filter(p => (!LIST_FILTER || projTopic(p) === LIST_FILTER) && (!LIST_LANG || (p.lang || 'ja') === LIST_LANG)
     && (!q || `${p.title || ''} ${topicLabel(projTopic(p))} ${TAG_KIND[p.kind] || ''}`.toLowerCase().includes(q)));
-  const item = p => `<li data-id="${p.id}" class="${P && P.id === p.id ? 'active' : ''}${p.output && p.check !== 'seen' ? ' unseen' : ''}">${CHECK_ICON[p.check] || ''}${esc(p.title || '(chưa có title)')}
+  const item = p => `<li data-id="${p.id}" class="${(P && P.id === p.id) || (YT && YT.id === p.id) ? 'active' : ''}${p.output && p.check !== 'seen' ? ' unseen' : ''}">${CHECK_ICON[p.check] || ''}${esc(p.title || '(chưa có title)')}
       <div class="ptags">${projTags(p)}</div>
-      <small>${p.duration}s${p.output ? ' · ✅ đã xuất' : ''}${CHECK_TXT[p.check] ? ' · ' + CHECK_TXT[p.check] : ''}</small></li>`;
+      <small>${pfOf(p) === 'youtube' ? Math.round(p.duration / 60) + ' phút' : p.duration + 's'}${p.output ? ' · ✅ đã xuất' : ''}${CHECK_TXT[p.check] ? ' · ' + CHECK_TXT[p.check] : ''}</small></li>`;
   const doing = list.filter(p => !p.output), done = list.filter(p => p.output);
   $('#projList').innerHTML =
     (doing.length ? `<div class="grp">Đang làm (${doing.length})</div>` + doing.map(item).join('') : '') +
@@ -156,7 +158,8 @@ $('#projSearch').oninput = drawList;
 
 async function openProject(id, keepTab) {
   P = await api(`/api/projects/${id}`);
-  if (!inPf(P)) setPlatform(isFb(P) ? 'facebook' : 'tiktok', false);     // mở video của chế độ kia → đổi chế độ theo
+  if (pfOf(P) === 'youtube') { if (PF !== 'youtube') setPlatform('youtube', false); return ytOpen(P); }
+  if (!inPf(P)) setPlatform(pfOf(P), false);     // mở video của chế độ kia → đổi chế độ theo
   showOnly('#proj');
   $('#pTitle').value = P.title || '';
   renderTwinBtns();
@@ -1434,7 +1437,7 @@ $('#btnDelete').onclick = async () => {
 const GENRE_VI = {sports: '⚾ Thể thao', biography: '👤 Tiểu sử', brand: '🏢 Thương hiệu', history: '🏯 Lịch sử', news: '📰 Tin tức', ranking: '🏆 Top', general: '💡 Chủ đề chung'};
 function showOnly(id) {
   const changed = $(id).classList.contains('hidden');
-  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board', '#newsPage', '#statsPage', '#fbPostsPage'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  ['#empty', '#proj', '#settings', '#ideas', '#create', '#board', '#newsPage', '#statsPage', '#fbPostsPage', '#ytPage'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   if (changed) window.scrollTo(0, 0);   // chỉ cuộn lên đầu khi đổi màn hình
 }
 let ART = null;     // 📰 bài báo gốc của video sắp tạo (chọn từ "Ý tưởng từ bài báo")
@@ -1737,7 +1740,7 @@ function renderIdeaCards(sel, list, before) {
 // 🌏 ngôn ngữ khi làm hàng loạt: "" = theo ngôn ngữ lúc tìm ý tưởng · mã nước · "all" = mỗi ý tưởng làm đủ các nước
 function langFlag(id) {   // cờ nước của ngôn ngữ video
   const l = LANGS.find(x => x.id === id);
-  return (l && l.flag) || {ja: '🇯🇵', ko: '🇰🇷', en: '🇺🇸', en_gb: '🇬🇧', fr: '🇫🇷', de: '🇩🇪'}[id] || '🇯🇵';
+  return (l && l.flag) || {ja: '🇯🇵', ko: '🇰🇷', en: '🇺🇸', en_gb: '🇬🇧', fr: '🇫🇷', de: '🇩🇪', vi: '🇻🇳'}[id] || '🇯🇵';
 }
 function batchLangOptions() {
   const ls = LANGS.length ? LANGS : [{id: 'ja', vi: '🇯🇵 Tiếng Nhật'}, {id: 'ko', vi: '🇰🇷 Tiếng Hàn'}];
@@ -2616,8 +2619,11 @@ $('#btnIdeasOpen').addEventListener('click', loadDaily);
 
 // ============================ 🎵 TIKTOK / 📘 FACEBOOK ============================
 function applyPlatform() {       // chữ và nút theo chế độ đang mở
-  const fb = PF === 'facebook', name = fb ? 'Facebook' : 'TikTok';
+  const fb = PF === 'facebook', yt = PF === 'youtube', name = fb ? 'Facebook' : yt ? 'YouTube' : 'TikTok';
   document.body.classList.toggle('pf-fb', fb);
+  document.body.classList.toggle('pf-yt', yt);
+  $$('.no-yt').forEach(e => e.classList.toggle('hidden', yt));
+  $$('.only-yt').forEach(e => e.classList.toggle('hidden', !yt));
   $$('#pfTabs button').forEach(b => { b.classList.toggle('on', b.dataset.pf === PF); b.setAttribute('aria-pressed', b.dataset.pf === PF); });
   $$('.pf-name').forEach(e => { e.textContent = name; });
   $$('.pf-only-fb').forEach(e => e.classList.toggle('hidden', !fb));
@@ -2635,6 +2641,8 @@ function setPlatform(pf, byUser = true) {
   BOARD_SIG = ''; drawList();
   if (!byUser) return;
   if (P && !inPf(P)) { clearInterval(pollTimer); P = null; if (!$('#proj').classList.contains('hidden')) showOnly('#empty'); }
+  if (PF === 'youtube') return ytHome();
+  if (!$('#ytPage').classList.contains('hidden')) { YT = null; clearInterval(ytTimer); showOnly('#empty'); }
   const at = id => !$(id).classList.contains('hidden');
   if (at('#ideas')) loadSavedIdeas();
   else if (at('#newsPage')) { nwOpen(); loadNewsAuto(); }
@@ -2649,6 +2657,7 @@ loadList();
   const qp = new URLSearchParams(location.search).get('p');
   applyPlatform();
   if (qp) openProject(qp).catch(() => {});
+  else if (PF === 'youtube') ytHome();
 }
 api('/api/check').then(c => $('#checkBadge').textContent = (c.ffmpeg && c.claude && c.omnivoice && c.cuda) ? '✅ sẵn sàng' : '⚠️ xem cài đặt');
 
@@ -3216,4 +3225,151 @@ $('#btnModelTest').onclick = async () => {
     const r = await res.json();
     out.textContent = res.ok ? `✅ Dùng được. Model thật đang chạy: ${r.model || '(Claude CLI không báo tên)'}. Nhớ bấm Lưu nếu vừa đổi.` : '⚠️ ' + (r.detail || 'Không gọi được Claude');
   } catch (e) { out.textContent = '⚠️ ' + e.message; } finally { b.disabled = false; }
+};
+
+
+// ================================================================== 📺 YOUTUBE VIDEO DÀI (youtube.py)
+const ytf = p => `/files/${YT.id}/${p}?v=${Date.now() % 1e7}`;
+const YT_STEPS = [['write', '✍️ Viết content'], ['voice', '🎙️ Đọc giọng'], ['media', '🖼️ Tìm ảnh + mặt thật'],
+  ['render', '🎬 Dựng video'], ['thumb', '🖼️ Thumbnail'], ['desc', '📄 Mô tả']];
+const YT_VIS = {photo: '📷 ảnh', replay: '⚽ dựng lại pha bóng', board: '🧭 sa bàn', counter: '🔢 số chạy', bars: '📊 cột',
+  streak: '✅ chuỗi', ladder: '🪜 bậc thang', versus: '🆚 đối đầu', quote: '💬 câu nói', question: '❓ câu hỏi',
+  chapter: '📖 thẻ chương', choice: '🅰️🅱️ chọn A/B'};
+
+async function ytHome() {
+  YT = null; clearInterval(ytTimer); P = null;
+  showOnly('#ytPage');
+  $('#ytHome').classList.remove('hidden'); $('#ytProj').classList.add('hidden');
+  const s = await api('/api/yt/settings');
+  $('#ytChannel').value = s.channel || ''; $('#ytSubs').checked = !!s.subs; $('#ytAb').checked = !!s.ab;
+  $('#ytGreeting').value = s.greeting || ''; $('#ytMinutes').value = String(s.minutes || 10);
+  if (![...$('#ytMinutes').options].some(o => o.value === $('#ytMinutes').value)) $('#ytMinutes').value = '10';
+  $('#ytRembgRow').innerHTML = s.rembg ? '🧩 Bộ tách nền (rembg) đã cài → thumbnail tách người khỏi nền như video mẫu.'
+    : (s.rembg_job && s.rembg_job.status === 'running') ? '🧩 Đang cài bộ tách nền…'
+    : '🧩 Chưa cài bộ tách nền → thumbnail cắt mềm quanh người. <button id="ytBtnRembg" class="soft small">🧩 Cài bộ tách nền (1 lần, ~400 MB)</button>';
+  if ($('#ytBtnRembg')) $('#ytBtnRembg').onclick = async () => { await api('/api/yt/rembg', {method: 'POST'}); $('#ytRembgRow').textContent = '🧩 Đang cài bộ tách nền (vài phút)… mở lại trang này để xem đã xong chưa.'; };
+  ytDrawIdeas();
+}
+async function ytSaveSettings() {
+  await api('/api/yt/settings', {method: 'PUT', json: {yt_channel: $('#ytChannel').value.trim(), yt_subs: $('#ytSubs').checked,
+    yt_ab: $('#ytAb').checked, yt_greeting: $('#ytGreeting').value.trim(), yt_minutes: +$('#ytMinutes').value}});
+}
+['#ytChannel', '#ytGreeting', '#ytMinutes', '#ytSubs', '#ytAb'].forEach(s => { $(s).onchange = ytSaveSettings; });
+
+function ytDrawIdeas() {
+  $('#ytIdeas').innerHTML = YT_IDEAS.map((x, i) => `<div class="yt-idea">
+    <div class="yt-thumbtxt"><b>${esc(x.thumb.line1)}</b><b class="gold">${esc(x.thumb.line2)}</b></div>
+    <div class="grow"><b>${esc(x.title)}</b>
+      <div class="muted">${esc(x.angle)}</div>
+      ${x.question ? `<div>❓ ${esc(x.question)}</div>` : ''}
+      ${x.opening ? `<div>🎬 Mở đầu: ${esc(x.opening)}</div>` : ''}
+      ${x.chapters.length ? `<div class="muted">📖 ${x.chapters.map(esc).join(' · ')}</div>` : ''}
+      ${x.hot ? `<div class="muted">🔥 ${esc(x.hot)}</div>` : ''}
+    </div>
+    <div class="yt-idea-btns"><button class="primary" data-i="${i}" data-run="1">▶ Làm video này</button>
+      <button class="soft" data-i="${i}">＋ Chỉ tạo</button></div></div>`).join('');
+  $$('#ytIdeas button[data-i]').forEach(b => b.onclick = () => ytCreate({idea: YT_IDEAS[+b.dataset.i]}, !!b.dataset.run));
+}
+$('#ytBtnIdeas').onclick = async () => {
+  const b = $('#ytBtnIdeas'); b.disabled = true; const t = b.textContent; b.textContent = '⏳ AI đang tra tin bóng đá (2–5 phút)…';
+  try { YT_IDEAS = (await api('/api/yt/ideas', {method: 'POST', json: {count: 6, request: $('#ytReq').value}})).ideas || []; ytDrawIdeas();
+    if (!YT_IDEAS.length) alert('AI chưa đưa ra ý tưởng mới – thử lại hoặc gõ yêu cầu riêng.'); }
+  finally { b.disabled = false; b.textContent = t; }
+};
+async function ytCreate(data, run) {
+  await ytSaveSettings();
+  const p = await api('/api/yt/projects', {method: 'POST', json: {...data, minutes: +$('#ytMinutes').value, run}});
+  await loadList();
+  ytOpen(await api(`/api/projects/${p.id}`));
+}
+$('#ytBtnCreate').onclick = () => { if (!$('#ytTitle').value.trim()) return alert('Gõ tiêu đề / chủ đề trước'); ytCreate({title: $('#ytTitle').value, topic: $('#ytTopic').value}, true); };
+$('#ytBtnCreateOnly').onclick = () => { if (!$('#ytTitle').value.trim()) return alert('Gõ tiêu đề / chủ đề trước'); ytCreate({title: $('#ytTitle').value, topic: $('#ytTopic').value}, false); };
+$('#btnYtHome').onclick = ytHome;
+$('#ytBtnBack').onclick = ytHome;
+
+function ytStage(p) {
+  const sc = p.scenes || [], y = p.yt || {};
+  if (!sc.length) return 'write';
+  if (!sc.every(s => s.audio && !s.audio_stale)) return 'voice';
+  if (sc.some(s => (s.visual || {}).type === 'photo' && !(s.items || []).length && !s.media_error)) return 'media';
+  if (!p.output) return 'render';
+  if (!y.thumb_file) return 'thumb';
+  if (!y.desc) return 'desc';
+  return 'done';
+}
+function ytOpen(p) {
+  YT = p; P = null;
+  showOnly('#ytPage');
+  $('#ytHome').classList.add('hidden'); $('#ytProj').classList.remove('hidden');
+  $('#ytPTitle').value = p.title || '';
+  const st = ytStage(p), idx = YT_STEPS.findIndex(x => x[0] === st), running = p.job && p.job.status === 'running';
+  $('#ytSteps').innerHTML = `<button class="primary" data-s="all" ${running || st === 'done' ? 'disabled' : ''}>▶ Làm hết${st !== 'done' && idx > 0 ? ' (tiếp từ bước ' + (idx + 1) + ')' : ''}</button>`
+    + YT_STEPS.map(([k, l], i) => `<button class="${i < idx || st === 'done' ? 'soft done' : i === idx ? 'soft cur' : 'soft'}" data-s="${k}" ${running ? 'disabled' : ''}>${i < idx || st === 'done' ? '✅ ' : ''}${l}</button>`).join('')
+    + (running ? '<button class="ghost danger" id="ytBtnStop">⏹ Dừng</button>' : '');
+  $$('#ytSteps button[data-s]').forEach(b => b.onclick = async () => {
+    if (b.dataset.s === 'write' && (YT.scenes || []).length && !confirm('Viết lại toàn bộ content? Content, giọng đọc và video cũ sẽ bị thay.')) return;
+    await api(`/api/yt/${YT.id}/run`, {method: 'POST', json: {step: b.dataset.s}}); ytRefresh();
+  });
+  if ($('#ytBtnStop')) $('#ytBtnStop').onclick = async () => { await api(`/api/yt/${YT.id}/stop`, {method: 'POST'}).catch(() => {}); ytRefresh(); };
+  const y = p.yt || {};
+  $('#ytVideoBox').innerHTML = p.output ? `<h3>🎬 Video</h3><video src="${ytf(p.output)}" controls preload="metadata"></video>
+    <a class="btn soft" href="${ytf(p.output)}" download="${esc(p.title)}.mp4">⬇️ Tải video</a>` : '<h3>🎬 Video</h3><p class="hint">Chưa dựng video.</p>';
+  const th = (y.outline || {}).thumb || y.thumb || {};
+  $('#ytThumbBox').innerHTML = `<h3>🖼️ Thumbnail</h3>${y.thumb_file ? `<img src="${ytf(y.thumb_file)}" class="yt-thumb">
+    <a class="btn soft" href="${ytf(y.thumb_file)}" download="thumbnail.jpg">⬇️ Tải thumbnail</a>` : '<p class="hint">Chưa có thumbnail.</p>'}
+    <div class="yt-row"><input id="ytTh1" value="${esc(th.line1 || '')}" placeholder="Dòng 1 (trắng)"><input id="ytTh2" value="${esc(th.line2 || '')}" placeholder="Dòng 2 (vàng)">
+    <input id="ytThWho" value="${esc(th.who || '')}" placeholder="Người trên thumbnail"></div>
+    <div class="yt-row"><label class="chk"><input type="checkbox" id="ytPSubs" ${y.subs ? 'checked' : ''}> Phụ đề trên video</label>
+    <label class="chk"><input type="checkbox" id="ytPAb" ${y.ab !== false ? 'checked' : ''}> Hỏi A/B cuối video</label></div>`;
+  $('#ytDescBox').innerHTML = y.desc ? `<h3>📄 Mô tả YouTube <button class="soft small" id="ytCopyDesc">📋 Copy</button></h3><pre class="yt-desc">${esc(p.title)}\n\n${esc(y.desc)}</pre>`
+    : '<h3>📄 Mô tả YouTube</h3><p class="hint">Có sau khi dựng video (mốc thời gian chương tự điền).</p>';
+  if ($('#ytCopyDesc')) $('#ytCopyDesc').onclick = () => navigator.clipboard.writeText(`${p.title}\n\n${y.desc}`).then(() => alert('Đã copy mô tả'));
+  const sc = p.scenes || [], names = (y.outline || {}).chapters || [];
+  const total = sc.reduce((a, s) => a + (s.duration || (s.text || '').length / 15), 0);
+  $('#ytSceneMeta').textContent = sc.length ? `${sc.length} cảnh · ≈ ${(total / 60).toFixed(1)} phút` : '';
+  let lastCh = -1;
+  $('#ytScenes').innerHTML = sc.length ? sc.map(s => {
+    const v = s.visual || {}, head = s.chapter !== lastCh ? `<h4 class="yt-ch">${esc((names[s.chapter] || {}).title || 'Phần ' + (s.chapter + 1))}</h4>` : '';
+    lastCh = s.chapter;
+    const img = (s.items || [])[0];
+    return `${head}<div class="yt-scene" data-id="${s.id}">
+      <div class="yt-sc-side">${img ? `<img src="${ytf(img.file)}">` : `<div class="yt-vis">${YT_VIS[v.type] || v.type || ''}</div>`}
+        <div class="muted small">${s.id}${s.duration ? ' · ' + s.duration.toFixed(1) + 's' : ''}${s.audio_stale ? ' · ⚠️ cần đọc lại' : ''}${s.media_error ? ' · ⚠️ ' + esc(s.media_error) : ''}</div>
+        ${s.audio ? `<audio src="${ytf(s.audio)}" controls preload="none"></audio>` : ''}</div>
+      <div class="grow"><textarea class="yt-text" rows="2">${esc(s.text)}</textarea>
+        <details><summary>${YT_VIS[v.type] || v.type} · lời máy đọc / dữ liệu hình</summary>
+          <textarea class="yt-tts" rows="2" placeholder="Lời máy đọc (số viết thành chữ)">${esc(s.tts || '')}</textarea>
+          <textarea class="yt-visual mono" rows="4">${esc(JSON.stringify(v))}</textarea></details></div></div>`;
+  }).join('') : '<p class="hint">Chưa có content – bấm ✍️ Viết content (hoặc ▶ Làm hết).</p>';
+  ytShowJob(p.job);
+  clearInterval(ytTimer);
+  if (running) ytTimer = setInterval(ytPoll, 2000);
+}
+function ytShowJob(j) {
+  const box = $('#ytJob');
+  if (!j || j.status === 'idle') return box.classList.add('hidden');
+  box.classList.remove('hidden'); box.classList.toggle('err', j.status === 'error'); box.classList.toggle('done', j.status === 'done');
+  $('#ytJobBar').style.width = Math.round((j.progress || 0) * 100) + '%';
+  const lines = j.log || [], last = (lines[lines.length - 1] || '').replace(/^\[[\d:]+\]\s*/, '');
+  $('#ytJobLast').textContent = j.status === 'error' ? '⚠️ ' + (j.error || last) : last || 'Đang chạy...';
+  $('#ytJobLog').textContent = lines.join('\n'); $('#ytJobLog').scrollTop = 1e9;
+}
+async function ytPoll() {
+  if (!YT) return clearInterval(ytTimer);
+  const id = YT.id, j = await api(`/api/projects/${id}/job`);
+  if (!YT || YT.id !== id) return;
+  ytShowJob(j);
+  if (j.status !== 'running') { clearInterval(ytTimer); ytRefresh(); loadList(); }
+}
+async function ytRefresh() { if (YT) ytOpen(await api(`/api/projects/${YT.id}`)); }
+$('#ytBtnSave').onclick = async () => {
+  if (!YT) return;
+  const scenes = $$('#ytScenes .yt-scene').map(e => {
+    const o = {id: e.dataset.id, text: e.querySelector('.yt-text').value, tts: e.querySelector('.yt-tts').value};
+    try { o.visual = JSON.parse(e.querySelector('.yt-visual').value); } catch { alert(`⚠️ Cảnh ${o.id}: dữ liệu hình không đúng JSON → giữ bản cũ`); }
+    return o;
+  });
+  await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {title: $('#ytPTitle').value, scenes, subs: $('#ytPSubs').checked, ab: $('#ytPAb').checked,
+    thumb: {line1: $('#ytTh1').value, line2: $('#ytTh2').value, who: $('#ytThWho').value}}});
+  ytRefresh(); loadList();
 };

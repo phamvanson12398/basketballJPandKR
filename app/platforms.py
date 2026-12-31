@@ -7,9 +7,9 @@ import json
 import threading
 from pathlib import Path
 
-TIKTOK, FACEBOOK = "tiktok", "facebook"
-PLATFORMS = (TIKTOK, FACEBOOK)
-DEFAULT_SEC = {TIKTOK: 60, FACEBOOK: 30}
+TIKTOK, FACEBOOK, YOUTUBE = "tiktok", "facebook", "youtube"
+PLATFORMS = (TIKTOK, FACEBOOK, YOUTUBE)      # 📺 youtube: video dài 16:9 tiếng Việt (youtube.py, quy trình riêng)
+DEFAULT_SEC = {TIKTOK: 60, FACEBOOK: 30, YOUTUBE: 600}
 FB_SCENE_SEC = 3.2       # mỗi cảnh ~3 giây (TikTok ~4,5)
 # đổi hình mỗi 2 giây: xem config.switch_sec
 
@@ -25,6 +25,10 @@ def of(p: dict | None) -> str:
 
 def is_fb(p: dict | None) -> bool:
     return of(p) == FACEBOOK
+
+
+def is_yt(p: dict | None) -> bool:
+    return of(p) == YOUTUBE
 
 
 def scene_sec(p: dict) -> float:
@@ -54,7 +58,8 @@ _file_lock = threading.RLock()
 
 def side_file(f: Path, platform: str) -> Path:
     """TikTok giữ tên file cũ; Facebook: thêm đuôi _facebook (made_history.json → made_history_facebook.json)."""
-    return f.with_name(f"{f.stem}_facebook{f.suffix}") if norm(platform) == FACEBOOK else f
+    pf = norm(platform)
+    return f if pf == TIKTOK else f.with_name(f"{f.stem}_{pf}{f.suffix}")
 
 
 def _write(f: Path, items: list) -> None:
@@ -84,7 +89,7 @@ def load_side(f: Path, platform: str) -> list:
             _write(fb, [x for x in mixed if key(x) not in have] + cur)
             main = [x for x in main if not (isinstance(x, dict) and is_fb(x))]
             _write(f, main)
-        return _read(side_file(f, FACEBOOK)) if norm(platform) == FACEBOOK else main
+        return main if norm(platform) == TIKTOK else _read(side_file(f, platform))
 
 
 def save_side(f: Path, platform: str, items: list) -> None:

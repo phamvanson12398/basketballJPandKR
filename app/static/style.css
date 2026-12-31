@@ -510,3 +510,30 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .ck-dot{font-size:10px;vertical-align:1px}
 #btnChecked.on{background:#dcfce7;color:#166534;border-color:#86efac}
 .bst.checked{background:#dcfce7;color:#166534}
+
+/* ---- 📺 YouTube video dài */
+.pf-yt .pf-tabs button.on { background: #e11d1d; }
+.yt-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 8px 0; }
+.yt-row > label { flex: 1; min-width: 180px; }
+.yt-row label.chk { flex: none; min-width: 0; display: flex; gap: 6px; align-items: center; }
+.yt-idea { display: flex; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; align-items: flex-start; }
+.yt-idea .grow > div { margin-top: 3px; font-size: 13px; }
+.yt-thumbtxt { width: 150px; flex: none; aspect-ratio: 16/9; border-radius: 8px; background: #06140b; box-shadow: inset 0 0 0 2px #3cff78;
+  display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; font-size: 15px; line-height: 1.15; color: #fff; transform: skewX(-6deg); }
+.yt-thumbtxt .gold { color: #ffcc33; }
+.yt-idea-btns { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.yt-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.yt-steps .cur { box-shadow: 0 0 0 2px #e11d1d inset; }
+.yt-steps .done { opacity: .75; }
+.yt-out { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.yt-out video, .yt-thumb { width: 100%; border-radius: 10px; background: #000; display: block; margin: 8px 0; aspect-ratio: 16/9; }
+.yt-desc { white-space: pre-wrap; font-size: 13px; background: #f6f7f9; padding: 12px; border-radius: 10px; max-height: 320px; overflow: auto; }
+.yt-ch { margin: 18px 0 6px; font-size: 15px; color: #e11d1d; }
+.yt-scene { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.yt-sc-side { width: 190px; flex: none; }
+.yt-sc-side img { width: 190px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; display: block; }
+.yt-sc-side audio { width: 190px; height: 30px; margin-top: 4px; }
+.yt-vis { width: 190px; aspect-ratio: 16/9; border-radius: 8px; background: #14161c; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.yt-scene textarea { width: 100%; }
+.yt-scene .mono { font-family: ui-monospace, monospace; font-size: 12px; }
+@media (max-width: 1100px) { .yt-out { grid-template-columns: 1fr; } }
