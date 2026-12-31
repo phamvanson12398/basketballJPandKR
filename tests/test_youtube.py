@@ -132,6 +132,8 @@ class Pipeline(YT_Base):
         self.assertEqual(len(p["scenes"]), 9)
         self.assertEqual(p["scenes"][6]["visual"]["type"], "photo")   # kiểu hình sai → ảnh
         self.assertEqual(p["scenes"][2]["visual"]["type"], "photo")   # không chia chương: thẻ chương → ảnh
+        self.assertEqual(p["scenes"][2]["text"], "Tỉ lệ năm nghìn ăn một.")   # bỏ chữ "Chương 1." trong lời đọc
+        self.assertFalse(any("chương" in s["text"].lower() for s in p["scenes"]))
         self.assertEqual(p["scenes"][0]["chunks"], [p["scenes"][0]["text"]])
         self.assertEqual(p["title"], OUTLINE["title"])
         self.assertEqual(YT.stage(p), "voice")
@@ -173,6 +175,8 @@ class Pipeline(YT_Base):
                 {"type": "ladder", "title": "Leo", "steps": [{"label": "Sporting", "sub": "2002"}, {"label": "MU", "sub": "2003"}]},
                 {"type": "quote", "text": "Chúng tôi không mơ.", "who": "Claudio Ranieri"},
                 {"type": "photo", "query": "x", "big": "992", "big_label": "bàn thắng"}]:
+            if v["type"] == "chapter":
+                self.assertIsNone(YT.clean_visual(v))
             v = YT.clean_visual(v)
             if not v:
                 continue

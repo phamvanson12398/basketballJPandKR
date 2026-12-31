@@ -35,7 +35,8 @@ from . import project as P
 W, H, FPS = 1920, 1080, 30
 PAD_SEC = 0.25                      # nghỉ sau mỗi cảnh
 GOLD, WHITE, INK, RED, GREEN, BLUE = (255, 204, 51), (245, 245, 245), (12, 13, 18), (228, 60, 60), (60, 220, 130), (110, 170, 255)
-VISUALS = ("photo", "replay", "board", "counter", "bars", "streak", "ladder", "versus", "quote", "question", "chapter", "choice")
+VISUALS = ("photo", "replay", "board", "counter", "bars", "streak", "ladder", "versus", "quote", "question", "choice")   # không có thẻ chương: kể liền 1 mạch
+CHAPTER_WORDS = re.compile(r"^\s*(chương|phần|đoạn|chapter)\s+(\d+|[ivxlc]+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|cuối|kết)\b[\s.:,–-]*", re.I)
 FACE_VISUALS = ("board", "versus", "quote")
 STEPS = ("write", "voice", "media", "render", "thumb", "desc")
 
@@ -487,11 +488,15 @@ def write(pid: str, log) -> None:
         for sc in data.get("scenes") or []:
             if not isinstance(sc, dict) or not _s(sc.get("text"), 10):
                 continue
-            text = _s(sc["text"], 400)
+            text = CHAPTER_WORDS.sub("", _s(sc["text"], 400)).strip()      # lỡ viết "Chương 1. …" → bỏ
+            if not text:
+                continue
+            text = text[0].upper() + text[1:]
             vis = clean_visual(sc.get("visual"))
-            if not vis or vis["type"] == "chapter":       # không chia chương → thẻ chương đổi thành ảnh
+            if not vis:                                   # kiểu hình lạ / thẻ chương → ảnh
                 vis = {"type": "photo", "query": f"{o['subject']} football"}
-            scenes.append({"text": text, "tts": _s(sc.get("tts"), 600) or text, "visual": vis, "chapter": i})
+            tts_ = CHAPTER_WORDS.sub("", _s(sc.get("tts"), 600)).strip()
+            scenes.append({"text": text, "tts": tts_ or text, "visual": vis, "chapter": i})
             got += 1
         if not got:
             raise RuntimeError(f"AI chưa viết được phần {i + 1} – bấm ✍️ Viết content lại.")
@@ -792,7 +797,8 @@ class Painter:
         return im.convert("RGBA")
 
     def frame(self, t: float) -> Image.Image:
-        fn = getattr(self, "v_" + self.t, None) or self.v_photo
+        fn = getattr(self, "v_" + self.t, None) if self.t in VISUALS else None     # thẻ chương cũ → ảnh / nền tối
+        fn = fn or self.v_photo
         im = fn(t)
         self._chrome(im, t)
         return im

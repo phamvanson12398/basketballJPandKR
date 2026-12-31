@@ -3234,7 +3234,7 @@ const YT_STEPS = [['write', '✍️ Viết content'], ['voice', '🎙️ Đọc 
   ['render', '🎬 Dựng video'], ['thumb', '🖼️ Thumbnail'], ['desc', '📄 Mô tả']];
 const YT_VIS = {photo: '📷 ảnh', replay: '⚽ dựng lại pha bóng', board: '🧭 sa bàn', counter: '🔢 số chạy', bars: '📊 cột',
   streak: '✅ chuỗi', ladder: '🪜 bậc thang', versus: '🆚 đối đầu', quote: '💬 câu nói', question: '❓ câu hỏi',
-  chapter: '📖 thẻ chương', choice: '🅰️🅱️ chọn A/B'};
+  choice: '🅰️🅱️ chọn A/B'};
 
 async function ytHome() {
   YT = null; clearInterval(ytTimer); P = null;
@@ -3324,15 +3324,13 @@ function ytOpen(p) {
   $('#ytDescBox').innerHTML = y.desc ? `<h3>📄 Mô tả YouTube <button class="soft small" id="ytCopyDesc">📋 Copy</button></h3><pre class="yt-desc">${esc(p.title)}\n\n${esc(y.desc)}</pre>`
     : '<h3>📄 Mô tả YouTube</h3><p class="hint">Có sau khi dựng video.</p>';
   if ($('#ytCopyDesc')) $('#ytCopyDesc').onclick = () => navigator.clipboard.writeText(`${p.title}\n\n${y.desc}`).then(() => alert('Đã copy mô tả'));
-  const sc = p.scenes || [], names = (y.outline || {}).chapters || [];
+  const sc = p.scenes || [];
   const total = sc.reduce((a, s) => a + (s.duration || (s.text || '').length / 15), 0);
   $('#ytSceneMeta').textContent = sc.length ? `${sc.length} cảnh · ≈ ${(total / 60).toFixed(1)} phút` : '';
-  let lastCh = -1;
   $('#ytScenes').innerHTML = sc.length ? sc.map(s => {
-    const v = s.visual || {}, head = s.chapter !== lastCh ? `<h4 class="yt-ch" title="Chỉ để dễ tìm khi sửa – video kể liền, không chia chương">🧵 ${esc((names[s.chapter] || {}).title || 'Đoạn ' + (s.chapter + 1))}</h4>` : '';
-    lastCh = s.chapter;
+    const v = s.visual || {};      // content kể liền 1 mạch: không tiêu đề chương / đoạn
     const img = (s.items || [])[0];
-    return `${head}<div class="yt-scene" data-id="${s.id}">
+    return `<div class="yt-scene" data-id="${s.id}">
       <div class="yt-sc-side">${img ? `<img src="${ytf(img.file)}">` : `<div class="yt-vis">${YT_VIS[v.type] || v.type || ''}</div>`}
         <div class="muted small">${s.id}${s.duration ? ' · ' + s.duration.toFixed(1) + 's' : ''}${s.audio_stale ? ' · ⚠️ cần đọc lại' : ''}${s.media_error ? ' · ⚠️ ' + esc(s.media_error) : ''}</div>
         ${s.audio ? `<audio src="${ytf(s.audio)}" controls preload="none"></audio>` : ''}</div>
