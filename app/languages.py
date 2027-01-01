@@ -345,6 +345,37 @@ def sub_font(code: str | None, log=None) -> tuple[str | None, float]:
     return LATIN_FONT, LATIN_FONT_SCALE
 
 
+# 🗣️ Cách đọc tên riêng tiếng Việt (chế độ YouTube): máy đọc đọc theo chữ viết ("Barca" → "bác ca") → đổi thành cách người Việt hay nói
+# trước khi đọc. Bạn sửa / thêm ở trang 📺 YouTube → 🗣️ Cách đọc tên riêng (lưu vào settings.json → "vi_reading").
+DEFAULT_VI_READING = {
+    "Barca": "Bát xa", "Barça": "Bát xa", "Juventus": "Giu-ven-tút", "Juve": "Giu-ve", "PSG": "Pê ét giê",
+    "UEFA": "u-ê-pha", "FIFA": "phi-pha", "VAR": "va", "AFF": "a ép ép", "V-League": "vê lít",
+    "Man United": "Man U-nai-tịt", "Man Utd": "Man U-nai-tịt", "Man City": "Man Xi-ti", "Liverpool": "Li-vơ-pun",
+    "Chelsea": "Chen-xi", "Arsenal": "A-xê-nan", "Tottenham": "Tốt-ten-ham", "Real Madrid": "Rê-an Ma-đrít",
+    "Atletico": "At-lê-ti-cô", "Bayern": "Bai-ơn", "Dortmund": "Đoóc-mun", "Inter": "In-tơ", "AC Milan": "A-xê Mi-lan",
+    "Mbappé": "Em-báp-pê", "Mbappe": "Em-báp-pê", "Haaland": "Ha-lan", "Messi": "Mét-xi", "Ronaldo": "Rô-nan-đô",
+}
+
+
+def vi_reading() -> dict:
+    from .config import load_settings
+    d = load_settings().get("vi_reading")
+    return d if isinstance(d, dict) else dict(DEFAULT_VI_READING)
+
+
+def fix_reading(code: str | None, text: str) -> str:
+    """Đổi tên riêng sang cách đọc quen tai (chỉ tiếng Việt): "Barca" → "Bát xa". Tên dài khớp trước ("Man City" trước "City")."""
+    if code != "vi" or not text:
+        return text
+    table = {k.strip(): v.strip() for k, v in vi_reading().items() if str(k).strip() and str(v).strip()}
+    if not table:
+        return text
+    keys = sorted(table, key=len, reverse=True)
+    low = {k.lower(): table[k] for k in keys}
+    rx = re.compile(r"(?<!\w)(" + "|".join(re.escape(k) for k in keys) + r")(?!\w)", re.I)
+    return rx.sub(lambda m: low.get(m.group(1).lower(), m.group(1)), text)
+
+
 def flag(code: str | None) -> str:
     return get(code).get("flag", "")
 

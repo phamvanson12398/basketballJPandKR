@@ -396,7 +396,9 @@ Câu hỏi lớn: {question}
 {special}
 - "text": lời đọc đúng chính tả tiếng Việt (cũng dùng làm phụ đề).
 - "tts": lời đọc cho máy đọc – giống "text" nhưng số, tỉ số, ký hiệu viết thành chữ (VD "2-1" → "hai một", "phút 87" → "phút tám mươi bảy",
-  "5000:1" → "năm nghìn ăn một", "2015/16" → "hai không mười lăm mười sáu", "UEFA" → "u-ê-pha"). Không có số thì bỏ trống.
+  "5000:1" → "năm nghìn ăn một", "2015/16" → "hai không mười lăm mười sáu", "UEFA" → "u-ê-pha"),
+  tên riêng nước ngoài viết theo cách người Việt hay đọc (VD "Barca" → "Bát xa", "Mbappé" → "Em-báp-pê", "Chelsea" → "Chen-xi").
+  Không có số / tên nước ngoài thì bỏ trống.
 
 {visuals}
 

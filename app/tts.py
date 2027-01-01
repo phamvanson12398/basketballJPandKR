@@ -300,7 +300,7 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
         else:
             # Đọc cảnh đầu bằng mô tả giọng → dùng làm giọng mẫu cho cả video
             first = scenes[0]
-            text = MK.strip(first.get("tts") or "") or P.scene_plain_text(first)
+            text = LG.fix_reading(p.get("lang"), MK.strip(first.get("tts") or "") or P.scene_plain_text(first))
             log(f"Tạo giọng theo mô tả: “{instruct or 'tự động'}”")
             gen = _generate(model, log, text=text, language=lang, instruct=instruct or None,
                             speed=speed, num_step=num_step)
@@ -315,7 +315,7 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
     def read_all(speed: float, f0: float = 0.0, f1: float = 1.0) -> dict:
         results = {}
         for i, s in enumerate(todo):
-            text = MK.strip(s.get("tts") or "") or P.scene_plain_text(s)
+            text = LG.fix_reading(p.get("lang"), MK.strip(s.get("tts") or "") or P.scene_plain_text(s))
             log(f"Đọc cảnh {s['id']} ({i + 1}/{len(todo)}): {text[:30]}...", f0 + (f1 - f0) * i / len(todo))
             expect = LG.est_seconds(P.scene_plain_text(s)) / max(speed, 0.3)
             best, best_bad = None, None

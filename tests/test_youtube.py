@@ -239,5 +239,18 @@ class RereadOne(unittest.TestCase):
         self.assertEqual(P.load(p["id"])["output"], "")                  # cần dựng lại video
 
 
+class Reading(unittest.TestCase):
+    def test_cach_doc_ten_rieng(self):
+        from app import languages as LG
+        from app.main import yt_reading_put
+        self.assertEqual(LG.fix_reading("vi", "Barca thắng, barça vui"), "Bát xa thắng, Bát xa vui")
+        self.assertEqual(LG.fix_reading("vi", "Barcelona"), "Barcelona")          # không đổi giữa chữ
+        self.assertEqual(LG.fix_reading("ja", "Barca"), "Barca")                  # chỉ tiếng Việt
+        yt_reading_put({"items": {"Barca": "Bác-xa", "Flick": "Phờ-lích", " ": "x"}})
+        self.assertEqual(LG.fix_reading("vi", "Barca của Flick"), "Bác-xa của Phờ-lích")
+        self.assertEqual(LG.fix_reading("vi", "Chelsea"), "Chelsea")              # bạn xóa khỏi bảng → đọc như chữ viết
+        C.save_settings({"vi_reading": None})
+
+
 if __name__ == "__main__":
     unittest.main()

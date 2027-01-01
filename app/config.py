@@ -44,7 +44,8 @@ VIDEO_RATIO = 0.30       # 70% ảnh / 30% video
 DEFAULT_SETTINGS = {
     # 📺 YouTube video dài (youtube.py): tên kênh ở góc, phụ đề, hỏi A/B cuối video, câu chào riêng, số phút mặc định
     "yt_channel": "", "yt_subs": False, "yt_ab": True, "yt_greeting": "", "yt_minutes": 10,
-    "yt_voice": {},          # giọng mặc định video YouTube mới: {"mode": "clone"|"design", "voice", "instruct", "speed"}
+    "yt_voice": {},
+    "vi_reading": None,      # 🗣️ cách đọc tên riêng tiếng Việt {"Barca": "Bát xa"}; None = bảng có sẵn (languages.DEFAULT_VI_READING)          # giọng mặc định video YouTube mới: {"mode": "clone"|"design", "voice", "instruct", "speed"}
     "claude_model": "",          # để trống = model mặc định của Claude CLI
     "writer_provider": "claude",  # AI viết content mặc định: claude / antigravity (mỗi video chọn riêng được)
     "image_sources": ["google", "duckduckgo", "bing", "yahoo", "naver", "news"],   # nguồn ảnh miễn phí, không cần key

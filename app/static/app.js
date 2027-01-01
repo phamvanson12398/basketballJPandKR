@@ -3250,6 +3250,9 @@ async function ytHome() {
   if ($('#ytBtnRembg')) $('#ytBtnRembg').onclick = async () => { await api('/api/yt/rembg', {method: 'POST'}); $('#ytRembgRow').textContent = '🧩 Đang cài bộ tách nền (vài phút)… mở lại trang này để xem đã xong chưa.'; };
   ytDrawIdeas();
   ytVoiceUI($('#ytVoiceHome'), s.voice, v => api('/api/yt/settings', {method: 'PUT', json: {yt_voice: v}}));
+  const rd = (await api('/api/yt/reading')).items || {};
+  $('#ytReading').value = Object.entries(rd).map(([k, v]) => `${k} = ${v}`).join('\n');
+  $('#ytReadingMsg').textContent = '';
 }
 async function ytSaveSettings() {
   await api('/api/yt/settings', {method: 'PUT', json: {yt_channel: $('#ytChannel').value.trim(), yt_subs: $('#ytSubs').checked,
@@ -3286,6 +3289,12 @@ async function ytCreate(data, run) {
 $('#ytBtnCreate').onclick = () => { if (!$('#ytTitle').value.trim()) return alert('Gõ tiêu đề / chủ đề trước'); ytCreate({title: $('#ytTitle').value, topic: $('#ytTopic').value}, true); };
 $('#ytBtnCreateOnly').onclick = () => { if (!$('#ytTitle').value.trim()) return alert('Gõ tiêu đề / chủ đề trước'); ytCreate({title: $('#ytTitle').value, topic: $('#ytTopic').value}, false); };
 $('#btnYtHome').onclick = ytHome;
+$('#ytBtnReading').onclick = async () => {
+  const items = {};
+  $('#ytReading').value.split('\n').forEach(l => { const i = l.indexOf('='); if (i > 0) { const k = l.slice(0, i).trim(), v = l.slice(i + 1).trim(); if (k && v) items[k] = v; } });
+  const r = await api('/api/yt/reading', {method: 'PUT', json: {items}});
+  $('#ytReadingMsg').textContent = `✅ Đã lưu ${Object.keys(r.items).length} tên`;
+};
 $('#ytBtnBack').onclick = ytHome;
 
 function ytStage(p) {

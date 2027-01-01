@@ -764,6 +764,21 @@ def yt_settings_put(data: dict = Body(...)):
     return YT.settings()
 
 
+@app.get("/api/yt/reading")
+def yt_reading_get():
+    from .languages import vi_reading
+    return {"items": vi_reading()}
+
+
+@app.put("/api/yt/reading")
+def yt_reading_put(data: dict = Body(...)):
+    """🗣️ Lưu bảng cách đọc tên riêng (ghi đè cả bảng; xóa dòng nào là bỏ dòng đó)."""
+    items = data.get("items") if isinstance(data.get("items"), dict) else {}
+    clean = {str(k).strip()[:60]: str(v).strip()[:80] for k, v in items.items() if str(k).strip() and str(v).strip()}
+    save_settings({"vi_reading": dict(list(clean.items())[:500])})
+    return {"items": clean}
+
+
 @app.post("/api/yt/ideas")
 def yt_ideas(data: dict = Body(...)):
     """💡 Gợi ý ý tưởng video YouTube dài – chỉ bóng đá, tiếng Việt (mất vài phút)."""

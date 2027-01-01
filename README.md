@@ -1029,6 +1029,12 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
    - câu có số: sửa cả ô “lời máy đọc” (số viết thành chữ). Không sửa ô đó thì máy đọc đúng theo lời mới;
    - sửa xong hết thì bấm 🎬 Dựng video để cập nhật video.
 
+**🗣️ Cách đọc tên riêng** (trang YouTube):
+- Máy đọc hay đọc tên nước ngoài theo chữ viết (VD “Barca” thành “bác ca”).
+- Bảng có sẵn một số tên hay gặp (Barca = Bát xa, Chelsea = Chen-xi, Mbappé = Em-báp-pê…). Mỗi dòng: `chữ viết = cách đọc`, sửa / thêm / xóa tùy ý rồi bấm 💾 Lưu cách đọc.
+- Tool chỉ đổi lúc đọc giọng; chữ trên video, phụ đề, mô tả vẫn giữ tên gốc.
+- Sửa bảng xong thì bấm 🎙️ Đọc lại câu này ở các câu có tên đó.
+
 **Cài đặt kênh** (đầu trang YouTube):
 - tên kênh hiện ở góc video;
 - độ dài mặc định (6–15 phút);
