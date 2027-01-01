@@ -892,6 +892,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     """info (nếu đưa vào): tool ghi lại đã hỏi mấy lượt, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao → giao diện báo cho bạn.
     layout: 🎨 bố cục riêng (analysis / tactics / journey) → chỉ gợi ý đề tài hợp bố cục đó, video tạo ra dùng luôn bố cục đó."""
     layout = layout if layout in LAYOUT_IDEAS else ""
+    era_pick, era_key = [], ""                     # ⏳ mốc thời gian (chỉ kiểu 💴 lương, thưởng, tiền & chuyện đời)
     if layout:                                     # bố cục quyết định kiểu ý tưởng → bỏ kiểu 💴 / 💸
         story = "any"
     import random as _random
@@ -944,6 +945,11 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt += MONEY_ONLY_SUMO if sumo else {"family": FAMILY_ONLY, "salary": SALARY_ONLY}.get(focus, MONEY_ONLY)
         if W.is_west(lang) and not sumo:
             prompt += W.MONEY[lang] + "- 上の日本の例より、この国の型・題材を優先する。\n"
+        if not request:                                # ⏳ đào theo mốc thời gian → ít ra lại chuyện cũ
+            from . import eras as ER
+            era_key = ER.key(platform, lang, focus, niche)
+            era_pick = ER.pick(era_key, 2 if count >= 3 else 1)
+            prompt += ER.block(era_pick, count)
     elif story == "spend" and not any(w in (niche or "").lower() for w in SUMO_WORDS):   # 💸 Chỉ tiêu phung phí chịu chơi
         prompt = _strip_between(prompt, "- sports / biography の企画は、", "- brand（企業・ブランド）の企画は")
         prompt = prompt.replace("時代（昔〜最近）・分野・切り口の型（意外な過去 / 誕生秘話 / 逆転劇 / 名言の裏側 / 引き際 / ライバル / 素顔）もばらけさせる。",
@@ -994,6 +1000,8 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     import time as _time
     info = info if info is not None else {}
     info.update(asked=count, rounds=0, timeouts=0, raw=0, drop_dup=0, drop_nat=0, drop_type=0, error="")
+    if era_pick:
+        info["eras"] = [e[0] for e in era_pick]
 
     def keep(data) -> list[dict]:
         got = []
@@ -1088,6 +1096,9 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         raise last_err
     out = out[:count]
     info["got"] = len(out)
+    if era_pick:
+        from . import eras as ER
+        info["era_hits"] = ER.record(era_key, era_pick, out)
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""),
                                       "at": today_ja(), "platform": platform} for x in out], platform)
     return out

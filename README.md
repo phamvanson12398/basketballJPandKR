@@ -351,6 +351,10 @@ Chọn 🇺🇸 / 🇬🇧 / 🇫🇷 / 🇩🇪 ở ô Nước / ngôn ngữ:
   they now, chuyển nhượng hụt, non-league lên Premier League; Pháp: «l'histoire vraie derrière…», banlieue lên ngôi sao;
   Đức: «Was wurde aus…?», 2 anh em Adidas – Puma) thay cho ví dụ Nhật / Hàn.
 - **💴 Lương, gia đình & chuyện đời** có bản riêng từng nước (đơn vị $ / £ lương tuần / €).
+- **⏳ Đào theo mốc thời gian (kiểu 💴 Lương, gia đình & chuyện đời, 👨‍👩‍👧, 💰):** mỗi lần gợi ý, tool giao cho AI 2 mốc cụ thể
+  (1 mốc xa như 1995〜1999 + 1 mốc gần như 2017) và bắt mọi ý tưởng là chuyện xảy ra trong mốc đó → AI phải đào sâu, không quay về vài chuyện nổi tiếng.
+  Tool nhớ mốc đã đào (riêng từng ngách / ngôn ngữ / nền tảng), lần sau đào mốc lâu chưa đào nhất; mốc đào mà không ra ý tưởng mới thì nghỉ thêm 45 ngày.
+  Dưới danh sách ý tưởng ghi “⏳ Lần này đào mốc: …”. Gõ yêu cầu riêng ở ô ✍️ thì tool không ép mốc.
 - **🇯🇵🇰🇷 Nhật & Hàn kể cho người phương Tây**: Ohtani, Inoue, Mitoma, Son Heung-min… với góc «Why Japan…?» – lợi thế của tool.
 - **Khán giả 35+** theo từng nước (Mỹ: Bulls của Jordan, 1998; Anh: Euro 96, Premier League thập niên 90; Pháp: France 98;
   Đức: Becker – Graf, Sommermärchen 2006).
