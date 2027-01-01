@@ -3297,6 +3297,15 @@ $('#ytBtnReading').onclick = async () => {
 };
 $('#ytBtnBack').onclick = ytHome;
 
+function ytAutoPause(sc, i) {   // giống youtube.pause_after: nghỉ theo dấu câu (chỉ để hiện gợi ý)
+  const s = sc[i];
+  if (i >= sc.length - 1) return 1.0;
+  const t = (s.text || '').trim().replace(/["”’)»]+$/, '').trim(), n = sc[i + 1];
+  let d = /(…|\.\.\.)$/.test(t) ? 0.85 : t.endsWith('?') ? 0.7 : t.endsWith('!') ? 0.55 : t.endsWith('.') ? 0.45 : t.endsWith(':') ? 0.4 : /[,;–-]$/.test(t) ? 0.18 : 0.3;
+  if (n.chapter !== s.chapter) d += 0.45;
+  if (['question', 'choice'].includes((s.visual || {}).type) || ['question', 'choice'].includes((n.visual || {}).type)) d += 0.3;
+  return d;
+}
 function ytStage(p) {
   const sc = p.scenes || [], y = p.yt || {};
   if (!sc.length) return 'write';
@@ -3337,12 +3346,14 @@ function ytOpen(p) {
   const sc = p.scenes || [];
   const total = sc.reduce((a, s) => a + (s.duration || (s.text || '').length / 15), 0);
   $('#ytSceneMeta').textContent = sc.length ? `${sc.length} cảnh · ≈ ${(total / 60).toFixed(1)} phút` : '';
-  $('#ytScenes').innerHTML = sc.length ? sc.map(s => {
+  $('#ytScenes').innerHTML = sc.length ? sc.map((s, i) => {
     const v = s.visual || {};      // content kể liền 1 mạch: không tiêu đề chương / đoạn
     const img = (s.items || [])[0];
     return `<div class="yt-scene" data-id="${s.id}">
       <div class="yt-sc-side">${img ? `<img src="${ytf(img.file)}">` : `<div class="yt-vis">${YT_VIS[v.type] || v.type || ''}</div>`}
         <div class="muted small">${s.id}${s.duration ? ' · ' + s.duration.toFixed(1) + 's' : ''}${s.audio_stale ? ' · ⚠️ cần đọc lại' : ''}${s.media_error ? ' · ⚠️ ' + esc(s.media_error) : ''}</div>
+        <label class="yt-pause" title="Nghỉ bao lâu sau câu này (giây). Để trống = tự động theo dấu câu">⏸ nghỉ sau
+          <input class="yt-pause-in" type="number" min="0" max="3" step="0.05" value="${s.pause ?? ''}" placeholder="${ytAutoPause(sc, i).toFixed(2)}"> s</label>
         ${s.audio ? `<audio src="${ytf(s.audio)}" controls preload="none"></audio>` : ''}
         <button class="soft small yt-reread" ${running ? 'disabled' : ''} title="Lưu lời thoại này rồi chỉ đọc lại đúng câu này">🎙️ Đọc lại câu này</button></div>
       <div class="grow"><textarea class="yt-text" rows="2">${esc(s.text)}</textarea>
@@ -3352,7 +3363,7 @@ function ytOpen(p) {
   }).join('') : '<p class="hint">Chưa có content – bấm ✍️ Viết content (hoặc ▶ Làm hết).</p>';
   $$('#ytScenes .yt-reread').forEach(b => b.onclick = async () => {
     const e = b.closest('.yt-scene'), id = e.dataset.id;
-    const one = {id, text: e.querySelector('.yt-text').value, tts: e.querySelector('.yt-tts').value};
+    const one = {id, text: e.querySelector('.yt-text').value, tts: e.querySelector('.yt-tts').value, pause: e.querySelector('.yt-pause-in').value};
     try { one.visual = JSON.parse(e.querySelector('.yt-visual').value); } catch {}
     b.disabled = true; b.textContent = '⏳ Đang đọc…';
     await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {scenes: [one]}});
@@ -3388,7 +3399,7 @@ async function ytRefresh() { if (YT) ytOpen(await api(`/api/projects/${YT.id}`))
 $('#ytBtnSave').onclick = async () => {
   if (!YT) return;
   const scenes = $$('#ytScenes .yt-scene').map(e => {
-    const o = {id: e.dataset.id, text: e.querySelector('.yt-text').value, tts: e.querySelector('.yt-tts').value};
+    const o = {id: e.dataset.id, text: e.querySelector('.yt-text').value, tts: e.querySelector('.yt-tts').value, pause: e.querySelector('.yt-pause-in').value};
     try { o.visual = JSON.parse(e.querySelector('.yt-visual').value); } catch { alert(`⚠️ Cảnh ${o.id}: dữ liệu hình không đúng JSON → giữ bản cũ`); }
     return o;
   });

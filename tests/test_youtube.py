@@ -252,5 +252,26 @@ class Reading(unittest.TestCase):
         C.save_settings({"vi_reading": None})
 
 
+class Pause(unittest.TestCase):
+    def test_nghi_theo_dau_cau(self):
+        q = {"type": "question", "line1": "a"}
+        sc = [{"text": "Tỉ lệ là…", "chapter": 0}, {"text": "năm nghìn ăn một.", "chapter": 0}, {"text": "Nhưng khoan,", "chapter": 0},
+              {"text": "vì sao?", "chapter": 0}, {"text": "Ý mới.", "chapter": 1}, {"text": "Câu hỏi lớn", "chapter": 1, "visual": q},
+              {"text": "Tự đặt.", "chapter": 1, "pause": 1.2}, {"text": "Hết.", "chapter": 1}]
+        got = [YT.pause_after(sc, i) for i in range(len(sc))]
+        self.assertEqual(got, [0.85, 0.45, 0.18, 1.15, 0.75, 0.6, 1.2, 1.0])
+        p = {"scenes": [dict(x, duration=2.0) for x in sc[:2]], "yt": {"fps": 20}}
+        self.assertEqual(YT.timeline(p), [2.85, 3.0])
+
+    def test_luu_nghi(self):
+        from app.main import yt_save
+        p = YT.create({"title": "Nghỉ"})
+        P.update(p["id"], lambda pp: pp.update(output="render/youtube.mp4", scenes=[{"id": "s001", "text": "a.", "chunks": ["a."], "visual": {"type": "question", "line1": "a"}}]))
+        q = yt_save(p["id"], {"scenes": [{"id": "s001", "pause": "0.9"}]})
+        self.assertEqual((q["scenes"][0]["pause"], q["output"]), (0.9, ""))
+        q = yt_save(p["id"], {"scenes": [{"id": "s001", "pause": ""}]})
+        self.assertNotIn("pause", q["scenes"][0])                         # trống = tự động
+
+
 if __name__ == "__main__":
     unittest.main()

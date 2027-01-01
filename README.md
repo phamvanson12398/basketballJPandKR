@@ -1029,6 +1029,14 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
    - câu có số: sửa cả ô “lời máy đọc” (số viết thành chữ). Không sửa ô đó thì máy đọc đúng theo lời mới;
    - sửa xong hết thì bấm 🎬 Dựng video để cập nhật video.
 
+**⏸ Ngắt nghỉ** (cho giọng bớt máy móc):
+- Mỗi câu là 1 cảnh; tool tự nghỉ sau mỗi câu theo dấu câu như người kể lấy hơi:
+  dấu phẩy ~0,2 giây, dấu chấm ~0,45, chấm than ~0,55, câu hỏi ~0,7, “…” (ngừng trước tiết lộ) ~0,85;
+  chuyển sang ý lớn khác nghỉ thêm ~0,45, trước / sau câu hỏi lớn thêm ~0,3.
+- AI được dặn viết để đọc thành tiếng: câu ngắn, dấu phẩy ở chỗ lấy hơi, “…” trước con số / tiết lộ quan trọng.
+- Muốn chỉnh riêng 1 câu: ô **⏸ nghỉ sau** dưới câu đó (giây, để trống = tự động) → 💾 Lưu → 🎬 Dựng video (không cần đọc lại).
+- Giọng mẫu có ngữ điệu kể chuyện (lên xuống, có cảm xúc) sẽ cho giọng đọc tự nhiên hơn hẳn giọng đọc đều đều.
+
 **🗣️ Cách đọc tên riêng** (trang YouTube):
 - Máy đọc hay đọc tên nước ngoài theo chữ viết (VD “Barca” thành “bác ca”).
 - Bảng có sẵn một số tên hay gặp (Barca = Bát xa, Chelsea = Chen-xi, Mbappé = Em-báp-pê…). Mỗi dòng: `chữ viết = cách đọc`, sửa / thêm / xóa tùy ý rồi bấm 💾 Lưu cách đọc.

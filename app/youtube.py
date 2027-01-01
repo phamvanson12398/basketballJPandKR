@@ -33,7 +33,7 @@ from . import config as C
 from . import project as P
 
 W, H, FPS = 1920, 1080, 30
-PAD_SEC = 0.25                      # nghỉ sau mỗi cảnh
+PAD_SEC = 0.25                      # (cũ) nghỉ đều sau mỗi cảnh – nay nghỉ theo dấu câu: xem pause_after()
 GOLD, WHITE, INK, RED, GREEN, BLUE = (255, 204, 51), (245, 245, 245), (12, 13, 18), (228, 60, 60), (60, 220, 130), (110, 170, 255)
 VISUALS = ("photo", "replay", "board", "counter", "bars", "streak", "ladder", "versus", "quote", "question", "choice")   # không có thẻ chương: kể liền 1 mạch
 CHAPTER_WORDS = re.compile(r"^\s*(chương|phần|đoạn|chapter)\s+(\d+|[ivxlc]+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|cuối|kết)\b[\s.:,–-]*", re.I)
@@ -319,6 +319,9 @@ def suggest_ideas(count: int = 6, request: str = "", log=None) -> list[dict]:
 # ================================================================== ✍️ viết content
 STYLE = """## Giọng kể (rất quan trọng – học từ kênh mẫu)
 - Xưng "mình", gọi người xem là "anh em". Giọng kể chuyện cuốn hút như kể cho bạn bè nghe, câu ngắn, dễ đọc thành tiếng.
+- VIẾT ĐỂ ĐỌC THÀNH TIẾNG (máy đọc ngắt nghỉ theo dấu câu): đặt dấu phẩy ở chỗ người kể lấy hơi; xen câu dài với câu rất ngắn ("Và rồi… Vardy.");
+  trước 1 con số / tên / tiết lộ quan trọng dùng "…" để ngừng tạo kịch tính ("Tỉ lệ nhà cái cho Leicester là… năm nghìn ăn một.");
+  dùng câu hỏi tu từ, câu cảm thán ở chỗ cần nhấn. Tránh câu dài liệt kê nhiều vế liền nhau không có dấu phẩy.
 - Mở đầu KỂ NHƯ PHIM 1 khoảnh khắc thật: địa điểm, ngày, phút, tỉ số, ai làm gì ("Sân Camp Nou, đêm 25/10… phút 87, tỉ số vẫn 1-1…").
   Dừng ở cao trào → tung 2–3 con số sốc → nêu định kiến / nghịch lý → đặt CÂU HỎI LỚN của cả video.
 - KỂ LIỀN 1 MẠCH như đang nói chuyện với bạn bè, KHÔNG chia chương: không nói "chương", "phần 1", "phần tiếp theo", "đầu tiên / thứ hai / cuối cùng",
@@ -392,7 +395,8 @@ Câu hỏi lớn: {question}
 - Đây là 1 đoạn trong câu chuyện kể liền: KHÔNG mở bằng tiêu đề, KHÔNG nói "chương / phần", KHÔNG chào lại, KHÔNG tóm tắt lại đoạn trước.
 {prev}
 - Độ dài lời đọc: khoảng {chars} ký tự (≈ {sec} giây). Không ngắn hơn {min_chars} ký tự.
-- Chia thành các cảnh, mỗi cảnh 1–2 câu (40–170 ký tự, ≈ 4–9 giây đọc).
+- Chia thành các cảnh, mỗi cảnh ĐÚNG 1 câu (30–160 ký tự, ≈ 2–9 giây đọc) – tool tự nghỉ giữa các câu theo dấu câu;
+  câu có tiết lộ bất ngờ thì tách: cảnh trước kết bằng "…", cảnh sau là điều được tiết lộ. "tts" giữ nguyên dấu câu của "text" (dấu phẩy, "…", "?").
 {special}
 - "text": lời đọc đúng chính tả tiếng Việt (cũng dùng làm phụ đề).
 - "tts": lời đọc cho máy đọc – giống "text" nhưng số, tỉ số, ký hiệu viết thành chữ (VD "2-1" → "hai một", "phút 87" → "phút tám mươi bảy",
@@ -1291,12 +1295,46 @@ def render_part(job: dict) -> str:
     return job["out"]
 
 
+def pause_after(scenes: list, i: int) -> float:
+    """⏸ Nghỉ bao lâu sau câu thứ i – như người kể lấy hơi: phẩy ngắn, chấm vừa, câu hỏi / "…" lâu hơn, chuyển ý dài hơn.
+    Bạn đặt riêng ("pause" của cảnh, giây) thì theo bạn."""
+    s = scenes[i]
+    if s.get("pause") is not None:
+        v = _num(s.get("pause"), 0, 3)
+        if v is not None:
+            return v
+    if i >= len(scenes) - 1:
+        return 1.0                                  # hết video
+    t = (s.get("text") or "").rstrip().rstrip('"”’)»').rstrip()
+    if t.endswith(("…", "...")):
+        d = 0.85                                    # ngừng trước tiết lộ
+    elif t.endswith("?"):
+        d = 0.7
+    elif t.endswith("!"):
+        d = 0.55
+    elif t.endswith("."):
+        d = 0.45
+    elif t.endswith(":"):
+        d = 0.4
+    elif t.endswith((",", ";", "–", "-")):
+        d = 0.18                                    # câu còn đang nói dở
+    else:
+        d = 0.3
+    nxt = scenes[i + 1]
+    if nxt.get("chapter") != s.get("chapter"):
+        d += 0.45                                   # chuyển sang ý lớn khác → lấy hơi dài
+    if (s.get("visual") or {}).get("type") in ("question", "choice") or (nxt.get("visual") or {}).get("type") in ("question", "choice"):
+        d += 0.3                                    # câu hỏi lớn: để người xem kịp nghĩ
+    return round(d, 2)
+
+
 def timeline(p: dict) -> list[float]:
-    """Độ dài mỗi cảnh (giọng đọc + nghỉ), làm tròn theo khung hình."""
+    """Độ dài mỗi cảnh (giọng đọc + nghỉ theo dấu câu), làm tròn theo khung hình."""
     fps = (p.get("yt") or {}).get("fps", FPS)
+    sc = p["scenes"]
     out = []
-    for s in p["scenes"]:
-        d = float(s.get("duration") or max(1.0, len(s.get("text") or "") / 15)) + PAD_SEC
+    for i, s in enumerate(sc):
+        d = float(s.get("duration") or max(1.0, len(s.get("text") or "") / 15)) + pause_after(sc, i)
         out.append(round(d * fps) / fps)
     return out
 

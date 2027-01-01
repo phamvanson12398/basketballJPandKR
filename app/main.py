@@ -884,6 +884,17 @@ def yt_save(pid: str, data: dict = Body(...)):
                     if sc.get("audio"):
                         sc["audio_stale"] = True
                     pp["output"] = ""
+                if "pause" in n:                     # ⏸ nghỉ sau câu (giây); trống = tự động theo dấu câu
+                    try:
+                        pv = None if n["pause"] in (None, "") else round(max(0.0, min(3.0, float(n["pause"]))), 2)
+                    except (TypeError, ValueError):
+                        pv = sc.get("pause")
+                    if pv != sc.get("pause"):
+                        if pv is None:
+                            sc.pop("pause", None)
+                        else:
+                            sc["pause"] = pv
+                        pp["output"] = ""
                 if "visual" in n:
                     v = YT.clean_visual(n["visual"])
                     if v and v != sc.get("visual"):
