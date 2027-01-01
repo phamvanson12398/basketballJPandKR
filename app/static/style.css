@@ -539,3 +539,8 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 @media (max-width: 1100px) { .yt-out { grid-template-columns: 1fr; } }
 .yt-pause { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin: 4px 0; }
 .yt-pause input { width: 64px; padding: 2px 6px; }
+.yt-thopts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.yt-thopt { background: #06140b; color: #fff; }
+.yt-thopt b { color: #fff; }
+.yt-thopt .gold { color: #ffcc33; }
+.yt-thopt.on { box-shadow: 0 0 0 2px #3cff78 inset; }

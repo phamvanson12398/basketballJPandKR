@@ -1011,6 +1011,10 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
   - dựng lại bàn thắng có bảng tỉ số;
   - số chạy, cột so sánh, chuỗi trận thắng, bậc thang sự nghiệp, thẻ đối đầu 2 người, câu nói thật, câu hỏi, chọn A/B.
 - **Thumbnail:** nền sa bàn xanh neon, ảnh người thật viền sáng xanh, chữ 2 dòng trắng / vàng nghiêng.
+  - Chữ thumbnail được yêu cầu **cuốn hút + dễ hiểu**: đọc 1 giây là hiểu, 2 dòng ghép thành 1 ý trọn vẹn, có “móc câu” cụ thể
+    (con số, tên, sự trái ngược – VD “5000 ĂN 1 / VẪN VÔ ĐỊCH”), không chép lại tiêu đề, tránh chữ mơ hồ kiểu “KHÔNG THỂ TIN”, “SỐC”.
+  - AI đưa 3 phương án: bấm phương án khác ngay dưới thumbnail là tool làm lại thumbnail luôn. Hoặc tự gõ 2 dòng rồi 💾 Lưu → 🖼️ Thumbnail.
+  - Dòng dài thì tự xuống hàng, chữ vẫn to.
   - Muốn tách người khỏi nền giống hệt video mẫu: bấm **🧩 Cài bộ tách nền** (1 lần).
   - Chưa cài thì tool cắt mềm quanh người.
 - **Mô tả YouTube:** tự viết, có câu hỏi A/B và hashtag. Bấm **📋 Copy**.

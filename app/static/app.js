@@ -3338,10 +3338,19 @@ function ytOpen(p) {
     <a class="btn soft" href="${ytf(y.thumb_file)}" download="thumbnail.jpg">⬇️ Tải thumbnail</a>` : '<p class="hint">Chưa có thumbnail.</p>'}
     <div class="yt-row"><input id="ytTh1" value="${esc(th.line1 || '')}" placeholder="Dòng 1 (trắng)"><input id="ytTh2" value="${esc(th.line2 || '')}" placeholder="Dòng 2 (vàng)">
     <input id="ytThWho" value="${esc(th.who || '')}" placeholder="Người trên thumbnail"></div>
+    ${((y.outline || {}).thumb_options || []).length > 1 ? `<div class="yt-thopts"><span class="muted small">Phương án khác (bấm để chọn):</span>
+      ${y.outline.thumb_options.map((o, i) => `<button class="soft small yt-thopt ${o.line1 === th.line1 && o.line2 === th.line2 ? 'on' : ''}" data-i="${i}">
+        <b>${esc(o.line1)}</b> <b class="gold">${esc(o.line2)}</b></button>`).join('')}</div>` : ''}
     <div class="yt-row"><label class="chk"><input type="checkbox" id="ytPSubs" ${y.subs ? 'checked' : ''}> Phụ đề trên video</label>
     <label class="chk"><input type="checkbox" id="ytPAb" ${y.ab !== false ? 'checked' : ''}> Hỏi A/B cuối video</label></div>`;
   $('#ytDescBox').innerHTML = y.desc ? `<h3>📄 Mô tả YouTube <button class="soft small" id="ytCopyDesc">📋 Copy</button></h3><pre class="yt-desc">${esc(p.title)}\n\n${esc(y.desc)}</pre>`
     : '<h3>📄 Mô tả YouTube</h3><p class="hint">Có sau khi dựng video.</p>';
+  $$('#ytThumbBox .yt-thopt').forEach(b => b.onclick = async () => {
+    const o = y.outline.thumb_options[+b.dataset.i];
+    await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {thumb: {line1: o.line1, line2: o.line2, who: $('#ytThWho').value}}});
+    await api(`/api/yt/${YT.id}/run`, {method: 'POST', json: {step: 'thumb'}}).catch(() => {});   // làm lại thumbnail luôn
+    ytRefresh();
+  });
   if ($('#ytCopyDesc')) $('#ytCopyDesc').onclick = () => navigator.clipboard.writeText(`${p.title}\n\n${y.desc}`).then(() => alert('Đã copy mô tả'));
   const sc = p.scenes || [];
   const total = sc.reduce((a, s) => a + (s.duration || (s.text || '').length / 15), 0);

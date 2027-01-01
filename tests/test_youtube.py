@@ -292,5 +292,23 @@ class FullWords(unittest.TestCase):
         self.assertEqual((sc["text"], sc["tts"]), ("Huấn luyện viên Ranieri không tin.", "Huấn luyện viên Ranieri không tin."))
 
 
+class ThumbText(unittest.TestCase):
+    def test_quy_tac_va_phuong_an(self):
+        self.assertIn("CUỐN HÚT + DỄ HIỂU", YT.THUMB_RULE)
+        self.assertIn("KHÔNG THỂ TIN", YT.THUMB_RULE)                       # chữ mơ hồ phải tránh
+        p = YT.create({"title": "Thumb"})
+        ol = dict(OUTLINE, thumb={"line1": "5000 ăn 1", "line2": "vẫn vô địch", "who": "Vardy"},
+                  thumb_options=[{"line1": "5000 ĂN 1", "line2": "VẪN VÔ ĐỊCH"}, {"line1": "hlv bị chê", "line2": "thành huyền thoại"}])
+        with mock.patch("app.claude_cli.ask_writer_json", side_effect=[ol, CH0, CH1, CH2]) as m:
+            YT.write(p["id"], log)
+        self.assertIn("3 PHƯƠNG ÁN chữ thumbnail", m.call_args_list[0].args[1])
+        self.assertIn("CUỐN HÚT + DỄ HIỂU", m.call_args_list[0].args[1])
+        o = P.load(p["id"])["yt"]["outline"]
+        self.assertEqual((o["thumb"]["line1"], o["thumb"]["line2"]), ("5000 ĂN 1", "VẪN VÔ ĐỊCH"))
+        self.assertEqual(o["thumb_options"], [{"line1": "5000 ĂN 1", "line2": "VẪN VÔ ĐỊCH"},
+                                              {"line1": "HUẤN LUYỆN VIÊN BỊ CHÊ", "line2": "THÀNH HUYỀN THOẠI"}])
+        self.assertEqual(YT.thumb_line("một hai ba bốn năm sáu bảy tám chín"), "MỘT HAI BA BỐN NĂM SÁU")   # cắt ở dấu cách
+
+
 if __name__ == "__main__":
     unittest.main()

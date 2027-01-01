@@ -225,6 +225,16 @@ def needs_photo(s: dict) -> bool:
 
 
 # ================================================================== 💡 gợi ý ý tưởng (chỉ bóng đá)
+THUMB_RULE = """## Chữ trên thumbnail (quyết định người ta có bấm vào hay không)
+- CUỐN HÚT + DỄ HIỂU: người lướt qua đọc trong 1 giây là hiểu ngay video nói gì và muốn biết thêm.
+- 2 dòng ghép lại thành 1 ý TRỌN VẸN, tự đứng được (không cần đọc tiêu đề mới hiểu). Dòng 1 trắng (vào đề), dòng 2 vàng (điểm nhấn / cú twist).
+- Mỗi dòng 2–4 chữ, tối đa ~14 ký tự, viết HOA, tiếng Việt có dấu đầy đủ, không viết tắt, không kí hiệu khó hiểu.
+- Phải có 1 "móc câu" CỤ THỂ: con số gây sốc, tên / biệt danh quen thuộc, hoặc sự trái ngược ("41 TUỔI / VẪN GHI 30 BÀN", "5000 ĂN 1 / VẪN VÔ ĐỊCH",
+  "BỊ MU LOẠI / THÀNH HUYỀN THOẠI", "RONALDO CHẬM / NHƯNG NGUY HIỂM HƠN").
+- Bổ sung cho tiêu đề, KHÔNG chép lại tiêu đề. Khẳng định mạnh hoặc gợi tò mò, nhưng đúng sự thật.
+- TRÁNH chữ chung chung, mơ hồ, ai cũng dùng được: "KHÔNG THỂ TIN", "SỐC", "QUÁ ĐỈNH", "SỰ THẬT", "BÍ MẬT" đứng một mình, "KHÔNG AI / TIN NỔI".
+"""
+
 IDEA_PROMPT = """Hôm nay là {date}. Bạn là biên tập viên của một kênh YouTube phân tích bóng đá tiếng Việt (video dài 10–14 phút, khán giả Việt Nam, xưng "mình", gọi "anh em").
 Hãy đề xuất {count} ý tưởng video. CHỈ BÓNG ĐÁ.
 
@@ -241,7 +251,8 @@ Hãy đề xuất {count} ý tưởng video. CHỈ BÓNG ĐÁ.
 {avoid}
 - Số liệu, sự kiện phải có thật, kiểm tra được (WebSearch). Không tin đồn, không bôi nhọ.
 - title tiếng Việt ≤ 70 ký tự, dạng nghịch lý / "vì sao" / "đang … ra sao". Không giật tít sai sự thật.
-- thumb: 2 dòng chữ thumbnail, mỗi dòng 2–3 chữ, viết HOA, dòng 1 trắng dòng 2 vàng, KHẲNG ĐỊNH mạnh (VD "KHÔNG AI" / "CẢN NỔI").
+- thumb: 2 dòng chữ thumbnail theo đúng quy tắc dưới đây.
+{thumb_rule}
 - chapters: 4–6 ý chính theo mạch kể liền (mở đầu kể như phim → nguồn gốc → thay đổi / bí mật → tranh cãi → hiện tại → kết). Đây chỉ là mạch kể, video KHÔNG chia chương.
 
 ## Trả về JSON (chỉ JSON):
@@ -250,6 +261,29 @@ Hãy đề xuất {count} ý tưởng video. CHỈ BÓNG ĐÁ.
   "chapters": ["...", "..."], "hot": "vì sao đang hot (tin gì, ngày nào)", "sources": ["url", "..."]}}]}}
 """
 HISTORY = "yt_ideas.json"
+
+
+def thumb_line(v) -> str:
+    """1 dòng chữ thumbnail: HOA, có dấu, mở chữ viết tắt (hlv → HUẤN LUYỆN VIÊN); dài quá thì cắt ở dấu cách, không cắt giữa chữ."""
+    from .languages import expand_abbr
+    t = expand_abbr(_s(v, 60).upper()).upper()
+    if len(t) > 24:
+        t = t[:25].rsplit(" ", 1)[0]
+    return t
+
+
+def thumb_options(data: dict) -> list[dict]:
+    """Các phương án chữ thumbnail (phương án chính đứng đầu, bỏ trùng)."""
+    out, seen = [], set()
+    for x in [data.get("thumb")] + list(data.get("thumb_options") or [])[:5]:
+        if not isinstance(x, dict):
+            continue
+        o = {"line1": thumb_line(x.get("line1")), "line2": thumb_line(x.get("line2"))}
+        k = (o["line1"], o["line2"])
+        if (o["line1"] or o["line2"]) and k not in seen:
+            seen.add(k)
+            out.append(o)
+    return out[:4]
 
 
 def _grams(s: str) -> set:
@@ -289,7 +323,7 @@ def suggest_ideas(count: int = 6, request: str = "", log=None) -> list[dict]:
     old = _history() + _made()
     avoid = "\n".join(f"  - {x.get('title', '')} ({x.get('subject', '')})" for x in old[-80:]) or "  (chưa có)"
     req = f"\n## Yêu cầu riêng của bạn (ưu tiên)\n{request.strip()[:800]}\n" if request.strip() else ""
-    prompt = IDEA_PROMPT.format(date=today_ja(), count=count + 2, avoid=avoid, request=req)
+    prompt = IDEA_PROMPT.format(date=today_ja(), count=count + 2, avoid=avoid, request=req, thumb_rule=THUMB_RULE)
     from .claude_cli import ask_writer_json
     data = ask_writer_json(None, prompt, log, ["WebSearch", "WebFetch"], 900, key="ideas").get("ideas") or []
     out = []
@@ -303,7 +337,7 @@ def suggest_ideas(count: int = 6, request: str = "", log=None) -> list[dict]:
         th = x.get("thumb") if isinstance(x.get("thumb"), dict) else {}
         out.append({"title": t, "subject": sub, "angle": _s(x.get("angle"), 300), "question": _s(x.get("question"), 160),
                     "opening": _s(x.get("opening"), 300), "hot": _s(x.get("hot"), 200),
-                    "thumb": {"line1": _s(th.get("line1"), 16).upper(), "line2": _s(th.get("line2"), 16).upper(),
+                    "thumb": {"line1": thumb_line(th.get("line1")), "line2": thumb_line(th.get("line2")),
                               "who": _s(th.get("who") or sub, 40)},
                     "chapters": [_s(c, 50) for c in (x.get("chapters") or [])[:7] if c],
                     "sources": [_s(u, 300) for u in (x.get("sources") or [])[:5] if u]})
@@ -354,11 +388,14 @@ Hãy lên DÀN Ý cho 1 video dài khoảng {minutes} phút.
 1. Tra WebSearch kỹ (ít nhất 6 lần): số liệu, ngày, tỉ số, câu nói thật, bối cảnh mới nhất. Ghi lại các sự thật dùng được kèm nguồn.
 2. Lên mạch kể {n_ch} đoạn nối liền (chỉ để chia việc viết – người xem KHÔNG thấy ranh giới, KHÔNG có chương): đoạn đầu kể như phim + câu hỏi lớn,
    đoạn cuối trả lời + câu chốt, ở giữa là các ý theo dòng chảy câu chuyện. "title" của mỗi đoạn chỉ là ghi chú ngắn cho người viết.
-3. Viết tiêu đề YouTube cuối cùng (≤ 70 ký tự, nghịch lý / "vì sao"), 2 dòng chữ thumbnail (mỗi dòng 2–3 chữ, viết HOA, khẳng định), mô tả YouTube.
+3. Viết tiêu đề YouTube cuối cùng (≤ 70 ký tự, nghịch lý / "vì sao"), mô tả YouTube,
+   và 3 PHƯƠNG ÁN chữ thumbnail khác hẳn nhau (1 cái dùng con số, 1 cái dùng sự trái ngược, 1 cái gợi tò mò) – "thumb" là phương án hay nhất.
+{thumb_rule}
 
 ## Trả về JSON (chỉ JSON):
 {{"title": "...", "subject": "nhân vật / đội chính", "question": "câu hỏi lớn", "answer": "câu trả lời ở cuối (1–2 câu) + câu chốt",
   "thumb": {{"line1": "...", "line2": "...", "who": "người trên thumbnail (tên thật)"}},
+  "thumb_options": [{{"line1": "...", "line2": "..."}}, {{"line1": "...", "line2": "..."}}, {{"line1": "...", "line2": "..."}}],
   "chapters": [{{"title": "ghi chú ngắn ý của đoạn", "goal": "đoạn này kể gì, nối sang đoạn sau thế nào", "facts": ["sự thật dùng ở đoạn này + số liệu"]}}],
   "facts": [{{"fact": "...", "source": "url"}}],
   "choice": {{"a": "đáp án A (1 câu)", "b": "đáp án B (1 câu)"}},
@@ -445,7 +482,7 @@ def outline(pid: str, log) -> dict:
     if y.get("chapters"):
         extra += "\n- Gợi ý chương: " + " / ".join(y["chapters"])
     prompt = OUTLINE_PROMPT.format(date=today_ja(), minutes=minutes, title=p.get("title", ""), topic=p.get("topic", ""),
-                                   extra=extra, style=STYLE, n_ch=n_ch)
+                                   extra=extra, style=STYLE, n_ch=n_ch, thumb_rule=THUMB_RULE)
     log(f"✍️ Lên dàn ý {n_ch} phần cho video ~{minutes} phút (AI tra web, mất vài phút)...", 0.02)
     from .claude_cli import ask_writer_json
     data = ask_writer_json(p, prompt, log, ["WebSearch", "WebFetch"], 1200, key="chapters")
@@ -455,9 +492,10 @@ def outline(pid: str, log) -> dict:
     th = data.get("thumb") if isinstance(data.get("thumb"), dict) else {}
     o = {"title": _s(data.get("title") or p.get("title"), 90), "subject": _s(data.get("subject") or y.get("subject"), 60),
          "question": _s(data.get("question") or y.get("question"), 200), "answer": _s(data.get("answer"), 400),
-         "thumb": {"line1": _s(th.get("line1") or (y.get("thumb") or {}).get("line1"), 16).upper(),
-                   "line2": _s(th.get("line2") or (y.get("thumb") or {}).get("line2"), 16).upper(),
+         "thumb": {"line1": thumb_line(th.get("line1") or (y.get("thumb") or {}).get("line1")),
+                   "line2": thumb_line(th.get("line2") or (y.get("thumb") or {}).get("line2")),
                    "who": _s(th.get("who") or (y.get("thumb") or {}).get("who") or data.get("subject"), 40)},
+         "thumb_options": thumb_options(data),
          "chapters": [{"title": _s(c["title"], 60), "goal": _s(c.get("goal"), 400),
                        "facts": [_s(f, 300) for f in (c.get("facts") or [])[:12] if f]} for c in chs],
          "facts": [{"fact": _s(f.get("fact"), 300), "source": _s(f.get("source"), 300)}
@@ -1469,6 +1507,27 @@ def cutout(im: Image.Image) -> tuple[Image.Image, bool]:
     return im, False
 
 
+def thumb_rows(l1: str, l2: str, maxw: int = 650, big: int = 124, small: int = 80) -> list[tuple]:
+    """Các hàng chữ thumbnail (chữ, màu, cỡ). Dòng dài (chữ nhỏ hơn `small` nếu để 1 hàng) → tự xuống 2 hàng, chữ vẫn to."""
+    out = []
+    for line, col in ((l1, WHITE), (l2, GOLD)):
+        if not line:
+            continue
+        sz = fit(line, big, maxw)
+        words = line.split()
+        if sz < small and len(words) >= 2:
+            best = min(range(1, len(words)), key=lambda k: abs(len(" ".join(words[:k])) - len(" ".join(words[k:]))))
+            parts = [" ".join(words[:best]), " ".join(words[best:])]
+            sz = min(fit(x, big, maxw) for x in parts)
+            out += [(x, col, sz) for x in parts]
+        else:
+            out.append((line, col, sz))
+    if sum(sz * 1.12 for _, _, sz in out) > 600:             # 4 hàng quá cao → thu đều cho vừa khung
+        k = 600 / sum(sz * 1.12 for _, _, sz in out)
+        out = [(t, c, sz * k) for t, c, sz in out]
+    return out
+
+
 def thumbnail(pid: str, log) -> None:
     p = P.load(pid)
     y = p.get("yt") or {}
@@ -1519,16 +1578,20 @@ def thumbnail(pid: str, log) -> None:
         im.alpha_composite(person, (px, TH - person.height))
     else:
         log("  ⚠️ Chưa có ảnh người cho thumbnail (bước 🖼️ Tìm ảnh) → thumbnail chỉ có chữ")
-    tl = Image.new("RGBA", (900, 520), (0, 0, 0, 0))
+    rows = thumb_rows(l1, l2)                               # chữ ở nửa trái (rộng ≤ 640), không đè mặt người bên phải
+    tl = Image.new("RGBA", (900, 720), (0, 0, 0, 0))
     td = ImageDraw.Draw(tl)
-    s1, s2 = fit(l1, 130, 640), fit(l2, 130, 640)          # chữ ở nửa trái, không đè mặt người bên phải
-    td.text((20, 40), l1, font=F(s1), fill=WHITE, stroke_width=6, stroke_fill=(0, 0, 0))
-    td.text((20, 230), l2, font=F(s2), fill=GOLD, stroke_width=6, stroke_fill=(0, 0, 0))
+    total = sum(sz * 1.12 for _, _, sz in rows)
+    y = max(10, (TH - total) / 2 - 20)
+    for txt, col, sz in rows:
+        # chữ nghiêng (affine bên dưới kéo hàng càng thấp càng sang trái) → bù lại để mọi hàng thẳng mép trái, không bị cắt
+        td.text((0.16 * y, y), txt, font=F(sz), fill=col, stroke_width=max(4, int(sz / 20)), stroke_fill=(0, 0, 0))
+        y += sz * 1.12
     tl = tl.transform(tl.size, Image.AFFINE, (1, 0.16, -40, 0, 1, 0), Image.BICUBIC)
     sh = Image.new("RGBA", tl.size, (0, 0, 0, 0))
     sh.putalpha(tl.getchannel("A").filter(ImageFilter.GaussianBlur(12)).point(lambda v: int(v * 0.8)))
-    im.alpha_composite(sh, (40, 130))
-    im.alpha_composite(tl, (30, 120))
+    im.alpha_composite(sh, (20, 10))
+    im.alpha_composite(tl, (10, 0))         # sau affine: mép trái chữ ở x ≈ 50
     out = P.pdir(pid) / "render" / "thumbnail.jpg"
     im.convert("RGB").save(out, quality=93)
     P.update(pid, lambda pp: pp.setdefault("yt", {}).__setitem__("thumb_file", "render/thumbnail.jpg"))
