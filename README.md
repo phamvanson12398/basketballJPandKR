@@ -1029,6 +1029,12 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
    - câu có số: sửa cả ô “lời máy đọc” (số viết thành chữ). Không sửa ô đó thì máy đọc đúng theo lời mới;
    - sửa xong hết thì bấm 🎬 Dựng video để cập nhật video.
 
+**✍️ Nói đủ, tròn vành rõ chữ:**
+- AI được dặn mỗi câu là 1 câu hoàn chỉnh (đủ chủ ngữ – vị ngữ, đủ ý), không câu cụt, không nói tắt, không teencode; tên cầu thủ lần đầu nói đủ họ tên.
+- AI lỡ viết tắt thì tool tự mở ra trong cả lời thoại lẫn lời máy đọc: HLV → huấn luyện viên, CLB → câu lạc bộ, CĐV → cổ động viên,
+  BXH → bảng xếp hạng, NHA → Ngoại hạng Anh, MU → Manchester United, ĐTQG → đội tuyển quốc gia, ko → không, đc → được…
+- Câu bạn tự sửa có chữ viết tắt thì lúc đọc giọng tool vẫn đọc đủ.
+
 **⏸ Ngắt nghỉ** (cho giọng bớt máy móc):
 - Mỗi câu là 1 cảnh; tool tự nghỉ sau mỗi câu theo dấu câu như người kể lấy hơi:
   dấu phẩy ~0,2 giây, dấu chấm ~0,45, chấm than ~0,55, câu hỏi ~0,7, “…” (ngừng trước tiết lộ) ~0,85;

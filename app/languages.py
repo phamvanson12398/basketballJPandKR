@@ -350,11 +350,39 @@ def sub_font(code: str | None, log=None) -> tuple[str | None, float]:
 DEFAULT_VI_READING = {
     "Barca": "Bát xa", "Barça": "Bát xa", "Juventus": "Giu-ven-tút", "Juve": "Giu-ve", "PSG": "Pê ét giê",
     "UEFA": "u-ê-pha", "FIFA": "phi-pha", "VAR": "va", "AFF": "a ép ép", "V-League": "vê lít",
-    "Man United": "Man U-nai-tịt", "Man Utd": "Man U-nai-tịt", "Man City": "Man Xi-ti", "Liverpool": "Li-vơ-pun",
+    "Manchester United": "Man-chét-xtơ U-nai-tịt", "Manchester City": "Man-chét-xtơ Xi-ti",
+    "Man United": "Man U-nai-tịt", "Man City": "Man Xi-ti", "Liverpool": "Li-vơ-pun",
     "Chelsea": "Chen-xi", "Arsenal": "A-xê-nan", "Tottenham": "Tốt-ten-ham", "Real Madrid": "Rê-an Ma-đrít",
     "Atletico": "At-lê-ti-cô", "Bayern": "Bai-ơn", "Dortmund": "Đoóc-mun", "Inter": "In-tơ", "AC Milan": "A-xê Mi-lan",
     "Mbappé": "Em-báp-pê", "Mbappe": "Em-báp-pê", "Haaland": "Ha-lan", "Messi": "Mét-xi", "Ronaldo": "Rô-nan-đô",
 }
+
+
+# ✍️ Nói đủ, không nói tắt (tiếng Việt, chế độ YouTube): AI lỡ viết tắt → tool mở ra (cả lời thoại lẫn lời máy đọc).
+# Chữ HOA khớp đúng hoa thường (tránh đụng chữ thường), teencode chữ thường khớp không phân biệt.
+VI_ABBR = {
+    "HLV": "huấn luyện viên", "CLB": "câu lạc bộ", "CĐV": "cổ động viên", "NHM": "người hâm mộ", "BTC": "ban tổ chức",
+    "ĐTQG": "đội tuyển quốc gia", "ĐTVN": "đội tuyển Việt Nam", "VĐV": "vận động viên", "SVĐ": "sân vận động",
+    "BXH": "bảng xếp hạng", "QBV": "Quả bóng vàng", "HCV": "huy chương vàng", "NHA": "Ngoại hạng Anh",
+    "TBN": "Tây Ban Nha", "ĐNÁ": "Đông Nam Á", "ĐNA": "Đông Nam Á", "VN": "Việt Nam", "TP.HCM": "Thành phố Hồ Chí Minh",
+    "MU": "Manchester United", "Man Utd": "Manchester United", "WC": "World Cup",
+}
+VI_SLANG = {"ko": "không", "k0": "không", "hok": "không", "đc": "được", "dc": "được", "vs": "gặp", "ng": "người", "nhg": "nhưng"}
+_ABBR_RX = None
+
+
+def expand_abbr(text: str) -> str:
+    """Mở chữ viết tắt / teencode: "HLV Flick" → "huấn luyện viên Flick", "ko" → "không". Đầu câu thì viết hoa chữ đầu."""
+    global _ABBR_RX
+    if not text:
+        return text
+    if _ABBR_RX is None:
+        ab = {k: v for k, v in VI_ABBR.items() if v}
+        _ABBR_RX = (re.compile(r"(?<![\w.])(" + "|".join(re.escape(k) for k in sorted(ab, key=len, reverse=True)) + r")(?![\w])"), ab,
+                    re.compile(r"(?<!\w)(" + "|".join(re.escape(k) for k in sorted(VI_SLANG, key=len, reverse=True)) + r")(?!\w)", re.I))
+    rx, ab, sl = _ABBR_RX
+    out = sl.sub(lambda m: VI_SLANG[m.group(1).lower()], rx.sub(lambda m: ab[m.group(1)], text))
+    return out[0].upper() + out[1:] if text[:1].isupper() and out[:1].islower() else out
 
 
 def vi_reading() -> dict:
@@ -367,6 +395,7 @@ def fix_reading(code: str | None, text: str) -> str:
     """Đổi tên riêng sang cách đọc quen tai (chỉ tiếng Việt): "Barca" → "Bát xa". Tên dài khớp trước ("Man City" trước "City")."""
     if code != "vi" or not text:
         return text
+    text = expand_abbr(text)              # câu bạn tự sửa có "HLV" vẫn đọc đủ "huấn luyện viên"
     table = {k.strip(): v.strip() for k, v in vi_reading().items() if str(k).strip() and str(v).strip()}
     if not table:
         return text

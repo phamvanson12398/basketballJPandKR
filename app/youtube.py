@@ -319,8 +319,14 @@ def suggest_ideas(count: int = 6, request: str = "", log=None) -> list[dict]:
 # ================================================================== ✍️ viết content
 STYLE = """## Giọng kể (rất quan trọng – học từ kênh mẫu)
 - Xưng "mình", gọi người xem là "anh em". Giọng kể chuyện cuốn hút như kể cho bạn bè nghe, câu ngắn, dễ đọc thành tiếng.
-- VIẾT ĐỂ ĐỌC THÀNH TIẾNG (máy đọc ngắt nghỉ theo dấu câu): đặt dấu phẩy ở chỗ người kể lấy hơi; xen câu dài với câu rất ngắn ("Và rồi… Vardy.");
-  trước 1 con số / tên / tiết lộ quan trọng dùng "…" để ngừng tạo kịch tính ("Tỉ lệ nhà cái cho Leicester là… năm nghìn ăn một.");
+- NÓI ĐỦ, TRÒN VÀNH RÕ CHỮ (rất quan trọng): mỗi câu là 1 câu HOÀN CHỈNH, đủ chủ ngữ – vị ngữ, đủ ý, người nghe không cần đoán.
+  Không câu cụt / câu chỉ có 1–2 chữ ("Và rồi… Vardy." ✗ → "Và rồi, người ghi bàn chính là Jamie Vardy." ✓).
+  KHÔNG viết tắt, không teencode, không kí hiệu: "huấn luyện viên" (không "HLV"), "câu lạc bộ" (không "CLB"), "cổ động viên" (không "CĐV"),
+  "Manchester United" (không "MU"), "Ngoại hạng Anh" (không "NHA"), "đội tuyển quốc gia", "không" (không "ko"), "được" (không "đc"), "gặp" (không "vs").
+  Tên cầu thủ lần đầu nhắc thì nói đủ họ tên (Jamie Vardy, Claudio Ranieri), sau đó mới gọi tên ngắn quen thuộc.
+  Không nuốt chữ, không bỏ lửng ("thì cũng…", "kiểu như là…"), không từ lóng khó hiểu.
+- VIẾT ĐỂ ĐỌC THÀNH TIẾNG (máy đọc ngắt nghỉ theo dấu câu): đặt dấu phẩy ở chỗ người kể lấy hơi;
+  trước 1 con số / tên / tiết lộ quan trọng dùng "…" NGAY TRONG CÂU để ngừng tạo kịch tính ("Tỉ lệ nhà cái cho Leicester là… năm nghìn ăn một.");
   dùng câu hỏi tu từ, câu cảm thán ở chỗ cần nhấn. Tránh câu dài liệt kê nhiều vế liền nhau không có dấu phẩy.
 - Mở đầu KỂ NHƯ PHIM 1 khoảnh khắc thật: địa điểm, ngày, phút, tỉ số, ai làm gì ("Sân Camp Nou, đêm 25/10… phút 87, tỉ số vẫn 1-1…").
   Dừng ở cao trào → tung 2–3 con số sốc → nêu định kiến / nghịch lý → đặt CÂU HỎI LỚN của cả video.
@@ -396,7 +402,7 @@ Câu hỏi lớn: {question}
 {prev}
 - Độ dài lời đọc: khoảng {chars} ký tự (≈ {sec} giây). Không ngắn hơn {min_chars} ký tự.
 - Chia thành các cảnh, mỗi cảnh ĐÚNG 1 câu (30–160 ký tự, ≈ 2–9 giây đọc) – tool tự nghỉ giữa các câu theo dấu câu;
-  câu có tiết lộ bất ngờ thì tách: cảnh trước kết bằng "…", cảnh sau là điều được tiết lộ. "tts" giữ nguyên dấu câu của "text" (dấu phẩy, "…", "?").
+  câu nào cũng phải đủ ý khi đứng một mình (không tách nửa câu sang cảnh sau). "tts" giữ nguyên dấu câu của "text" (dấu phẩy, "…", "?").
 {special}
 - "text": lời đọc đúng chính tả tiếng Việt (cũng dùng làm phụ đề).
 - "tts": lời đọc cho máy đọc – giống "text" nhưng số, tỉ số, ký hiệu viết thành chữ (VD "2-1" → "hai một", "phút 87" → "phút tám mươi bảy",
@@ -504,14 +510,15 @@ def write(pid: str, log) -> None:
         for sc in data.get("scenes") or []:
             if not isinstance(sc, dict) or not _s(sc.get("text"), 10):
                 continue
-            text = CHAPTER_WORDS.sub("", _s(sc["text"], 400)).strip()      # lỡ viết "Chương 1. …" → bỏ
+            from .languages import expand_abbr
+            text = expand_abbr(CHAPTER_WORDS.sub("", _s(sc["text"], 400)).strip())   # bỏ "Chương 1. …", mở chữ viết tắt (HLV → huấn luyện viên)
             if not text:
                 continue
             text = text[0].upper() + text[1:]
             vis = clean_visual(sc.get("visual"))
             if not vis:                                   # kiểu hình lạ / thẻ chương → ảnh
                 vis = {"type": "photo", "query": f"{o['subject']} football"}
-            tts_ = CHAPTER_WORDS.sub("", _s(sc.get("tts"), 600)).strip()
+            tts_ = expand_abbr(CHAPTER_WORDS.sub("", _s(sc.get("tts"), 600)).strip())
             scenes.append({"text": text, "tts": tts_ or text, "visual": vis, "chapter": i})
             got += 1
         if not got:

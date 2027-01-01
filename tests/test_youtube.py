@@ -273,5 +273,24 @@ class Pause(unittest.TestCase):
         self.assertNotIn("pause", q["scenes"][0])                         # trống = tự động
 
 
+class FullWords(unittest.TestCase):
+    def test_khong_viet_tat(self):
+        from app import languages as LG
+        self.assertEqual(LG.expand_abbr("HLV Flick đưa CLB lên đầu BXH."), "Huấn luyện viên Flick đưa câu lạc bộ lên đầu bảng xếp hạng.")
+        self.assertEqual(LG.expand_abbr("MU ko thắng đc"), "Manchester United không thắng được")
+        self.assertEqual(LG.expand_abbr("Samuel ở Mumbai"), "Samuel ở Mumbai")           # không đụng giữa chữ
+        self.assertIn("huấn luyện viên", LG.fix_reading("vi", "Ông là HLV giỏi"))       # câu tự sửa vẫn đọc đủ
+
+    def test_prompt_noi_du(self):
+        self.assertIn("NÓI ĐỦ, TRÒN VÀNH RÕ CHỮ", YT.STYLE)
+        self.assertNotIn("Và rồi… Vardy.\");", YT.STYLE)
+        p = YT.create({"title": "Đủ"})
+        ch = {"scenes": [{"text": "HLV Ranieri ko tin.", "tts": "HLV Ranieri ko tin.", "visual": {"type": "question", "line1": "a"}}]}
+        with mock.patch("app.claude_cli.ask_writer_json", side_effect=[OUTLINE, ch, ch, ch]):
+            YT.write(p["id"], log)
+        sc = P.load(p["id"])["scenes"][0]
+        self.assertEqual((sc["text"], sc["tts"]), ("Huấn luyện viên Ranieri không tin.", "Huấn luyện viên Ranieri không tin."))
+
+
 if __name__ == "__main__":
     unittest.main()
