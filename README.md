@@ -1050,6 +1050,9 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
 **🗣️ Cách đọc tên riêng** (trang YouTube):
 - Máy đọc hay đọc tên nước ngoài theo chữ viết (VD “Barca” thành “bác ca”).
 - Bảng có sẵn một số tên hay gặp (Barca = Bát xa, Chelsea = Chen-xi, Mbappé = Em-báp-pê…). Mỗi dòng: `chữ viết = cách đọc`, sửa / thêm / xóa tùy ý rồi bấm 💾 Lưu cách đọc.
+- **Tự thêm cách đọc:** trước khi đọc giọng (🎙️ Đọc giọng / 🎙️ Đọc lại câu này), tool tìm mọi từ nước ngoài chưa có trong bảng
+  (Southampton, Leicester, Ranieri…), hỏi AI 1 lần cách bình luận viên Việt hay đọc (Southampton = Xao-thăm-tơn) rồi tự thêm vào bảng.
+  Nhật ký ghi rõ từ nào được thêm; đọc chưa đúng ý thì sửa dòng đó trong bảng rồi đọc lại câu.
 - Tool chỉ đổi lúc đọc giọng; chữ trên video, phụ đề, mô tả vẫn giữ tên gốc.
 - Sửa bảng xong thì bấm 🎙️ Đọc lại câu này ở các câu có tên đó.
 

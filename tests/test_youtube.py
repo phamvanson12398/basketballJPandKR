@@ -310,5 +310,36 @@ class ThumbText(unittest.TestCase):
         self.assertEqual(YT.thumb_line("một hai ba bốn năm sáu bảy tám chín"), "MỘT HAI BA BỐN NĂM SÁU")   # cắt ở dấu cách
 
 
+class ForeignWords(unittest.TestCase):
+    def test_nhan_ra_tu_nuoc_ngoai(self):
+        from app import languages as LG
+        self.assertEqual(LG.foreign_words("Southampton thua Leicester, Ranieri cười. Em-báp-pê, Xao-thăm-tơn, nguyễn, khuya, giường."),
+                         ["Southampton", "Leicester", "Ranieri"])
+
+    def test_tu_them_cach_doc(self):
+        from app import languages as LG
+        C.save_settings({"vi_reading": {"Barca": "Bát xa"}})
+        self.addCleanup(C.save_settings, {"vi_reading": None})
+        self.assertTrue(LG.is_reading("Lét-xtơ") and LG.is_reading("Prê-mi-ơ Lích"))
+        self.assertFalse(LG.is_reading("Southampton") or LG.is_reading("Ra-ni-e-ri Jones"))
+        p = YT.create({"title": "Đọc tên"})
+        P.update(p["id"], lambda pp: pp.update(scenes=[
+            {"id": "s001", "text": "Southampton gặp Barca.", "tts": "Southampton gặp Barca.", "chunks": ["x"], "visual": {"type": "question", "line1": "a"}},
+            {"id": "s002", "text": "Leicester và Ranieri.", "tts": "Leicester và Ranieri.", "chunks": ["x"], "visual": {"type": "question", "line1": "a"}}]))
+        ans = {"items": {"Southampton": "Xao-thăm-tơn", "leicester": "Lét-xtơ", "Ranieri": "Ranieri"}}    # cách đọc còn chữ Tây → bỏ
+        with mock.patch("app.claude_cli.ask_writer_json", return_value=ans) as m:
+            added = YT.ensure_readings(p["id"], log)
+        self.assertIn("- Southampton", m.call_args.args[1])
+        self.assertNotIn("- Barca", m.call_args.args[1])                     # đã có trong bảng → không hỏi
+        self.assertEqual(added, {"Southampton": "Xao-thăm-tơn", "Leicester": "Lét-xtơ"})
+        self.assertEqual(LG.fix_reading("vi", "Southampton gặp Barca"), "Xao-thăm-tơn gặp Bát xa")
+        with mock.patch("app.claude_cli.ask_writer_json", return_value=ans) as m:
+            YT.ensure_readings(p["id"], log, ["s001"])
+        m.assert_not_called()                                                # câu s001 đã đủ cách đọc
+        with mock.patch("app.claude_cli.ask_writer_json", side_effect=RuntimeError("AI lỗi")):
+            self.assertEqual(YT.ensure_readings(p["id"], log), {})           # AI lỗi → vẫn đọc tiếp
+        C.save_settings({"vi_reading": None})
+
+
 if __name__ == "__main__":
     unittest.main()

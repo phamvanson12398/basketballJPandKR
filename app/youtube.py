@@ -585,6 +585,62 @@ def _count_types(scenes) -> list:
 
 
 # ================================================================== 🎙️ giọng đọc
+READING_PROMPT = """Bạn là bình luận viên bóng đá người Việt. Máy đọc tiếng Việt không đọc được tên / từ nước ngoài (nó đánh vần theo chữ Việt,
+VD "Southampton" thành "sô-u-tham-tôn"). Hãy viết CÁCH ĐỌC kiểu người Việt hay nói cho từng từ dưới đây.
+
+## Quy tắc
+- Viết bằng âm tiết tiếng Việt có dấu, các âm tiết của 1 từ nối bằng dấu gạch ngang, đọc lên nghe giống cách bình luận viên / người hâm mộ Việt Nam nói.
+  VD: Southampton → Xao-thăm-tơn, Leicester → Lét-xtơ, Ranieri → Ra-ni-ê-ri, Vardy → Va-đi, Chelsea → Chen-xi, Barca → Bát xa,
+  Mbappé → Em-báp-pê, Guardiola → Goa-đi-ô-la, Arteta → Ác-tê-ta, UEFA → u-ê-pha, Premier → Prê-mi-ơ, League → Lích.
+- Từ viết tắt tiếng Anh đọc theo cách người Việt quen (VAR → va, PSG → pê ét giê).
+- Chỉ viết cách đọc, không giải thích.
+
+## Các từ cần cách đọc (ngữ cảnh: video bóng đá "{title}")
+{words}
+
+## Trả về JSON (chỉ JSON): {{"items": {{"Southampton": "Xao-thăm-tơn", "...": "..."}}}}
+"""
+
+
+def ensure_readings(pid: str, log, only: list[str] | None = None) -> dict:
+    """🗣️ Trước khi đọc: tìm từ nước ngoài chưa có cách đọc → hỏi AI 1 lần → tự thêm vào bảng Cách đọc tên riêng (sửa lại được)."""
+    from . import languages as LG
+    p = P.load(pid)
+    words = []
+    for s in p.get("scenes") or []:
+        if only and s["id"] not in only:
+            continue
+        for w in LG.foreign_words(LG.fix_reading("vi", s.get("tts") or s.get("text") or "")):
+            if w not in words:
+                words.append(w)
+    if not words:
+        return {}
+    words = words[:150]
+    log(f"🗣️ {len(words)} từ nước ngoài chưa có cách đọc → hỏi AI cách người Việt hay đọc: {', '.join(words[:12])}{'…' if len(words) > 12 else ''}")
+    try:
+        from .claude_cli import ask_writer_json
+        data = ask_writer_json(p, READING_PROMPT.format(title=p.get("title", ""), words="\n".join(f"- {w}" for w in words)),
+                               log, None, 300, key="items")
+    except Exception as e:  # noqa: BLE001 – không hỏi được thì vẫn đọc (có thể đọc sai tên)
+        log(f"  ⚠️ Chưa hỏi được cách đọc ({str(e)[:120]}) → đọc như chữ viết; sửa tay ở 🗣️ Cách đọc tên riêng")
+        return {}
+    items = data.get("items") if isinstance(data.get("items"), dict) else {}
+    want = {w.lower(): w for w in words}
+    ok = {}
+    for k, v in items.items():
+        k, v = _s(k, 60), _s(v, 80)
+        if k.lower() in want and v and LG.is_reading(v) and v.lower() != k.lower():   # cách đọc phải là âm tiết kiểu Việt
+            ok[want[k.lower()]] = v
+    added = LG.add_readings(ok)
+    if added:
+        log("  ✅ Đã thêm cách đọc: " + ", ".join(f"{k} → {v}" for k, v in list(added.items())[:15])
+            + (" …" if len(added) > 15 else "") + " (sửa được ở 🗣️ Cách đọc tên riêng)")
+    miss = [w for w in words if w not in ok]
+    if miss:
+        log(f"  ⚠️ Chưa có cách đọc cho: {', '.join(miss[:15])} → máy đọc như chữ viết")
+    return added
+
+
 def voice(pid: str, log) -> None:
     from . import tts
     p = P.load(pid)
@@ -594,6 +650,7 @@ def voice(pid: str, log) -> None:
     if not todo:
         log("🎙️ Các cảnh đã có giọng đọc → bỏ qua")
         return
+    ensure_readings(pid, log, todo)
     tts.synth(pid, log, only=todo if len(todo) < len(p["scenes"]) else None)
 
 
@@ -605,6 +662,7 @@ def reread(pid: str, log, only: list[str]) -> None:
     if not ids:
         raise RuntimeError("Không thấy lời thoại cần đọc lại")
     log(f"🎙️ Đọc lại {len(ids)} lời thoại: {', '.join(ids)}")
+    ensure_readings(pid, log, ids)
     tts.synth(pid, log, only=ids)
 
     def apply(pp):

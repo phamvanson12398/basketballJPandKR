@@ -385,6 +385,53 @@ def expand_abbr(text: str) -> str:
     return out[0].upper() + out[1:] if text[:1].isupper() and out[:1].islower() else out
 
 
+# 🔎 Nhận ra từ nước ngoài trong câu tiếng Việt (để hỏi AI cách đọc): tiếng Việt chỉ có âm tiết đơn dạng
+# [phụ âm đầu][vần][phụ âm cuối]; từ không ghép được theo khuôn đó (Southampton, Leicester, Ranieri, UEFA…) là từ nước ngoài.
+_VI_SYL = re.compile(r"^(ngh|ng|gh|gi|ch|kh|nh|ph|qu|th|tr|b|c|d|g|h|k|l|m|n|p|r|s|t|v|x)?[aeiouy]{1,3}(ch|ng|nh|c|m|n|p|t)?$")
+_WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
+
+
+def _plain(w: str) -> str:
+    import unicodedata
+    w = w.lower().replace("đ", "d")
+    return "".join(c for c in unicodedata.normalize("NFD", w) if unicodedata.category(c) != "Mn")
+
+
+def is_vi_word(w: str) -> bool:
+    """Mọi âm tiết (tách theo dấu gạch) đều là âm tiết tiếng Việt hợp lệ."""
+    parts = [p for p in re.split(r"['’-]", w) if p]
+    return bool(parts) and all(_VI_SYL.match(_plain(p)) for p in parts)
+
+
+_READ_SYL = re.compile(r"^[bcdghklmnpqrstvx]{0,3}[aeiouy]{1,3}[bcdghklmnpqrstvx]{0,3}$")
+
+
+def is_reading(v: str) -> bool:
+    """Cách đọc hợp lệ cho máy đọc tiếng Việt: toàn chữ Việt (không f/j/w/z), mỗi âm tiết kiểu phiên âm ("Lét-xtơ", "Prê-mi-ơ")."""
+    ws = _WORD.findall(v or "")
+    return bool(ws) and all(_READ_SYL.match(_plain(p)) for w in ws for p in re.split(r"['’-]", w) if p)
+
+
+def foreign_words(text: str) -> list[str]:
+    """Các từ nước ngoài trong câu (giữ thứ tự, bỏ trùng): "Southampton thua Leicester" → ["Southampton", "Leicester"]."""
+    out = []
+    for w in _WORD.findall(text or ""):
+        if len(w) >= 2 and not is_vi_word(w) and w not in out:
+            out.append(w)
+    return out
+
+
+def add_readings(items: dict) -> dict:
+    """Thêm cách đọc mới vào bảng 🗣️ (không đè dòng bạn đã có). Trả về các dòng đã thêm."""
+    from .config import save_settings
+    cur = vi_reading()
+    low = {k.lower() for k in cur}
+    new = {k: v for k, v in items.items() if k and v and k.lower() not in low and v.strip().lower() != k.lower()}
+    if new:
+        save_settings({"vi_reading": dict(cur, **new)})
+    return new
+
+
 def vi_reading() -> dict:
     from .config import load_settings
     d = load_settings().get("vi_reading")
