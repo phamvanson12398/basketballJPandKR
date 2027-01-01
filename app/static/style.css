@@ -544,3 +544,4 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .yt-thopt b { color: #fff; }
 .yt-thopt .gold { color: #ffcc33; }
 .yt-thopt.on { box-shadow: 0 0 0 2px #3cff78 inset; }
+.yt-steps .yt-names { box-shadow: 0 0 0 2px #f59e0b inset; }

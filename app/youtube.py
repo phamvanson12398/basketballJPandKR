@@ -593,6 +593,9 @@ VD "Southampton" thành "sô-u-tham-tôn"). Hãy viết CÁCH ĐỌC kiểu ngư
   VD: Southampton → Xao-thăm-tơn, Leicester → Lét-xtơ, Ranieri → Ra-ni-ê-ri, Vardy → Va-đi, Chelsea → Chen-xi, Barca → Bát xa,
   Mbappé → Em-báp-pê, Guardiola → Goa-đi-ô-la, Arteta → Ác-tê-ta, UEFA → u-ê-pha, Premier → Prê-mi-ơ, League → Lích.
 - Từ viết tắt tiếng Anh đọc theo cách người Việt quen (VAR → va, PSG → pê ét giê).
+- ĐỌC LIỀN, NHANH như bình luận viên nói (không đánh vần từng chữ): càng ÍT âm tiết càng tốt, gộp phụ âm cuối vào âm tiết
+  (Leicester → Lét-xtơ, không phải Lê-i-xét-tơ; Southampton → Xao-thăm-tơn, không phải Sâu-tham-tôn), bỏ âm câm.
+- Ưu tiên thanh ngang hoặc thanh sắc (đọc nhanh, nhẹ); hạn chế dấu nặng, hỏi, ngã (làm giọng chậm và nặng).
 - Chỉ viết cách đọc, không giải thích.
 
 ## Các từ cần cách đọc (ngữ cảnh: video bóng đá "{title}")
@@ -652,6 +655,65 @@ def voice(pid: str, log) -> None:
         return
     ensure_readings(pid, log, todo)
     tts.synth(pid, log, only=todo if len(todo) < len(p["scenes"]) else None)
+    _mark_read(pid, todo)
+
+
+def _read_as(s: dict) -> str:
+    from .languages import fix_reading
+    return fix_reading("vi", s.get("tts") or s.get("text") or "")
+
+
+def _mark_read(pid: str, ids: list[str]) -> None:
+    """Ghi nhớ câu đã được đọc theo cách đọc nào (để sau này sửa bảng cách đọc thì biết câu nào cần đọc lại)."""
+    def apply(pp):
+        for s in pp.get("scenes") or []:
+            if s["id"] in ids and s.get("audio") and not s.get("audio_stale"):
+                s["read_as"] = _read_as(s)
+    P.update(pid, apply)
+
+
+def names_todo(p: dict) -> list[str]:
+    """Câu đã đọc nhưng tên nước ngoài có thể đọc sai: video cũ (chưa ghi nhớ) có tên nước ngoài / tên trong bảng,
+    hoặc bảng 🗣️ Cách đọc đã đổi so với lúc đọc."""
+    from .languages import foreign_words
+    out = []
+    for s in p.get("scenes") or []:
+        if not s.get("audio") or s.get("audio_stale"):
+            continue
+        now, raw = _read_as(s), s.get("tts") or s.get("text") or ""
+        if s.get("read_as") is None:
+            if now != raw or foreign_words(raw):
+                out.append(s["id"])
+        elif now != s["read_as"]:
+            out.append(s["id"])
+    return out
+
+
+def fix_names(pid: str, log) -> None:
+    """🗣️ Video cũ đọc sai tên nước ngoài: thêm cách đọc → chỉ đọc lại các câu có tên → dựng lại video + mô tả (nếu đã dựng)."""
+    from . import tts
+    p = P.load(pid)
+    if not any(s.get("audio") for s in p.get("scenes") or []):
+        raise RuntimeError("Video chưa đọc giọng – bấm 🎙️ Đọc giọng (tool tự lo cách đọc tên).")
+    ensure_readings(pid, log, [s["id"] for s in p["scenes"] if s.get("audio")])
+    ids = names_todo(P.load(pid))
+    if not ids:
+        log("✅ Không có câu nào cần đọc lại tên – mọi câu đã đọc đúng theo bảng 🗣️ Cách đọc tên riêng")
+        return
+    log(f"🗣️ Đọc lại {len(ids)} câu có tên nước ngoài: {', '.join(ids[:20])}{'…' if len(ids) > 20 else ''}", 0.05)
+    tts.synth(pid, log, only=ids)
+    _mark_read(pid, ids)
+    had_video = bool(p.get("output"))
+
+    def apply(pp):
+        pp["output"] = ""
+        pp.setdefault("yt", {})["desc"] = ""
+    P.update(pid, apply)
+    if had_video:
+        log("🎬 Dựng lại video với giọng mới...")
+        render(pid, log)
+        description(pid, log)
+    log(f"✅ Đã sửa {len(ids)} câu đọc sai tên")
 
 
 def reread(pid: str, log, only: list[str]) -> None:
@@ -664,6 +726,7 @@ def reread(pid: str, log, only: list[str]) -> None:
     log(f"🎙️ Đọc lại {len(ids)} lời thoại: {', '.join(ids)}")
     ensure_readings(pid, log, ids)
     tts.synth(pid, log, only=ids)
+    _mark_read(pid, ids)
 
     def apply(pp):
         pp["output"] = ""

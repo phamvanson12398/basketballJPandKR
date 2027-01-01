@@ -1053,6 +1053,10 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
 - **Tự thêm cách đọc:** trước khi đọc giọng (🎙️ Đọc giọng / 🎙️ Đọc lại câu này), tool tìm mọi từ nước ngoài chưa có trong bảng
   (Southampton, Leicester, Ranieri…), hỏi AI 1 lần cách bình luận viên Việt hay đọc (Southampton = Xao-thăm-tơn) rồi tự thêm vào bảng.
   Nhật ký ghi rõ từ nào được thêm; đọc chưa đúng ý thì sửa dòng đó trong bảng rồi đọc lại câu.
+- Lúc đọc, dấu gạch trong cách đọc được đổi thành dấu cách ("Xao-thăm-tơn" → "Xao thăm tơn") để máy đọc liền, không ngắt từng tiếng;
+  AI được dặn phiên âm ít âm tiết, đọc nhanh như bình luận viên, ưu tiên thanh ngang / sắc.
+- **Video cũ** (đọc giọng trước khi có tính năng này, hoặc bạn vừa sửa bảng): trong video hiện nút **🗣️ Sửa tên đọc sai (N câu)** →
+  tool thêm cách đọc còn thiếu, chỉ đọc lại các câu có tên nước ngoài rồi tự dựng lại video + mô tả.
 - Tool chỉ đổi lúc đọc giọng; chữ trên video, phụ đề, mô tả vẫn giữ tên gốc.
 - Sửa bảng xong thì bấm 🎙️ Đọc lại câu này ở các câu có tên đó.
 

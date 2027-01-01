@@ -3324,11 +3324,13 @@ function ytOpen(p) {
   const st = ytStage(p), idx = YT_STEPS.findIndex(x => x[0] === st), running = p.job && p.job.status === 'running';
   $('#ytSteps').innerHTML = `<button class="primary" data-s="all" ${running || st === 'done' ? 'disabled' : ''}>▶ Làm hết${st !== 'done' && idx > 0 ? ' (tiếp từ bước ' + (idx + 1) + ')' : ''}</button>`
     + YT_STEPS.map(([k, l], i) => `<button class="${i < idx || st === 'done' ? 'soft done' : i === idx ? 'soft cur' : 'soft'}" data-s="${k}" ${running ? 'disabled' : ''}>${i < idx || st === 'done' ? '✅ ' : ''}${l}</button>`).join('')
+    + (p.yt_names_todo && !running ? `<button class="soft yt-names" id="ytBtnNames" title="Thêm cách đọc tên nước ngoài, chỉ đọc lại các câu có tên rồi dựng lại video">🗣️ Sửa tên đọc sai (${p.yt_names_todo} câu)</button>` : '')
     + (running ? '<button class="ghost danger" id="ytBtnStop">⏹ Dừng</button>' : '');
   $$('#ytSteps button[data-s]').forEach(b => b.onclick = async () => {
     if (b.dataset.s === 'write' && (YT.scenes || []).length && !confirm('Viết lại toàn bộ content? Content, giọng đọc và video cũ sẽ bị thay.')) return;
     await api(`/api/yt/${YT.id}/run`, {method: 'POST', json: {step: b.dataset.s}}); ytRefresh();
   });
+  if ($('#ytBtnNames')) $('#ytBtnNames').onclick = async () => { await api(`/api/yt/${YT.id}/fix_names`, {method: 'POST'}); ytRefresh(); };
   if ($('#ytBtnStop')) $('#ytBtnStop').onclick = async () => { await api(`/api/yt/${YT.id}/stop`, {method: 'POST'}).catch(() => {}); ytRefresh(); };
   const y = p.yt || {};
   $('#ytVideoBox').innerHTML = p.output ? `<h3>🎬 Video</h3><video src="${ytf(p.output)}" controls preload="metadata"></video>

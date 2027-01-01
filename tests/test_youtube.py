@@ -247,7 +247,7 @@ class Reading(unittest.TestCase):
         self.assertEqual(LG.fix_reading("vi", "Barcelona"), "Barcelona")          # không đổi giữa chữ
         self.assertEqual(LG.fix_reading("ja", "Barca"), "Barca")                  # chỉ tiếng Việt
         yt_reading_put({"items": {"Barca": "Bác-xa", "Flick": "Phờ-lích", " ": "x"}})
-        self.assertEqual(LG.fix_reading("vi", "Barca của Flick"), "Bác-xa của Phờ-lích")
+        self.assertEqual(LG.fix_reading("vi", "Barca của Flick"), "Bác xa của Phờ lích")
         self.assertEqual(LG.fix_reading("vi", "Chelsea"), "Chelsea")              # bạn xóa khỏi bảng → đọc như chữ viết
         C.save_settings({"vi_reading": None})
 
@@ -332,13 +332,38 @@ class ForeignWords(unittest.TestCase):
         self.assertIn("- Southampton", m.call_args.args[1])
         self.assertNotIn("- Barca", m.call_args.args[1])                     # đã có trong bảng → không hỏi
         self.assertEqual(added, {"Southampton": "Xao-thăm-tơn", "Leicester": "Lét-xtơ"})
-        self.assertEqual(LG.fix_reading("vi", "Southampton gặp Barca"), "Xao-thăm-tơn gặp Bát xa")
+        self.assertEqual(LG.fix_reading("vi", "Southampton gặp Barca, tỉ số 2-1"), "Xao thăm tơn gặp Bát xa, tỉ số 2-1")   # đọc liền, tỉ số giữ
         with mock.patch("app.claude_cli.ask_writer_json", return_value=ans) as m:
             YT.ensure_readings(p["id"], log, ["s001"])
         m.assert_not_called()                                                # câu s001 đã đủ cách đọc
         with mock.patch("app.claude_cli.ask_writer_json", side_effect=RuntimeError("AI lỗi")):
             self.assertEqual(YT.ensure_readings(p["id"], log), {})           # AI lỗi → vẫn đọc tiếp
         C.save_settings({"vi_reading": None})
+
+
+class OldVideoNames(unittest.TestCase):
+    def test_sua_ten_doc_sai_video_cu(self):
+        C.save_settings({"vi_reading": {"Barca": "Bát xa"}})
+        self.addCleanup(C.save_settings, {"vi_reading": None})
+        p = YT.create({"title": "Cũ"})
+        q = {"type": "question", "line1": "a"}
+        P.update(p["id"], lambda pp: pp.update(output="render/youtube.mp4", scenes=[
+            {"id": "s001", "text": "Barca thắng.", "tts": "Barca thắng.", "chunks": ["x"], "audio": "a.wav", "visual": q},
+            {"id": "s002", "text": "Trời mưa.", "tts": "Trời mưa.", "chunks": ["x"], "audio": "b.wav", "visual": q},
+            {"id": "s003", "text": "Southampton thua.", "tts": "Southampton thua.", "chunks": ["x"], "audio": "c.wav", "visual": q}]))
+        self.assertEqual(YT.names_todo(P.load(p["id"])), ["s001", "s003"])      # video cũ: câu có tên
+        seen = {}
+        with mock.patch("app.claude_cli.ask_writer_json", return_value={"items": {"Southampton": "Xao-thăm-tơn"}}), \
+                mock.patch("app.tts.synth", side_effect=lambda pid, log, only=None: seen.setdefault("only", only)), \
+                mock.patch("app.youtube.render") as r, mock.patch("app.youtube.description"):
+            YT.fix_names(p["id"], log)
+        self.assertEqual(seen["only"], ["s001", "s003"])                          # chỉ đọc lại câu có tên
+        r.assert_called_once()                                                    # đã có video → dựng lại
+        pp = P.load(p["id"])
+        self.assertEqual(pp["scenes"][2]["read_as"], "Xao thăm tơn thua.")
+        self.assertEqual(YT.names_todo(pp), [])
+        C.save_settings({"vi_reading": {"Barca": "Bác-xa", "Southampton": "Xao-thăm-tơn"}})
+        self.assertEqual(YT.names_todo(P.load(p["id"])), ["s001"])                # sửa bảng → đúng câu bị ảnh hưởng
 
 
 if __name__ == "__main__":

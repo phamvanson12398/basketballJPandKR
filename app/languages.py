@@ -449,7 +449,10 @@ def fix_reading(code: str | None, text: str) -> str:
     keys = sorted(table, key=len, reverse=True)
     low = {k.lower(): table[k] for k in keys}
     rx = re.compile(r"(?<!\w)(" + "|".join(re.escape(k) for k in keys) + r")(?!\w)", re.I)
-    return rx.sub(lambda m: low.get(m.group(1).lower(), m.group(1)), text)
+    text = rx.sub(lambda m: low.get(m.group(1).lower(), m.group(1)), text)
+    # "Xao-thăm-tơn" → "Xao thăm tơn": dấu gạch giữa chữ làm máy đọc ngắt từng tiếng (chậm, rời rạc) → đọc liền như chữ Việt.
+    # Chỉ giữa 2 chữ cái (tỉ số "2-1" giữ nguyên).
+    return re.sub(r"(?<=[^\W\d_])[-‐‑](?=[^\W\d_])", " ", text)
 
 
 def flag(code: str | None) -> str:

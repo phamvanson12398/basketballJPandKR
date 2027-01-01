@@ -130,6 +130,9 @@ def get_project(pid: str):
     p["bgm_resolved"] = resolve_bgm(p)
     p["eff_layout"] = resolve_layout(p)      # bố cục thực tế (kể cả khi kiểu video được tự đoán)
     p["check"] = P.check_state(p)            # 👀 đã xem lại chưa
+    if p.get("platform") == "youtube":
+        from .youtube import names_todo
+        p["yt_names_todo"] = len(names_todo(p))   # 🗣️ số câu có thể đọc sai tên (video cũ / bảng cách đọc đã đổi)
     return p
 
 
@@ -822,6 +825,16 @@ def yt_tts(pid: str, data: dict = Body(...)):
         raise HTTPException(400, "chưa chọn lời thoại")
     try:
         return jobs.start(pid, "yt_tts", YT.reread, only)
+    except RuntimeError as e:
+        _err(e)
+
+
+@app.post("/api/yt/{pid}/fix_names")
+def yt_fix_names(pid: str):
+    """🗣️ Video cũ đọc sai tên nước ngoài → chỉ đọc lại các câu có tên + dựng lại."""
+    from . import youtube as YT
+    try:
+        return jobs.start(pid, "yt_names", YT.fix_names)
     except RuntimeError as e:
         _err(e)
 
