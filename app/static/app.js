@@ -1706,12 +1706,11 @@ function ideaInfoText(i) {
   if (drop.length) parts.push(`🧹 AI đưa ${i.raw} ý tưởng, bỏ ${drop.join(', ')}`);
   if (i.error === 'time') parts.push('⌛ đã quá 20 phút nên dừng hỏi bù');
   else if (i.error) parts.push('⚠️ lượt hỏi bù bị lỗi, giữ các ý tưởng đã có');
-  const era = i.eras && i.eras.length ? `⏳ Lần này đào mốc: <b>${i.eras.map(e => esc(e) + (i.era_hits && i.era_hits[e] != null ? ` (${i.era_hits[e]} ý tưởng)` : '')).join(', ')}</b> – lần sau tool tự đào mốc khác` : '';
-  if (i.got >= i.asked && !i.timeouts) return era;                 // đủ số → chỉ báo mốc đã đào
+  if (i.got >= i.asked && !i.timeouts) return '';                  // đủ số, không có gì đáng báo
   const head = i.got < i.asked ? `ℹ️ Có ${i.got}/${i.asked} ý tưởng.` : `ℹ️ Đủ ${i.got}/${i.asked} ý tưởng.`;
   const tip = i.got < i.asked && i.drop_dup >= Math.max(3, i.raw / 2)
     ? '. Ngách này đã gợi ý / làm nhiều rồi → thử đổi Kiểu ý tưởng, gõ tên nhân vật ở ô yêu cầu, hoặc chọn ngách gần đó.' : '';
-  return `<b>${head}</b> ${esc(parts.join(' · '))}${tip}${era ? '<br>' + era : ''}`;
+  return `<b>${head}</b> ${esc(parts.join(' · '))}${tip}`;
 }
 function renderIdeaCards(sel, list, before) {
   $(sel).innerHTML = list.map((x, i) => `<div class="idea">
