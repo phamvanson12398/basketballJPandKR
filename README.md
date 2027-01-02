@@ -1234,3 +1234,14 @@ Chọn ở ô **Kiểu video** (bóng chày, bóng đá, bóng rổ, boxing, eSp
   kẻ lưới tọa độ rồi hỏi **AI xem ảnh** (Antigravity / Gemini / Claude theo Cài đặt) vị trí đối tượng; xuất video thì vẽ dấu đúng chỗ
   (giây 0,3–2,2 của cảnh). Đổi ảnh / đoạn video / vùng cắt → tự tìm lại khi xuất. Nút **🎯 AI khoanh lại** ở bước Ảnh & video;
   ô "AI đã tìm" ở từng cảnh cho biết kết quả. AI không thấy đối tượng → cảnh đó không vẽ dấu (không đoán bừa).
+
+## 📊 Số liệu MLB thật + 🎲 mô phỏng mùa giải (đang làm, giai đoạn 1)
+
+- `app/mlbdata.py`: lấy WAR của mọi cầu thủ theo từng mùa từ Baseball-Reference (`war_daily_bat.txt`, `war_daily_pitch.txt`),
+  quốc tịch / vị trí / thành tích đội từ MLB Stats API. Lưu ở `library/mlb/`, tự làm mới mỗi tuần.
+  - `by_country("Japan")`: mọi mùa của cầu thủ sinh ở Nhật (hoặc `"South Korea"`…).
+  - `peak_seasons`: mỗi người lấy 1 mùa đỉnh cao. `build_team`: xếp 9 vị trí đánh + 5 ném chính + 7 ném phụ theo vị trí họ đã chơi.
+  - Mùa rút ngắn (2020: 60 trận) được quy về 162 trận.
+- `app/mlbsim.py`: số trận thắng dự kiến = đội “toàn cầu thủ thay thế” (~47,6 trận) + tổng WAR, rồi chạy 10.000 mùa ngẫu nhiên
+  (có dao động phong độ / chấn thương) → trung bình, khoảng thường gặp, biểu đồ phân bố, % vượt kỷ lục 116 trận.
+- Máy cần mở được `www.baseball-reference.com` và `statsapi.mlb.com`.
