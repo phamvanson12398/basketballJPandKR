@@ -57,6 +57,34 @@ class Roster(Case):
         self.assertEqual(r[0]["story_type"], "money")                        # video viết kiểu tiền & chuyện đời
         self.assertEqual((info["roster"]["total"], info["roster"]["picked"], info["roster"]["got"]), (40, 7, 3))
 
+    def test_tu_bat_cho_luong_thuong_va_luot_bu_nguoi_moi(self):
+        names = [f"選手{i:02d}" for i in range(60)]
+        with mock.patch("app.claude_cli.ask", return_value=PL(*names)):
+            RO.build("ja", "ja", log=lambda *a: None)
+        groups = []
+
+        def answer(prompt, **kw):                                             # lượt 1 chỉ ra 2 ý tưởng → tool hỏi bù
+            part = prompt.split("今回の主役")[1]
+            g = [n for n in names if f"- {n}（" in part]
+            groups.append(g)
+            self.assertIn("年俸・契約金", part)                                # 💰 → dặn đúng chuyện lương, thưởng
+            return IDEAS(*g[:2])
+        info = {}
+        with mock.patch.object(extras, "ask", side_effect=answer):
+            r = extras.suggest_ideas("ja", "プロ野球", count=5, story="salary", info=info)
+        self.assertGreaterEqual(len(groups), 2)
+        self.assertFalse(set(groups[0]) & set(groups[1]))                    # lượt bù giao nhóm người mới
+        self.assertGreaterEqual(len(r), 4)
+        self.assertEqual(info["roster"]["got"], len(r))
+
+    def test_chua_lap_duoc_danh_sach_van_goi_y(self):
+        info = {}
+        with mock.patch("app.claude_cli.ask", side_effect=RuntimeError("AI lỗi")), \
+                mock.patch.object(extras, "ask", return_value=IDEAS("A")) as a:
+            r = extras.suggest_ideas("ja", "プロ野球", count=1, story="money", info=info)
+        self.assertEqual(len(r), 1)
+        self.assertNotIn("今回の主役", a.call_args.args[0])
+
     def test_khong_phai_bong_chay_thi_nhu_tien(self):
         info = {}
         with mock.patch.object(extras, "ask", return_value=IDEAS("A")) as a:

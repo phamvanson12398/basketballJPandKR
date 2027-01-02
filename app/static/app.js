@@ -1659,7 +1659,7 @@ function ideaStoryOpts() {
   const isBaseball = /bóng chày|野球|npb|mlb|kbo|야구|baseball|甲子園/i.test($('#ideaNiche').value);   // 👤 chỉ có cho bóng chày
   const ro = $('#ideaStory option[value="roster"]');
   if (ro) { ro.hidden = ro.disabled = !isBaseball; }
-  if (!isBaseball && $('#ideaStory').value === 'roster') $('#ideaStory').value = 'money';
+  if ($('#ideaStory').value === 'roster') $('#ideaStory').value = 'money';   // 👤 giờ tự bật cho 💴 / 💰 bóng chày
 }
 $('#ideaNiche').addEventListener('input', ideaStoryOpts);
 $('#ideaNiche').addEventListener('input', () => { IDEA_SP = ''; $$('.presets a').forEach(x => x.classList.remove('on')); });

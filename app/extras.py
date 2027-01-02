@@ -893,7 +893,9 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     layout: 🎨 bố cục riêng (analysis / tactics / journey) → chỉ gợi ý đề tài hợp bố cục đó, video tạo ra dùng luôn bố cục đó."""
     layout = layout if layout in LAYOUT_IDEAS else ""
     # 👤 bóng chày: lần lượt từng cầu thủ chưa làm video (chuyện tiền, gia đình & chuyện đời)
-    roster_mode = story == "roster" and not layout and not request and any(w in (niche or "").lower() for w in BASEBALL_WORDS)
+    # (tự bật cho 💴 / 👨‍👩‍👧 / 💰 ở ngách bóng chày: đào người chưa làm → ít trùng, bấm 10 ra đủ 10)
+    roster_mode = story in ("roster", "money", "family", "salary") and not layout and not request \
+        and any(w in (niche or "").lower() for w in BASEBALL_WORDS) and not any(w in (niche or "").lower() for w in SUMO_WORDS)
     if story == "roster":
         story = "money"
     if layout:                                     # bố cục quyết định kiểu ý tưởng → bỏ kiểu 💴 / 💸
@@ -992,9 +994,10 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     if roster_mode:
         from . import roster as RO
         roster_sc = RO.scope(lang, niche)
-        roster_pick = RO.pick(lang, roster_sc, platform, count + 4)
-        if roster_pick:
-            prompt += RO.block(roster_pick)
+        try:
+            roster_pick = RO.pick(lang, roster_sc, platform, count + 4)
+        except Exception as e:  # noqa: BLE001 – chưa lập được danh sách → gợi ý như cũ
+            print(f"    ⚠️ Danh sách cầu thủ: {str(e)[:150]} → gợi ý như cũ", flush=True)
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
@@ -1067,8 +1070,19 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
             info["error"] = "time"
             break
         n = None if rnd == 0 else min(8, count - len(out) + 3)
+        rp = prompt
+        if roster_pick:                                        # 👤 mỗi lượt giao 1 nhóm cầu thủ chưa làm; lượt bù = nhóm người MỚI
+            from . import roster as RO
+            try:
+                grp = roster_pick if rnd == 0 else RO.pick(lang, roster_sc, platform, (n or count) + 4,
+                                                           exclude={p["name"] for p in roster_pick})
+            except Exception:  # noqa: BLE001
+                grp = []
+            if rnd:
+                roster_pick += grp
+            rp = prompt + RO.block(grp or roster_pick, focus)
         try:
-            text = _ask_round(prompt, platform, n, seen + [x.get("subject") or "" for x in out],
+            text = _ask_round(rp, platform, n, seen + [x.get("subject") or "" for x in out],
                               timeout=600 if rnd == 0 else 330, searches=8 if rnd == 0 else 4)
             data = extract_json(text)
         except ClaudeTimeout as e:

@@ -39,7 +39,7 @@ BUILD_PROMPT = """{who}の名簿を{n}人分作ってください。ショート
 PICK_BLOCK = """
 ## 👤 今回の主役（最重要・必ず守る）
 - 今回の企画の主役は、次の選手だけにする（1人につき1本。リストにない人物は主役にしない）。
-- 各選手について、本人・家族が明かしたお金・家族・人生の話で、まだ動画にしていない話を WebSearch で探す。
+- 各選手について、本人・家族が明かした{what}で、まだ動画にしていない話を WebSearch で探す。
   確かな話が見つからない選手は無理に作らず飛ばしてよい（作り話・うろ覚えは禁止）。
 - "subject" には下の名前をそのまま書く。
 {names}
@@ -126,10 +126,14 @@ def left(lang: str, sc: str, platform: str) -> list[dict]:
             if not _made(p["name"], made) and int((p.get("miss") or {}).get(platform) or 0) < MISS_MAX]
 
 
-def pick(lang: str, sc: str, platform: str, n: int, log=print, rng: random.Random | None = None) -> list[dict]:
-    """Bốc n người chưa làm, lâu chưa được gợi ý nhất (chưa gợi ý bao giờ = trước hết; trộn ngôi sao và cầu thủ fan biết)."""
+def pick(lang: str, sc: str, platform: str, n: int, log=print, rng: random.Random | None = None,
+         exclude: set | None = None) -> list[dict]:
+    """Bốc n người chưa làm, lâu chưa được gợi ý nhất (chưa gợi ý bao giờ = trước hết). exclude: người đã giao ở lượt trước."""
     rng = rng or random.Random()
-    rest = left(lang, sc, platform)
+    exclude = exclude or set()
+
+    def left_(): return [p for p in left(lang, sc, platform) if p["name"] not in exclude]
+    rest = left_()
     if len(rest) < max(2 * n, 20) and len(players(lang, sc)) < MAX:
         try:
             build(lang, sc, log)
@@ -137,13 +141,17 @@ def pick(lang: str, sc: str, platform: str, n: int, log=print, rng: random.Rando
             log(f"    ⚠️ Chưa bổ sung được danh sách cầu thủ ({str(e)[:120]})")
             if not rest:
                 raise
-        rest = left(lang, sc, platform)
+        rest = left_()
     rest.sort(key=lambda p: (float((p.get("asked") or {}).get(platform) or 0), rng.random()))
     return rest[:n]
 
 
-def block(chosen: list[dict]) -> str:
-    return PICK_BLOCK.format(names="\n".join(f"- {p['name']}" + (f"（{p['team']}）" if p.get("team") else "") for p in chosen))
+WHAT = {"salary": "年俸・契約金・ボーナス・賞金などお金の話（金額つき）", "family": "家族（両親・妻・子ども・兄弟）との話",
+        "": "お金・家族・人生の話"}
+
+
+def block(chosen: list[dict], focus: str = "") -> str:
+    return PICK_BLOCK.format(what=WHAT.get(focus, WHAT[""]), names="\n".join(f"- {p['name']}" + (f"（{p['team']}）" if p.get("team") else "") for p in chosen))
 
 
 def record(lang: str, sc: str, platform: str, chosen: list[dict], ideas: list[dict], now: float | None = None) -> dict:

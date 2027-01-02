@@ -351,10 +351,11 @@ Chọn 🇺🇸 / 🇬🇧 / 🇫🇷 / 🇩🇪 ở ô Nước / ngôn ngữ:
   they now, chuyển nhượng hụt, non-league lên Premier League; Pháp: «l'histoire vraie derrière…», banlieue lên ngôi sao;
   Đức: «Was wurde aus…?», 2 anh em Adidas – Puma) thay cho ví dụ Nhật / Hàn.
 - **💴 Lương, gia đình & chuyện đời** có bản riêng từng nước (đơn vị $ / £ lương tuần / €).
-- **👤 Lần lượt từng cầu thủ chưa làm** (Kiểu ý tưởng, chỉ hiện khi ngách là bóng chày): tool lập 1 danh sách dài cầu thủ người xem biết mặt
+- **👤 Lần lượt từng cầu thủ chưa làm** (tự bật khi bấm 💴 / 💰 / 👨‍👩‍👧 ở ngách bóng chày, trừ khi gõ yêu cầu riêng): tool lập 1 danh sách dài cầu thủ người xem biết mặt
   (ngôi sao + cầu thủ fan biết, thập niên 1980 tới nay; tiếng Nhật = cầu thủ Nhật, tiếng Hàn = cầu thủ Hàn, 🌍 = cầu thủ thế giới), lưu ở `library/roster.json`.
   Mỗi lần gợi ý, tool bốc những người **chưa có video**, lâu chưa được gợi ý nhất, rồi AI chỉ đào chuyện tiền, gia đình, chuyện đời của đúng những người đó.
   Người đã làm video thì bỏ hẳn; AI 2 lần không tìm được chuyện của ai thì bỏ qua người đó; gần hết người thì tool tự bổ sung danh sách.
+  Lượt hỏi bù (khi còn thiếu ý tưởng) giao nhóm cầu thủ MỚI → bấm 10 ra đủ 10. 💰 chỉ đào chuyện lương, thưởng; 👨‍👩‍👧 chỉ chuyện gia đình.
   TikTok và Facebook tính riêng. Dưới danh sách ý tưởng ghi “👤 Danh sách cầu thủ: N người, còn M người chưa làm video”.
 - **🇯🇵🇰🇷 Nhật & Hàn kể cho người phương Tây**: Ohtani, Inoue, Mitoma, Son Heung-min… với góc «Why Japan…?» – lợi thế của tool.
 - **Khán giả 35+** theo từng nước (Mỹ: Bulls của Jordan, 1998; Anh: Euro 96, Premier League thập niên 90; Pháp: France 98;
