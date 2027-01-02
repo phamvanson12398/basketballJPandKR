@@ -796,6 +796,15 @@ def yt_settings_put(data: dict = Body(...)):
     return YT.settings()
 
 
+@app.post("/api/yt/voice_reset")
+def yt_voice_reset():
+    """↺ Trả cài đặt giọng YouTube về mặc định: giọng video mới + bảng 🗣️ Cách đọc tên riêng (bỏ các dòng tool / bạn đã thêm)."""
+    from . import youtube as YT
+    save_settings({"yt_voice": {}, "vi_reading": None})
+    from .languages import vi_reading
+    return {"voice": YT.settings()["voice"], "reading": vi_reading()}
+
+
 @app.get("/api/yt/reading")
 def yt_reading_get():
     from .languages import vi_reading
@@ -894,7 +903,7 @@ def yt_save(pid: str, data: dict = Body(...)):
             except (TypeError, ValueError):
                 pass
         if isinstance(data.get("voice"), dict):       # đổi giọng → các cảnh đã đọc cần đọc lại
-            nv = YT.clean_voice(data["voice"])
+            nv = YT.clean_voice(data["voice"]) if data["voice"] else YT.default_voice()   # {} = ↺ đặt lại về mặc định
             ov = pp.get("voice") or {}
             if any(nv.get(k) != ov.get(k) for k in ("mode", "voice", "instruct", "speed")):
                 pp["voice"] = nv

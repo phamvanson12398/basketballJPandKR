@@ -3299,7 +3299,13 @@ async function ytHome() {
     : '🧩 Chưa cài bộ tách nền → thumbnail cắt mềm quanh người. <button id="ytBtnRembg" class="soft small">🧩 Cài bộ tách nền (1 lần, ~400 MB)</button>';
   if ($('#ytBtnRembg')) $('#ytBtnRembg').onclick = async () => { await api('/api/yt/rembg', {method: 'POST'}); $('#ytRembgRow').textContent = '🧩 Đang cài bộ tách nền (vài phút)… mở lại trang này để xem đã xong chưa.'; };
   ytDrawIdeas();
-  ytVoiceUI($('#ytVoiceHome'), s.voice, v => api('/api/yt/settings', {method: 'PUT', json: {yt_voice: v}}));
+  ytVoiceUI($('#ytVoiceHome'), s.voice, v => api('/api/yt/settings', {method: 'PUT', json: {yt_voice: v}}), async () => {
+    if (!confirm('Trả cài đặt giọng YouTube về mặc định?\n- Giọng video mới: giọng mẫu trống, mô tả "nam, trẻ, cao độ vừa", tốc độ 1.0\n'
+      + '- Bảng 🗣️ Cách đọc tên riêng: về bảng có sẵn (bỏ các dòng tool / bạn đã thêm)\nVideo đã tạo giữ nguyên giọng của nó.')) return;
+    await api('/api/yt/voice_reset', {method: 'POST'});
+    notify('↺', 'Đã trả giọng YouTube về mặc định', 'Giọng video mới + bảng cách đọc tên riêng', 'ok');
+    ytHome();
+  });
   const rd = (await api('/api/yt/reading')).items || {};
   $('#ytReading').value = Object.entries(rd).map(([k, v]) => `${k} = ${v}`).join('\n');
   $('#ytReadingMsg').textContent = '';
@@ -3435,6 +3441,11 @@ function ytOpen(p) {
     const had = (YT.scenes || []).some(s => s.audio);
     YT = await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {voice: v}});
     if (had) ytRefresh();         // đổi giọng → các cảnh đánh dấu cần đọc lại, nút 🎙️ Đọc giọng sáng lên
+  }, async () => {
+    if (!confirm('Trả giọng của video này về mặc định (giọng mẫu trống, "nam, trẻ, cao độ vừa", tốc độ 1.0)?'
+      + ((YT.scenes || []).some(s => s.audio) ? '\nCác câu đã đọc sẽ cần 🎙️ Đọc giọng lại.' : ''))) return;
+    YT = await api(`/api/yt/${YT.id}`, {method: 'PUT', json: {voice: {}}});
+    ytRefresh();
   });
   ytShowJob(p.job);
   clearInterval(ytTimer);
@@ -3476,7 +3487,7 @@ async function ytVoiceLib(force) {
   if (!YT_VLIB || force) { YT_VLIB = await api('/api/voices'); VOICE_LIB = YT_VLIB.voices || []; }
   return YT_VLIB;
 }
-async function ytVoiceUI(box, voice, onSave) {
+async function ytVoiceUI(box, voice, onSave, onReset) {
   const lib = await ytVoiceLib(), v = voice || {}, mode = v.mode === 'design' ? 'design' : 'clone';
   const cur = (v.instruct || 'male, young adult, moderate pitch').split(',').map(x => x.trim());
   const sel = (k, arr, label) => `<select data-d="${k}">${arr.map(x => `<option value="${esc(x)}" ${cur.includes(x) ? 'selected' : ''}>${esc(x || label)}</option>`).join('')}</select>`;
@@ -3495,7 +3506,9 @@ async function ytVoiceUI(box, voice, onSave) {
     <div class="sub yt-vdesign ${mode === 'design' ? '' : 'hidden'}">${sel('g', d.gender || [], '')}${sel('a', d.age || [], '')}${sel('p', d.pitch || [], '')}</div>
     <p class="hint">⚠️ Giọng mẫu nên là <b>giọng tiếng Việt</b> (đọc rõ, không nhạc nền). Với “Mô tả giọng”, tool tạo giọng ở cảnh đầu rồi dùng đúng giọng đó cho cả video.</p>
     <label class="range-label">Tốc độ đọc: <b class="yt-spv">${(+v.speed || 1).toFixed(2)}</b>x</label>
-    <input class="yt-speed" type="range" min="0.8" max="1.3" step="0.05" value="${+v.speed || 1}">`;
+    <input class="yt-speed" type="range" min="0.8" max="1.3" step="0.05" value="${+v.speed || 1}">
+    ${onReset ? '<p><button class="ghost small yt-vreset">↺ Đặt lại giọng về mặc định</button></p>' : ''}`;
+  if (onReset) box.querySelector('.yt-vreset').onclick = onReset;
   const q = s => box.querySelector(s);
   const prev = () => { const x = (lib.voices || []).find(x => x.name === q('.yt-vsel').value); q('.yt-vprev').src = x ? `/library/voices/${encodeURIComponent(x.file)}` : ''; };
   const read = () => ({mode: box.querySelector(`input[name=${box.id}_m]:checked`).value, voice: q('.yt-vsel').value,

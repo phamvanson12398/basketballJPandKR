@@ -79,6 +79,21 @@ def settings() -> dict:
             "voice": clean_voice(s.get("yt_voice")) if s.get("yt_voice") else {}}
 
 
+def default_voice() -> dict:
+    """Giọng mặc định video YouTube: giọng trong Cài đặt kênh → giọng mặc định tiếng Việt (⚙️ Cài đặt) → mô tả giọng nam trẻ.
+    Giọng mẫu không còn file → mô tả giọng."""
+    from . import tts
+    st = settings()
+    if st["voice"]:
+        v = dict(st["voice"])
+    else:
+        dv = tts.default_voice("vi")
+        v = clean_voice({"mode": "clone", "voice": dv} if dv else {"mode": "design"})
+    if v["mode"] == "clone" and not tts.voice_file(v["voice"]):
+        v = clean_voice({"mode": "design", "speed": v["speed"]})
+    return v
+
+
 def clean_voice(v) -> dict:
     """Giọng đọc YouTube: 🎤 giọng mẫu (clone, file bạn upload) hoặc 🎛️ mô tả giọng (design). Không tự chỉnh tốc độ (video dài)."""
     v = v if isinstance(v, dict) else {}
@@ -1801,14 +1816,8 @@ def create(data: dict) -> dict:
     minutes = int(_num(data.get("minutes"), 4, 20, st["minutes"]))
     topic = _s(data.get("topic") or idea.get("angle") or title, 2000)
     p = P.create(title, topic, minutes * 60, genre="sports", video_pct=0, lang="vi", sport="soccer", platform="youtube")
+    voice_ = clean_voice(data["voice"]) if isinstance(data.get("voice"), dict) and data["voice"] else default_voice()
     from . import tts
-    if isinstance(data.get("voice"), dict):           # chọn giọng ngay lúc tạo
-        voice_ = clean_voice(data["voice"])
-    elif st["voice"]:                                 # giọng mặc định YouTube (Cài đặt kênh)
-        voice_ = dict(st["voice"])
-    else:
-        dv = tts.default_voice("vi")                  # giọng mặc định tiếng Việt (⚙️ Cài đặt)
-        voice_ = clean_voice({"mode": "clone", "voice": dv} if dv else {"mode": "design"})
     if voice_["mode"] == "clone" and not tts.voice_file(voice_["voice"]):
         voice_ = clean_voice({"mode": "design", "speed": voice_["speed"]})   # giọng mẫu đã bị xóa → mô tả giọng
     yt = {k: idea.get(k) for k in ("subject", "question", "opening", "hot", "angle", "thumb", "chapters", "sources") if idea.get(k)}

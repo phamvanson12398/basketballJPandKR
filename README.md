@@ -1068,6 +1068,11 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
 - Muốn chỉnh riêng 1 câu: ô **⏸ nghỉ sau** dưới câu đó (giây, để trống = tự động) → 💾 Lưu → 🎬 Dựng video (không cần đọc lại).
 - Giọng mẫu có ngữ điệu kể chuyện (lên xuống, có cảm xúc) sẽ cho giọng đọc tự nhiên hơn hẳn giọng đọc đều đều.
 
+**↺ Đặt lại giọng về mặc định** (dưới ô chọn giọng):
+- Ở trang chủ YouTube: giọng video mới về mặc định (giọng mặc định tiếng Việt trong ⚙️ Cài đặt, không có thì mô tả giọng
+  “nam, trẻ, cao độ vừa”, tốc độ 1.0) + bảng 🗣️ Cách đọc tên riêng về bảng có sẵn. Video đã tạo giữ nguyên giọng của nó.
+- Trong 1 video: giọng của video đó về mặc định; câu đã đọc được đánh dấu cần 🎙️ Đọc giọng lại.
+
 **🗣️ Cách đọc tên riêng** (trang YouTube):
 - Máy đọc hay đọc tên nước ngoài theo chữ viết (VD “Barca” thành “bác ca”).
 - Bảng có sẵn một số tên hay gặp (Barca = Bát xa, Chelsea = Chen-xi, Mbappé = Em-báp-pê…). Mỗi dòng: `chữ viết = cách đọc`, sửa / thêm / xóa tùy ý rồi bấm 💾 Lưu cách đọc.
