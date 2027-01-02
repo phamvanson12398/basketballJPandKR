@@ -354,7 +354,9 @@ Chọn 🇺🇸 / 🇬🇧 / 🇫🇷 / 🇩🇪 ở ô Nước / ngôn ngữ:
 - **👤 Lần lượt từng cầu thủ chưa làm** (tự bật khi bấm 💴 / 💰 / 👨‍👩‍👧 ở ngách bóng chày, trừ khi gõ yêu cầu riêng): tool lập 1 danh sách dài cầu thủ người xem biết mặt
   (ngôi sao + cầu thủ fan biết, thập niên 1980 tới nay; tiếng Nhật = cầu thủ Nhật, tiếng Hàn = cầu thủ Hàn, 🌍 = cầu thủ thế giới), lưu ở `library/roster.json`.
   Mỗi lần gợi ý, tool bốc những người **chưa có video**, lâu chưa được gợi ý nhất, rồi AI chỉ đào chuyện tiền, gia đình, chuyện đời của đúng những người đó.
-  Người đã làm video thì bỏ hẳn; AI 2 lần không tìm được chuyện của ai thì bỏ qua người đó; gần hết người thì tool tự bổ sung danh sách.
+  **1 cầu thủ nhiều chuyện:** người đã làm video vẫn được đào tiếp — khoảng 3/10 ý tưởng mỗi lần là người đã làm, tool đưa kèm các chuyện đã làm
+  để AI tìm chuyện KHÁC (người xem đã quen mặt nên dễ xem); người vừa đào thì nghỉ 2 tuần. AI 2 lần liền không tìm được chuyện mới của ai
+  thì coi như đã đào hết người đó. Gần hết người mới thì tool tự bổ sung danh sách.
   Lượt hỏi bù (khi còn thiếu ý tưởng) giao nhóm cầu thủ MỚI → bấm 10 ra đủ 10. 💰 chỉ đào chuyện lương, thưởng; 👨‍👩‍👧 chỉ chuyện gia đình.
   TikTok và Facebook tính riêng. Dưới danh sách ý tưởng ghi “👤 Danh sách cầu thủ: N người, còn M người chưa làm video”.
 - **🇯🇵🇰🇷 Nhật & Hàn kể cho người phương Tây**: Ohtani, Inoue, Mitoma, Son Heung-min… với góc «Why Japan…?» – lợi thế của tool.

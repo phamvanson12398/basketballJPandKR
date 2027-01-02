@@ -31,7 +31,8 @@ class Roster(Case):
             RO.build("ja", "ja", log=lambda *a: None)
         with mock.patch.object(RO, "made_people", return_value=["選手00", "選手01"]):
             a = RO.pick("ja", "ja", "tiktok", 10, log=lambda *a: None, rng=random.Random(1))
-            self.assertFalse({"選手00", "選手01"} & {p["name"] for p in a})   # người đã có video → bỏ
+            self.assertEqual({"選手00", "選手01"} & {p["name"] for p in a}, {"選手00", "選手01"})   # người đã làm vẫn đào chuyện khác
+            self.assertEqual(sum(1 for p in a if p["_made"]), 2)                                  # nhưng phần lớn là người mới
             RO.record("ja", "ja", "tiktok", a, [{"subject": p["name"]} for p in a[:7]])
             b = RO.pick("ja", "ja", "tiktok", 10, log=lambda *a: None, rng=random.Random(2))
             self.assertFalse({p["name"] for p in a} & {p["name"] for p in b})   # lần sau bốc người khác
@@ -84,6 +85,20 @@ class Roster(Case):
             r = extras.suggest_ideas("ja", "プロ野球", count=1, story="money", info=info)
         self.assertEqual(len(r), 1)
         self.assertNotIn("今回の主役", a.call_args.args[0])
+
+    def test_cau_thu_nhieu_chuyen(self):
+        from .helpers import make
+        make(title="選手00が明かした契約金の使い道", subjects=["選手00"])
+        with mock.patch("app.claude_cli.ask", return_value=PL(*[f"選手{i:02d}" for i in range(30)])):
+            RO.build("ja", "ja", log=lambda *a: None)
+        with mock.patch.object(RO, "made_people", return_value=["選手00"]), \
+                mock.patch.object(RO, "told", return_value=["選手00が明かした契約金の使い道"]):
+            a = RO.pick("ja", "ja", "tiktok", 10, log=lambda *a: None)
+            txt = RO.block(a)
+        self.assertIn("- 選手00", txt)
+        self.assertIn("別の出来事を探す", txt.split("- 選手00")[1].split("\n- ")[0])      # dặn tìm chuyện khác, kèm chuyện đã làm
+        self.assertIn("契約金の使い道", txt)
+        self.assertEqual(RO.stats("ja", "ja", "tiktok")["total"], 30)
 
     def test_khong_phai_bong_chay_thi_nhu_tien(self):
         info = {}

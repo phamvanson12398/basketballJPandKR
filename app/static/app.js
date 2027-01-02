@@ -1710,7 +1710,7 @@ function ideaInfoText(i) {
   if (drop.length) parts.push(`🧹 AI đưa ${i.raw} ý tưởng, bỏ ${drop.join(', ')}`);
   if (i.error === 'time') parts.push('⌛ đã quá 20 phút nên dừng hỏi bù');
   else if (i.error) parts.push('⚠️ lượt hỏi bù bị lỗi, giữ các ý tưởng đã có');
-  const ro = i.roster ? `👤 Danh sách cầu thủ: <b>${i.roster.total}</b> người, còn <b>${i.roster.left}</b> người chưa làm video. Lần này tìm ${i.roster.picked} người, ra ý tưởng cho ${i.roster.got} người`
+  const ro = i.roster ? `👤 Danh sách cầu thủ: <b>${i.roster.total}</b> người, còn <b>${i.roster.left}</b> người chưa làm video${i.roster.more ? `, ${i.roster.more} người đã làm còn đào tiếp chuyện khác` : ''}. Lần này tìm ${i.roster.picked} người, ra ý tưởng cho ${i.roster.got} người`
     + (i.roster.miss && i.roster.miss.length ? ` (chưa tìm được chuyện: ${esc(i.roster.miss.slice(0, 8).join(', '))}${i.roster.miss.length > 8 ? '…' : ''} → lần sau thử lại, 2 lần không có thì bỏ qua)` : '')
     + ' – lần sau tool tự bốc người khác.' : '';
   if (i.got >= i.asked && !i.timeouts) return ro;                   // đủ số → chỉ báo danh sách cầu thủ

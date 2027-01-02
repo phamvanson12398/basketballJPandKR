@@ -16,7 +16,9 @@ import time
 _lock = threading.Lock()
 MAX = 1500          # tối đa số người trong 1 danh sách
 BATCH = 120         # mỗi lần lập / bổ sung danh sách xin bấy nhiêu người
-MISS_MAX = 2        # AI bao nhiêu lần không tìm được chuyện của người đó → tạm bỏ qua
+MISS_MAX = 2        # AI bao nhiêu lần không tìm được chuyện MỚI của người đó → bỏ qua (đã đào hết)
+OLD_REST = 14 * 86400   # người đã làm vừa được đào → nghỉ 2 tuần mới đào tiếp chuyện khác
+OLD_SHARE = 0.3     # mỗi lần gợi ý: khoảng 3/10 là người đã làm video (kể chuyện khác), còn lại người chưa làm
 
 WHO = {
     "ja": "日本人の野球選手・OB・監督（NPB・MLB・高校野球で活躍した／している日本人）",
@@ -119,11 +121,23 @@ def build(lang: str, sc: str, log=print, n: int = BATCH) -> int:
     return len(new)
 
 
+def told(name: str, platform: str) -> list[str]:
+    """Các chuyện của người này đã làm video (tiêu đề)."""
+    from .extras import _same_person, told_stories
+    return list(dict.fromkeys(h["title"] for h in told_stories(platform)
+                              if h.get("made") and h.get("title") and _same_person(name, h["subject"])))
+
+
 def left(lang: str, sc: str, platform: str) -> list[dict]:
-    """Người còn dùng được: chưa có video, chưa bị bỏ qua vì AI nhiều lần không tìm được chuyện."""
+    """Người còn đào được: chưa bị bỏ qua vì AI nhiều lần không tìm được chuyện MỚI. Người đã có video vẫn đào tiếp
+    (1 cầu thủ nhiều chuyện) – chỉ cần chuyện khác; p["_made"] = số video đã làm về người đó."""
     made = made_people(platform)
-    return [p for p in players(lang, sc)
-            if not _made(p["name"], made) and int((p.get("miss") or {}).get(platform) or 0) < MISS_MAX]
+    out = []
+    for p in players(lang, sc):
+        if int((p.get("miss") or {}).get(platform) or 0) >= MISS_MAX:
+            continue
+        out.append(dict(p, _made=sum(1 for m in made if _made(p["name"], [m]))))
+    return out
 
 
 def pick(lang: str, sc: str, platform: str, n: int, log=print, rng: random.Random | None = None,
@@ -134,7 +148,7 @@ def pick(lang: str, sc: str, platform: str, n: int, log=print, rng: random.Rando
 
     def left_(): return [p for p in left(lang, sc, platform) if p["name"] not in exclude]
     rest = left_()
-    if len(rest) < max(2 * n, 20) and len(players(lang, sc)) < MAX:
+    if sum(1 for p in rest if not p["_made"]) < max(2 * n, 20) and len(players(lang, sc)) < MAX:
         try:
             build(lang, sc, log)
         except Exception as e:  # noqa: BLE001 – không lập được thì dùng người đang có
@@ -143,15 +157,28 @@ def pick(lang: str, sc: str, platform: str, n: int, log=print, rng: random.Rando
                 raise
         rest = left_()
     rest.sort(key=lambda p: (float((p.get("asked") or {}).get(platform) or 0), rng.random()))
-    return rest[:n]
+    new = [p for p in rest if not p["_made"]]
+    rest_at = time.time() - OLD_REST
+    old = [p for p in rest if p["_made"]        # người đã làm → đào chuyện KHÁC (người xem đã quen mặt, dễ xem),
+           and float((p.get("asked") or {}).get(platform) or 0) < rest_at]   # vừa đào thì để 2 tuần sau
+    k = min(len(old), round(n * OLD_SHARE)) if new else len(old)
+    got = old[:k] + new[:n - k]
+    got += [p for p in old[k:] if p not in got][:n - len(got)]
+    return got[:n]
 
 
 WHAT = {"salary": "年俸・契約金・ボーナス・賞金などお金の話（金額つき）", "family": "家族（両親・妻・子ども・兄弟）との話",
         "": "お金・家族・人生の話"}
 
 
-def block(chosen: list[dict], focus: str = "") -> str:
-    return PICK_BLOCK.format(what=WHAT.get(focus, WHAT[""]), names="\n".join(f"- {p['name']}" + (f"（{p['team']}）" if p.get("team") else "") for p in chosen))
+def block(chosen: list[dict], focus: str = "", platform: str = "tiktok") -> str:
+    rows = []
+    for p in chosen:
+        r = f"- {p['name']}" + (f"（{p['team']}）" if p.get("team") else "")
+        if p.get("_made"):
+            r += "\n  ※ この選手はもう動画にした。次の話とは別の出来事を探す（同じ話の言い換えは不可）: " + " / ".join(told(p["name"], platform))[:600]
+        rows.append(r)
+    return PICK_BLOCK.format(what=WHAT.get(focus, WHAT[""]), names="\n".join(rows))
 
 
 def record(lang: str, sc: str, platform: str, chosen: list[dict], ideas: list[dict], now: float | None = None) -> dict:
@@ -179,4 +206,6 @@ def record(lang: str, sc: str, platform: str, chosen: list[dict], ideas: list[di
 
 
 def stats(lang: str, sc: str, platform: str) -> dict:
-    return {"total": len(players(lang, sc)), "left": len(left(lang, sc, platform))}
+    rest = left(lang, sc, platform)
+    return {"total": len(players(lang, sc)), "left": sum(1 for p in rest if not p["_made"]),
+            "more": sum(1 for p in rest if p["_made"])}

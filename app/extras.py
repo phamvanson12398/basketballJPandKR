@@ -1080,7 +1080,7 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
                 grp = []
             if rnd:
                 roster_pick += grp
-            rp = prompt + RO.block(grp or roster_pick, focus)
+            rp = prompt + RO.block(grp or roster_pick, focus, platform)
         try:
             text = _ask_round(rp, platform, n, seen + [x.get("subject") or "" for x in out],
                               timeout=600 if rnd == 0 else 330, searches=8 if rnd == 0 else 4)
