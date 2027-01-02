@@ -693,7 +693,7 @@ def names_todo(p: dict) -> list[str]:
     from .languages import foreign_words
     out = []
     for s in p.get("scenes") or []:
-        if not s.get("audio") or s.get("audio_stale"):
+        if not s.get("audio") or s.get("audio_stale") or s.get("audio_src") == "upload":   # 📤 giọng bạn tải lên: không đọc đè
             continue
         now, raw = _read_as(s), s.get("tts") or s.get("text") or ""
         if s.get("read_as") is None:
@@ -729,6 +729,69 @@ def fix_names(pid: str, log) -> None:
         render(pid, log)
         description(pid, log)
     log(f"✅ Đã sửa {len(ids)} câu đọc sai tên")
+
+
+AUDIO_EXT = (".mp3", ".wav", ".m4a", ".aac", ".ogg", ".opus", ".flac", ".webm", ".mp4")
+
+
+def upload_audio(pid: str, sid: str, filename: str, data: bytes) -> dict:
+    """📤 Giọng đọc làm ở nơi khác (ElevenLabs, CapCut, tự thu…) cho 1 câu: đổi về wav mono 24 kHz, cắt lặng đầu / cuối,
+    cân âm lượng như giọng tool đọc. Câu này giữ file tải lên (đổi giọng / sửa bảng cách đọc không đọc đè)."""
+    import subprocess
+    import tempfile
+
+    import numpy as np
+    import soundfile as sf
+
+    from . import audio_check as AC, tts
+    from .config import ffmpeg_bin
+    ext = Path(filename or "").suffix.lower()
+    if ext not in AUDIO_EXT:
+        raise RuntimeError(f"File âm thanh phải là {', '.join(e[1:] for e in AUDIO_EXT)}")
+    if not data or len(data) > 60 * 1024 * 1024:
+        raise RuntimeError("File rỗng hoặc quá 60 MB")
+    p = P.load(pid)
+    if not any(s["id"] == sid for s in p.get("scenes") or []):
+        raise RuntimeError("Không thấy câu này")
+    adir = P.pdir(pid) / "audio"
+    adir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        src, wav = Path(td) / f"in{ext}", Path(td) / "out.wav"
+        src.write_bytes(data)
+        r = subprocess.run([ffmpeg_bin(), "-v", "error", "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", str(tts.SR), str(wav)],
+                           capture_output=True, text=True)
+        if r.returncode or not wav.exists():
+            raise RuntimeError(f"Không đọc được file âm thanh ({(r.stderr or '').strip()[:150]})")
+        a, _ = sf.read(str(wav), dtype="float32", always_2d=False)
+    a = tts._trim(np.asarray(a, dtype=np.float32))
+    if len(a) < tts.SR * 0.2:
+        raise RuntimeError("File âm thanh gần như im lặng / quá ngắn")
+    a = AC.level(a, tts.SR)
+    a = np.concatenate([a, np.zeros(int(tts.SR * tts.PAUSE_SEC), dtype=np.float32)])
+    f = adir / f"{sid}.wav"
+    sf.write(str(f), a, tts.SR)
+
+    def apply(pp):
+        for s in pp.get("scenes") or []:
+            if s["id"] == sid:
+                s.update(audio=f"audio/{f.name}", duration=round(len(a) / tts.SR, 3), audio_src="upload",
+                         audio_file=_s(Path(filename).name, 120), audio_text=P.scene_plain_text(s))
+                s.pop("audio_stale", None)
+                s["read_as"] = _read_as(s)
+        pp["output"] = ""
+        pp.setdefault("yt", {})["desc"] = ""
+    return P.update(pid, apply)
+
+
+def drop_upload(pid: str, sid: str) -> dict:
+    """↩ Bỏ giọng tải lên của 1 câu → câu đó cần 🎙️ đọc lại bằng giọng của tool."""
+    def apply(pp):
+        for s in pp.get("scenes") or []:
+            if s["id"] == sid and s.get("audio_src") == "upload":
+                s.pop("audio_src", None)
+                s.pop("audio_file", None)
+                s["audio_stale"] = True
+    return P.update(pid, apply)
 
 
 def reread(pid: str, log, only: list[str]) -> None:

@@ -368,6 +368,8 @@ def _synth(pid: str, log, only: list[str] | None = None) -> None:
         for sc in pp["scenes"]:
             if sc["id"] in results:
                 sc.update(results[sc["id"]])
+                sc.pop("audio_src", None)            # tool vừa đọc đè → không còn là giọng bạn tải lên
+                sc.pop("audio_file", None)
                 if (MK.strip(sc.get("tts") or "") or P.scene_plain_text(sc)) == sc["audio_text"]:
                     sc.pop("audio_stale", None)      # đã đọc đúng lời hiện tại (bạn sửa chữ trong lúc đọc thì vẫn cần đọc lại)
     P.update(pid, apply)

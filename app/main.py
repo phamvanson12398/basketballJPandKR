@@ -877,6 +877,25 @@ def yt_tts(pid: str, data: dict = Body(...)):
         _err(e)
 
 
+@app.post("/api/yt/{pid}/audio/{sid}")
+async def yt_upload_audio(pid: str, sid: str, file: UploadFile = File(...)):
+    """📤 Tải giọng đọc làm ở nơi khác cho 1 câu."""
+    from . import youtube as YT
+    if (jobs.get(pid) or {}).get("status") == "running":
+        raise HTTPException(409, "Video đang chạy 1 bước – đợi xong rồi tải giọng nhé")
+    data = await file.read()
+    try:
+        return YT.upload_audio(pid, sid, file.filename or "", data)
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.delete("/api/yt/{pid}/audio/{sid}")
+def yt_drop_audio(pid: str, sid: str):
+    from . import youtube as YT
+    return YT.drop_upload(pid, sid)
+
+
 @app.post("/api/yt/{pid}/fix_names")
 def yt_fix_names(pid: str):
     """🗣️ Video cũ đọc sai tên nước ngoài → chỉ đọc lại các câu có tên + dựng lại."""
@@ -918,9 +937,9 @@ def yt_save(pid: str, data: dict = Body(...)):
             if any(nv.get(k) != ov.get(k) for k in ("mode", "voice", "instruct", "speed")):
                 pp["voice"] = nv
                 for sc in pp.get("scenes") or []:
-                    if sc.get("audio"):
+                    if sc.get("audio") and sc.get("audio_src") != "upload":     # 📤 câu dùng giọng tải lên giữ nguyên
                         sc["audio_stale"] = True
-                if any(sc.get("audio") for sc in pp.get("scenes") or []):
+                if any(sc.get("audio") and sc.get("audio_src") != "upload" for sc in pp.get("scenes") or []):
                     pp["output"] = ""
         if isinstance(data.get("thumb"), dict):
             o = y.setdefault("outline", {})

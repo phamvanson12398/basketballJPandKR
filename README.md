@@ -1074,6 +1074,15 @@ Bấm **📺 YouTube** ở thanh trên cùng (cạnh 🎵 TikTok / 📘 Facebook
 - Muốn chỉnh riêng 1 câu: ô **⏸ nghỉ sau** dưới câu đó (giây, để trống = tự động) → 💾 Lưu → 🎬 Dựng video (không cần đọc lại).
 - Giọng mẫu có ngữ điệu kể chuyện (lên xuống, có cảm xúc) sẽ cho giọng đọc tự nhiên hơn hẳn giọng đọc đều đều.
 
+**📤 Tải giọng đọc làm ở nơi khác** (ElevenLabs, CapCut, tự thu…):
+- Dưới mỗi câu: **📤 Tải giọng câu này** → chọn file mp3 / wav / m4a… Tool đổi về cùng định dạng, cắt khoảng lặng đầu / cuối,
+  cân âm lượng như giọng tool đọc, rồi dùng file đó cho câu này.
+- Nhiều câu một lúc: **📤 Tải nhiều file giọng** (trên danh sách câu) → chọn câu bắt đầu → chọn nhiều file.
+  Tool xếp file theo tên (1, 2, 3… hoặc s001, s002…) rồi gắn lần lượt vào các câu, hỏi lại trước khi gắn.
+- Câu dùng giọng tải lên có nhãn tím **📤 Giọng tải lên**. Đổi giọng của video hay sửa bảng cách đọc không đọc đè câu đó.
+  Bấm **↩ bỏ** để quay về giọng của tool. Sửa chữ câu đó thì câu được đánh dấu cần đọc lại (tải file mới, hoặc để tool đọc).
+- Tải xong bấm 🎬 Dựng video để cập nhật video.
+
 **↺ Đặt lại giọng về mặc định** (dưới ô chọn giọng):
 - Ở trang chủ YouTube: giọng video mới về mặc định (giọng mặc định tiếng Việt trong ⚙️ Cài đặt, không có thì mô tả giọng
   “nam, trẻ, cao độ vừa”, tốc độ 1.0) + bảng 🗣️ Cách đọc tên riêng về bảng có sẵn. Video đã tạo giữ nguyên giọng của nó.

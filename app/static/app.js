@@ -3432,6 +3432,10 @@ function ytOpen(p) {
   const sc = p.scenes || [];
   const total = sc.reduce((a, s) => a + (s.duration || (s.text || '').length / 15), 0);
   $('#ytSceneMeta').textContent = sc.length ? `${sc.length} cảnh · ≈ ${(total / 60).toFixed(1)} phút` : '';
+  $('#ytUpManyBox').innerHTML = sc.length ? `<label class="soft small yt-upbtn ${running ? 'disabled' : ''}" title="Chọn nhiều file giọng cùng lúc: tool xếp file theo tên (1, 2, 3… hoặc s001, s002…) rồi gắn lần lượt vào các câu">📤 Tải nhiều file giọng
+      <input type="file" id="ytUpMany" class="hidden" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.webm,.mp4" ${running ? 'disabled' : ''}></label>
+    bắt đầu từ câu <select id="ytUpFrom">${sc.map(s => `<option>${s.id}</option>`).join('')}</select>
+    <span class="muted small">${sc.filter(s => s.audio_src === 'upload').length ? `· 📤 ${sc.filter(s => s.audio_src === 'upload').length} câu dùng giọng tải lên` : ''}</span>` : '';
   $('#ytScenes').innerHTML = sc.length ? sc.map((s, i) => {
     const v = s.visual || {};      // content kể liền 1 mạch: không tiêu đề chương / đoạn
     const img = (s.items || [])[0];
@@ -3440,13 +3444,50 @@ function ytOpen(p) {
         <div class="muted small">${s.id}${s.duration ? ' · ' + s.duration.toFixed(1) + 's' : ''}${s.audio_stale ? ' · ⚠️ cần đọc lại' : ''}${s.media_error ? ' · ⚠️ ' + esc(s.media_error) : ''}</div>
         <label class="yt-pause" title="Nghỉ bao lâu sau câu này (giây). Để trống = tự động theo dấu câu">⏸ nghỉ sau
           <input class="yt-pause-in" type="number" min="0" max="3" step="0.05" value="${s.pause ?? ''}" placeholder="${ytAutoPause(sc, i).toFixed(2)}"> s</label>
-        ${s.audio ? `<audio src="${ytf(s.audio)}" controls preload="none"></audio>` : ''}
-        <button class="soft small yt-reread" ${running ? 'disabled' : ''} title="Lưu lời thoại này rồi chỉ đọc lại đúng câu này">🎙️ Đọc lại câu này</button></div>
+        ${s.audio ? `<audio src="${ytf(s.audio)}${s.audio_src === 'upload' ? '?t=' + (s.duration || 0) : ''}" controls preload="none"></audio>` : ''}
+        ${s.audio_src === 'upload' ? `<div class="yt-upmark" title="${esc(s.audio_file || '')}">📤 Giọng tải lên <button class="linkish yt-updrop" title="Bỏ file này, dùng giọng của tool">↩ bỏ</button></div>` : ''}
+        <button class="soft small yt-reread" ${running ? 'disabled' : ''} title="Lưu lời thoại này rồi chỉ đọc lại đúng câu này (bằng giọng của tool)">🎙️ Đọc lại câu này</button>
+        <label class="soft small yt-upbtn ${running ? 'disabled' : ''}" title="Giọng đọc làm ở nơi khác (ElevenLabs, CapCut, tự thu…): mp3, wav, m4a…">📤 Tải giọng câu này
+          <input type="file" class="yt-upfile hidden" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.webm,.mp4" ${running ? 'disabled' : ''}></label></div>
       <div class="grow"><textarea class="yt-text" rows="2">${esc(s.text)}</textarea>
         <details><summary>${YT_VIS[v.type] || v.type} · lời máy đọc / dữ liệu hình</summary>
           <textarea class="yt-tts" rows="2" placeholder="Lời máy đọc (số viết thành chữ)">${esc(s.tts || '')}</textarea>
           <textarea class="yt-visual mono" rows="4">${esc(JSON.stringify(v))}</textarea></details></div></div>`;
   }).join('') : '<p class="hint">Chưa có content – bấm ✍️ Viết content (hoặc ▶ Làm hết).</p>';
+  $$('#ytScenes .yt-upfile').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0], id = inp.closest('.yt-scene').dataset.id;
+    if (!f) return;
+    const fd = new FormData(); fd.append('file', f);
+    inp.closest('label').firstChild.textContent = '⏳ Đang tải… ';
+    try { await api(`/api/yt/${YT.id}/audio/${id}`, {method: 'POST', body: fd}); }
+    catch (e) { alert('⚠️ ' + (e.message || e)); }
+    ytRefresh();
+  });
+  $$('#ytScenes .yt-updrop').forEach(b => b.onclick = async () => {
+    if (!confirm('Bỏ file giọng tải lên của câu này? Câu này sẽ cần 🎙️ đọc lại bằng giọng của tool.')) return;
+    await api(`/api/yt/${YT.id}/audio/${b.closest('.yt-scene').dataset.id}`, {method: 'DELETE'});
+    ytRefresh();
+  });
+  if ($('#ytUpMany')) $('#ytUpMany').onchange = async () => {
+    const fs = [...$('#ytUpMany').files].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+    $('#ytUpMany').value = '';
+    if (!fs.length) return;
+    const start = Math.max(0, sc.findIndex(s => s.id === $('#ytUpFrom').value));
+    const pairs = fs.slice(0, sc.length - start).map((f, k) => [sc[start + k], f]);
+    if (!confirm(`Gắn ${pairs.length} file vào ${pairs.length} câu liên tiếp, từ câu ${pairs[0][0].id} (xếp file theo tên):\n`
+      + pairs.slice(0, 8).map(([s, f]) => `${s.id} ← ${f.name}`).join('\n') + (pairs.length > 8 ? '\n…' : '')
+      + (fs.length > pairs.length ? `\n⚠️ Thừa ${fs.length - pairs.length} file (hết câu) → bỏ qua.` : ''))) return;
+    let ok = 0;
+    const errs = [];
+    for (const [i, [s, f]] of pairs.entries()) {
+      $('#ytSceneMeta').textContent = `📤 Đang tải ${i + 1}/${pairs.length}: ${s.id} ← ${f.name}`;
+      const fd = new FormData(); fd.append('file', f);
+      try { await api(`/api/yt/${YT.id}/audio/${s.id}`, {method: 'POST', body: fd}); ok++; }
+      catch (e) { errs.push(`${s.id}: ${e.message || e}`); }
+    }
+    alert(`📤 Đã gắn ${ok}/${pairs.length} file giọng` + (errs.length ? '\n⚠️ ' + errs.slice(0, 5).join('\n') : ''));
+    ytRefresh();
+  };
   $$('#ytScenes .yt-reread').forEach(b => b.onclick = async () => {
     const e = b.closest('.yt-scene'), id = e.dataset.id;
     const one = {id, text: e.querySelector('.yt-text').value, tts: e.querySelector('.yt-tts').value, pause: e.querySelector('.yt-pause-in').value};
