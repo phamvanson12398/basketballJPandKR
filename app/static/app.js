@@ -1656,6 +1656,10 @@ function ideaStoryOpts() {
   const isSumo = /sumo|相撲|力士|横綱|스모|씨름/i.test($('#ideaNiche').value);        // sumo có kiểu tiền & chuyện đời riêng
   document.querySelectorAll('#ideaStory option[value="family"], #ideaStory option[value="salary"]').forEach(x => { x.hidden = x.disabled = isSumo; });
   if (isSumo && ['family', 'salary'].includes($('#ideaStory').value)) $('#ideaStory').value = 'any';
+  const isBaseball = /bóng chày|野球|npb|mlb|kbo|야구|baseball|甲子園/i.test($('#ideaNiche').value);   // 👤 chỉ có cho bóng chày
+  const ro = $('#ideaStory option[value="roster"]');
+  if (ro) { ro.hidden = ro.disabled = !isBaseball; }
+  if (!isBaseball && $('#ideaStory').value === 'roster') $('#ideaStory').value = 'money';
 }
 $('#ideaNiche').addEventListener('input', ideaStoryOpts);
 $('#ideaNiche').addEventListener('input', () => { IDEA_SP = ''; $$('.presets a').forEach(x => x.classList.remove('on')); });
@@ -1706,11 +1710,14 @@ function ideaInfoText(i) {
   if (drop.length) parts.push(`🧹 AI đưa ${i.raw} ý tưởng, bỏ ${drop.join(', ')}`);
   if (i.error === 'time') parts.push('⌛ đã quá 20 phút nên dừng hỏi bù');
   else if (i.error) parts.push('⚠️ lượt hỏi bù bị lỗi, giữ các ý tưởng đã có');
-  if (i.got >= i.asked && !i.timeouts) return '';                  // đủ số, không có gì đáng báo
+  const ro = i.roster ? `👤 Danh sách cầu thủ: <b>${i.roster.total}</b> người, còn <b>${i.roster.left}</b> người chưa làm video. Lần này tìm ${i.roster.picked} người, ra ý tưởng cho ${i.roster.got} người`
+    + (i.roster.miss && i.roster.miss.length ? ` (chưa tìm được chuyện: ${esc(i.roster.miss.slice(0, 8).join(', '))}${i.roster.miss.length > 8 ? '…' : ''} → lần sau thử lại, 2 lần không có thì bỏ qua)` : '')
+    + ' – lần sau tool tự bốc người khác.' : '';
+  if (i.got >= i.asked && !i.timeouts) return ro;                   // đủ số → chỉ báo danh sách cầu thủ
   const head = i.got < i.asked ? `ℹ️ Có ${i.got}/${i.asked} ý tưởng.` : `ℹ️ Đủ ${i.got}/${i.asked} ý tưởng.`;
   const tip = i.got < i.asked && i.drop_dup >= Math.max(3, i.raw / 2)
     ? '. Ngách này đã gợi ý / làm nhiều rồi → thử đổi Kiểu ý tưởng, gõ tên nhân vật ở ô yêu cầu, hoặc chọn ngách gần đó.' : '';
-  return `<b>${head}</b> ${esc(parts.join(' · '))}${tip}`;
+  return `<b>${head}</b> ${esc(parts.join(' · '))}${tip}${ro ? '<br>' + ro : ''}`;
 }
 function renderIdeaCards(sel, list, before) {
   $(sel).innerHTML = list.map((x, i) => `<div class="idea">
@@ -1947,7 +1954,7 @@ function fillFromIdea(x) {
     sportsNotHistory(sp);
     storyBoxToggle();
     fillStory($('#newStory'), $('#newSport').value, x.story_type
-      || (['money', 'family', 'salary'].includes($('#ideaStory').value) ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
+      || (['money', 'family', 'salary', 'roster'].includes($('#ideaStory').value) ? ($('#newSport').value === 'sumo' ? 'sumo_money' : 'money')
           : $('#ideaStory').value === 'incident' ? 'incident'
           : $('#ideaStory').value === 'spend' && $('#newSport').value !== 'sumo' ? 'spend' : 'auto'));
     historyRatio();

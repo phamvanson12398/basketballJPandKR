@@ -1,0 +1,65 @@
+"""👤 Bóng chày: gợi ý ý tưởng lần lượt từng cầu thủ chưa làm video."""
+import json
+import random
+from unittest import mock
+
+from app import extras, roster as RO
+
+from .helpers import Case
+
+
+def PL(*names):
+    return json.dumps({"players": [{"name": n, "team": "巨人", "era": "2000年代", "known": "有名"} for n in names]}, ensure_ascii=False)
+
+
+def IDEAS(*subs):
+    return json.dumps([{"title": f"{s}が明かした両親とのお金の話", "subject": s, "sport": "baseball"} for s in subs], ensure_ascii=False)
+
+
+class Roster(Case):
+    def test_lap_danh_sach_va_bo_trung(self):
+        with mock.patch("app.claude_cli.ask", return_value=PL("山田太郎", "佐藤一郎", "山田 太郎")):
+            self.assertEqual(RO.build("ja", "ja", log=lambda *a: None), 2)
+        with mock.patch("app.claude_cli.ask", return_value=PL("佐藤一郎", "鈴木次郎")) as a:
+            self.assertEqual(RO.build("ja", "ja", log=lambda *a: None), 1)   # bổ sung: không thêm người đã có
+        self.assertIn("山田太郎", a.call_args.args[0])                          # dặn AI không đưa lại người đã có
+        self.assertEqual([p["name"] for p in RO.players("ja", "ja")], ["山田太郎", "佐藤一郎", "鈴木次郎"])
+
+    def test_boc_nguoi_chua_lam_va_xoay_vong(self):
+        names = [f"選手{i:02d}" for i in range(30)]
+        with mock.patch("app.claude_cli.ask", return_value=PL(*names)):
+            RO.build("ja", "ja", log=lambda *a: None)
+        with mock.patch.object(RO, "made_people", return_value=["選手00", "選手01"]):
+            a = RO.pick("ja", "ja", "tiktok", 10, log=lambda *a: None, rng=random.Random(1))
+            self.assertFalse({"選手00", "選手01"} & {p["name"] for p in a})   # người đã có video → bỏ
+            RO.record("ja", "ja", "tiktok", a, [{"subject": p["name"]} for p in a[:7]])
+            b = RO.pick("ja", "ja", "tiktok", 10, log=lambda *a: None, rng=random.Random(2))
+            self.assertFalse({p["name"] for p in a} & {p["name"] for p in b})   # lần sau bốc người khác
+            miss = [p["name"] for p in a[7:]]
+            RO.record("ja", "ja", "tiktok", [p for p in RO.players("ja", "ja") if p["name"] in miss], [])
+            self.assertFalse(set(miss) & {p["name"] for p in RO.left("ja", "ja", "tiktok")})   # 2 lần không có chuyện → bỏ qua
+            self.assertTrue(set(miss) & {p["name"] for p in RO.left("ja", "ja", "facebook")})  # nền tảng khác tính riêng
+
+    def test_gan_vao_goi_y(self):
+        names = [f"選手{i:02d}" for i in range(40)]
+        with mock.patch("app.claude_cli.ask", return_value=PL(*names)):
+            RO.build("ja", "ja", log=lambda *a: None)
+        info = {}
+        def answer(prompt, **kw):                                             # AI trả chuyện cho 3 người đầu trong danh sách được giao
+            part = prompt.split("今回の主役")[1]
+            return IDEAS(*[n for n in names if f"- {n}" in part][:3])
+        with mock.patch.object(extras, "ask", side_effect=answer) as a:
+            r = extras.suggest_ideas("ja", "プロ野球", count=3, story="roster", info=info)
+        p = a.call_args.args[0]
+        self.assertIn("今回の主役", p)
+        self.assertIn("本人が明かした", p.replace("本人・家族が明かした", "本人が明かした"))
+        self.assertEqual(len(r), 3)
+        self.assertEqual(r[0]["story_type"], "money")                        # video viết kiểu tiền & chuyện đời
+        self.assertEqual((info["roster"]["total"], info["roster"]["picked"], info["roster"]["got"]), (40, 7, 3))
+
+    def test_khong_phai_bong_chay_thi_nhu_tien(self):
+        info = {}
+        with mock.patch.object(extras, "ask", return_value=IDEAS("A")) as a:
+            extras.suggest_ideas("ja", "サッカー", count=1, story="roster", info=info)
+        self.assertNotIn("今回の主役", a.call_args.args[0])
+        self.assertNotIn("roster", info)

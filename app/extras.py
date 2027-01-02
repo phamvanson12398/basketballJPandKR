@@ -892,6 +892,10 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
     """info (nếu đưa vào): tool ghi lại đã hỏi mấy lượt, quá giờ mấy lần, bỏ bao nhiêu ý tưởng vì sao → giao diện báo cho bạn.
     layout: 🎨 bố cục riêng (analysis / tactics / journey) → chỉ gợi ý đề tài hợp bố cục đó, video tạo ra dùng luôn bố cục đó."""
     layout = layout if layout in LAYOUT_IDEAS else ""
+    # 👤 bóng chày: lần lượt từng cầu thủ chưa làm video (chuyện tiền, gia đình & chuyện đời)
+    roster_mode = story == "roster" and not layout and not request and any(w in (niche or "").lower() for w in BASEBALL_WORDS)
+    if story == "roster":
+        story = "money"
     if layout:                                     # bố cục quyết định kiểu ý tưởng → bỏ kiểu 💴 / 💸
         story = "any"
     import random as _random
@@ -984,10 +988,17 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         prompt = prompt.replace("時代（昔〜最近）・分野・切り口の型（意外な過去 / 誕生秘話 / 逆転劇 / 名言の裏側 / 引き際 / ライバル / 素顔）もばらけさせる。",
                                 "時代（昔〜最近）・人物・国をばらけさせる。")
         prompt += TOPIC_IDEAS[topic_kind]
+    roster_pick, roster_sc = [], ""
+    if roster_mode:
+        from . import roster as RO
+        roster_sc = RO.scope(lang, niche)
+        roster_pick = RO.pick(lang, roster_sc, platform, count + 4)
+        if roster_pick:
+            prompt += RO.block(roster_pick)
     prompt += W.addon(lang)                        # luật an toàn riêng từng nước
     from .stats import idea_block
     prompt += idea_block(lang, platform)                     # 📊 số liệu TikTok thật của kênh
-    if not request and "もう動画にした話" in prompt:             # ♻️ không né hết người cũ
+    if not request and not roster_pick and "もう動画にした話" in prompt:             # ♻️ không né hết người cũ
         prompt += ("\n## 前に扱った人物の新しい話\n- 「もう動画にした話」の一覧に、このニッチに合う人物がいれば、企画の2〜3割はその人物の「まだ動画にしていない別の話」にする"
                    "（視聴者がよく知る人ほど見られやすい）。残りは新しい人物にする。\n")
     from .script_gen import SPORTS as _SP
@@ -1088,6 +1099,10 @@ def suggest_ideas(lang: str, niche: str, genre: str = "any", count: int = 10, au
         raise last_err
     out = out[:count]
     info["got"] = len(out)
+    if roster_pick:
+        from . import roster as RO
+        r = RO.record(lang, roster_sc, platform, roster_pick, out)
+        info["roster"] = dict(RO.stats(lang, roster_sc, platform), picked=len(roster_pick), got=len(r["got"]), miss=r["miss"][:20])
     _save_history(_load_history(platform) + [{"title": x["title"], "subject": x.get("subject", ""),
                                       "at": today_ja(), "platform": platform} for x in out], platform)
     return out
