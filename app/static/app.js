@@ -83,6 +83,9 @@ function projTags(p) {
   if (p.genre === 'biography' || p.genre === 'ranking') tags.push(`<span class="ptag">${TAG_GENRE[p.genre]}</span>`);
   if (TAG_KIND[p.kind]) tags.push(`<span class="ptag kind">${TAG_KIND[p.kind]}</span>`);
   tags.push(`<span class="ptag lang">${langFlag(p.lang)}</span>`);
+  if (p.vgroup) tags.push(p.vno
+    ? `<span class="ptag var" title="Biến thể số ${p.vno}${p.vangle ? ' · ' + esc(p.vangle) : ''} (cùng câu chuyện với video gốc)">🔀 Biến thể ${p.vno}</span>`
+    : '<span class="ptag var" title="Video gốc, đã có biến thể">🔀 Gốc</span>');
   return tags.join('');
 }
 let LIST_FILTER = '', LIST_LANG = '';
@@ -1832,6 +1835,9 @@ function addBatch(sel, entries) {
       <option value="post">📝 Chạy bước 1, 2, 5 (content + giọng đọc + title, hashtag)</option>
       <option value="review">🤖 Tự chạy, dừng ở duyệt content</option>
       <option value="full">🚀 Chạy thẳng ra video</option></select>
+    <select class="batch-var" title="🔀 Mỗi video làm thêm vài bản cùng câu chuyện, khác cách kể / ảnh / title (đăng ở nhiều kênh). Bản thêm có nhãn 🔀 Biến thể">
+      <option value="0">Không làm biến thể</option><option value="1">🔀 +1 biến thể / video</option><option value="2">🔀 +2 biến thể / video</option>
+      <option value="3">🔀 +3 biến thể / video</option></select>
     <button class="primary batch-go" disabled>🚀 Làm các video đã chọn</button>
     ${PF === 'facebook' && entries.every(e => e.idea) ? '<button class="soft batch-fbpost" disabled title="Mỗi ý tưởng đã chọn → 1 bài viết ảnh Facebook (1 ảnh có chữ to + nội dung)">🖼️ Làm bài viết ảnh</button>' : ''}
     <button class="ghost batch-hot" title="Đo mỗi ý tưởng: bao nhiêu báo nhắc tới trong 48 giờ, có trong xu hướng tìm kiếm Google không, tuần này YouTube đã có bao nhiêu video về nó (không tốn lượt Claude, khoảng 10–30 giây)">🌡️ Chấm độ hot</button>
@@ -1839,6 +1845,7 @@ function addBatch(sel, entries) {
     <div class="hint batch-msg"></div>`;
   box.prepend(bar);
   bar.querySelector('.batch-auto').value = (() => { try { return localStorage.getItem('shorts_batch_auto') || 'review'; } catch { return 'review'; } })();
+  bar.querySelector('.batch-var').value = (() => { try { return localStorage.getItem('shorts_batch_var') || '0'; } catch { return '0'; } })();
   const br = bar.querySelector('.batch-ratio');
   try { const v = localStorage.getItem('shorts_batch_ratio') || ''; if ([...br.options].some(o => o.value === v)) br.value = v; } catch {}
   const bd = bar.querySelector('.batch-dur'), bdc = bar.querySelector('.batch-dur-custom');
@@ -1878,7 +1885,8 @@ function addBatch(sel, entries) {
   btn.onclick = async () => {
     const auto = bar.querySelector('.batch-auto').value, preset = bar.querySelector('.batch-preset').value;
     const voice = bar.querySelector('.batch-voice').value, lang = bar.querySelector('.batch-lang').value;
-    const ratio = br.value;
+    const ratio = br.value, nvar = +bar.querySelector('.batch-var').value || 0;
+    try { localStorage.setItem('shorts_batch_var', String(nvar)); } catch {}
     let dur = bd.value;
     if (dur === 'custom') {
       const s = Math.round(+bdc.value);
@@ -1888,7 +1896,7 @@ function addBatch(sel, entries) {
       try { localStorage.setItem(pk('shorts_batch_dur_custom'), dur); } catch {}
     }
     try { localStorage.setItem(pk('shorts_batch_dur'), bd.value); localStorage.setItem('shorts_batch_auto', auto); localStorage.setItem('shorts_batch_lang', lang); localStorage.setItem('shorts_batch_ratio', ratio); } catch {}
-    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang, ratio, dur});
+    await makeIdeas(picks(), bar.querySelector('.batch-msg'), btn, {auto, preset, voice, lang, ratio, dur, nvar});
     checks.forEach(c => { c.checked = false; });
     sync();
   };
@@ -1928,13 +1936,15 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
   const sel = sel0.flatMap(x => langIds.map(l => ({...x, lang: l})));
   if (!confirm(`Tạo ${sel.length} video${langIds.length > 1 ? ` (${sel0.length} ý tưởng × ${langIds.length} nước)` : ''} và bắt đầu viết content cho cả ${sel.length} cùng lúc?\n`
                + 'Mỗi video mở ở 1 tab mới. ' + (opt.dur ? `Mỗi video dài ${opt.dur} giây; khán giả` : 'Thời lượng, khán giả') + ' lấy theo mẫu / lần tạo video gần nhất'
-               + (opt.ratio ? `; tỉ lệ ảnh ${100 - opt.ratio}% · video ${opt.ratio}%.` : ', tỉ lệ ảnh/video cũng vậy.'))) return;
+               + (opt.ratio ? `; tỉ lệ ảnh ${100 - opt.ratio}% · video ${opt.ratio}%.` : ', tỉ lệ ảnh/video cũng vậy.')
+               + (opt.nvar ? `\n🔀 Mỗi video làm thêm ${opt.nvar} biến thể (tổng ${sel.length * (1 + opt.nvar)} video), bản thêm có nhãn 🔀 Biến thể, không mở tab.` : ''))) return;
   const ratioBefore = $('#newRatio').value;
   // mở sẵn các tab ngay lúc bấm (trình duyệt chỉ cho mở tab trong lúc bấm; mở sau khi chờ sẽ bị chặn)
   const wins = sel.map(() => { try { return window.open('', '_blank'); } catch { return null; } });
   wins.forEach(w => { try { if (w) w.document.write('<p style="font:16px sans-serif;padding:24px">⏳ Đang tạo video...</p>'); } catch {} });
   btn.disabled = true;
   const made = [];
+  let nvMade = 0;
   for (const [i, x] of sel.entries()) {
     msg.textContent = `⏳ Đang tạo video ${i + 1}/${sel.length}: ${x.title}`;
     try {
@@ -1960,6 +1970,12 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
       if (!body.auto) await api(`/api/projects/${p.id}/script`, {method: 'POST', json: {}});
       made.push({id: p.id, title: x.title, win: wins[i]});
       if (wins[i]) wins[i].location.href = `/?p=${encodeURIComponent(p.id)}`;
+      if (opt.nvar) {                                                             // 🔀 biến thể của video vừa tạo
+        try {
+          const r = await api(`/api/projects/${p.id}/variants`, {method: 'POST', json: {n: opt.nvar, auto: body.auto || ''}});
+          nvMade += (r.ids || []).length;
+        } catch {}
+      }
     } catch (e) {
       if (wins[i]) wins[i].close();
     }
@@ -1968,7 +1984,7 @@ async function makeIdeas(sel0, msg, btn, opt = {}) {
   if (opt.ratio !== undefined && opt.ratio !== '') { $('#newRatio').value = ratioBefore; newRatioLabel(); }
   loadList();
   const blocked = made.filter(m => !m.win);
-  msg.innerHTML = `✅ Đã tạo ${made.length}/${sel.length} video, ${opt.auto && opt.auto !== 'off' ? 'đã xếp hàng tự chạy (xem ở 📋 Tổng quan)' : 'đang viết content'}.`
+  msg.innerHTML = `✅ Đã tạo ${made.length}/${sel.length} video${nvMade ? ` + ${nvMade} biến thể (nhãn 🔀)` : ''}, ${opt.auto && opt.auto !== 'off' ? 'đã xếp hàng tự chạy (xem ở 📋 Tổng quan)' : 'đang viết content'}.`
     + (blocked.length ? ` Trình duyệt đã chặn mở ${blocked.length} tab – bấm để mở (hoặc cho phép pop-up cho trang này ở thanh địa chỉ để lần sau tự mở):<br>`
       + blocked.map(m => `<a href="/?p=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">🔗 ${esc(m.title)}</a>`).join('<br>') : '');
 }
@@ -2584,6 +2600,8 @@ $('#btnBoardClose').onclick = () => showOnly(P ? '#proj' : '#empty');
 $('#btnReadyOpen').onclick = async () => { const r = await api('/api/ready/open', {method: 'POST'}); $('#boardMsg').textContent = '📂 ' + r.path; };
 const BULK_ASK = {delete: n => `Xóa ${n} video? Các video vào 🗑️ Thùng rác, khôi phục được trong 30 ngày.\nVideo nào đang chạy → tool dừng hẳn việc đang làm rồi mới xóa.`,
   stop: n => `⏹ Dừng hẳn ${n} video? Bỏ khỏi hàng đợi tự chạy và tắt luôn bước đang chạy.`,
+  variants: n => `🔀 Tạo ${$('#boardVarN').value} biến thể cho mỗi video trong ${n} video (tổng ${n * +$('#boardVarN').value} video mới)?\n`
+    + `Sau khi tạo: ${$('#boardVarAuto').selectedOptions[0].textContent}. Các bản mới có nhãn 🔀 Biến thể.`,
   full: n => `Cho ${n} video chạy thẳng ra video (tự duyệt content, không chờ bạn đọc)?`,
   fiximg: n => `🩺 Kiểm tra & sửa ảnh ${n} video?\n- Ảnh trùng / không thấy rõ mặt → thay ảnh khác, cảnh thiếu ảnh → tìm lại (cảnh bạn tự chọn ảnh giữ nguyên).\n- Video đã xuất mà chưa đánh dấu đã đăng → xuất lại (ảnh cắt theo mặt) và chép đè vào thư mục chờ đăng.\nChạy lần lượt theo hàng đợi, có thể mất khá lâu.`};
 // 🗂️ mở mỗi video đã tích ở 1 tab mới (link /?p=<mã video> mở thẳng trang video đó)
@@ -2607,8 +2625,9 @@ $$('.board-bulk button[data-bulk]').forEach(b => b.onclick = async () => {
   if (BULK_ASK[act] && !confirm(BULK_ASK[act](ids.length))) return;
   if (act === 'voice' && !$('#boardVoice').value) return alert('Chọn giọng ở ô bên cạnh trước nhé');
   const value = act === 'layout' ? $('#boardLayout').value : act === 'bg' ? $('#boardBg').value : undefined;
-  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, value, voice: $('#boardVoice').value, volume: Math.min(60, Math.max(0, +$('#boardVol').value || 0)) / 100}});
-  $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.rerender ? ` · ${r.rerender} video đã xuất đang được xuất lại (chép đè vào thư mục chờ đăng)` : '')
+  const r = await api('/api/board/bulk', {method: 'POST', json: {ids, action: act, value, voice: $('#boardVoice').value, volume: Math.min(60, Math.max(0, +$('#boardVol').value || 0)) / 100,
+    n: +$('#boardVarN').value, auto: $('#boardVarAuto').value}});
+  $('#boardMsg').textContent = `${b.textContent.trim()}: xong ${r.ok}/${ids.length} video` + (r.made ? ` · tạo ${r.made} biến thể mới (nhãn 🔀)` : '') + (r.rerender ? ` · ${r.rerender} video đã xuất đang được xuất lại (chép đè vào thư mục chờ đăng)` : '')
     + (r.later ? ` · ${r.later} video đang tắt nốt, sẽ tự vào thùng rác sau vài giây` : '')
     + (r.errors.length ? ' · ⚠️ ' + r.errors.join(' · ') : '');
   if (act === 'delete') { BOARD_SEL.clear(); if (P && ids.includes(P.id)) P = null; }

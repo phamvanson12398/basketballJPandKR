@@ -794,6 +794,10 @@ VD: Chuyện tiền bạc của các tay đua F1 thập niên 90"></textarea>
       <span class="bulk-voice"><select id="boardLayout" title="Bố cục"></select><button data-bulk="layout" class="ghost">🎨 Đổi bố cục</button></span>
       <span class="bulk-voice"><select id="boardBg" title="Nền (bố cục Bóng chày)"><option value="white">⬜ Nền trắng</option><option value="blur">🌫️ Nền mờ</option></select><button data-bulk="bg" class="ghost">Đổi nền</button></span>
       <span class="bulk-voice"><input id="boardVol" type="number" min="0" max="60" step="1" value="15" title="Âm lượng nhạc nền (%)" style="width:64px">%<button data-bulk="bgm_volume" class="ghost">🔊 Đổi âm lượng nhạc</button></span>
+      <span class="bulk-voice" title="Mỗi video đã tích → tạo thêm vài bản cùng câu chuyện, khác cách kể / ảnh / title (đăng ở nhiều kênh)">
+        <select id="boardVarN"><option value="1">1 bản</option><option value="2" selected>2 bản</option><option value="3">3 bản</option><option value="4">4 bản</option><option value="5">5 bản</option></select>
+        <select id="boardVarAuto"><option value="">Chỉ viết content</option><option value="voice">🎙️ Content + giọng đọc</option><option value="post">📝 Bước 1, 2, 5</option><option value="review">🤖 Tự chạy, dừng ở duyệt</option><option value="full">🚀 Chạy thẳng ra video</option></select>
+        <button data-bulk="variants" class="ghost">🔀 Tạo biến thể</button></span>
       <button data-bulk="delete" class="ghost danger">🗑 Xóa</button>
     </div>
     <div id="boardMsg" class="hint"></div>

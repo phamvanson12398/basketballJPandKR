@@ -231,19 +231,26 @@ def put_project(pid: str, data: dict = Body(...)):
     return p
 
 
+def make_variants(pid: str, n, angles: list, auto: str | None) -> list[dict]:
+    """Tạo biến thể; auto trống = "Chỉ viết content" → viết content các bản ngay."""
+    from . import variants as V
+    ps = V.make(pid, int(n), angles, auto)
+    if not auto:
+        from .script_gen import generate
+        for q in ps:
+            try:
+                jobs.start(q["id"], "script", generate)
+            except RuntimeError:
+                pass
+    return ps
+
+
 @app.post("/api/projects/{pid}/variants")
 def project_variants(pid: str, data: dict = Body(default={})):
     """🔀 Tạo biến thể: cùng câu chuyện, khác cách kể / ảnh / title (đăng ở nhiều kênh)."""
     from . import variants as V
     try:
-        ps = V.make(pid, int(data.get("n") or 3), [str(x) for x in data.get("angles") or []], data.get("auto") or None)
-        if not data.get("auto"):                  # "Chỉ viết content" → viết content các bản ngay
-            from .script_gen import generate
-            for q in ps:
-                try:
-                    jobs.start(q["id"], "script", generate)
-                except RuntimeError:
-                    pass
+        ps = make_variants(pid, data.get("n") or 3, [str(x) for x in data.get("angles") or []], data.get("auto") or None)
         return {"ids": [p["id"] for p in ps], "angles": [V.ANGLE[p["variant_angle"]][0] for p in ps]}
     except Exception as e:  # noqa: BLE001
         _err(e)
@@ -319,7 +326,7 @@ def _board_item(p: dict) -> dict:
             "fresh": {k: (p.get("fresh") or {}).get(k) for k in ("status", "note_vi", "at", "rewritten", "script_at")}
             if p.get("fresh") else None,
             "missing": pipeline.missing_media(p) if st in ("render", "tiktok", "export", "done") or
-            any(s.get("media_error") for s in p.get("scenes") or []) else []}
+            any(s.get("media_error") for s in p.get("scenes") or []) else [], **P.variant_info(p)}
 
 
 @app.get("/api/stats")
@@ -377,9 +384,12 @@ def board_bulk(data: dict = Body(...)):
             except Exception:  # noqa: BLE001
                 pass
         turn_on = not all(P.check_state(x) == "seen" for x in ps if x.get("output")) if any(x.get("output") for x in ps) else True
+    made = []
     for pid in ids:
         try:
-            if act in pipeline.MODES:
+            if act == "variants":       # 🔀 tạo biến thể cho từng video đã tích
+                made += [q["id"] for q in make_variants(pid, data.get("n") or 2, [], data.get("auto") or None)]
+            elif act in pipeline.MODES:
                 pipeline.set_auto(pid, act)
             elif act == "stop":         # ⏹ bỏ khỏi hàng đợi + tắt luôn bước đang chạy
                 pipeline.set_auto(pid, None)
@@ -438,7 +448,7 @@ def board_bulk(data: dict = Body(...)):
             errs.append(f"{pid}: {e}")
             if pid in done:
                 done.remove(pid)
-    return {"ok": len(done), "errors": errs, "rerender": len(rer), "later": later}
+    return {"ok": len(done), "errors": errs, "rerender": len(rer), "later": later, "made": len(made), "made_ids": made}
 
 
 @app.post("/api/stop_all")

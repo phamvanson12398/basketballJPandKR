@@ -637,6 +637,12 @@ chưa dùng) và việc làm sau khi tạo (chỉ viết content / content + gi�
 - **Title, hashtag, chữ ảnh bìa:** viết riêng, không trùng các bản khác.
 - Dưới tiêu đề mỗi bản ghi “🔀 Bản 2 · cùng câu chuyện: Bản gốc · Bản 1 …”, bấm để mở bản khác.
 - Nên đăng mỗi bản ở 1 kênh khác nhau (cùng 1 kênh nhiều bản của 1 chuyện dễ bị coi là nội dung lặp lại).
+- **Làm hàng loạt:**
+  - 📋 Tổng quan: tích nhiều video → chọn số bản (1–5) + việc làm sau khi tạo → **🔀 Tạo biến thể**.
+  - 💡 Gợi ý ý tưởng: ở thanh “🚀 Làm các video đã chọn”, chọn **🔀 +1 / +2 / +3 biến thể / video**. Bản thêm chạy cùng chế độ,
+    không mở tab.
+- **Đánh dấu:** ở danh sách bên trái và bảng 📋 Tổng quan, bản thêm có nhãn tím **🔀 Biến thể 1, 2…** (di chuột xem cách kể),
+  video gốc có nhãn **🔀 Gốc**.
 
 
 Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1:7860`.

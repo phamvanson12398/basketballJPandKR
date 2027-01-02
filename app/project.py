@@ -145,7 +145,19 @@ def _list_item(p: dict) -> dict:
             # để hiện nhãn chủ đề ở danh sách bên trái
             "genre": p.get("genre") or "sports", "sport": p.get("sport") or "other",
             "lang": p.get("lang") or "ja", "topic": p.get("topic") or "",
-            "story_type": p.get("story_type") or "auto", "platform": PF.of(p)}
+            "story_type": p.get("story_type") or "auto", "platform": PF.of(p), **variant_info(p)}
+
+
+def variant_info(p: dict) -> dict:
+    """🔀 Đánh dấu biến thể: vgroup = id video gốc của nhóm, vno = bản số mấy (0 = video gốc), vangle = cách kể."""
+    g = p.get("variant_group") or ""
+    if not g:
+        return {}
+    ang = p.get("variant_angle") or ""
+    if ang:
+        from .variants import ANGLE
+        ang = ANGLE.get(ang, (ang,))[0]
+    return {"vgroup": g, "vno": int(p.get("variant_no") or 0), "vangle": ang}
 
 
 def list_all() -> list[dict]:

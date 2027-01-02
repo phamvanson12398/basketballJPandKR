@@ -546,6 +546,7 @@ details.fact a { display: block; margin: 4px 0 0 4px; word-break: break-all; }
 .yt-thopt.on { box-shadow: 0 0 0 2px #3cff78 inset; }
 .yt-steps .yt-names { box-shadow: 0 0 0 2px #f59e0b inset; }
 
+.ptag.var { background: #efe3ff; color: #5b2a9e; }
 .var-box { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; background: #f3f0ff; font-size: 13px; }
 .var-bar { margin: 4px 0 6px; font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .var-bar a { margin: 0 6px; }

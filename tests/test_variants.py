@@ -67,3 +67,25 @@ class Variants(Case):
         self.assertEqual(js.call_count, 2)                                           # "Chỉ viết content" → viết ngay
         g = get_project(r["ids"][0])
         self.assertEqual(len(g["variants"]), 2)                                       # bản gốc + bản kia
+
+
+class BulkVariants(Case):
+    def test_lam_hang_loat_va_danh_dau(self):
+        from app.main import board_bulk
+        a = make(title="A の話", sport="baseball")
+        b = make(title="B の話", sport="baseball")
+        r = board_bulk({"ids": [a["id"], b["id"]], "action": "variants", "n": 2, "auto": "voice"})
+        self.assertEqual((r["ok"], r["made"], r["errors"]), (2, 4, []))
+        for pid in r["made_ids"]:
+            q = P.load(pid)
+            self.assertIn(q["variant_group"], (a["id"], b["id"]))
+            self.assertEqual((q.get("auto") or {}).get("mode"), "voice")
+        items = {x["id"]: x for x in P.list_all()}                                   # nhãn 🔀 ở danh sách
+        self.assertEqual((items[a["id"]]["vgroup"], items[a["id"]]["vno"]), (a["id"], 0))   # video gốc
+        v = items[r["made_ids"][0]]
+        self.assertEqual((v["vgroup"], v["vno"]), (a["id"], 1))
+        self.assertTrue(v["vangle"])
+        c = make(title="C の話")
+        self.assertNotIn("vgroup", {x["id"]: x for x in P.list_all()}[c["id"]])        # video thường: không có nhãn
+        from app.main import _board_item
+        self.assertEqual(_board_item(P.load(r["made_ids"][0]))["vno"], 1)              # nhãn ở bảng tổng quan
