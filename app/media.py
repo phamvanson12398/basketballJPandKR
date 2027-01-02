@@ -1247,6 +1247,16 @@ def fill_all(pid: str, log, only: list[str] | None = None, query: str | None = N
                     if h is not None:
                         used.add(("dh", h))
     used_urls: set = set()
+    from .variants import used_media                 # 🔀 biến thể: không dùng lại ảnh / video của các bản cùng nhóm
+    v_urls, v_files = used_media(p)
+    if v_urls or v_files:
+        used |= v_urls
+        used_urls |= v_urls
+        for f in v_files:
+            h = FACE.dhash(f)
+            if h is not None:
+                used.add(("dh", h))
+        log(f"🔀 Biến thể: tránh {len(v_urls)} ảnh / video các bản cùng nhóm đã dùng")
     used_windows: dict = {}
     for s in scenes:
         for it in s.get("items", []):

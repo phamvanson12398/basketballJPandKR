@@ -627,6 +627,17 @@ Mở một video đã có content, bấm **🌐 Tạo bản Tiếng Hàn** (ho�
 Tool tạo video mới **dùng lại y nguyên ảnh/video** (không tốn thêm dung lượng), Claude viết lại content cho khán giả
 nước kia (không dịch máy móc), giữ đúng số cảnh. Bạn chỉ cần duyệt → đọc giọng (giọng mẫu tiếng nước đó) → xuất video.
 
+### 🔀 Biến thể: 1 câu chuyện → nhiều video cho nhiều kênh
+Mở một video đã có content, bấm **🔀 Tạo biến thể** (dưới tiêu đề) → chọn số bản (2–5), cách kể (bỏ trống = tool tự chọn cách
+chưa dùng) và việc làm sau khi tạo (chỉ viết content / content + giọng / 📝 bước 1, 2, 5 / tự chạy / chạy thẳng ra video).
+- Mỗi bản là 1 video mới cùng câu chuyện, dữ kiện, giọng, bố cục với bản gốc, nhưng được giao **1 cách kể riêng**: 🔢 mở bằng con số,
+  💬 mở bằng câu nói thật, ⏪ kể ngược (kết cục trước), 👨‍👩‍👧 qua góc nhìn người thân, ❓ đố người xem rồi trả lời, 📅 theo từng mốc thời gian.
+  AI thấy content các bản khác → phải khác câu mở đầu, thứ tự kể, câu kết.
+- **Ảnh / video:** mỗi bản tự tìm, bỏ ảnh / video các bản cùng nhóm đã dùng (cùng link hoặc cùng tấm ảnh).
+- **Title, hashtag, chữ ảnh bìa:** viết riêng, không trùng các bản khác.
+- Dưới tiêu đề mỗi bản ghi “🔀 Bản 2 · cùng câu chuyện: Bản gốc · Bản 1 …”, bấm để mở bản khác.
+- Nên đăng mỗi bản ở 1 kênh khác nhau (cùng 1 kênh nhiều bản của 1 chuyện dễ bị coi là nội dung lặp lại).
+
 
 Bấm đúp **`run.bat`**, trình duyệt sẽ tự mở trang `http://127.0.0.1:7860`.
 

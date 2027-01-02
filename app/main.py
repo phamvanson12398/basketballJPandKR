@@ -130,6 +130,11 @@ def get_project(pid: str):
     p["bgm_resolved"] = resolve_bgm(p)
     p["eff_layout"] = resolve_layout(p)      # bố cục thực tế (kể cả khi kiểu video được tự đoán)
     p["check"] = P.check_state(p)            # 👀 đã xem lại chưa
+    if p.get("variant_group"):               # 🔀 các bản cùng câu chuyện
+        from . import variants as V
+        p["variants"] = [{"id": q["id"], "title": q.get("title", ""), "no": q.get("variant_no") or 0,
+                          "angle": V.ANGLE.get(q.get("variant_angle") or "", ("📄 Bản gốc", ""))[0]}
+                         for q in sorted(V.siblings(p), key=lambda q: q.get("variant_no") or 0)]
     if p.get("platform") == "youtube":
         from .youtube import names_todo
         p["yt_names_todo"] = len(names_todo(p))   # 🗣️ số câu có thể đọc sai tên (video cũ / bảng cách đọc đã đổi)
@@ -224,6 +229,30 @@ def put_project(pid: str, data: dict = Body(...)):
         from . import pipeline
         pipeline.kick()
     return p
+
+
+@app.post("/api/projects/{pid}/variants")
+def project_variants(pid: str, data: dict = Body(default={})):
+    """🔀 Tạo biến thể: cùng câu chuyện, khác cách kể / ảnh / title (đăng ở nhiều kênh)."""
+    from . import variants as V
+    try:
+        ps = V.make(pid, int(data.get("n") or 3), [str(x) for x in data.get("angles") or []], data.get("auto") or None)
+        if not data.get("auto"):                  # "Chỉ viết content" → viết content các bản ngay
+            from .script_gen import generate
+            for q in ps:
+                try:
+                    jobs.start(q["id"], "script", generate)
+                except RuntimeError:
+                    pass
+        return {"ids": [p["id"] for p in ps], "angles": [V.ANGLE[p["variant_angle"]][0] for p in ps]}
+    except Exception as e:  # noqa: BLE001
+        _err(e)
+
+
+@app.get("/api/variant_angles")
+def variant_angles():
+    from . import variants as V
+    return [{"key": k, "vi": vi} for k, vi, _ in V.ANGLES]
 
 
 @app.post("/api/projects/{pid}/auto")

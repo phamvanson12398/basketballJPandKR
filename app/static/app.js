@@ -163,6 +163,7 @@ async function openProject(id, keepTab) {
   showOnly('#proj');
   $('#pTitle').value = P.title || '';
   renderTwinBtns();
+  renderVarBox(false);
   $('#pMeta').textContent = `${P.duration}s mục tiêu · ${P.scenes.length} cảnh`;
   if (!keepTab) setTab(P.output ? 'render' : P.script_approved ? (P.scenes.some(s => s.items?.length) ? 'media' : 'voice') : 'script');
   renderAll();
@@ -183,6 +184,47 @@ function renderTwinBtns() {
     await openProject(r.id); setTab('script'); startPoll();
   });
 }
+// 🔀 biến thể: cùng câu chuyện → nhiều video khác cách kể / ảnh / title (đăng ở nhiều kênh)
+let VAR_ANGLES = null;
+async function renderVarBox(open) {
+  const box = $('#varBox');
+  const sib = (P.variants || []).map(v => `<a href="#" data-open="${v.id}">${v.no ? 'Bản ' + v.no : 'Bản gốc'} · ${esc(v.angle)}</a>`).join('');
+  const me = P.variant_angle ? `<b>🔀 Bản ${P.variant_no || ''}</b>` : (P.variants || []).length ? '<b>🔀 Bản gốc</b>' : '';
+  $('#varSib').innerHTML = sib ? `${me} · cùng câu chuyện: ${sib}` : '';
+  if (!open) {
+    box.innerHTML = '';
+    box.classList.add('hidden');
+  } else {
+    VAR_ANGLES = VAR_ANGLES || await api('/api/variant_angles');
+    box.innerHTML = `<div class="var-form"><b>🔀 Tạo biến thể</b> – cùng câu chuyện, mỗi bản 1 cách kể khác, tự tìm ảnh khác, viết title khác (để đăng ở nhiều kênh).
+      <div class="var-row">Số bản <select id="varN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        Sau khi tạo <select id="varAuto"><option value="">Chỉ viết content</option><option value="voice">🎙️ Content + giọng đọc</option>
+        <option value="post">📝 Bước 1, 2, 5</option><option value="review">🤖 Tự chạy, dừng ở duyệt</option><option value="full">🚀 Chạy thẳng ra video</option></select></div>
+      <div class="var-row">Cách kể <span class="muted">(bỏ trống = tool tự chọn cách chưa dùng)</span>:
+        ${VAR_ANGLES.map(a => `<label class="chk"><input type="checkbox" value="${a.key}"> ${esc(a.vi)}</label>`).join('')}</div>
+      <div class="var-row"><button class="primary" id="varGo">🔀 Tạo</button> <button class="ghost" id="varCancel">Đóng</button> <span class="hint" id="varMsg"></span></div>
+      </div>`;
+    box.classList.remove('hidden');
+    try { $('#varAuto').value = localStorage.getItem('shorts_var_auto') ?? 'voice'; } catch {}
+    $('#varCancel').onclick = () => renderVarBox(false);
+    $('#varGo').onclick = async () => {
+      const angles = $$('#varBox input[type=checkbox]:checked').map(x => x.value);
+      const auto = $('#varAuto').value;
+      try { localStorage.setItem('shorts_var_auto', auto); } catch {}
+      $('#varGo').disabled = true; $('#varMsg').textContent = '⏳ Đang tạo...';
+      try {
+        const r = await api(`/api/projects/${P.id}/variants`, {method: 'POST', json: {n: +$('#varN').value, angles, auto}});
+        notify('🔀', `Đã tạo ${r.ids.length} biến thể`, r.angles.join(' · '), 'ok');
+        P = await api(`/api/projects/${P.id}`); renderVarBox(false); loadList();
+      } finally { if ($('#varGo')) $('#varGo').disabled = false; }
+    };
+  }
+  $$('#varSib a[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); openProject(a.dataset.open); });
+}
+$('#btnVariants').onclick = () => {
+  if (!P || !P.scenes.length) return alert('Video này chưa có content – viết content trước rồi mới tạo biến thể.');
+  renderVarBox(!$('#varBox').querySelector('.var-form'));
+};
 function setTab(t) {
   tab = t;
   $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));

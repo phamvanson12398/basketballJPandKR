@@ -1443,6 +1443,11 @@ def generate(pid: str, log, feedback: str = "") -> None:
         from .extras import article_block
         extra += article_block(p)
         log(f"📰 Viết theo bài báo: {p['article'].get('title', '')} ({p['article'].get('source', '')})")
+    from .variants import ANGLE, script_block
+    vb = script_block(p)
+    if vb:                                          # 🔀 biến thể: cách kể riêng, khác hẳn các bản cùng nhóm
+        extra += vb
+        log(f"🔀 Biến thể số {p.get('variant_no', '?')}: {ANGLE[p['variant_angle']][0]}")
     from .extras import scope_of
     scope = scope_of(p)
     if baseball and scope == "world":                          # 🌍 ⚾ chế độ cầu thủ thế giới
@@ -2148,8 +2153,8 @@ def gen_tiktok(pid: str, log) -> None:
     text = ask(PF.caption_prompt(TIKTOK_PROMPT, p).format(genre=GENRE_NAMES_JA.get(p.get("genre"), "スポーツ") + (f"（{sport_ja}）" if sport_ja else "") + aud,
                                     title=p.get("title", ""), script=script, country=L["country"],
                                     people=L["people"], lang_name=L["name"], discover=discover_tags(p, L),
-                                    fixed=fixed_rule(p)),
-               tools=["WebSearch"], timeout=420)      # tra 1–2 lần: tag nào đang hot tuần này
+                                    fixed=fixed_rule(p)) + __import__("app.variants", fromlist=["x"]).caption_block(p),
+               tools=["WebSearch"], timeout=420)      # tra 1–2 lần: tag nào đang hot tuần này · 🔀 không trùng title bản khác
     data = as_dict(extract_json(text), "captions")
     caps = [c for c in data.get("captions", []) if isinstance(c, dict) and c.get("ja")]
     tags = []
